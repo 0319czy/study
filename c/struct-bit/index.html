@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="结构体对齐、位域、union、位操作与寄存器映射。" /><title>结构体、位运算与寄存器 · C 语言 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head><body>
+  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
+<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
+<main class="page"><div class="kicker">C 语言 · 进阶</div><h1>结构体、位运算与寄存器</h1><p class="lead">写贴近硬件的 C:结构体对齐、位域、union、位操作与寄存器映射。这些是后面驱动和 MCU 代码的日常。</p>
+<div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>写出贴近硬件的结构体、位域与寄存器映射,正确处理对齐和位操作</td></tr><tr><td>结果</td><td>模拟 GPIO 寄存器结构体;用 union 解析一帧协议;验证结构体大小与对齐</td></tr><tr><td>前置</td><td><a href="/c/memory-debug/">指针与内存</a>、数组</td></tr></table></div>
+<div class="section"><h2>2. 前置知识</h2><p>会指针(地址、解引用)和数组即可。没学过先看 <a href="/c/memory-debug/">指针与内存调试</a>。</p></div>
+<div class="section"><h2>3. 原理与示例</h2>
+<p>结构体成员按声明顺序排列,编译器会插入填充满足对齐;通常按最大成员对齐。把大成员放前面往往更省空间。位域让结构体按位分配;位运算用于置位/清位/取反/测试。嵌入式寄存器通常用 volatile 指针或寄存器结构体映射。</p>
+<pre class="code">typedef struct { volatile uint32_t MODER; volatile uint32_t ODR; } GPIO_TypeDef;
+#define GPIOA ((GPIO_TypeDef*)0x48000000u)
+#define PIN_SET(reg, n) ((reg) |= (1u << (n)))
+#define PIN_CLR(reg, n) ((reg) &= ~(1u << (n)))
+struct frame { uint8_t head; uint8_t len; uint8_t data[16]; } __attribute__((packed));</pre>
+<p>union 共享同一块内存,可把字节流与结构体互看;协议解析要注意字节序与对齐。写寄存器要读-改-写,避免改掉其他位。</p>
+</div>
+<div class="section"><h2>4. 操作实验</h2><ol><li>定义 GPIO 寄存器结构体,用位操作置位/清位/翻转,打印寄存器值。</li><li>用 union 把 4 字节与 uint32 互看,验证小端。</li><li>定义 packed 帧结构,用字节流填充并解析。</li><li>用 sizeof/offsetof 打印结构体大小与偏移,比较调整成员顺序后的差异。</li></ol>
+<pre class="code">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+typedef struct { uint8_t a; uint32_t b; uint16_t c; } S;
+int main(void){ printf("%zu\n", sizeof(S)); }
+// 常见结果:12(1+3填充+4+2+2填充)</pre>
+</div>
+<div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>位操作</td><td>置位/清位/翻转/测试正确</td></tr><tr><td>union</td><td>字节序与预期一致</td></tr><tr><td>packed</td><td>帧解析与手工拼装一致</td></tr><tr><td>sizeof</td><td>能解释 padding 与调整后的差异</td></tr></table></div>
+<div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>原因</th><th>处理</th></tr><tr><td>结构体大小不对</td><td>对齐/padding</td><td>用 offsetof 检查</td></tr><tr><td>寄存器写坏其他位</td><td>直接赋值</td><td>读-改-写</td></tr><tr><td>协议解析错位</td><td>字节序/对齐</td><td>按协议逐字节</td></tr><tr><td>优化后读不到硬件</td><td>缺 volatile</td><td>加 volatile</td></tr></table></div>
+
+<div class="section"><h2>7. 小测</h2><p class="muted">点选即时判分;答错标出正确项并给解析。</p><div id="quiz"></div></div>
+<div class="section"><h2>8. 下一步</h2><p><a href="/c/memory-debug/">指针与内存调试</a> · <a href="/c/files-build/">文件、多文件与构建</a> · <a href="/c/">C 子站</a></p></div>
+</main><script>(function(){var D=[["结构体大小通常由什么对齐?", ["第一个成员", "最大成员", "最后一个成员", "无对齐"], 1, "通常按最大成员对齐。"], ["置位第 3 位?", ["x &= ~(1<<3)", "x |= (1<<3)", "x ^= (1<<3)", "x = 3"], 1, "或等于置位。"], ["清位第 3 位?", ["x |= (1<<3)", "x &= ~(1<<3)", "x ^= (1<<3)", "x = 0"], 1, "与非。"], ["union 的特点?", ["成员顺序存储", "成员共享同一块内存", "自动对齐", "只读"], 1, "共享内存。"], ["packed 的作用?", ["放大结构体", "取消填充", "加对齐", "只读"], 1, "取消 padding。"], ["寄存器用 volatile 的原因?", ["更快", "防止优化掉读写", "省内存", "自动对齐"], 1, "硬件寄存器可能变化。"], ["读-改-写的目的?", ["覆盖其他位", "保留其他位", "加速", "省电"], 1, "只改目标位。"], ["offsetof 需要?", ["<stdio.h>", "<stddef.h>", "<string.h>", "<stdint.h>"], 1, "stddef.h。"], ["小端 0x12345678 首字节?", ["12", "34", "56", "78"], 3, "最低字节在前。"], ["位域适合?", ["浮点", "硬件寄存器/协议位", "字符串", "文件"], 1, "按位字段。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body></html>

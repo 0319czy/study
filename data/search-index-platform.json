@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-28T13:37:58.343Z",
+  "generatedAt": "2026-11-28T13:52:50.706Z",
   "site": "platform",
-  "count": 44,
+  "count": 47,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -398,6 +398,33 @@
       "type": "lesson",
       "route": "/foundations/analog/",
       "keywords": "模拟电子技术:从器件到运放 foundations:analog lesson 平台层 · 基础课/项目/方向 platform 模拟电子 模电 二极管 bjt mosfet 运放 反馈 电源 pn结 共射 共源 偏置 负载线 频响 gbw 负反馈 虚短 稳压 ldo 振荡器 巴克豪森"
+    },
+    {
+      "id": "platform:lesson:c:struct-bit",
+      "title": "结构体、位运算与寄存器",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/c/struct-bit/",
+      "keywords": "结构体、位运算与寄存器 c:struct-bit lesson 平台层 · 基础课/项目/方向 platform c 结构体 位运算 寄存器 union 位域"
+    },
+    {
+      "id": "platform:lesson:c:files-build",
+      "title": "文件、多文件与构建",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/c/files-build/",
+      "keywords": "文件、多文件与构建 c:files-build lesson 平台层 · 基础课/项目/方向 platform c 文件 makefile 多文件 gdb asan"
+    },
+    {
+      "id": "platform:lesson:c:embedded",
+      "title": "嵌入式 C",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/c/embedded/",
+      "keywords": "嵌入式 c c:embedded lesson 平台层 · 基础课/项目/方向 platform c 嵌入式 volatile 中断 环形缓冲 状态机"
     }
   ]
 }

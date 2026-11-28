@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="volatile、中断安全、环形缓冲、状态机、内存段与启动。" /><title>嵌入式 C:中断、内存与状态机 · C 语言 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head><body>
+  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
+<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
+<main class="page"><div class="kicker">C 语言 · 进阶</div><h1>嵌入式 C:中断、内存与状态机</h1><p class="lead">嵌入式 C 和桌面 C 的差别在约束:内存固定、中断随时来、不能阻塞。这一课讲清这些约束下的写法。</p>
+<div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>写中断安全、静态分配、可预测的嵌入式 C;理解内存段与启动</td></tr><tr><td>结果</td><td>环形缓冲;状态机;volatile 演示;map 文件查看内存段</td></tr><tr><td>前置</td><td><a href="/c/struct-bit/">结构体/位运算</a>、MCU 基础</td></tr></table></div>
+<div class="section"><h2>2. 前置知识</h2><p>会结构体、指针、位操作;最好先看 <a href="/mcu/">MCU 站</a> 的中断与外设。</p></div>
+<div class="section"><h2>3. 原理与示例</h2>
+<p>内存段:.text 代码、.rodata 常量、.data 已初始化全局、.bss 未初始化全局、stack 局部、heap 动态。嵌入式通常避免 heap,用静态池/环形缓冲。</p>
+<p>中断与主循环共享的变量加 volatile;多字节共享数据要考虑原子性(关中断/临界区/双缓冲)。ISR 要短,复杂处理放主循环。环形缓冲用 head/tail 与掩码实现;状态机用 enum + switch,避免阻塞延时。</p>
+<pre class="code">typedef struct { uint8_t buf[64]; volatile uint16_t head, tail; } ring_t;
+static inline int ring_empty(ring_t *r){ return r->head == r->tail; }
+void isr_push(ring_t *r, uint8_t b){
+  uint16_t n=(r->head+1)&63;
+  if(n!=r->tail){ r->buf[r->head]=b; r->head=n; }
+}</pre>
+<p>启动文件初始化 .data/.bss、设置栈、跳 main;链接脚本决定内存布局;map 文件核对段大小与溢出。</p>
+</div>
+<div class="section"><h2>4. 操作实验</h2><ol><li>实现环形缓冲,主循环取、模拟中断塞,验证不丢/不覆盖。</li><li>用状态机实现按键短按/长按,不用 delay。</li><li>对比 volatile 与非 volatile 在 -O2 下的行为(打印/汇编)。</li><li>用 gcc -Wl,-Map=app.map 查看段大小,解释 .bss/.data。</li></ol></div>
+<div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>环形缓冲</td><td>头尾不越界,满时拒绝</td></tr><tr><td>状态机</td><td>无阻塞,事件正确</td></tr><tr><td>volatile</td><td>优化后仍每次读</td></tr><tr><td>map</td><td>段大小与预期一致</td></tr></table></div>
+<div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>原因</th><th>处理</th></tr><tr><td>主循环读不到中断变量</td><td>缺 volatile</td><td>加 volatile</td></tr><tr><td>数据偶发错</td><td>并发/原子性</td><td>临界区/双缓冲</td></tr><tr><td>栈溢出</td><td>递归/大局部</td><td>查 map/减栈</td></tr><tr><td>HardFault</td><td>空指针/越界</td><td>查栈/寄存器</td></tr></table></div>
+
+<div class="section"><h2>7. 小测</h2><p class="muted">点选即时判分;答错标出正确项并给解析。</p><div id="quiz"></div></div>
+<div class="section"><h2>8. 下一步</h2><p><a href="/mcu/">MCU 站</a> · <a href="/rtos/">RTOS 站</a> · <a href="/projects/collect/">M0 采集</a></p></div>
+</main><script>(function(){var D=[["中断共享变量需要?", ["static", "volatile", "const", "register"], 1, "volatile。"], [".bss 段存放?", ["已初始化全局", "未初始化全局", "代码", "常量"], 1, "未初始化全局。"], ["ISR 应?", ["尽量长", "尽量短", "阻塞等待", "动态分配"], 1, "短,复杂放主循环。"], ["环形缓冲满时?", ["覆盖", "拒绝/丢新", "崩溃", "扩容"], 1, "按设计拒绝或丢。"], ["避免 heap 的原因?", ["慢", "碎片/不确定", "占空间", "不安全"], 1, "确定性与碎片。"], ["链接脚本决定?", ["语法", "内存布局", "优化", "调试"], 1, "内存布局。"], ["多字节共享数据要?", ["直接读", "原子性保护", "加 const", "加 static"], 1, "临界区等。"], ["状态机替代?", ["delay 阻塞", "事件驱动", "递归", "goto"], 1, "非阻塞。"], ["栈溢出常见?", ["小局部", "递归/大数组", "静态", "全局"], 1, "递归/大局部。"], ["map 文件用途?", ["调试", "查看段大小/符号", "优化", "链接"], 1, "内存与符号。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body></html>

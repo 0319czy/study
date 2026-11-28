@@ -15,7 +15,7 @@ const PAGES = [
   '/projects/collect/', '/projects/m1/', '/projects/m2/', '/projects/m3/',
   '/projects/m4/', '/projects/m5/', '/tools/', '/search/', '/archive/',
   '/foundations/', '/foundations/analog/',
-  '/c/', '/c/start/', '/c/memory-debug/',
+  '/c/', '/c/start/', '/c/memory-debug/', '/c/struct-bit/', '/c/files-build/', '/c/embedded/',
   '/digital/', '/digital/start/', '/digital/sampling-debounce/',
   '/linux-user/', '/linux-user/start/', '/linux-user/serial-pty/',
   '/linux-build/', '/linux-build/start/', '/linux-build/buildroot/',

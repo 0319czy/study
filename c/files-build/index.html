@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="文件 I/O、多文件工程、Makefile、调试与测试。" /><title>文件、多文件与构建 · C 语言 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head><body>
+  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
+<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
+<main class="page"><div class="kicker">C 语言 · 进阶</div><h1>文件、多文件与构建</h1><p class="lead">程序变大后,文件读写、多文件组织、构建与调试才是日常;这一课把工程化补上。</p>
+<div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>用标准 I/O 读写文本/二进制,组织多文件工程与 Makefile</td></tr><tr><td>结果</td><td>CSV 读写;多文件编译;Makefile 一键构建;gdb/ASan 定位错误</td></tr><tr><td>前置</td><td><a href="/c/struct-bit/">结构体</a>、命令行编译</td></tr></table></div>
+<div class="section"><h2>2. 前置知识</h2><p>会 gcc 编译单个文件、会结构体即可。</p></div>
+<div class="section"><h2>3. 原理与示例</h2>
+<p>文件 I/O:fopen 模式 r/w/a、b;fread/fwrite 按字节;fprintf/fscanf 文本;检查 fopen 返回值与 ferror/feof。二进制文件不要直接写结构体(对齐/字节序不可移植),逐字段序列化。</p>
+<p>多文件:头文件声明接口,源文件定义实现;include guard 或 #pragma once;static 限文件作用域;extern 声明外部符号。链接时解决符号。</p>
+<p>Makefile:目标-依赖-命令;变量 CC/CFLAGS;增量构建;gcc -Wall -Wextra -g -O2;库 -l/-L;-D 宏。</p>
+<pre class="code">CC=gcc
+CFLAGS=-Wall -Wextra -g -O2
+app: main.o io.o
+	$(CC) $(CFLAGS) -o app main.o io.o
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+clean:
+	rm -f *.o app</pre>
+</div>
+<div class="section"><h2>4. 操作实验</h2><ol><li>写 CSV 读写:把结构体数组写 CSV,再读回核对。</li><li>拆成 main.c/io.c/io.h,编译链接;故意制造未定义符号看报错。</li><li>写 Makefile,实现 make / make clean;改一个文件验证增量。</li><li>用 -g + gdb/ASan 定位一次越界。</li></ol></div>
+<div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>CSV</td><td>写入/读回字段一致</td></tr><tr><td>多文件</td><td>头文件接口清晰,链接无误</td></tr><tr><td>Makefile</td><td>增量构建生效</td></tr><tr><td>调试</td><td>ASan/gdb 能定位行号</td></tr></table></div>
+<div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>原因</th><th>处理</th></tr><tr><td>undefined reference</td><td>缺文件/库</td><td>检查目标与 -l</td></tr><tr><td>头文件重复包含</td><td>缺 guard</td><td>加 guard</td></tr><tr><td>文件读不出</td><td>路径/模式</td><td>检查 fopen 返回值</td></tr><tr><td>二进制乱码</td><td>字节序/对齐</td><td>逐字段序列化</td></tr></table></div>
+
+<div class="section"><h2>7. 小测</h2><p class="muted">点选即时判分;答错标出正确项并给解析。</p><div id="quiz"></div></div>
+<div class="section"><h2>8. 下一步</h2><p><a href="/c/embedded/">嵌入式 C</a> · <a href="/c/start/">C 入门</a> · <a href="/projects/m3/">M3 网关</a></p></div>
+</main><script>(function(){var D=[["fopen 读二进制?", ["\"r\"", "\"rb\"", "\"w\"", "\"a\""], 1, "rb。"], ["fread 返回?", ["字节数", "成功读取的元素数", "指针", "错误码"], 1, "元素数。"], ["头文件重复包含防护?", ["#pragma once/include guard", "#include", "#define", "extern"], 0, "两种方式。"], ["static 函数作用?", ["全局可见", "仅本文件", "导出", "内联"], 1, "文件作用域。"], ["Makefile 增量依据?", ["时间戳", "文件名", "大小", "随机"], 0, "目标与依赖时间戳。"], ["未定义符号错误阶段?", ["编译", "链接", "运行", "预处理"], 1, "链接。"], ["ASan 需要?", ["-fsanitize=address", "-O3", "-static", "-lm"], 0, "编译选项。"], ["feof 何时为真?", ["读到末尾前", "读越过后", "打开时", "关闭时"], 1, "尝试读越界后。"], ["二进制写结构体风险?", ["太快", "对齐/字节序", "占空间", "只读"], 1, "不可移植。"], ["gcc -g 作用?", ["优化", "调试信息", "静态库", "警告"], 1, "调试符号。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body></html>
