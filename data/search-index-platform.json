@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-28T14:25:42.972Z",
+  "generatedAt": "2026-11-28T14:32:40.037Z",
   "site": "platform",
-  "count": 50,
+  "count": 59,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -452,6 +452,87 @@
       "type": "lesson",
       "route": "/python/scripting/",
       "keywords": "python 实用脚本与数据处理 python:scripting lesson 平台层 · 基础课/项目/方向 platform python csv json argparse requests pytest"
+    },
+    {
+      "id": "platform:lesson:course:ds",
+      "title": "数据结构",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/ds/",
+      "keywords": "数据结构 course:ds lesson 平台层 · 基础课/项目/方向 platform 数据结构 复杂度 链表 哈希 排序"
+    },
+    {
+      "id": "platform:lesson:course:network",
+      "title": "网络技术基础与应用",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/network/",
+      "keywords": "网络技术基础与应用 course:network lesson 平台层 · 基础课/项目/方向 platform 网络 tcp udp http mqtt 抓包"
+    },
+    {
+      "id": "platform:lesson:course:robot-sensors",
+      "title": "机器人结构与传感器原理",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/robot-sensors/",
+      "keywords": "机器人结构与传感器原理 course:robot-sensors lesson 平台层 · 基础课/项目/方向 platform 机器人 传感器 编码器 imu 标定"
+    },
+    {
+      "id": "platform:lesson:course:electrotech",
+      "title": "电工电子",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/electrotech/",
+      "keywords": "电工电子 course:electrotech lesson 平台层 · 基础课/项目/方向 platform 电工 电路 交流 电机 安全"
+    },
+    {
+      "id": "platform:lesson:course:cv",
+      "title": "数字图像处理与机器视觉",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/cv/",
+      "keywords": "数字图像处理与机器视觉 course:cv lesson 平台层 · 基础课/项目/方向 platform opencv 图像处理 标定 检测 特征"
+    },
+    {
+      "id": "platform:lesson:course:deep-learning",
+      "title": "深度学习方法与应用",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/deep-learning/",
+      "keywords": "深度学习方法与应用 course:deep-learning lesson 平台层 · 基础课/项目/方向 platform 深度学习 cnn transformer 训练 onnx"
+    },
+    {
+      "id": "platform:lesson:course:motion-control",
+      "title": "机器人运动控制基础",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/motion-control/",
+      "keywords": "机器人运动控制基础 course:motion-control lesson 平台层 · 基础课/项目/方向 platform 运动学 雅可比 轨迹 伺服 pid"
+    },
+    {
+      "id": "platform:lesson:course:embodied-ai",
+      "title": "具身智能感知融合",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/embodied-ai/",
+      "keywords": "具身智能感知融合 course:embodied-ai lesson 平台层 · 基础课/项目/方向 platform 具身智能 融合 slam 卡尔曼"
+    },
+    {
+      "id": "platform:lesson:course:embedded",
+      "title": "嵌入式总览",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/embedded/",
+      "keywords": "嵌入式总览 course:embedded lesson 平台层 · 基础课/项目/方向 platform 嵌入式 mcu rtos linux 驱动"
     }
   ]
 }

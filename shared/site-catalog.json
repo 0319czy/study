@@ -189,6 +189,132 @@
         "部署"
       ],
       "icon": "brain"
+    },
+    {
+      "slug": "ds",
+      "name": "数据结构",
+      "href": "/ds/",
+      "group": "核心学科",
+      "summary": "数组、链表、栈队列、哈希表、树、排序与复杂度。",
+      "tags": [
+        "数据结构",
+        "复杂度",
+        "链表",
+        "树"
+      ],
+      "icon": "bars"
+    },
+    {
+      "slug": "network",
+      "name": "网络技术",
+      "href": "/network/",
+      "group": "核心学科",
+      "summary": "以太网、IP、TCP/UDP、WiFi、HTTP、MQTT、socket 与抓包。",
+      "tags": [
+        "网络",
+        "TCP",
+        "HTTP",
+        "MQTT"
+      ],
+      "icon": "network"
+    },
+    {
+      "slug": "robot-sensors",
+      "name": "机器人结构与传感器",
+      "href": "/robot-sensors/",
+      "group": "方向专题",
+      "summary": "连杆/关节/舵机、编码器、IMU、激光、相机与标定。",
+      "tags": [
+        "机器人",
+        "传感器",
+        "编码器",
+        "IMU"
+      ],
+      "icon": "chip"
+    },
+    {
+      "slug": "electrotech",
+      "name": "电工电子",
+      "href": "/electrotech/",
+      "group": "核心学科",
+      "summary": "直流/交流电路、KCL/KVL、功率因数、变压器/电机、安全用电。",
+      "tags": [
+        "电工",
+        "电路",
+        "交流",
+        "电机"
+      ],
+      "icon": "sine"
+    },
+    {
+      "slug": "cv",
+      "name": "机器视觉",
+      "href": "/cv/",
+      "group": "方向专题",
+      "summary": "像素/滤波/边缘/特征/相机模型/标定/检测。",
+      "tags": [
+        "OpenCV",
+        "图像处理",
+        "标定",
+        "检测"
+      ],
+      "icon": "window"
+    },
+    {
+      "slug": "deep-learning",
+      "name": "深度学习",
+      "href": "/deep-learning/",
+      "group": "方向专题",
+      "summary": "神经网络、反向传播、CNN/Transformer、训练与部署。",
+      "tags": [
+        "深度学习",
+        "CNN",
+        "Transformer",
+        "部署"
+      ],
+      "icon": "brain"
+    },
+    {
+      "slug": "motion-control",
+      "name": "机器人运动控制",
+      "href": "/motion-control/",
+      "group": "方向专题",
+      "summary": "运动学、雅可比、轨迹规划、伺服/PID、前馈与阻抗控制。",
+      "tags": [
+        "运动学",
+        "轨迹",
+        "伺服",
+        "PID"
+      ],
+      "icon": "loop"
+    },
+    {
+      "slug": "embodied-ai",
+      "name": "具身智能感知融合",
+      "href": "/embodied-ai/",
+      "group": "方向专题",
+      "summary": "贝叶斯/卡尔曼、时间同步、标定、SLAM 与多模态决策。",
+      "tags": [
+        "具身智能",
+        "融合",
+        "SLAM",
+        "卡尔曼"
+      ],
+      "icon": "orbit"
+    },
+    {
+      "slug": "embedded",
+      "name": "嵌入式总览",
+      "href": "/embedded/",
+      "group": "核心学科",
+      "summary": "MCU/RTOS/Linux/驱动/通信/低功耗/调试与项目路径。",
+      "tags": [
+        "嵌入式",
+        "MCU",
+        "RTOS",
+        "Linux"
+      ],
+      "icon": "chip"
     }
   ]
 }

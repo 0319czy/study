@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="贝叶斯/卡尔曼、时间同步、标定、SLAM 与多模态决策;面向机器人与自动驾驶。" /><title>具身智能感知融合:多传感器怎么合在一起 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}</style></head><body>
+  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
+<a class="navsearch" href="/search/">搜索 ⌕</a></nav>
+<main class="page"><div class="kicker">具身智能 · 方向课</div><h1>具身智能感知融合:多传感器怎么合在一起</h1><p class="lead">贝叶斯/卡尔曼、时间同步、标定、SLAM 与多模态决策;面向机器人感知。</p><div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>把 IMU/轮速/激光/相机融合成位姿;解释卡尔曼滤波;搭一个简单 SLAM 流程</td></tr><tr><td>结果</td><td>一维卡尔曼滤波代码;时间同步检查;跑通一个开源 SLAM/里程计示例</td></tr><tr><td>前置</td><td>概率、线性代数、ROS 基础、控制理论</td></tr></table></div>
+<div class="section"><h2>2. 前置知识</h2><p>会高斯分布、矩阵、ROS 话题;先看 <a href="/ros/">ROS</a> 与 <a href="/control/">控制</a>。</p></div>
+<div class="section"><h2>3. 原理与例子</h2>
+<p>融合的本质是“带不确定性地合并信息”:贝叶斯更新、卡尔曼滤波(线性高斯)、扩展卡尔曼(EKF)、粒子滤波。预测用运动模型,更新用观测模型;协方差表示不确定性。</p>
+<p>时间同步与标定是前提:不同传感器频率/延迟不同,要统一时间戳;外参错会让融合结果系统性偏移。SLAM:前端里程计+后端优化(位姿图/BA)+回环;多模态(视觉/激光/IMU)互补。</p>
+<pre class="code"># 一维卡尔曼:预测/更新
+x = x + v*dt
+P = P + Q
+K = P / (P + R)
+x = x + K*(z - x)
+P = (1-K)*P</pre>
+</div>
+<div class="section"><h2>4. 操作实验</h2><ol><li>实现一维卡尔曼,融合带噪位置与速度,画真值/观测/估计。</li><li>检查两路传感器时间戳,算延迟与频率。</li><li>在 ROS 里跑一个里程计/SLAM 示例,记录轨迹与误差。</li><li>故意加大外参误差,观察融合偏移。</li></ol></div>
+<div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>KF</td><td>估计比单观测更平滑且接近真值</td></tr><tr><td>同步</td><td>能说出延迟/频率</td></tr><tr><td>SLAM</td><td>轨迹闭合/误差可解释</td></tr><tr><td>外参</td><td>误差影响可复现</td></tr></table></div>
+<div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>原因</th><th>处理</th></tr><tr><td>估计发散</td><td>Q/R 不当/模型错</td><td>调 Q/R,查模型</td></tr><tr><td>轨迹漂</td><td>零偏/外参</td><td>标定/回环</td></tr><tr><td>融合延迟</td><td>时间戳不同步</td><td>统一时钟</td></tr><tr><td>回环失败</td><td>特征少</td><td>换场景/调参</td></tr></table></div>
+<div class="section"><h2>7. 小测</h2><p class="muted">点选即时判分;答错标出正确项并给解析。</p><div id="quiz"></div></div>
+<div class="section"><h2>8. 下一步</h2><p><a href="/ros/">ROS</a> · <a href="/cv/">机器视觉</a> · <a href="/robot-sensors/">传感器</a> · <a href="/motion-control/">运动控制</a></p></div>
+</main><script>(function(){var D=[["卡尔曼滤波?", ["预测+更新", "只预测", "只更新", "排序"], 0, "两步。"], ["Q 表示?", ["过程噪声", "观测噪声", "增益", "状态"], 0, "过程噪声。"], ["R 表示?", ["观测噪声", "过程噪声", "增益", "协方差"], 0, "观测噪声。"], ["EKF 处理?", ["非线性", "线性", "离散", "随机"], 0, "线性化。"], ["SLAM 回环作用?", ["消除累积误差", "加速", "省电", "加密"], 0, "纠偏。"], ["时间同步?", ["对齐传感器", "省电", "压缩", "加密"], 0, "融合前提。"], ["外参错导致?", ["系统偏移", "无影响", "更快", "更省"], 0, "系统误差。"], ["粒子滤波适合?", ["非线性/多峰", "线性高斯", "排序", "压缩"], 0, "非高斯。"], ["视觉+激光?", ["互补", "互斥", "相同", "无用"], 0, "互补。"], ["协方差表示?", ["不确定性", "均值", "增益", "噪声"], 0, "不确定性。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script></body></html>
