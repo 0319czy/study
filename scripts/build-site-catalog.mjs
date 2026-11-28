@@ -67,6 +67,33 @@ for (const g of groups) {
   }
 }
 
+
+const GUIDE = {
+  c: ['零基础想系统学 C 的人', '无;会开机、用终端即可', '编译 hello,再修一次链接错误'],
+  python: ['要处理数据/写工具的人', '无;会终端即可', '读 sensor.csv,找出坏行并输出汇总'],
+  digital: ['想搞懂逻辑门/触发器/时序的人', '无;会二进制更好', '全加器 8 行自检:先猜再点'],
+  linux: ['想写 Linux 内核驱动的人', 'C 指针/结构体、Linux 用户态', '看 open/read/write 到字符设备的调用链'],
+  mcu: ['想搞懂 MCU 外设时序的人', 'C 基本语法、高低电平', 'GPIO 推挽输出单步动画'],
+  analog: ['想把模电从背公式变成看波形的人', '欧姆定律、KVL、三角函数', '二极管伏安/整流波形:先猜输出'],
+  ml: ['想把机器学习从名词变成会动手的人', '四则运算、看简单表格;会一点 Python 更好', '调学习率看梯度下降:站住/下山/冲过头'],
+  rtos: ['被调度/同步绕晕的嵌入式初学者', 'C 指针、中断概念', '调度甘特图:先猜高优先级何时抢占'],
+  ros: ['想弄懂 ROS 2 节点/话题/TF 的人', 'Linux 终端、Python 或 C++ 基础', '计算图模拟器:消息往哪走'],
+  'linux-user': ['要在 Linux 上读数据/写工具的人', 'C 基础、Linux 命令', 'PTY 读一组数据并检查退出码'],
+  'linux-build': ['想自己构建内核/rootfs 的人', 'Linux 用户态、交叉编译概念', '从固定产物中找内核、DTB、rootfs'],
+  control: ['想调 PID/LQR 并用波形解释的人', '高数基础、物理建模直觉', '小车 PID:先画基线,再改一个增益'],
+  pcb: ['想把原理图变成可打样板的人', '电路基础、元件符号', '去耦位置与回流路径审查(过关/不过关)'],
+  'edge-ai': ['想把模型放到设备上的人', 'Python、机器学习基础', '用静态张量尺寸/位宽算内存'],
+  ds: ['想选对数据结构的人', 'C 或 Python 基础', '8 槽环形队列:写满/回绕/拒绝'],
+  network: ['想排查网络问题的人', 'Linux 命令、基础编程', '读一次 HTTP 请求/响应,判断状态与正文'],
+  'robot-sensors': ['想做机器人感知的人', '电工电子、三角函数', '编码器计数换算速度/位移'],
+  electrotech: ['想打电工/电路底子的人', '初中电学、三角函数', '手算分压,再用负载核对 3.837V/0.914V'],
+  cv: ['想做图像处理/机器视觉的人', 'Python、矩阵基础', '5×5 图阈值:逐像素数前景点'],
+  'deep-learning': ['想训练小网络并部署的人', 'Python、线代/概率基础', '单神经元前向+反向一步手算'],
+  'motion-control': ['想让机器人动得准的人', '控制理论、线代', '左右轮速 0.4/0.6 → 车速/角速度/弯曲轨迹'],
+  'embodied-ai': ['想做多传感器融合的人', '概率、ROS 基础', '一维卡尔曼:融合带噪位置与速度'],
+  embedded: ['想走完整嵌入式链路的人', 'C、数电、电工电子', '让同一组数据从采样变成帧、CSV、显示'],
+};
+
 const count = sites.length;
 async function patch(file, fn) {
   const p = join(ROOT, file);
@@ -84,6 +111,11 @@ const a = await patch('index.html', (h) => {
 });
 const b = await patch('knowledge/index.html', (h) => {
   let s = h.replace(/<div class="section">\s*<div class="grid">[\s\S]*?<\/div>\s*<\/div>/, '<div class="section">\n      <div class="grid">\n' + knowCards.join('\n') + '\n      </div>\n    </div>');
+  const rows = sites.map(x => { const g = GUIDE[x.slug] || ['—','—','—']; return '<tr><td><a href="' + x.href + '">' + x.name + '</a></td><td>' + g[0] + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr>'; }).join('');
+  const guideBlock = '<!-- site-guide --><div class="section"><h2>23 站怎么选:适合谁 / 先修 / 第一个实验</h2><div style="overflow-x:auto"><table><tr><th>学科站</th><th>适合谁</th><th>先修</th><th>第一个实验</th></tr>' + rows + '</table></div><p class="muted">先做第一个实验,再决定要不要按路线系统学;每站首页也有自己的入口与项目。</p></div><!-- /site-guide -->';
+  s = s.replace(/<!-- site-guide -->[\s\S]*?<!-- \/site-guide -->/, '');
+  s = s.replace(/<main([^>]*)>/, '<main$1>\n' + guideBlock);
+  return s;
   s = s.replace(/知识库:[^<]*(?:\d+) 个\)/g, '知识库:全部学科站的内容入口(共 ' + count + ' 个)');
   s = s.replace(/六个站继续保留在知识库中/g, '各学科站继续保留在知识库中');
   s = s.replace(/知识库:六个中文教学站的知识入口与覆盖范围/g, '知识库:全部中文教学站的知识入口与覆盖范围');
