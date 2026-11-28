@@ -93,3 +93,9 @@ html[data-theme="dark"] #platform-nav .navlinks a { color: #c7d3df !important; }
 html[data-theme="dark"] .button-primary { color: #06231f !important; }
 html[data-theme="dark"] .skip-link { color: #06231f !important; }
 html[data-theme="dark"] .btn-primary.shrink-0 { color: #ffffff !important; }
+
+/* 统一可见焦点与卡片/代码框(2026-11-29,发布层) */
+html[data-theme="dark"] :focus-visible, html[data-theme="dark"] :focus { outline: 2px solid #5eead4 !important; outline-offset: 2px; }
+html[data-theme="light"] :focus-visible, html[data-theme="light"] :focus { outline: 2px solid #0f766e !important; outline-offset: 2px; }
+html[data-theme="dark"] [class*="card"] { border-radius: 14px; }
+html[data-theme="dark"] pre, html[data-theme="dark"] code { font-variant-ligatures: none; }
