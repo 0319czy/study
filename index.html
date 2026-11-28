@@ -98,6 +98,11 @@
       line-height: 1.8;
     }
     .sub b { color: var(--text); font-weight: 600; }
+
+    .hero-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:22px; }
+    .hero-actions a { text-decoration:none; font-size:14px; padding:10px 16px; border-radius:10px; font-weight:700; }
+    .hero-actions .hero-primary { background:#5eead4; color:#06231f; }
+    .hero-actions .hero-ghost { border:1px solid var(--line); color:var(--accent); }
     .stats {
       display: flex;
       justify-content: center;
@@ -241,17 +246,17 @@
     <header>
       <div class="domain"><span class="dot"></span>1kni4r.top</div>
       <h1>学习实验室 <span class="accent">· 可看 · 可玩 · 可练</span></h1>
-      <p class="sub">
-        23 个学科站,从 <b>C 语言</b>、<b>数字电路</b>、<b>模拟电子</b> 到 <b>单片机</b>、<b>RTOS</b>、<b>Linux</b>、<b>控制理论</b>、<b>ROS</b>、<b>机器学习</b>、<b>PCB</b> 与 <b>边缘 AI</b>。另加数据结构、网络、电工电子、机器人传感器、视觉、深度学习、运动控制与具身智能等课程,可以按路线走,也能直接挑一个开始。
-      </p>
+      <p class="sub">23 个学科站,覆盖 C、数字电路、模拟电子、单片机、RTOS、Linux、控制、ROS、机器学习、PCB 与边缘 AI。按路线走,或直接挑一个开始。</p>
+      <div class="hero-actions">
+        <a class="hero-primary" href="#progress-panel">继续上次</a>
+        <a class="hero-ghost" href="/foundations/">选入门课</a>
+        <a class="hero-ghost" href="#cards">全部学科</a>
+      </div>
       <div class="stats">
-        <span>13 个教学站</span><i></i>
+        <span>23 个教学站</span><i></i>
         <span>纯前端 · 无需登录</span><i></i>
         <span>零后端依赖</span>
       </div>
-      <p style="margin-top:26px">
-        <a href="/foundations/" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#06231f;background:#5eead4;border-radius:10px;padding:10px 18px;font-weight:700;text-decoration:none">工程基础四门课:C、数字电路、模拟电子、Linux →</a>
-      </p>
     </header>
 
     <section class="panel" id="progress-panel" aria-label="学习工作台">
