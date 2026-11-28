@@ -124,9 +124,9 @@
         <div class="kv" id="csv-row" style="display:none;margin-top:10px">
           <textarea id="csv" placeholder="粘贴 M3 导出的 CSV(表头 timestamp,seq,temp_c,humidity_pct,frame_hex)。可以直接粘贴 M3 页面的样本。"></textarea>
           <button type="button" id="load-csv" style="background:#0f151d;color:#e6edf3;border:1px solid #1e2a38;border-radius:8px;padding:8px 14px;cursor:pointer">解析并渲染</button>
-          <span class="muted" id="csv-status" style="font-size:12.5px">等待粘贴</span>
+          <span class="muted" id="csv-status" style="font-size:12.5px">内置样例:60 点(simulated);粘贴 M3 CSV 后显示来源与行数</span>
         </div>
-        <p class="muted" id="data-source-info" style="margin-top:8px;font-size:12.5px">数据来源:内置样例(60 点,simulated)</p>
+        <p class="muted" id="data-source-info" style="margin-top:8px;font-size:12.5px">数据来源:内置样例(60 点,simulated);切换到“粘贴 M3 CSV”后可看到真实来源与行数</p>
         <div class="kv" style="margin-top:8px">
           <button type="button" id="to-m5" style="background:#5eead4;color:#06231f;border:none;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer">用本次结果打开 M5</button>
           <span class="muted" id="to-m5-msg" style="font-size:12.5px"></span>
