@@ -19,7 +19,7 @@ const PAGES = [
   'projects/m3/index.html', 'projects/m4/index.html', 'projects/m5/index.html',
   'tools/index.html', 'search/index.html', 'archive/index.html',
   'foundations/index.html',
-  'foundations/c/index.html', 'foundations/circuits/index.html', 'foundations/linux-user/index.html',
+  'foundations/c/index.html', 'foundations/circuits/index.html', 'foundations/linux-user/index.html', 'foundations/analog/index.html',
   'foundations/c-advanced/index.html', 'foundations/circuits-practice/index.html',
   'directions/index.html', 'directions/linux-build/index.html', 'directions/linux-build-deep/index.html',
   'directions/ros/index.html', 'directions/pcb/index.html', 'directions/edge-ai/index.html',

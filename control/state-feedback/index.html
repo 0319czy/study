@@ -7,7 +7,9 @@
 .q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
 .q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}
 pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}
-</style></head>
+</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
 <body>
   <nav class="topnav">
     <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
@@ -15,6 +17,8 @@ pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:
       <a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a>
       <a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a>
     </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
     <a class="navsearch" href="/search/">搜索 ⌕</a>
   </nav>
 <main class="page">
@@ -47,4 +51,5 @@ for k in range(1000):
 <div class="section"><h2>8. 下一步</h2><p><a href="/control/lqr/">LQR 入门</a> · <a href="/control/labs/#observer">labs 观测器</a></p><p class="muted" style="font-size:12.5px">证据边界:principle;数值为模型计算。</p></div>
 </main>
 <script>(function(){var D=[["状态反馈要求?", ["可观", "可控", "无要求", "稳定"], 1, "极点配置需可控。"], ["观测器误差动态?", ["(A−BK)e", "(A−LC)e", "Ae", "Ce"], 1, "e′=(A−LC)e。"], ["分离原理适用?", ["任意非线性", "LTI 可观可控", "仅 SISO", "仅离散"], 1, "LTI 可分开设计。"], ["L 增大通常?", ["收敛慢", "收敛快且噪声放大", "无影响", "失控"], 1, "权衡。"], ["u=−Kx 需要?", ["全部状态可测或估计", "仅输出", "仅参考", "仅扰动"], 0, "需要状态(可测或观测器)。"], {"q": "本课「状态反馈」的核心要点?", "opts": ["u=−Kx。", "与课程无关", "只适用于硬件", "没有条件"], "a": 0, "e": "见知识点库 1。"}, {"q": "本课的核心假设与适用范围?", "opts": ["任意非线性大信号", "线性/小信号,模型或约束内", "只有离散系统", "只与硬件有关"], "a": 1, "e": "默认线性/小信号,超出需重新建模。"}, {"q": "遇到闭环振荡,排查顺序?", "opts": ["先换硬件", "先查增益/延迟/饱和,再查模型", "只改采样率", "忽略"], "a": 1, "e": "先看增益、延迟、限幅与模型误差。"}, {"q": "公式代入前最重要的是?", "opts": ["先算数值", "统一单位与量纲", "忽略条件", "只看结果"], "a": 1, "e": "单位/量纲一致才能判断数量级。"}, {"q": "证据边界应如何标注?", "opts": ["全部 hardware", "按 principle/compiled/simulated/hardware-pending 如实标注", "不标注", "只写结论"], "a": 1, "e": "不同证据不能混用。"}, {"q": "与项目 M0–M5 的关系?", "opts": ["无关", "本课方法用于采集/通信/网关/交付中的数据与验证", "只用于考试", "只用于 PCB"], "a": 1, "e": "控制方法服务于项目链路。"}];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body></html>

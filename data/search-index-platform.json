@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-27T14:49:08.858Z",
+  "generatedAt": "2026-11-28T13:37:58.343Z",
   "site": "platform",
-  "count": 43,
+  "count": 44,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -131,21 +131,21 @@
     },
     {
       "id": "platform:lesson:digital:start",
-      "title": "数字电路入门(子站版)",
+      "title": "数字电路:从逻辑门到时序系统",
       "site": "platform",
       "siteName": "平台层 · 基础课/项目/方向",
       "type": "lesson",
       "route": "/digital/start/",
-      "keywords": "数字电路入门(子站版) digital:start lesson 平台层 · 基础课/项目/方向 platform 数字电路入门 数字电路 电平 上拉"
+      "keywords": "数字电路:从逻辑门到时序系统 digital:start lesson 平台层 · 基础课/项目/方向 platform 数字电路 逻辑门 组合逻辑 时序 触发器 计数器 数电 卡诺图 布尔代数 真值表 加法器 译码器 多路选择器 寄存器 建立时间 保持时间 竞争冒险 格雷码 bcd"
     },
     {
       "id": "platform:lesson:digital:sampling-debounce",
-      "title": "数字电路实战:采样、去抖与电平",
+      "title": "数字电路实战:时序、去抖与接口",
       "site": "platform",
       "siteName": "平台层 · 基础课/项目/方向",
       "type": "lesson",
       "route": "/digital/sampling-debounce/",
-      "keywords": "数字电路实战:采样、去抖与电平 digital:sampling-debounce lesson 平台层 · 基础课/项目/方向 platform 数字电路实战 去抖 采样 adc 上拉"
+      "keywords": "数字电路实战:时序、去抖与接口 digital:sampling-debounce lesson 平台层 · 基础课/项目/方向 platform 时序 去抖 接口 采样"
     },
     {
       "id": "platform:page:linux-user:home",
@@ -389,6 +389,15 @@
       "type": "lesson",
       "route": "/edge-ai/budget/",
       "keywords": "设备资源预算 edge-ai:budget lesson 平台层 · 基础课/项目/方向 platform 预算 延迟 精度"
+    },
+    {
+      "id": "platform:lesson:foundations:analog",
+      "title": "模拟电子技术:从器件到运放",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/foundations/analog/",
+      "keywords": "模拟电子技术:从器件到运放 foundations:analog lesson 平台层 · 基础课/项目/方向 platform 模拟电子 模电 二极管 bjt mosfet 运放 反馈 电源 pn结 共射 共源 偏置 负载线 频响 gbw 负反馈 虚短 稳压 ldo 振荡器 巴克豪森"
     }
   ]
 }
