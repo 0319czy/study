@@ -22,5 +22,5 @@
 #platform-nav .navsearch { margin-left: auto; color: #0f766e; font-weight: 600; }
 @media (max-width: 760px) {
   #platform-nav { padding: 8px 12px; gap: 8px; font-size: 12px; }
-  #platform-nav .navlinks { display: none; }
+  #platform-nav .navlinks { display: flex; flex-wrap: wrap; gap: 6px 10px; overflow-x: auto; font-size: 12px; }
 }

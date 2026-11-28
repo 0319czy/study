@@ -138,6 +138,7 @@
   <url><loc>https://1kni4r.top/mcu/wireless/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/about/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/ml/algorithms/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/algorithms/cnn/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/algorithms/cross-validation/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/algorithms/decision-tree/</loc><lastmod>2026-11-28</lastmod></url>
@@ -159,6 +160,7 @@
   <url><loc>https://1kni4r.top/ml/algorithms/transformer/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/cases/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/glossary/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/ml/lab/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/lab/classification-boundary/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/lab/confusion-matrix/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ml/lab/convolution/</loc><lastmod>2026-11-28</lastmod></url>
@@ -190,14 +192,17 @@
   <url><loc>https://1kni4r.top/python/start/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/robot-sensors/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/ros/about/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/basics/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/cases/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/communication/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/debug/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/glossary/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/ros/map/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/micro-ros/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/moveit/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/nav2/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/ros/path/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/quiz/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/simulation/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/ros/slam/</loc><lastmod>2026-11-28</lastmod></url>
@@ -206,11 +211,15 @@
   <url><loc>https://1kni4r.top/ros/urdf/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/route/</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/rtos/about/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/rtos/cases/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/cases/button-notification/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/cases/led-multitask/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/cases/priority-inversion/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/cases/producer-consumer/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/cases/watchdog-recovery/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/rtos/compare/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://1kni4r.top/rtos/concept-map/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/glossary/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/learn/basics/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/learn/debug/</loc><lastmod>2026-11-28</lastmod></url>

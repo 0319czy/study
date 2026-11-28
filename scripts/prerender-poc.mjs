@@ -115,6 +115,8 @@ async function renderAll(opts) {
     '/analog/paths', '/analog/symbols', '/analog/map', '/analog/glossary', '/analog/quiz', '/analog/cases', '/analog/about',
     '/ml/paths', '/ml/map', '/ml/metrics', '/ml/glossary', '/ml/quiz', '/ml/cases', '/ml/about',
     '/rtos/paths', '/rtos/glossary', '/rtos/quiz',
+    '/ml/algorithms', '/ml/lab', '/ros/path', '/ros/map', '/ros/about',
+    '/rtos/concept-map', '/rtos/compare', '/rtos/cases', '/rtos/about',
   ];
   for (const route of EXTRA) {
     if (seen.has(route)) continue;
