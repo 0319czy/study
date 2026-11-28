@@ -12,7 +12,23 @@ const catalog = JSON.parse(await readFile(join(ROOT, 'shared/site-catalog.json')
 const sites = catalog.sites || [];
 const groups = catalog.groups || [...new Set(sites.map((s) => s.group))];
 
-const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>';
+const ICONS = {
+  code: '<path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/><path d="M13 5l-2 14"/>',
+  'wave-square': '<path d="M3 14V9h5v6h5V9h5v6h3"/>',
+  sine: '<path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/>',
+  terminal: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2-3 2"/><path d="M13 14h4"/>',
+  chip: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+  network: '<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/>',
+  bars: '<path d="M4 7h10M4 12h16M4 17h7"/>',
+  orbit: '<circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/>',
+  window: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M7 13h4"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+  loop: '<circle cx="12" cy="12" r="7"/><path d="M12 5v3M19 12h-3M12 19v-3M5 12h3"/><path d="M9 9l6 6"/>',
+  trace: '<path d="M4 18h4l3-6 3 6h6"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="18" r="1.6"/>',
+  brain: '<path d="M9 4a3 3 0 00-3 3v1a3 3 0 00-1 5.8V16a3 3 0 003 3h1"/><path d="M15 4a3 3 0 013 3v1a3 3 0 011 5.8V16a3 3 0 01-3 3h-1"/><path d="M12 5v14"/>',
+  dot: '<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>'
+};
+function iconSvg(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[name]||ICONS.dot)+'</svg>'; }
 
 const homeCards = [];
 let idx = 0;
@@ -25,7 +41,7 @@ for (const g of groups) {
     const tags = (s.tags || []).map((t) => '<span class="tag">' + t + '</span>').join('');
     homeCards.push(
       '        <a class="card" href="' + s.href + '">\n' +
-      '          <div class="card-top"><div class="icon">' + ICON + '</div><span class="idx">' + String(idx).padStart(2, '0') + '</span></div>\n' +
+      '          <div class="card-top"><div class="icon">' + iconSvg(s.icon) + '</div><span class="idx">' + String(idx).padStart(2, '0') + '</span></div>\n' +
       '          <h2>' + s.name + '</h2>\n' +
       '          <p>' + s.summary + '</p>\n' +
       '          <div class="tags">' + tags + '</div>\n' +

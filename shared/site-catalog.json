@@ -12,24 +12,26 @@
       "name": "C 语言",
       "href": "/c/",
       "group": "工程基础",
-      "summary": "从能编译到能定位内存错误:指针、内存、ASan 与 gdb。",
+      "summary": "语法、指针与内存、结构体/位运算、文件与构建、嵌入式 C——五门课,从入门到能写工程。",
       "tags": [
         "C",
         "指针",
-        "调试"
-      ]
+        "嵌入式"
+      ],
+      "icon": "code"
     },
     {
       "slug": "digital",
       "name": "数字电路",
       "href": "/digital/",
       "group": "工程基础",
-      "summary": "电平、上拉/下拉、去抖、采样与 ADC 量化,参数可算。",
+      "summary": "数制、逻辑门、布尔化简、组合/时序逻辑、触发器与计数器、时序分析。",
       "tags": [
-        "电平",
-        "去抖",
-        "采样"
-      ]
+        "逻辑门",
+        "时序",
+        "计数器"
+      ],
+      "icon": "wave-square"
     },
     {
       "slug": "linux",
@@ -38,46 +40,50 @@
       "group": "核心学科",
       "summary": "内核模块、字符设备、设备树、中断、并发、DMA 与安全。",
       "tags": [
-        "kernel",
-        "C",
-        "驱动"
-      ]
+        "内核",
+        "驱动",
+        "设备树"
+      ],
+      "icon": "terminal"
     },
     {
       "slug": "mcu",
       "name": "MCU Playground",
       "href": "/mcu/",
       "group": "核心学科",
-      "summary": "单片机结构、GPIO/定时器/ADC/DMA、UART/I2C/SPI/CAN 协议。",
+      "summary": "单片机结构、GPIO/定时器/ADC/DMA、UART/I2C/SPI/CAN 协议与时序。",
       "tags": [
         "STM32",
         "HAL",
         "协议"
-      ]
+      ],
+      "icon": "chip"
     },
     {
       "slug": "analog",
-      "name": "知电 · 模拟电子技术",
+      "name": "模拟电子技术",
       "href": "/analog/",
       "group": "核心学科",
-      "summary": "器件、放大、频率响应、反馈、运放、电源与振荡器。",
+      "summary": "半导体、二极管、BJT/MOSFET、放大、频响、反馈、运放、电源与振荡。",
       "tags": [
         "模电",
         "运放",
-        "波形"
-      ]
+        "反馈"
+      ],
+      "icon": "sine"
     },
     {
       "slug": "ml",
       "name": "知机 · 机器学习",
       "href": "/ml/",
       "group": "核心学科",
-      "summary": "从线性回归到神经网络:类比、公式、实验与测验。",
+      "summary": "从线性回归到神经网络:概念、公式推导、交互实验与测验。",
       "tags": [
         "ML",
         "实验",
         "测验"
-      ]
+      ],
+      "icon": "network"
     },
     {
       "slug": "rtos",
@@ -89,31 +95,34 @@
         "RTOS",
         "调度",
         "同步"
-      ]
+      ],
+      "icon": "bars"
     },
     {
       "slug": "ros",
       "name": "ROS 学习实验室",
       "href": "/ros/",
       "group": "核心学科",
-      "summary": "ROS 2 节点、话题、TF、SLAM、导航与调试。",
+      "summary": "ROS 2 节点、话题、服务、TF、SLAM、导航与调试。",
       "tags": [
         "ROS 2",
         "TF",
         "导航"
-      ]
+      ],
+      "icon": "orbit"
     },
     {
       "slug": "linux-user",
       "name": "Linux 用户态",
       "href": "/linux-user/",
       "group": "方向专题",
-      "summary": "进程、文件、串口与 PTY:驱动之前先把应用写对。",
+      "summary": "进程、文件、串口与 PTY;驱动之前先把应用写对。",
       "tags": [
         "Linux",
         "串口",
         "PTY"
-      ]
+      ],
+      "icon": "window"
     },
     {
       "slug": "linux-build",
@@ -125,43 +134,47 @@
         "Buildroot",
         "内核",
         "启动"
-      ]
+      ],
+      "icon": "layers"
     },
     {
       "slug": "control",
       "name": "控制理论",
       "href": "/control/",
       "group": "方向专题",
-      "summary": "反馈、建模、稳定性、PID、状态空间与 LQR;含可调参交互实验。",
+      "summary": "反馈、建模、稳定性、PID、数字控制、状态空间、观测器与 LQR,含 4 组交互实验。",
       "tags": [
         "控制",
         "PID",
         "LQR"
-      ]
+      ],
+      "icon": "loop"
     },
     {
       "slug": "pcb",
       "name": "PCB 设计",
       "href": "/pcb/",
       "group": "方向专题",
-      "summary": "原理图到布局、ERC/DRC 与可打样检查。",
+      "summary": "原理图、布局、载流/压降、ERC/DRC 与打样检查。",
       "tags": [
         "PCB",
         "DRC",
         "打样"
-      ]
+      ],
+      "icon": "trace"
     },
     {
       "slug": "edge-ai",
       "name": "边缘 AI",
       "href": "/edge-ai/",
       "group": "方向专题",
-      "summary": "模型量化与设备资源预算,把模型放进 RAM/Flash。",
+      "summary": "模型量化、内存/算力预算、延迟与精度边界。",
       "tags": [
         "量化",
         "预算",
         "部署"
-      ]
+      ],
+      "icon": "brain"
     }
   ]
 }
