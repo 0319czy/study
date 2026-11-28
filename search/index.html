@@ -118,6 +118,23 @@
           if (!q) return true;
           return (it.title + ' ' + (it.keywords || '') + ' ' + it.route + ' ' + it.type).toLowerCase().indexOf(q) !== -1;
         });
+        if (q) {
+          function score(it) {
+            var s = 0, title = (it.title || '').toLowerCase(), route = (it.route || '').toLowerCase();
+            if (title === q) s += 120;
+            if (title.indexOf(q) === 0) s += 50;
+            if (title.indexOf(q) !== -1) s += 30;
+            if ((it.keywords || '').toLowerCase().indexOf(q) !== -1) s += 12;
+            if (route === '/' + q || route === '/' + q + '/') s += 40;
+            if (route.indexOf('/' + q) !== -1) s += 8;
+            var depth = (route.match(/\//g) || []).length;
+            s += Math.min(depth, 6) * 3;
+            if (it.type === 'lesson' || it.type === 'lab' || it.type === 'module') s += 10;
+            if (it.type === 'page') s -= 6;
+            return s;
+          }
+          list.sort(function (a, b) { return score(b) - score(a); });
+        }
         if (!q && siteFilter === 'all') list = list.slice(0, 40);
         statusEl.textContent = q
           ? '匹配 ' + list.length + ' 条(共 ' + items.length + ' 条索引)'

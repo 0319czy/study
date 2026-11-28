@@ -84,7 +84,7 @@ const a = await patch('index.html', (h) => {
 });
 const b = await patch('knowledge/index.html', (h) => {
   let s = h.replace(/<div class="section">\s*<div class="grid">[\s\S]*?<\/div>\s*<\/div>/, '<div class="section">\n      <div class="grid">\n' + knowCards.join('\n') + '\n      </div>\n    </div>');
-  s = s.replace(/知识库:六个学科站的内容入口/g, '知识库:全部学科站的内容入口(共 ' + count + ' 个)');
+  s = s.replace(/知识库:[^<]*(?:\d+) 个\)/g, '知识库:全部学科站的内容入口(共 ' + count + ' 个)');
   s = s.replace(/六个站继续保留在知识库中/g, '各学科站继续保留在知识库中');
   s = s.replace(/知识库:六个中文教学站的知识入口与覆盖范围/g, '知识库:全部中文教学站的知识入口与覆盖范围');
   return s;

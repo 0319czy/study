@@ -140,3 +140,10 @@ body { margin: 0; background: #080b10; color: #e6edf3; }
   .topnav .brand { font-size: 13px; }
   .topnav .navlinks a { font-size: 12.5px; padding: 6px 8px; }
 }
+
+/* 移动端宽内容收敛(2026-11-29) */
+@media (max-width: 720px) {
+  .page figure, .page table, .page pre { max-width: 100%; }
+  .page figure, .page pre, .page .table-wrap { overflow-x: auto; }
+  .page svg { max-width: 100%; height: auto; }
+}

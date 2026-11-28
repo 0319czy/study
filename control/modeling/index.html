@@ -97,7 +97,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <div class="kicker">CONTROL · 核心 02</div>
 <h1>数学建模</h1>
 <p class="lead">控制器设计的第一步不是调参数,而是写对模型。本课从 mẍ+bẋ+kx=F 出发,把 ωn、ζ、K 和超调、峰值时间、调节时间一次算清。</p>
-<div class="lesson-meta"><span class="chip">难度:入门</span><span class="chip">预计 30–40 分钟</span><span class="chip">证据:principle + computed(numpy 1.26.4)</span><span class="chip">配套:<a href="/control/labs/">交互实验</a></span></div>
+<div class="lesson-meta"><span class="chip">难度:入门</span><span class="chip">预计 30–40 分钟</span><span class="chip">证据:principle + computed(numpy 1.26.4)</span><span class="chip">配套:<a href="/control/labs/#motor">交互实验</a></span></div>
 <div class="section" id="sec-1"><h2>1. 目标与成果</h2><div class="table-wrap"><table class=""><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>从物理定律列微分方程,做拉普拉斯变换,写成标准二阶形式,并识别 ωn、ζ、K。</td></tr><tr><td>会做</td><td>对 m=1 kg、b=2 N·s/m、k=5 N/m 的系统算出 ωn=2.236 rad/s、ζ=0.447、超调 20.8%、峰值时间 1.571 s。</td></tr><tr><td>可检查结果</td><td>复现 x(0.5)=0.0834 m、x(1.0)=0.1972 m、峰值 0.2416 m、x(4.0)=0.1987 m,稳态 0.2 m。</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 推导 + <span class="pill ok">computed</span> 数值(Python 3.12.3 + numpy 1.26.4,真实输出见实验 4)</td></tr></table></div><div class="note">先看现象:同样推一下质量块,为什么有的系统“弹两下就停”,有的会振荡很久?答案藏在 ωn 与 ζ 这两个参数里。</div></div><div class="section" id="sec-2"><h2>2. 前置知识</h2><div class="table-wrap"><table class=""><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>导数、微分方程</td><td>mẍ+bẋ+kx=F 的物理含义</td><td>本页 3.3 推导</td></tr><tr><td>拉普拉斯变换(会查表即可)</td><td>把微分方程变成代数方程</td><td><a href="/control/feedback/">反馈原理</a> 的传递函数记法</td></tr><tr><td>复数与二次方程根</td><td>极点位置、ζ 与阻尼类型</td><td>无;3.4 会给出结果</td></tr></table></div><div class="note">先修课程:无硬性要求;若没学过拉氏变换,可以先把它当成“把微分变成乘 s”的记号,把重点放在参数与响应上。</div></div><div class="section" id="sec-3"><h2>3. 原理与公式</h2>
 <h3>3.1 现象</h3>
 <p>质量-弹簧-阻尼系统:m=1 kg,b=2 N·s/m,k=5 N/m。静止时在质量块上施加 1 N 的恒力,
@@ -156,7 +156,7 @@ x(1.571)=0.2416 m  x(4.0)=0.1987 m
 <h3>8.1 深入:从二阶到任意阶</h3>
 <p>一般 LTI 系统的传递函数可以写成零点/极点形式 G(s)=K·∏(s−zᵢ)/∏(s−pⱼ)。二阶系统的 ζ、ωn 只适用于一对共轭主导极点;
 更高阶系统可做“主导极点近似”,但要求其余极点离虚轴足够远(通常实部大 3–5 倍),否则近似会失效。</p>
-<div class="table-wrap"><table class=""><tr><th>建模方法</th><th>什么时候用</th><th>局限</th></tr><tr><td>牛顿/基尔霍夫定律</td><td>机械、电路等集中参数系统</td><td>分布参数、强非线性不适用</td></tr><tr><td>实验辨识(阶跃/频率)</td><td>参数未知的黑箱对象</td><td>需要激励与数据;外推危险</td></tr><tr><td>线性化</td><td>小偏差工作点</td><td>大扰动失效(见非线性课)</td></tr></table></div><div class="grid2" style="margin-top:14px"><a class="card" href="/control/stability/"><div class="t">下一课:稳定性与频域 →</div><div class="d">有了模型,判稳:极点、Routh、Bode 与增益/相位裕度。</div><div class="tagline">下一课</div></a><a class="card" href="/control/labs/"><div class="t">配套实验:电机转速 →</div><div class="d">观察一阶近似与真实波形的差别,理解“模型只是近似”。</div><div class="tagline">browser-simulated</div></a></div></div>
+<div class="table-wrap"><table class=""><tr><th>建模方法</th><th>什么时候用</th><th>局限</th></tr><tr><td>牛顿/基尔霍夫定律</td><td>机械、电路等集中参数系统</td><td>分布参数、强非线性不适用</td></tr><tr><td>实验辨识(阶跃/频率)</td><td>参数未知的黑箱对象</td><td>需要激励与数据;外推危险</td></tr><tr><td>线性化</td><td>小偏差工作点</td><td>大扰动失效(见非线性课)</td></tr></table></div><div class="grid2" style="margin-top:14px"><a class="card" href="/control/stability/"><div class="t">下一课:稳定性与频域 →</div><div class="d">有了模型,判稳:极点、Routh、Bode 与增益/相位裕度。</div><div class="tagline">下一课</div></a><a class="card" href="/control/labs/#motor"><div class="t">配套实验:电机转速 →</div><div class="d">观察一阶近似与真实波形的差别,理解“模型只是近似”。</div><div class="tagline">browser-simulated</div></a></div></div>
 </main>
 <script>
 (function(){

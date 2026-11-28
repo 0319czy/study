@@ -6,7 +6,7 @@
 <main class="page" data-lesson-id="embedded">
 <div class="kicker">嵌入式 · 总览课</div>
 <h1>嵌入式:从 MCU 到 Linux 的完整路径</h1>
-<p class="lead">用一条 M0–M5 数据链把「ADC 采样 → 串口帧 → RTOS 队列 → Linux 回放/CSV → 图表 → 证据」串起来。先手算 1.65 V 对应的 12 位 ADC 值和一个 11 字节帧的发送时间,再用 20 行 Python 跑通「打包→校验→解析→CSV」。所有结果来自本地计算,未上真机。</p>
+<p class="lead">用一条 M0–M5 数据链把「ADC 采样 → 串口帧 → RTOS 队列 → Linux 回放/CSV → 图表 → 证据」串起来。先手算 1.65 V 对应的 12 位 ADC 值、M1 正式帧和发送时间,再用 Python 跑通「打包→XOR 校验→解析→CSV」。所有结果来自本地计算,未上真机。</p>
 
 <div class="section" id="goal">
 <h2>1. 目标与成果</h2>
@@ -30,7 +30,7 @@
 <h2>3. 现象与原理</h2>
 <p><b>现象:</b>传感器明明输出 1.65 V,串口助手却显示 2048;换成温度后,25 °C 显示 651,不是 25。另一个常见现象:上位机偶尔把一帧数据整体错开一个字节,数值突然变成几万——这是帧头没有对齐,不是传感器坏了。</p>
 <figure>
-<svg viewBox="0 0 640 250" width="100%" role="img" aria-label="M0 到 M5 数据链,以及 M1 的 11 字节 UART 帧布局">
+<svg viewBox="0 0 640 250" width="100%" role="img" aria-label="M0 到 M5 数据链,以及 M1 的 M1 正式帧布局(AA 55 | LEN | SEQ | CMD | DATA | XOR)">
 <g font-family="ui-monospace,Menlo,monospace" font-size="12">
 <text x="10" y="20" fill="#8b9bb0">A. M0–M5 链路</text>
 <g>
@@ -42,7 +42,7 @@
 <rect x="560" y="35" width="70" height="40" rx="8" fill="#0e141b" stroke="#5eead4"/><text x="570" y="60" fill="#5eead4">M5 证据</text>
 <line x1="100" y1="55" x2="118" y2="55" stroke="#2c4257" stroke-width="2"/><line x1="210" y1="55" x2="228" y2="55" stroke="#2c4257" stroke-width="2"/><line x1="320" y1="55" x2="338" y2="55" stroke="#2c4257" stroke-width="2"/><line x1="430" y1="55" x2="448" y2="55" stroke="#2c4257" stroke-width="2"/><line x1="540" y1="55" x2="558" y2="55" stroke="#2c4257" stroke-width="2"/>
 </g>
-<text x="10" y="105" fill="#8b9bb0">B. M1 帧:2 字节帧头 + 4×2 字节采样 + 1 字节校验 = 11 字节</text>
+<text x="10" y="105" fill="#8b9bb0">B. M1 帧:AA 55 + LEN + SEQ + CMD + 4 字节 DATA + XOR = 10 字节</text>
 <g>
 <rect x="10" y="120" width="50" height="38" fill="#0e141b" stroke="#5eead4"/><text x="20" y="144" fill="#5eead4">AA</text>
 <rect x="60" y="120" width="50" height="38" fill="#0e141b" stroke="#5eead4"/><text x="70" y="144" fill="#5eead4">55</text>
@@ -53,11 +53,11 @@
 <rect x="350" y="120" width="50" height="38" fill="#0e141b" stroke="#5eead4"/><text x="360" y="144" fill="#5eead4">19</text>
 </g>
 <text x="10" y="185" fill="#c7d3df">采样 2048,1024,512,3072(小端 16 位);校验 = 前 10 字节和 &amp; 0xFF = 0x19</text>
-<text x="10" y="207" fill="#8b9bb0">11 字节 × 10 bit / 115200 = 0.955 ms;100 Hz 时占带宽约 9.55%</text>
+<text x="10" y="207" fill="#8b9bb0">10 字节 × 10 bit / 115200 = 0.868 ms;100 Hz 时占带宽约 8.68%</text>
 <text x="10" y="229" fill="#fbbf24">真机未验证:本页为本地仿真,证据级别 = principle / hardware-pending</text>
 </g>
 </svg>
-<figcaption>图:M0–M5 数据链与本页使用的 11 字节帧。帧头 AA 55 用于对齐,校验和只能发现错误、不能纠错。</figcaption>
+<figcaption>图:M0–M5 数据链与 M1 正式帧(AA 55 | LEN | SEQ | CMD | DATA | XOR)。XOR 覆盖 AA 到最后一个 DATA 字节。</figcaption>
 </figure>
 <p><b>原理:</b>ADC 把 <code>V/Vref</code> 映射到 <code>0..2^bits-1</code>;串口把每个字节拆成 10 个 bit;接收端先找帧头,再按固定长度取数据,最后用校验和判断这一帧是否可信。任何一步「长度、端序、校验」不一致,数值就会离谱。</p>
 </div>
@@ -65,6 +65,24 @@
 <div class="section" id="example">
 <h2>4. 算例:ADC、温度与 UART 时间</h2>
 <p>固定输入:Vref=3.3 V,12 位 ADC;温度传感器 10 mV/°C、0 °C 对应 0.5 V,测 25 °C;4 个采样值 2048、1024、512、3072 打成 11 字节帧;波特率 115200,8N1。</p>
+<h3>主例:M1 正式帧(与项目一致)</h3>
+<p>温度 23.45 °C、湿度 56.78 %RH、SEQ=1、CMD=0x01。DATA 为两路小端 int16:23.45×100=2345=0x0929 → <code>29 09</code>;56.78×100=5678=0x162E → <code>2E 16</code>。帧长 = 6 + LEN = 10。</p>
+<table><tr><th>字段</th><th>字节</th><th>值</th></tr><tr><td>帧头</td><td>2</td><td>AA 55</td></tr><tr><td>LEN</td><td>1</td><td>04(只数 DATA)</td></tr><tr><td>SEQ</td><td>1</td><td>01</td></tr><tr><td>CMD</td><td>1</td><td>01 传感器帧</td></tr><tr><td>DATA</td><td>4</td><td>29 09 2E 16</td></tr><tr><td>XOR</td><td>1</td><td>E3(AA 到 DATA 末字节)</td></tr></table>
+<pre class="code">import struct
+def build(seq, cmd, temp_c, hum_pct):
+    data = struct.pack('&lt;hh', int(round(temp_c*100)), int(round(hum_pct*100)))
+    f = b'\xAA\x55' + bytes([len(data), seq, cmd]) + data
+    x = 0
+    for b in f: x ^= b
+    return f + bytes([x])
+f = build(1, 1, 23.45, 56.78)
+print('frame', f.hex(' ').upper(), 'len', len(f), 'xor', hex(f[-1]))
+print('uart_ms', round(len(f)*10/115200*1000, 3))</pre>
+<p><b>正常输出(Python 3.12.3 实际运行):</b></p>
+<pre class="code">frame AA 55 04 01 01 29 09 2E 16 E3 len 10 xor 0xe3
+uart_ms 0.868</pre>
+<p><b>检查:</b>①帧长 10;②LEN=04、SEQ=01、CMD=01;③DATA 为 29 09 2E 16;④XOR=E3;⑤10 字节 8N1 传输 0.868 ms。</p>
+
 <table>
 <tr><th>量</th><th>计算</th><th>结果</th></tr>
 <tr><td>ADC 满量程</td><td>2¹²-1</td><td>4095</td></tr>
@@ -83,10 +101,12 @@
 <h2>5. 跟做实验:20 行 Python 模拟 M0–M3</h2>
 <p class="muted">工具:Python 3.10+(标准库 struct);保存为 <code>embedded_chain.py</code>,运行 <code>python3 embedded_chain.py</code>。只做本地字节处理,不连硬件。约 5 分钟。</p>
 <ol>
-<li>先手算 1.65 V 的 ADC 值、25 °C 的计数、11 字节帧的校验和。</li>
-<li>运行脚本,对照「正常输出」。</li>
+<li>先手算 1.65 V 的 ADC 值、25 °C 的计数;再按上面的 M1 帧算一遍。</li>
+<li>运行主例脚本,对照「正常输出」;再运行下面的 11 字节反例,看 M1 解析器如何拒收。</li>
 <li>把最后一个采样 3072 改成 3073,重新运行:帧 hex 的哪两个字节变了?校验和是否失效?</li>
 </ol>
+<h3>反例:老 11 字节求和帧(不符合 M1 协议)</h3>
+<p>下面这段保留作反例:它用固定长度 + 求和校验,LEN=0x00,按 M1 规则应报 <code>bad len (expect 6 got 11)</code>,不能送进 M3。</p>
 <pre class="code">Vref, bits = 3.3, 12
 maxc = 2 ** bits - 1
 print('max_count', maxc, 'adc_1v65', round(1.65 / Vref * maxc))
@@ -101,7 +121,7 @@ print('uart_ms', round(t_ms, 3), 'pct_at_100hz', round(t_ms * 100 / 10, 2))
 vals = list(struct.unpack('&lt;4H', frame[2:-1]))
 print('parsed', vals, 'checksum_ok', (sum(frame[:-1]) &amp; 0xFF) == frame[-1])
 print('csv', ','.join(str(v) for v in vals))</pre>
-<p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
+<p><b>反例输出(Python 3.12.3 实际运行):</b></p>
 <pre class="code">max_count 4095 adc_1v65 2048
 temp_25c_raw 651
 frame_len 11 frame_hex aa 55 00 08 00 04 00 02 00 0c 19
@@ -117,7 +137,7 @@ csv 2048,1024,512,3072</pre>
 <tr><th>检查项</th><th>预期</th><th>不通过先看</th></tr>
 <tr><td>ADC</td><td>2048;满量程 4095</td><td>是否用 4096 而不是 4095;Vref 是否 3.3</td></tr>
 <tr><td>温度</td><td>651;反算回 25 °C</td><td>偏置 0.5 V 是否漏加;灵敏度 10 mV/°C</td></tr>
-<tr><td>帧</td><td>11 B,AA 55 开头,校验 19</td><td>校验是否含帧头;小端是否写对</td></tr>
+<tr><td>M1 帧</td><td>AA 55 04 01 01 29 09 2E 16 E3(10 B),XOR=E3</td><td>LEN 是否只数 DATA;XOR 是否覆盖 AA 到 DATA 末</td></tr><tr><td>老 11 B 帧</td><td>M1 解析器拒收(bad len)</td><td>这是不兼容反例,不要接 M3</td></tr>
 <tr><td>时间</td><td>0.955 ms;100 Hz 占 9.55%</td><td>8N1 是否按 10 bit;115200 是否 bit/s</td></tr>
 </table>
 </div>

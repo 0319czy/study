@@ -97,7 +97,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <div class="kicker">CONTROL · 核心 05</div>
 <h1>数字控制</h1>
 <p class="lead">数字控制器每 Ts 秒才看一次世界。本课把 ZOH、z 域极点与一拍延迟算清,并用离散序列展示“连续域稳、数字域发散”的原因。</p>
-<div class="lesson-meta"><span class="chip">难度:进阶</span><span class="chip">预计 40 分钟</span><span class="chip">证据:principle + computed(Python 3.12.3)</span><span class="chip">配套:<a href="/control/labs/">寻迹小车实验</a></span></div>
+<div class="lesson-meta"><span class="chip">难度:进阶</span><span class="chip">预计 40 分钟</span><span class="chip">证据:principle + computed(Python 3.12.3)</span><span class="chip">配套:<a href="/control/labs/#car">寻迹小车实验</a></span></div>
 <div class="section" id="sec-1"><h2>1. 目标与成果</h2><div class="table-wrap"><table class=""><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>解释采样、零阶保持(ZOH)与 z 域闭环;把连续对象离散化并判断离散稳定性。</td></tr><tr><td>会做</td><td>对 G(s)=1/(s+1)、Ts=0.1 s 算出 G(z)=0.09516/(z−0.9048),判断无延迟 K<20.02、一采样延迟 K<10.51。</td></tr><tr><td>可检查结果</td><td>复现 K=5 时 y[10]=0.8301、y[20]=0.8339、峰值 1.0695;K=12 时 y[20]=4.867(已发散)。</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 推导 + <span class="pill ok">computed</span> 数值(Python 3.12.3)</td></tr></table></div><div class="note">先看现象:同一个连续对象,连续域里 K=15 很稳;采样周期 0.1 s 并延迟一拍后,K=12 就开始发散。数字控制不是“把连续控制器抄过来”这么简单。</div></div><div class="section" id="sec-2"><h2>2. 前置知识</h2><div class="table-wrap"><table class=""><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>一阶对象与传递函数</td><td>离散化前的 G(s)</td><td><a href="/control/modeling/">数学建模</a></td></tr><tr><td>稳定性(极点)</td><td>连续极点 vs z 平面单位圆</td><td><a href="/control/stability/">稳定性与频域</a></td></tr><tr><td>等比数列/差分方程</td><td>y[k+1]=a y[k]+b u[k]</td><td>本页 3.3</td></tr></table></div><div class="note">采样周期 Ts 与仿真步长不是一回事:Ts 是控制器/传感器节拍,仿真步长是数值积分精度。本课两者分开。</div></div><div class="section" id="sec-3"><h2>3. 原理与公式</h2>
 <h3>3.1 现象</h3>
 <p>连续对象 G(s)=1/(s+1),采样周期 Ts=0.1 s,零阶保持。离散化后 G(z)=0.09516/(z−0.9048)。
@@ -159,7 +159,7 @@ K=12: y[10]=1.2795 y[20]=4.8668 y[50]=-26.2596 ymax=50.0194
 <tr><td>前向/后向欧拉</td><td>s≈(z−1)/Ts 或 (z−1)/(zTs)</td><td>简单实现;需检查稳定性</td></tr>
 <tr><td>匹配零极点</td><td>极点 e^(pTs),零点按规则映射</td><td>保留频响形状</td></tr></table>
 <p>实现时还要统一“采样时刻、计算耗时、PWM 更新时刻”;如果计算跨过采样点,就应把这一拍延迟显式建模,而不是靠调参掩盖。</p>
-<div class="grid2" style="margin-top:14px"><a class="card" href="/control/state-space/"><div class="t">下一课:状态空间 →</div><div class="d">从传递函数走向多状态、可控可观与极点配置。</div><div class="tagline">下一课</div></a><a class="card" href="/control/labs/"><div class="t">配套实验:寻迹小车 →</div><div class="d">改采样周期与车速,观察转向滞后与丢线。</div><div class="tagline">browser-simulated</div></a></div></div>
+<div class="grid2" style="margin-top:14px"><a class="card" href="/control/state-space/"><div class="t">下一课:状态空间 →</div><div class="d">从传递函数走向多状态、可控可观与极点配置。</div><div class="tagline">下一课</div></a><a class="card" href="/control/labs/#car"><div class="t">配套实验:寻迹小车 →</div><div class="d">改采样周期与车速,观察转向滞后与丢线。</div><div class="tagline">browser-simulated</div></a></div></div>
 </main>
 <script>
 (function(){

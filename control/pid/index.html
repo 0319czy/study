@@ -97,7 +97,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <div class="kicker">CONTROL · 核心 04</div>
 <h1>PID 设计</h1>
 <p class="lead">PID 不是三个旋钮的玄学。本课用 FOPDT 对象把 ZN 初值、P 控制的稳态误差、无抗饱和 41.7% 超调与有抗饱和 2.5% 超调一次算清。</p>
-<div class="lesson-meta"><span class="chip">难度:入门到进阶</span><span class="chip">预计 40 分钟</span><span class="chip">证据:principle + computed(Python 3.12.3)</span><span class="chip">配套:<a href="/control/labs/">寻迹小车实验</a></span></div>
+<div class="lesson-meta"><span class="chip">难度:入门到进阶</span><span class="chip">预计 40 分钟</span><span class="chip">证据:principle + computed(Python 3.12.3)</span><span class="chip">配套:<a href="/control/labs/#car">寻迹小车实验</a></span></div>
 <div class="section" id="sec-1"><h2>1. 目标与成果</h2><div class="table-wrap"><table class=""><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>解释 P/I/D 各自改变什么;用 Ziegler–Nichols 反应曲线法给 FOPDT 定初值;识别积分饱和。</td></tr><tr><td>会做</td><td>对象 K=2、τ=1 s、L=0.2 s 时算出 ZN 参数 Kp=3、Ti=0.4 s、Td=0.1 s,并解释执行器限幅下的超调。</td></tr><tr><td>可检查结果</td><td>复现:P 控制 yss=1.713、ess=0.287;无抗饱和 PID 超调 41.7%;有抗饱和超调 2.5%。</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 推导 + <span class="pill ok">computed</span> 仿真(Python 3.12.3,真实输出见实验 4)</td></tr></table></div><div class="note">先看现象:同样一组 Kp/Ti/Td,加了限幅之后,有的程序超调 2.5%,有的却冲到 41.7%——差别常不在参数,而在“积分器有没有在饱和时继续积累”。</div></div><div class="section" id="sec-2"><h2>2. 前置知识</h2><div class="table-wrap"><table class=""><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>反馈与闭环传递函数</td><td>理解 u=Kp e 的意义</td><td><a href="/control/feedback/">反馈原理</a></td></tr><tr><td>一阶惯性 + 延迟</td><td>FOPDT 对象与 ZN 调参</td><td><a href="/control/modeling/">数学建模</a></td></tr><tr><td>稳定裕度概念</td><td>为什么不能无限增大 Kp</td><td><a href="/control/stability/">稳定性与频域</a></td></tr></table></div><div class="note">前置课程:反馈原理、数学建模。若只想知道“PID 三个旋钮怎么调”,可以先读 3.1–3.4,实验部分再补。</div></div><div class="section" id="sec-3"><h2>3. 原理与公式</h2>
 <h3>3.1 现象</h3>
 <p>对象 G(s)=2e<sup>−0.2s</sup>/(s+1)(增益 2,时间常数 1 s,纯延迟 0.2 s),参考 r=2 阶跃,执行器输出限幅 ±1.5。
@@ -166,7 +166,7 @@ PID 有抗饱和    : ymax=2.049  超调=2.5%  umax=1.50
 <tr><td>标准式</td><td>u=Kp(e + (1/Ti)∫e + Td de/dt)</td><td>Kp 统一缩放,Ti/Td 有明确时间单位</td></tr>
 <tr><td>抗饱和</td><td>条件积分 / back-calculation / 限幅反馈</td><td>防止积分状态远超执行器能力</td></tr></table>
 <p>离散实现时还要注意:采样周期 Ts 要与微分滤波时间常数匹配;积分用矩形/梯形法;设定值突变时对微分项做“设定值加权”或直接对测量微分,避免冲击。</p>
-<div class="grid2" style="margin-top:14px"><a class="card" href="/control/digital/"><div class="t">下一课:数字控制 →</div><div class="d">把连续 PID 放进采样系统:ZOH、z 域、延迟与临界增益。</div><div class="tagline">下一课</div></a><a class="card" href="/control/labs/"><div class="t">配套实验:寻迹小车 →</div><div class="d">调 Kp/Ki/Kd 与采样周期,观察横向误差与转向量。</div><div class="tagline">browser-simulated</div></a><a class="card" href="/projects/"><div class="t">项目实战 →</div><div class="d">把 PID 用到真实设备链路(或离线回放)并记录参数与结果。</div><div class="tagline">项目</div></a></div></div>
+<div class="grid2" style="margin-top:14px"><a class="card" href="/control/digital/"><div class="t">下一课:数字控制 →</div><div class="d">把连续 PID 放进采样系统:ZOH、z 域、延迟与临界增益。</div><div class="tagline">下一课</div></a><a class="card" href="/control/labs/#car"><div class="t">配套实验:寻迹小车 →</div><div class="d">调 Kp/Ki/Kd 与采样周期,观察横向误差与转向量。</div><div class="tagline">browser-simulated</div></a><a class="card" href="/projects/"><div class="t">项目实战 →</div><div class="d">把 PID 用到真实设备链路(或离线回放)并记录参数与结果。</div><div class="tagline">项目</div></a></div></div>
 </main>
 <script>
 (function(){
