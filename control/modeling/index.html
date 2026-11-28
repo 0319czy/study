@@ -131,7 +131,16 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>调节时间(±2%):</b>4/(0.4472×2.2361)=4.000 s。</li>
 <li><b>稳态:</b>K·F=0.2×1=0.200 m;x(0.5)=0.0834 m,x(1.0)=0.1972 m。</li>
 <li><b>预期判据:</b>数值积分输出 ωn/ζ/Mp/tp 与上面一致(±1%),采样点误差 &lt;0.5%。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">线性弹簧与粘性阻尼、集中质量、小位移;干摩擦、间隙、大变形、非线性弹簧会破坏这些结论。参数不准时,ωn/ζ 的结论会漂移——这属于鲁棒性问题。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">线性弹簧与粘性阻尼、集中质量、小位移;干摩擦、间隙、大变形、非线性弹簧会破坏这些结论。参数不准时,ωn/ζ 的结论会漂移——这属于鲁棒性问题。</div></div><div class="section" id="tau-demo">
+<h2>3.6 专属演示:时间常数 τ 与阶跃</h2>
+<p>一阶 G=1/(τs+1)。切换 τ,看 63.2% 时间、3τ(≈95%)和 t=1s 的响应;这些数都能手算复现。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="tm-025">τ=0.25s</button><button id="tm-05">τ=0.5s</button><button id="tm-10">τ=1.0s</button><button id="tm-reset">复位</button></div>
+<div id="tm-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var tau=0.5;function draw(){var y1=1-Math.exp(-1/tau);document.getElementById('tm-out').innerHTML='τ='+tau+'s:63.2% 时间=τ='+tau+'s;3τ='+(3*tau).toFixed(2)+'s(≈95%);t=1s 时 y='+y1.toFixed(3)+'<br>响应快慢由 τ 决定,与增益无关;τ 越大越慢。';}
+[['tm-025',0.25],['tm-05',0.5],['tm-10',1.0]].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){tau=x[1];draw();});});
+document.getElementById('tm-reset').addEventListener('click',function(){tau=0.5;draw();});draw();})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4(不需要 scipy)。保存为 <code>modeling.py</code> 并运行。</p>
 <div class="code-cap">modeling.py</div><pre class="code">import numpy as np
 m, b, k = 1.0, 2.0, 5.0        # kg, N*s/m, N/m

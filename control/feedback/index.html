@@ -147,7 +147,17 @@ P 控制 + 一阶对象:
 <li><b>预期判据:</b>仿真输出应落在 0.8889/0.1111/0.122/0.217 附近(误差 &lt;1%),扰动行显示 1.400 vs 0.9333。</li>
 </ul></div>
 <h3>3.5 适用边界</h3>
-<div class="warnbox">本页结论建立在:线性时不变、无执行器饱和、无显著延迟、测量无噪声。Kp 越大 ess 越小,但会放大测量噪声、逼近饱和、并因延迟而振荡;PID 课与稳定性课分别处理这些代价。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+<div class="warnbox">本页结论建立在:线性时不变、无执行器饱和、无显著延迟、测量无噪声。Kp 越大 ess 越小,但会放大测量噪声、逼近饱和、并因延迟而振荡;PID 课与稳定性课分别处理这些代价。</div></div><div class="section" id="loop-demo">
+<h2>3.6 专属演示:开环、闭环与扰动</h2>
+<p>对象增益 1、控制器 Kp;ref=1。闭环稳态 y=Kp/(1+Kp)·ref + 1/(1+Kp)·d,e=ref−y。点扰动开关,看误差怎么变。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="fd-k1">Kp=1</button><button id="fd-k4">Kp=4</button><button id="fd-k10">Kp=10</button><button id="fd-d">扰动 d=0.2 开/关</button><button id="fd-reset">复位</button></div>
+<div id="fd-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var K=4,d=0;function draw(){var y=K/(1+K)*1+1/(1+K)*d,e=1-y;document.getElementById('fd-out').innerHTML='Kp='+K+' d='+d.toFixed(1)+' → 闭环 y='+y.toFixed(3)+' e='+e.toFixed(3)+'<br>Kp 增大:e 减小,但对噪声/延迟更敏感;开环没有测量,扰动不会被修正。';}
+[['fd-k1',1],['fd-k4',4],['fd-k10',10]].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){K=x[1];draw();});});
+document.getElementById('fd-d').addEventListener('click',function(){d=d===0?0.2:0;draw();});
+document.getElementById('fd-reset').addEventListener('click',function(){K=4;d=0;draw();});draw();})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3,只用标准库(无需安装 numpy/scipy)。把下面代码保存为 <code>feedback.py</code> 后运行。</p>
 <div class="code-cap">feedback.py</div><pre class="code"># 一阶速度环: G=K/(tau s+1), P 控制 C=Kp
 K, tau = 2.0, 0.5          # rpm/V, s
