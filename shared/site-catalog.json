@@ -21,6 +21,20 @@
       "icon": "code"
     },
     {
+      "slug": "python",
+      "name": "Python",
+      "href": "/python/",
+      "group": "工程基础",
+      "summary": "入门教程 + 实用脚本:语法、文件、数据清洗、CLI、测试,面向嵌入式数据与工具。",
+      "tags": [
+        "Python",
+        "脚本",
+        "数据",
+        "pyserial"
+      ],
+      "icon": "code"
+    },
+    {
       "slug": "digital",
       "name": "数字电路",
       "href": "/digital/",

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-28T13:52:50.706Z",
+  "generatedAt": "2026-11-28T14:25:42.972Z",
   "site": "platform",
-  "count": 47,
+  "count": 50,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -425,6 +425,33 @@
       "type": "lesson",
       "route": "/c/embedded/",
       "keywords": "嵌入式 c c:embedded lesson 平台层 · 基础课/项目/方向 platform c 嵌入式 volatile 中断 环形缓冲 状态机"
+    },
+    {
+      "id": "platform:page:python:python",
+      "title": "Python 学科子站",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "page",
+      "route": "/python/",
+      "keywords": "python 学科子站 python:python page 平台层 · 基础课/项目/方向 platform python 脚本 数据 pyserial requests venv argparse 数据处理"
+    },
+    {
+      "id": "platform:lesson:python:start",
+      "title": "Python 入门:跟着做能学会",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/python/start/",
+      "keywords": "python 入门:跟着做能学会 python:start lesson 平台层 · 基础课/项目/方向 platform python 入门 教程 文件 异常 类 pyserial requests 虚拟环境"
+    },
+    {
+      "id": "platform:lesson:python:scripting",
+      "title": "Python 实用脚本与数据处理",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/python/scripting/",
+      "keywords": "python 实用脚本与数据处理 python:scripting lesson 平台层 · 基础课/项目/方向 platform python csv json argparse requests pytest"
     }
   ]
 }

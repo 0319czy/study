@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Python 入门教程:从安装到文件、异常、类与综合项目,每节可跟做。" /><title>Python 入门:跟着做能学会 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}.ch{border-left:3px solid #1e2a38;padding-left:14px;margin:22px 0}.ch h3{margin:0 0 8px}.ch .goal{color:#8b9bb0;font-size:12.5px;margin-bottom:8px}.ans{display:none;color:#8b9bb0;font-size:12.5px;margin-top:6px}.ans.show{display:block}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head><body>
+  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
+<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
+<main class="page"><div class="kicker">Python · 入门教程</div><h1>Python 入门:照着做,能学会</h1><p class="lead">十节内容,每节都有能直接跑的代码、常见错误和练习;最后做一个读 CSV 出统计的小项目。</p><div class="section"><h2>1. 目标与学法</h2><p>学完能写脚本处理文件、读串口、算统计、调用接口。十节内容按顺序做,每节代码自己敲、故意改坏再修好;练习先做再看答案。预计 5–8 小时,分 3 次完成。</p><p class="muted">环境:Python 3.10+;编辑器任选;终端里用 python3(Windows 可能是 python)。</p></div><div class="section"><h2>2. 前置知识</h2><p>会开机、会用文件管理器和终端即可;不需要编程基础。</p></div><div class="section"><h2>3. 教程(10 节)</h2><div class="ch"><h3>1. 安装与运行</h3><p class="goal">装好 Python,能在终端和文件里跑代码。</p><p>Windows 去 python.org 下载安装,勾选 “Add Python to PATH”;Linux 一般自带 <code>python3</code>;macOS 用 <code>brew install python</code>。装完打开终端:</p><pre class="code">python3 --version
+python3 -c "print('hello')"</pre><p>看到版本号和 hello 就成功了。写文件 hello.py:</p><pre class="code">print("hello")</pre><p>运行 <code>python3 hello.py</code>。Python 靠缩进表示代码块,不用分号;冒号后面换行并缩进 4 个空格。缩进错了会报 IndentationError,这是 Python 最常见的错误。</p><details style="margin:6px 0"><summary>练习 1:打印 hello 并运行。</summary><p class="ans show">答案:print("hello")。</p></details><details style="margin:6px 0"><summary>练习 2:为什么 Python 不能随便缩进?</summary><p class="ans show">答案:缩进就是语法,表示代码块。</p></details><details style="margin:6px 0"><summary>练习 3:pip 是做什么的?</summary><p class="ans show">答案:安装第三方包,pip install requests。</p></details></div><div class="ch"><h3>2. 变量、类型与输入输出</h3><p class="goal">会声明变量、转换类型、格式化输出。</p><p>Python 是动态类型:变量不需要声明类型,赋值就创建。<code>int</code>、<code>float</code>、<code>str</code>、<code>bool</code>、<code>None</code> 最常用。用 <code>type()</code> 查看类型。</p><pre class="code">name = "sensor"
+age = 3
+temp = 23.5
+ok = True
+print(f"{name} age={age} temp={temp:.1f}")
+print(type(age), type(temp))</pre><p>输入用 <code>input()</code>,读到的是字符串,做数学要转换:<code>n = int(input("n: "))</code>。f-string 用 <code>{表达式}</code> 嵌入变量,<code>:.1f</code> 表示保留一位小数。</p><p>注意:整数除法 <code>//</code> 向下取整,<code>/</code> 得到浮点;字符串不能直接和数字相加,要 <code>str()</code> 或 f-string。</p><details style="margin:6px 0"><summary>练习 1:把 age 转成字符串再拼接。</summary><p class="ans show">答案:str(age) 或 f"{age}"。</p></details><details style="margin:6px 0"><summary>练习 2:input 返回什么类型?</summary><p class="ans show">答案:str。</p></details><details style="margin:6px 0"><summary>练习 3:7//2 与 7/2 分别?</summary><p class="ans show">答案:3 与 3.5。</p></details></div><div class="ch"><h3>3. 列表、字典与循环</h3><p class="goal">能存一组数据并遍历处理。</p><p>列表用方括号,有序可变;字典用花括号存键值;元组不可变;集合去重。遍历用 for:</p><pre class="code">temps = [23.1, 24.5, 22.8]
+temps.append(25.0)
+for t in temps:
+    print(t)
+config = {"port": "ttyUSB0", "baud": 115200}
+print(config["baud"])
+for k, v in config.items():
+    print(k, v)</pre><p>常用:len、sum、max、min、sorted;列表推导式 <code>[t*2 for t in temps]</code>;enumerate 同时拿下标和值;range(n) 生成 0..n-1。索引从 0 开始,越界会 IndexError。</p><details style="margin:6px 0"><summary>练习 1:求 temps 平均值。</summary><p class="ans show">答案:sum(temps)/len(temps)。</p></details><details style="margin:6px 0"><summary>练习 2:字典取不存在的键会?</summary><p class="ans show">答案:KeyError,可用 get。</p></details><details style="margin:6px 0"><summary>练习 3:range(1,5) 包含 5 吗?</summary><p class="ans show">答案:不包含,是 1..4。</p></details></div><div class="ch"><h3>4. 函数与模块</h3><p class="goal">把逻辑拆成函数,会用标准库。</p><p>函数用 def 定义,缩进写函数体;可以用 return 返回,也可以不返回(None)。参数可以有默认值,调用时用关键字更清楚。</p><pre class="code">def average(xs):
+    return sum(xs) / len(xs)
+
+def describe(name, value, unit="C"):
+    return f"{name}={value}{unit}"
+
+print(average([1,2,3]))
+print(describe("temp", 23.5))
+print(describe("temp", 23.5, unit="°"))</pre><p>import 引入模块:import math、from datetime import datetime、import os/pathlib。标准库先查,不够再 pip。函数内赋值不会改外面的变量,除非用 global(尽量别用)。</p><details style="margin:6px 0"><summary>练习 1:写一个返回最大值的函数。</summary><p class="ans show">答案:def mymax(xs): return max(xs)。</p></details><details style="margin:6px 0"><summary>练习 2:默认参数有什么好处?</summary><p class="ans show">答案:调用简单,可选覆盖。</p></details><details style="margin:6px 0"><summary>练习 3:import math 后怎么用?</summary><p class="ans show">答案:math.sqrt(2)。</p></details></div><div class="ch"><h3>5. 文件、CSV 与 JSON</h3><p class="goal">能读数据文件、保存结果。</p><p>用 with open 打开文件,自动关闭;读文本用 r,写用 w;CSV 用 csv 模块,JSON 用 json 模块。</p><pre class="code">import csv, json
+
+with open("data.csv", newline="", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+print(rows[0])
+
+with open("out.json", "w", encoding="utf-8") as f:
+    json.dump(rows, f, ensure_ascii=False, indent=2)</pre><p>路径用 pathlib.Path 更省心:Path("data").mkdir(exist_ok=True)。文件不存在会 FileNotFoundError,先检查或用 try/except。</p><details style="margin:6px 0"><summary>练习 1:csv.DictReader 返回什么?</summary><p class="ans show">答案:按表头生成字典的迭代器。</p></details><details style="margin:6px 0"><summary>练习 2:为什么用 with open?</summary><p class="ans show">答案:自动关闭,异常也安全。</p></details><details style="margin:6px 0"><summary>练习 3:json.dump 的 ensure_ascii?</summary><p class="ans show">答案:False 保留中文。</p></details></div><div class="ch"><h3>6. 异常处理</h3><p class="goal">程序出错时不崩,能给提示。</p><p>try/except 捕获异常,finally 无论是否异常都执行。只捕获你预期的异常,不要一把抓 Exception 掩盖问题。</p><pre class="code">try:
+    n = int(input("n: "))
+    print(10 / n)
+except ValueError:
+    print("不是整数")
+except ZeroDivisionError:
+    print("不能为 0")
+finally:
+    print("结束")</pre><p>读文件、解析 JSON、网络请求都可能失败;在边界处理,内部逻辑用异常向上抛。raise 主动抛异常,assert 用于检查不应该发生的条件。</p><details style="margin:6px 0"><summary>练习 1:除数为 0 抛什么异常?</summary><p class="ans show">答案:ZeroDivisionError。</p></details><details style="margin:6px 0"><summary>练习 2:捕获所有异常有什么问题?</summary><p class="ans show">答案:会掩盖 bug。</p></details><details style="margin:6px 0"><summary>练习 3:finally 何时执行?</summary><p class="ans show">答案:总会执行。</p></details></div><div class="ch"><h3>7. 类与对象(基础)</h3><p class="goal">会定义类、创建对象、写方法。</p><p>类把数据和操作放在一起。__init__ 初始化对象,self 指向实例。类适合管理有状态的东西(比如一个串口连接、一个传感器)。</p><pre class="code">class Sensor:
+    def __init__(self, name):
+        self.name = name
+        self.readings = []
+    def add(self, value):
+        self.readings.append(value)
+    def avg(self):
+        return sum(self.readings) / len(self.readings) if self.readings else 0
+
+s = Sensor("temp")
+s.add(23.5)
+print(s.name, s.avg())</pre><p>先会用类,再考虑继承。数据类可以用 dataclass 少写样板:</p><pre class="code">from dataclasses import dataclass
+@dataclass
+class Reading:
+    seq: int
+    temp: float</pre><details style="margin:6px 0"><summary>练习 1:self 是什么?</summary><p class="ans show">答案:指向实例本身。</p></details><details style="margin:6px 0"><summary>练习 2:__init__ 何时调用?</summary><p class="ans show">答案:创建对象时。</p></details><details style="margin:6px 0"><summary>练习 3:列表为空时 avg 会?</summary><p class="ans show">答案:除零;代码里已用 if 处理。</p></details></div><div class="ch"><h3>8. 虚拟环境与常用库</h3><p class="goal">给每个项目独立依赖,装库不污染系统。</p><p>项目目录里创建虚拟环境并激活,再 pip 安装;别人的电脑按 requirements.txt 复现。</p><pre class="code">python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install requests pyserial
+pip freeze &gt; requirements.txt</pre><p>常用库:requests(HTTP)、pyserial(串口)、pandas(表格分析,较大)、matplotlib(画图)、pytest(测试)、argparse(命令行参数)。库是工具,先掌握标准库,需要时再装。</p><details style="margin:6px 0"><summary>练习 1:为什么用 venv?</summary><p class="ans show">答案:隔离依赖,避免版本冲突。</p></details><details style="margin:6px 0"><summary>练习 2:怎么复现依赖?</summary><p class="ans show">答案:pip install -r requirements.txt。</p></details><details style="margin:6px 0"><summary>练习 3:requests 用来?</summary><p class="ans show">答案:发 HTTP 请求。</p></details></div><div class="ch"><h3>9. 综合小项目</h3><p class="goal">把前面学的串起来,做一个能用的脚本。</p><p>目标:读一个温度 CSV,算平均值/最高/最低,输出 JSON,并处理文件不存在、字段缺失的情况。</p><pre class="code">import csv, json, sys
+from pathlib import Path
+
+def load(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return [{k: float(v) for k, v in row.items() if k in ("temp","hum")} for row in csv.DictReader(f)]
+
+def stats(xs, key):
+    vals = [x[key] for x in xs if key in x]
+    return {"n": len(vals), "avg": sum(vals)/len(vals), "max": max(vals), "min": min(vals)} if vals else {}
+
+if __name__ == "__main__":
+    p = Path(sys.argv[1] if len(sys.argv) > 1 else "data.csv")
+    if not p.exists():
+        sys.exit("文件不存在: " + str(p))
+    data = load(p)
+    out = {"temp": stats(data, "temp"), "hum": stats(data, "hum")}
+    print(json.dumps(out, ensure_ascii=False, indent=2))</pre><p>运行 <code>python3 analyze.py data.csv</code>。先跑通,再加功能:按时间过滤、画图、写回 CSV。做项目时先让最小版本跑起来,再逐步加,不要一开始写一大坨。</p><details style="margin:6px 0"><summary>练习 1:为什么先检查文件存在?</summary><p class="ans show">答案:避免难看的 traceback,给明确提示。</p></details><details style="margin:6px 0"><summary>练习 2:if __name__ == "__main__" 作用?</summary><p class="ans show">答案:只在直接运行时执行。</p></details><details style="margin:6px 0"><summary>练习 3:下一步加什么?</summary><p class="ans show">答案:时间过滤/绘图/异常记录。</p></details></div><div class="ch"><h3>10. 配环境和学习路线</h3><p class="goal">知道下一步学什么,遇到问题怎么查。</p><p>学完这页,日常脚本、数据处理、串口读取基本够用。继续的方向:</p><ul><li>与硬件:A 用 pyserial 读串口,把 M3 网关数据接进来;</li><li>数据处理:pandas/CSV 清洗、画图;</li><li>Web/API:requests、FastAPI 写小接口;</li><li>工程化:虚拟环境、测试(pytest)、日志、打包。</li></ul><p>遇到问题按这个顺序排查:读报错最后一行(TypeError/KeyError/FileNotFoundError)、打印中间变量、把代码缩到最小复现、再搜索“错误信息 + Python”。卡住 30 分钟先跳过,别硬耗。</p><details style="margin:6px 0"><summary>练习 1:串口通信用哪个库?</summary><p class="ans show">答案:pyserial。</p></details><details style="margin:6px 0"><summary>练习 2:AttributeError 通常什么原因?</summary><p class="ans show">答案:对象没有该属性/方法,拼写或类型不对。</p></details><details style="margin:6px 0"><summary>练习 3:怎么快速验证一段代码?</summary><p class="ans show">答案:python3 -c 或 REPL 里试。</p></details></div></div><div class="section"><h2>4. 结果检查</h2><table><tr><th>检查项</th><th>通过标准</th></tr><tr><td>能跑脚本</td><td>hello 与综合小项目都能运行</td></tr><tr><td>数据</td><td>能读 CSV、字典、算平均值</td></tr><tr><td>文件</td><td>能读写 JSON 并处理不存在文件</td></tr><tr><td>异常</td><td>能对输入/文件错误给出提示</td></tr><tr><td>工程</td><td>会用 venv 和 requirements.txt</td></tr></table></div>
+<div class="section"><h2>7. 小测</h2><div id="quiz"></div></div>
+<div class="section"><h2>8. 下一步</h2><p><a href="/python/scripting/">实用脚本与数据处理</a> · <a href="/c/start/">C 语言入门</a> · <a href="/linux-user/start/">Linux 用户态</a> · <a href="/projects/m3/">M3 网关</a></p><p class="muted" style="font-size:12.5px">证据边界:示例在 Python 3.10+ 可运行;不同版本输出可能略有差异。</p></div>
+</main><script>(function(){var D=[["Python 缩进作用?", ["排版", "表示代码块", "注释", "无作用"], 1, "缩进是语法。"], ["input 返回?", ["int", "float", "str", "自动判断"], 2, "字符串。"], ["7//2 等于?", ["3.5", "3", "4", "2"], 1, "向下取整。"], ["字典取不存在的键?", ["返回 None", "KeyError", "0", "空"], 1, "KeyError。"], ["with open 的好处?", ["更快", "自动关闭", "加密", "压缩"], 1, "自动关闭。"], ["捕获异常用?", ["try/except", "if/else", "for", "with"], 0, "try/except。"], ["虚构环境命令?", ["python -m venv .venv", "pip venv", "python venv", "env python"], 0, "python -m venv。"], ["__init__ 何时执行?", ["导入时", "创建对象时", "删除时", "每次调用"], 1, "实例化。"], ["JSON 中文保留需要?", ["ensure_ascii=False", "indent=2", "sort_keys", "编码"], 0, "ensure_ascii=False。"], ["串口用?", ["requests", "pyserial", "pandas", "flask"], 1, "pyserial。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body></html>

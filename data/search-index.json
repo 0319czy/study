@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-28T13:52:50.706Z",
+  "generatedAt": "2026-11-28T14:25:42.972Z",
   "source": "docs/inventory.json",
-  "count": 984,
+  "count": 987,
   "shards": true,
   "sites": [
     {
@@ -43,7 +43,7 @@
     {
       "slug": "platform",
       "name": "平台层 · 基础课/项目/方向",
-      "count": 47,
+      "count": 50,
       "url": "/data/search-index-platform.json"
     }
   ]
