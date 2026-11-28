@@ -1,17 +1,159 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Python 学科子站:入门教程与实用脚本,面向嵌入式数据处理与工具。" /><title>Python 学科子站 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
-</head><body>
-  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
-<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
-<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Python 学科入口:两门可跟做课程——从零基础语法到传感器 CSV 统计小项目,再到 argparse 清洗脚本与 pytest 测试。" />
+  <title>Python · 写脚本、处理数据、接设备 · 1kni4r.top</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="icon" href="data:," />
+  <style>
+    .page { padding-top:28px; overflow-wrap:anywhere; }
+    .quick { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
+    .quick span { font-family:ui-monospace,Menlo,monospace; font-size:11.5px; color:#8b9bb0; border:1px solid #1e2a38; border-radius:999px; padding:3px 10px; }
+    .quick b { color:#c7d3df; font-weight:600; }
+    .course { display:flex; flex-direction:column; gap:9px; }
+    .course .top { display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; }
+    .course .no { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:#5eead4; }
+    .course .t { font-size:16px; font-weight:700; }
+    .course .d { color:#8b9bb0; font-size:13px; line-height:1.7; }
+    .course .facts { display:flex; flex-wrap:wrap; gap:6px; }
+    .course .facts span { font-size:11.5px; color:#8b9bb0; border:1px solid #1e2a38; border-radius:7px; padding:2px 7px; font-family:ui-monospace,Menlo,monospace; }
+    .course .go { margin-top:3px; font-size:13px; color:#5eead4; text-decoration:none; }
+    .steps { list-style:none; counter-reset:step; padding:0; margin:12px 0 0; display:grid; gap:10px; }
+    .steps li { counter-increment:step; border:1px solid #1e2a38; border-radius:12px; padding:13px 15px 13px 52px; position:relative; background:linear-gradient(160deg,rgba(19,27,37,.75),rgba(11,17,24,.75)); font-size:13.5px; line-height:1.75; color:#c7d3df; }
+    .steps li::before { content:counter(step,decimal-leading-zero); position:absolute; left:14px; top:13px; font-family:ui-monospace,Menlo,monospace; color:#5eead4; font-size:13px; }
+    .steps b { color:#e6edf3; }
+    .answer-box { border:1px solid #1e2a38; border-radius:12px; padding:13px 15px; margin:12px 0; background:#0b1118; }
+    .answer-box summary { cursor:pointer; font-size:13px; color:#7dd3fc; }
+    .answer-box p { margin:8px 0 0; font-size:13px; line-height:1.75; color:#c7d3df; }
+    .footer { margin-top:34px; padding-top:14px; border-top:1px solid #1e2a38; color:#5f7183; font-size:12px; line-height:1.8; }
+    html[data-theme="light"] .steps li, html[data-theme="light"] .answer-box { background:#fff !important; border-color:#d8ded6 !important; color:#33404a !important; }
+    html[data-theme="light"] .steps b, html[data-theme="light"] .answer-box p { color:#16211d !important; }
+    html[data-theme="light"] .quick span, html[data-theme="light"] .course .d, html[data-theme="light"] .course .facts span { color:#5c6a63 !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .quick b { color:#16211d !important; }
+  </style>
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
-    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
-<main class="page"><div class="kicker">SUBJECT · Python</div><h1>Python:写脚本、处理数据、接设备</h1><p class="lead">Python 不是“另一种 C”,它适合写工具、清洗数据、调接口、串口读取。两门课从零基础到能写实用脚本。</p>
-<div class="section"><h2>两门课</h2><div class="grid">
-<a class="card" href="/python/start/"><div class="t">Python 入门(可跟做)</div><div class="d">安装、语法、列表字典、函数、文件、异常、类、venv,最后做一个小项目;每节代码+错误+练习答案。</div><div class="tagline">从零开始 →</div></a>
-<a class="card" href="/python/scripting/"><div class="t">实用脚本与数据处理</div><div class="d">清洗 CSV、命令行工具、HTTP、日志、pytest;面向温度数据与网关数据。</div><div class="tagline">继续 →</div></a>
-</div></div>
-<div class="section"><h2>先修与去向</h2><table><tr><th>项</th><th>说明</th></tr><tr><td>先修</td><td>无(会终端即可)</td></tr><tr><td>和 C 的关系</td><td>C 学底层与内存;Python 快速写工具,两者不冲突</td></tr><tr><td>下一步</td><td><a href="/projects/m3/">M3 网关数据</a>、<a href="/linux-user/serial-pty/">串口</a>、<a href="/linux-build/">构建脚本</a></td></tr></table></div>
-</main>
-<script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
+
+  <main class="page">
+    <div class="kicker">SUBJECT · Python</div>
+    <h1>Python:从语法到能处理传感器数据的脚本</h1>
+    <p class="lead">
+      Python 不是“另一种 C”。它适合写数据清洗工具、串口/接口小工具和测试。
+      两门课都围绕同一份传感器 CSV:先学会读文件、算统计、输出 JSON/CSV,再把清洗逻辑做成带 argparse 和 pytest 的可复用脚本。
+    </p>
+    <div class="quick">
+      <span>环境 <b>Python 3.12.3</b></span>
+      <span>适合 <b>零基础 / 会终端</b></span>
+      <span>总用时 <b>约 6–9 小时</b></span>
+      <span>运行时依赖 <b>仅标准库</b></span>
+      <span>测试 <b>pytest 7.4.4</b></span>
+    </div>
+
+    <div class="section">
+      <h2>学完你能交出的三个结果</h2>
+      <table>
+        <tr><th>结果</th><th>验收标准</th><th>在哪做</th></tr>
+        <tr>
+          <td><b>一个完整的 CSV 统计小项目</b></td>
+          <td>读取 8 行传感器 CSV,得到 4 有效 / 4 坏行;输出统计 JSON 与 CSV 摘要;支持命令行参数与文件不存在提示</td>
+          <td><a href="/python/start/#project">入门课 · 第 4 段</a></td>
+        </tr>
+        <tr>
+          <td><b>一个可清洗、可测试的脚本</b></td>
+          <td><code>clean_sensor.py</code> 输出合法行 CSV 与坏行 JSON;<code>pytest -q</code> 显示 6 passed;支持 <code>--min-temp</code></td>
+          <td><a href="/python/scripting/#project">脚本课 · 第 4 段</a></td>
+        </tr>
+        <tr>
+          <td><b>能定位常见错误</b></td>
+          <td>遇到 FileNotFoundError / UnicodeDecodeError / KeyError / ValueError 时,能先看路径、编码、表头、原始值,再决定修哪里</td>
+          <td>两课的排障段</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>两门课:先写完一个项目,再学工程化</h2>
+      <div class="grid">
+        <a class="card course" href="/python/start/">
+          <div class="top"><span class="no">01</span><span class="t">Python 入门:从语法到 CSV 小项目</span></div>
+          <div class="d">变量/类型、列表字典、函数、文件、CSV、异常、pathlib、argparse 入门;最后完整实现“读传感器 CSV → 算统计 → 输出 JSON 与 CSV”。</div>
+          <div class="facts"><span>约 5–8 小时</span><span>8 段</span><span>实际运行输出</span><span>无第三方依赖</span></div>
+          <div class="go">从写第一个文件开始 →</div>
+        </a>
+        <a class="card course" href="/python/scripting/">
+          <div class="top"><span class="no">02</span><span class="t">实用脚本:清洗 CSV、argparse 与 pytest</span></div>
+          <div class="d">把清洗规则写成函数,命令行工具输出 clean.csv + bad_rows.json;用 pytest 覆盖合法行、非数字、超范围、缺字段;可选 requests 示例标为需联网。</div>
+          <div class="facts"><span>约 2–3 小时</span><span>8 段</span><span>pytest 6 passed</span><span>requests 可选</span></div>
+          <div class="go">进入脚本工程化 →</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>推荐路线:三步做完</h2>
+      <ol class="steps">
+        <li><b>先确认环境:</b>终端执行 <code>python3 --version</code>,应看到 <code>Python 3.12.3</code>。入门课运行时只用标准库,不需要 pip 安装任何包。</li>
+        <li><b>入门课:</b>按 3.1–3.5 做小练习,然后在第 4 段把 <code>sensor.csv</code> 与 <code>analyze.py</code> 建起来,核对有效 4/坏行 4、平均值 23.375 与 55.375,并生成 <code>summary.json</code> / <code>summary.csv</code>。</li>
+        <li><b>脚本课:</b>把清洗规则独立成 <code>clean_sensor.py</code>,加 argparse、坏行报告与 pytest;跑出 <code>6 passed</code> 后进入 <a href="/projects/m3/">M3 网关数据</a>。</li>
+      </ol>
+      <details class="answer-box">
+        <summary>练习:为什么两门课都用同一份 8 行 CSV?</summary>
+        <p>同一份输入让“有效 4 行、坏行 4 行、温度均值 23.375”在两门课里保持一致。入门课关注“能跑通并输出”;脚本课关注“把清洗规则抽成函数、可被 pytest 验证、可通过 argparse 复用到别的文件”。输入一致,比较的就是工程能力,而不是换一份数据重新猜结果。</p>
+      </details>
+    </div>
+
+    <div class="section">
+      <h2>先修与工具</h2>
+      <table>
+        <tr><th>项</th><th>要求</th><th>去哪补</th></tr>
+        <tr><td>终端基础</td><td>会 <code>cd</code>、运行 <code>python3 xxx.py</code>、看错误信息</td><td>本机终端;或 <a href="/linux-user/start/">Linux 用户态入门</a></td></tr>
+        <tr><td>Python 3.12.x</td><td><code>python3 --version</code> 输出 3.12.x;本页样例在 3.12.3 运行</td><td>python.org 安装包,或系统包管理器</td></tr>
+        <tr><td>可选 C 基础</td><td>理解变量/循环即可;不要求指针</td><td><a href="/c/start/">C 与工程工具</a></td></tr>
+        <tr><td>脚本课测试工具</td><td>pytest 7.4.4(开发依赖,不是运行时依赖)</td><td><code>python3 -m pytest --version</code> 检查</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>证据边界</h2>
+      <table>
+        <tr><th>内容</th><th>证据</th></tr>
+        <tr><td>两课中的 Python 命令、CSV 与 JSON 输出</td><td>在 Python 3.12.3 实际运行后粘贴;不是手填</td></tr>
+        <tr><td>pytest 结果</td><td>pytest 7.4.4 实际运行,<code>6 passed</code></td></tr>
+        <tr><td>requests / HTTP</td><td>可选内容,需要联网与 <code>pip install requests</code>;课程提供离线保存 JSON 的替代读法</td></tr>
+        <tr><td>真实传感器/串口</td><td>本课程不连接硬件;硬件相关步骤需自行在开发板上验证</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>下一步</h2>
+      <p>
+        <a href="/python/start/">开始 Python 入门 →</a> ·
+        <a href="/python/scripting/">直接进入脚本课 →</a> ·
+        <a href="/c/start/">C 与工程工具</a> ·
+        <a href="/linux-user/start/">Linux 用户态</a> ·
+        <a href="/projects/m3/">M3 网关数据</a> ·
+        <a href="/linux-build/">构建脚本</a>
+      </p>
+    </div>
+
+    <div class="footer">
+      Python 学科入口 · 更新 2026-11-29 · 所有课程为纯静态页面;核心样例只依赖 Python 3.12 标准库,无后端、无网络服务。
+    </div>
+  </main>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

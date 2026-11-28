@@ -131,7 +131,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>延迟:</b>0.05 s 附加 4.36°;PM 允许约 0.410 s(K=20)、0.208 s(K=30)。</li>
 <li><b>判断:</b>0.05 s 延迟下 K=20 仍稳(PM 剩约 31°);若同时增益 +50%,余量明显变小。</li>
 <li><b>预期判据:</b>脚本输出的 GM/PM/ωc/Ms 与上面一致(±0.1%)。</li>
-</ul></div><h3>3.6 适用边界</h3><div class="warnbox">小增益/灵敏度判据是充分条件,可能保守;PM/ωc 的延迟估计假设相位随频率线性。饱和、速率限制、时变延迟、强非线性需要专门分析或实验。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">小增益/灵敏度判据是充分条件,可能保守;PM/ωc 的延迟估计假设相位随频率线性。饱和、速率限制、时变延迟、强非线性需要专门分析或实验。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + scipy 1.11.4。保存为 <code>robustness.py</code>;计算 K=20 的 GM/PM/延迟容忍与 Ms。</p>
 <div class="code-cap">robustness.py</div><pre class="code">import numpy as np
 from scipy.optimize import brentq

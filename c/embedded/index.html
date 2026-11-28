@@ -1,30 +1,284 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="volatile、中断安全、环形缓冲、状态机、内存段与启动。" /><title>嵌入式 C:中断、内存与状态机 · C 语言 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="嵌入式 C:volatile、中断共享状态、SPSC 环形缓冲与内存段;gcc 13.3.0 实测 volatile 退出 vs 超时、N=8 缓冲 7 收 13 丢。" />
+<title>嵌入式 C · C 语言 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+/* 本页只补布局与图表样式;颜色变量由 /shared/site.css 与 /shared/platform-light.css 提供 */
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.lesson-meta .chip b{color:inherit;font-weight:600}
+html[data-theme="light"] .lesson-meta .chip{border-color:#d8ded6;color:#5c6a63}
+.section{scroll-margin-top:76px}
+.section h3{font-size:15.5px;margin:20px 0 8px}
+.section h4{font-size:14px;margin:16px 0 6px;color:#c7d3df}
+html[data-theme="light"] .section h4{color:#33404a}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box{border:1px solid #26323f;border-radius:12px;padding:14px 16px;background:rgba(15,21,29,.55);margin:12px 0}
+html[data-theme="light"] .box{background:#fff;border-color:#d8ded6}
+.box h4{margin:0 0 8px;font-size:14.5px;color:#5eead4}
+html[data-theme="light"] .box h4{color:#0f766e}
+.note{border-left:3px solid #5eead4;background:rgba(94,234,212,.06);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .note{border-left-color:#0f766e;background:#e7f4f0}
+.warnbox{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .warnbox{border-left-color:#a16207;background:#fdf6e3}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7;tab-size:2}
+html[data-theme="light"] pre.code{background:#f1f4ee;border-color:#d8ded6;color:#16211d}
+.code-cap{font-size:12px;color:#8b9bb0;margin:10px 0 4px;font-family:ui-monospace,Menlo,monospace}
+html[data-theme="light"] .code-cap{color:#5c6a63}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+html[data-theme="light"] .out{border-left-color:#0f766e;background:#eef8f5}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.section table th:first-child,.section table td:first-child{white-space:nowrap}
+.page p,.page li,.page td,.page th,.page dd{overflow-wrap:anywhere;word-break:break-word}
+.table-wrap{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
+@media (max-width:720px){.section table th:first-child,.section table td:first-child{white-space:normal}}
+.table-wrap table{margin:0}
+.fig{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+html[data-theme="light"] .fig{background:#fff;border-color:#d8ded6}
+.fig text{fill:currentColor;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif}
+.fig .axis{stroke:currentColor;stroke-opacity:.35;stroke-width:1}
+.fig .grid{stroke:currentColor;stroke-opacity:.14;stroke-width:1}
+.fig .curve{stroke:#5eead4;fill:none;stroke-width:2}
+.fig .curve2{stroke:#7dd3fc;fill:none;stroke-width:2}
+.fig .curve3{stroke:#fbbf24;fill:none;stroke-width:2;stroke-dasharray:5 4}
+.fig .curve4{stroke:#f87171;fill:none;stroke-width:2;stroke-dasharray:3 3}
+.fig .marker{stroke:#f87171;stroke-opacity:.6;stroke-width:1;stroke-dasharray:4 4}
+.fig .legend{font-size:10.5px}
+html[data-theme="light"] .fig .curve{stroke:#0f766e}
+html[data-theme="light"] .fig .curve2{stroke:#0369a1}
+html[data-theme="light"] .fig .curve3{stroke:#a16207}
+html[data-theme="light"] .fig .curve4{stroke:#b91c1c}
+details.qa{border:1px solid #26323f;border-radius:10px;padding:10px 14px;margin:10px 0;background:rgba(15,21,29,.35)}
+html[data-theme="light"] details.qa{background:#fff;border-color:#d8ded6}
+details.qa summary{cursor:pointer;color:#5eead4;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] details.qa summary{color:#0f766e}
+details.qa p,details.qa ul{margin:8px 0 2px;line-height:1.8;font-size:13.5px}
+.q{margin:0 0 16px}
+.q .stem{font-size:14px;margin:0 0 7px;line-height:1.8}
+.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer;line-height:1.6}
+html[data-theme="light"] .q .opt{background:#fff;color:#16211d;border-color:#d8ded6}
+.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}
+.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
+html[data-theme="light"] .q .opt.right{border-color:rgba(15,118,110,.5);background:#e7f4f0;color:#0b5c56}
+html[data-theme="light"] .q .opt.wrong{border-color:rgba(185,28,28,.4);background:#fdeceb;color:#b91c1c}
+.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.75}
+.q .explain.show{display:block}
+html[data-theme="light"] .q .explain{color:#5c6a63}
+.steps{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+.steps>li{position:relative;padding:0 0 0 34px;margin:12px 0;line-height:1.8}
+.steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid #5eead4;color:#5eead4;font-size:12px;display:flex;align-items:center;justify-content:center}
+html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
+@media (max-width:720px){.fig{max-width:100%}}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
-</head><body>
-  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
-<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
-<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a>
+      <a href="/route/">学习路线</a>
+      <a href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a>
+      <a href="/projects/">项目实战</a>
+      <a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
-    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
-<main class="page"><div class="kicker">C 语言 · 进阶</div><h1>嵌入式 C:中断、内存与状态机</h1><p class="lead">嵌入式 C 和桌面 C 的差别在约束:内存固定、中断随时来、不能阻塞。这一课讲清这些约束下的写法。</p>
-<div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>写中断安全、静态分配、可预测的嵌入式 C;理解内存段与启动</td></tr><tr><td>结果</td><td>环形缓冲;状态机;volatile 演示;map 文件查看内存段</td></tr><tr><td>前置</td><td><a href="/c/struct-bit/">结构体/位运算</a>、MCU 基础</td></tr></table></div>
-<div class="section"><h2>2. 前置知识</h2><p>会结构体、指针、位操作;最好先看 <a href="/mcu/">MCU 站</a> 的中断与外设。</p></div>
-<div class="section"><h2>3. 原理与示例</h2>
-<p>内存段:.text 代码、.rodata 常量、.data 已初始化全局、.bss 未初始化全局、stack 局部、heap 动态。嵌入式通常避免 heap,用静态池/环形缓冲。</p>
-<p>中断与主循环共享的变量加 volatile;多字节共享数据要考虑原子性(关中断/临界区/双缓冲)。ISR 要短,复杂处理放主循环。环形缓冲用 head/tail 与掩码实现;状态机用 enum + switch,避免阻塞延时。</p>
-<pre class="code">typedef struct { uint8_t buf[64]; volatile uint16_t head, tail; } ring_t;
-static inline int ring_empty(ring_t *r){ return r->head == r->tail; }
-void isr_push(ring_t *r, uint8_t b){
-  uint16_t n=(r->head+1)&63;
-  if(n!=r->tail){ r->buf[r->head]=b; r->head=n; }
-}</pre>
-<p>启动文件初始化 .data/.bss、设置栈、跳 main;链接脚本决定内存布局;map 文件核对段大小与溢出。</p>
-</div>
-<div class="section"><h2>4. 操作实验</h2><ol><li>实现环形缓冲,主循环取、模拟中断塞,验证不丢/不覆盖。</li><li>用状态机实现按键短按/长按,不用 delay。</li><li>对比 volatile 与非 volatile 在 -O2 下的行为(打印/汇编)。</li><li>用 gcc -Wl,-Map=app.map 查看段大小,解释 .bss/.data。</li></ol></div>
-<div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>环形缓冲</td><td>头尾不越界,满时拒绝</td></tr><tr><td>状态机</td><td>无阻塞,事件正确</td></tr><tr><td>volatile</td><td>优化后仍每次读</td></tr><tr><td>map</td><td>段大小与预期一致</td></tr></table></div>
-<div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>原因</th><th>处理</th></tr><tr><td>主循环读不到中断变量</td><td>缺 volatile</td><td>加 volatile</td></tr><tr><td>数据偶发错</td><td>并发/原子性</td><td>临界区/双缓冲</td></tr><tr><td>栈溢出</td><td>递归/大局部</td><td>查 map/减栈</td></tr><tr><td>HardFault</td><td>空指针/越界</td><td>查栈/寄存器</td></tr></table></div>
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
+<main class="page">
+<div class="kicker">C · 核心 05</div>
+<h1>嵌入式 C</h1>
+<p class="lead">中断随时会来,主循环不能假设世界静止。本课用两个可复现实验讲清 volatile 与环形缓冲:一个让你看到优化如何吃掉标志,一个让你看到容量与速率如何决定丢包。</p>
+<div class="lesson-meta"><span class="chip">难度:进阶</span><span class="chip">预计 45 分钟</span><span class="chip">工具:gcc 13.3.0 · Linux x86-64 模拟</span><span class="chip">证据:principle + compiled · hardware-pending</span></div>
+<div class="section" id="sec-1"><h2>1. 目标与成果</h2><div class="table-wrap"><table class=""><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>解释 volatile 的作用;写中断/主循环共享的 SPSC 环形缓冲;识别 ISR 中不能做的事;看懂 .text/.data/.bss 的 size 输出。</td></tr><tr><td>会做</td><td>复现非 volatile 自旋死循环(timeout 124)与 volatile 正常退出;复现 N=8 环形缓冲 push 20 次后的 7 收/13 丢。</td></tr><tr><td>可检查结果</td><td>spin_v 退出码 0;spin_no 在 timeout 2 下退出码 124;ringbuf 输出 pushed=7 popped=7 drops=13 empty_now=1。</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 规则 + <span class="pill ok">compiled</span> gcc 13.3.0 实测;<span class="pill warn">hardware-pending</span> 未上真实 MCU。</td></tr></table></div><div class="note">先看现象:同样的自旋等待,加了 volatile 能退出,不加就在 -O2 下永远转;同样的环形缓冲,中断写得快、主循环读得慢就会丢数据。嵌入式 C 的坑大多在“时序 + 共享状态”。</div></div><div class="section" id="sec-2"><h2>2. 前置知识</h2><div class="table-wrap"><table class=""><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>C 指针、结构体、位操作</td><td>寄存器与缓冲区</td><td><a href="/c/struct-bit/">结构体、位运算与寄存器</a></td></tr><tr><td>多文件编译与调试</td><td>ISR/主循环拆文件</td><td><a href="/c/files-build/">文件、多文件与构建</a></td></tr><tr><td>中断/时序概念(可现学)</td><td>volatile 与 SPSC</td><td><a href="/mcu/">MCU 与外设</a></td></tr></table></div><div class="note">先修课程:结构体/位运算、文件与多文件构建。本课在 x86-64 Linux 上用 signal 与函数调用模拟中断,不连接真实 MCU;真实中断向量、寄存器地址与时钟配置需要开发板(hardware-pending)。</div></div><div class="section" id="sec-3"><h2>3. 原理与示例</h2>
+<h3>3.1 现象:volatile 与环形缓冲</h3>
+<p>程序 A 用 <code>while (!stop_flag)</code> 等待信号处理函数把标志置 1。不加 volatile、开 -O2 时,编译器可以把标志读提到循环外,
+主循环永远看不到变化 → 运行超时;加 volatile 后每次循环都重新读 → 正常退出。</p>
+<p>环形缓冲:中断里 push、主循环里 pop,索引是共享状态。N=8 时最多存 7 个(留一个空位区分满/空);连续 push 20 个而不 pop,
+只能收 7 个、丢 13 个——丢数据不是“写错”,而是容量与速率不匹配。</p>
+<figure style="margin:14px 0"><div><svg class="fig" viewBox="0 0 700 220" role="img" aria-label="环形缓冲">
+  <text x="40" y="24">容量 N=8,保留一个空位区分“满”和“空”:最多存 7 个字节</text>
+  <g font-size="11">
+    <rect x="60" y="60" width="60" height="40" fill="none" stroke="currentColor"/><text x="88" y="85">0</text>
+    <rect x="120" y="60" width="60" height="40" fill="none" stroke="currentColor"/><text x="148" y="85">1</text>
+    <rect x="180" y="60" width="60" height="40" fill="none" stroke="currentColor"/><text x="208" y="85">2</text>
+    <rect x="240" y="60" width="60" height="40" fill="none" stroke="currentColor"/><text x="268" y="85">3</text>
+    <rect x="300" y="60" width="60" height="40" fill="none" stroke="currentColor"/><text x="328" y="85">4</text>
+    <rect x="360" y="60" width="60" height="40" fill="none" stroke="currentColor"/><text x="388" y="85">5</text>
+    <rect x="420" y="60" width="60" height="40" fill="none" stroke="currentColor"/><text x="448" y="85">6</text>
+    <rect x="480" y="60" width="60" height="40" fill="none" stroke="currentColor"/><text x="508" y="85">7</text>
+  </g>
+  <text x="60" y="130">tail(消费者读)</text><text x="480" y="130">head(生产者写)</text>
+  <path class="axis" d="M120,120 L120,150 L480,150 L480,120" fill="none" marker-end="url(#rb)"/>
+  <defs><marker id="rb" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs>
+  <text x="40" y="180">push: 写 buf[head],head=(head+1)%N;若 next==tail 判满,丢弃</text>
+  <text x="40" y="200">pop:  读 buf[tail],tail=(tail+1)%N;若 head==tail 判空</text>
+</svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 1  单生产者/单消费者环形缓冲。head 只由生产者写,tail 只由消费者写;留一个空位区分满与空。</figcaption></figure>
+<h3>3.2 volatile 与 ISR 规则</h3>
+<div class="table-wrap"><table class=""><tr><th>规则</th><th>为什么</th><th>本页对应</th></tr><tr><td>ISR 与主循环共享的变量加 volatile</td><td>编译器不能假设它只被当前线程改</td><td>spin.c 的 stop_flag</td></tr><tr><td>共享索引用 volatile(或原子)</td><td>读写顺序/可见性</td><td>ringbuf.c 的 rb_head/rb_tail</td></tr><tr><td>ISR 里不做耗时/阻塞操作</td><td>中断要尽快返回</td><td>本页只做 push</td></tr><tr><td>ISR 里不 printf/malloc</td><td>非异步信号安全,可能死锁/重入</td><td>本页主循环才 printf</td></tr><tr><td>先判满再写,先判空再读</td><td>避免覆盖未读数据</td><td>isr_push/rb_pop</td></tr><tr><td>容量 N 实际可用 N−1</td><td>留空位区分满/空</td><td>N=8 → 最多 7</td></tr></table></div><h3>3.3 算例:输入、过程与预期</h3><div class="box"><h4>两个小实验的固定输入</h4>
+<ul>
+<li><b>输入:</b>spin_no.c/spin.c 设 1 s 闹钟;ringbuf.c 的 N=8,连续 push 20 个字节 0..19,再全部 pop。</li>
+<li><b>过程:</b>gcc -O2 编译;spin_no 用 timeout 2 运行;ringbuf 顺序执行。</li>
+<li><b>预期:</b>spin_v 输出 <code>volatile: loop exited after alarm</code>,退出码 0;spin_no 无输出、timeout 退出码 124;
+  ringbuf 输出 pop[0..6],<code>pushed=7 popped=7 drops=13</code>,<code>empty_now=1</code>。</li>
+<li><b>size:</b>ringbuf 的 .text/.data/.bss 各段大小打印出来(bss 含 rb 数组与索引)。</li>
+<li><b>边界:</b>这些是 x86-64 上的模拟;真实 MCU 的中断优先级、原子性、内存屏障需按芯片手册处理。</li>
+</ul></div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+<p><b>工具:</b>gcc 13.3.0(-O2),Linux x86_64。目录 <code>/tmp/c_course_lab/emb</code>;真实 MCU 未参与(hardware-pending)。</p>
+<h3>4.1 volatile:能退出 vs 死循环</h3><div class="code-cap">spin.c</div><pre class="code">#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
 
-<div class="section"><h2>7. 小测</h2><p class="muted">点选即时判分;答错标出正确项并给解析。</p><div id="quiz"></div></div>
-<div class="section"><h2>8. 下一步</h2><p><a href="/mcu/">MCU 站</a> · <a href="/rtos/">RTOS 站</a> · <a href="/projects/collect/">M0 采集</a></p></div>
-</main><script>(function(){var D=[["中断共享变量需要?", ["static", "volatile", "const", "register"], 1, "volatile。"], [".bss 段存放?", ["已初始化全局", "未初始化全局", "代码", "常量"], 1, "未初始化全局。"], ["ISR 应?", ["尽量长", "尽量短", "阻塞等待", "动态分配"], 1, "短,复杂放主循环。"], ["环形缓冲满时?", ["覆盖", "拒绝/丢新", "崩溃", "扩容"], 1, "按设计拒绝或丢。"], ["避免 heap 的原因?", ["慢", "碎片/不确定", "占空间", "不安全"], 1, "确定性与碎片。"], ["链接脚本决定?", ["语法", "内存布局", "优化", "调试"], 1, "内存布局。"], ["多字节共享数据要?", ["直接读", "原子性保护", "加 const", "加 static"], 1, "临界区等。"], ["状态机替代?", ["delay 阻塞", "事件驱动", "递归", "goto"], 1, "非阻塞。"], ["栈溢出常见?", ["小局部", "递归/大数组", "静态", "全局"], 1, "递归/大局部。"], ["map 文件用途?", ["调试", "查看段大小/符号", "优化", "链接"], 1, "内存与符号。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+static volatile sig_atomic_t stop_flag = 0;
+
+static void on_alarm(int sig) { (void)sig; stop_flag = 1; }
+
+int main(void)
+{
+    signal(SIGALRM, on_alarm);
+    alarm(1);
+    unsigned long spins = 0;
+    while (!stop_flag) {
+        ++spins;
+    }
+    (void)spins;
+    printf("volatile: loop exited after alarm\n");
+    return 0;
+}
+</pre><div class="code-cap">spin_no.c</div><pre class="code">#include &lt;signal.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+static sig_atomic_t stop_flag = 0;   /* 没有 volatile */
+
+static void on_alarm(int sig) { (void)sig; stop_flag = 1; }
+
+int main(void)
+{
+    signal(SIGALRM, on_alarm);
+    alarm(1);
+    unsigned long spins = 0;
+    while (!stop_flag) {
+        ++spins;
+    }
+    (void)spins;
+    printf("nonvolatile: loop exited (unexpected if compiler hoisted load)\n");
+    return 0;
+}
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -O2 -Wall -Wextra spin.c -o build/spin_v
+$ gcc -std=c11 -O2 -Wall -Wextra spin_no.c -o build/spin_no
+$ ./build/spin_v
+$ timeout 2 ./build/spin_no; echo $?</pre><div class="out"><div class="code-cap">实际输出(volatile 正常退出;非 volatile 超时)</div><pre>volatile: loop exited after alarm
+[exit=0]
+
+[exit=124]</pre></div><h3>4.2 环形缓冲:单生产者/单消费者</h3><div class="code-cap">ringbuf.c</div><pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+#define RB_SIZE 8
+
+static uint8_t rb[RB_SIZE];
+static volatile uint8_t rb_head;   /* 生产者(中断)写 */
+static volatile uint8_t rb_tail;   /* 消费者(主循环)写 */
+static unsigned rb_drops;
+static unsigned rb_pushed;
+
+/* 模拟中断服务函数:真实 MCU 中由定时器/串口中断调用 */
+static void isr_push(uint8_t v)
+{
+    uint8_t next = (uint8_t)((rb_head + 1u) % RB_SIZE);
+    if (next == rb_tail) {
+        ++rb_drops;                /* 满:丢弃,绝不覆盖未读数据 */
+        return;
+    }
+    rb[rb_head] = v;
+    rb_head = next;
+    ++rb_pushed;
+}
+
+/* 主循环侧:取出一个字节;返回 0 表示空 */
+static int rb_pop(uint8_t *out)
+{
+    if (rb_head == rb_tail) return 0;
+    *out = rb[rb_tail];
+    rb_tail = (uint8_t)((rb_tail + 1u) % RB_SIZE);
+    return 1;
+}
+
+int main(void)
+{
+    for (int i = 0; i &lt; 20; ++i) isr_push((uint8_t)i);
+
+    uint8_t v;
+    int n = 0;
+    while (rb_pop(&amp;v)) {
+        printf("pop[%d]=%u\n", n++, (unsigned)v);
+    }
+    printf("pushed=%u popped=%d drops=%u\n", rb_pushed, n, rb_drops);
+    printf("empty_now=%d\n", rb_pop(&amp;v) == 0);
+    return 0;
+}
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O2 ringbuf.c -o build/ringbuf
+$ ./build/ringbuf</pre><div class="out"><div class="code-cap">实际输出</div><pre>pop[0]=0
+pop[1]=1
+pop[2]=2
+pop[3]=3
+pop[4]=4
+pop[5]=5
+pop[6]=6
+pushed=7 popped=7 drops=13
+empty_now=1
+[exit=0]</pre></div><div class="code-cap">终端</div><pre class="code">$ size build/ringbuf</pre><div class="out"><div class="code-cap">实际输出</div><pre>text	   data	    bss	    dec	    hex	filename
+   1804	    600	     32	   2436	    984	build/ringbuf</pre></div><div class="note">本页把 <code>isr_push</code> 当作“模拟中断服务函数”直接调用;真实 MCU 里由定时器/串口中断调用。volatile 实验用 SIGALRM 信号模拟异步事件,和真实中断的“随时发生”语义接近,但中断优先级/嵌套仍需硬件验证。</div></div><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能解释 volatile</td><td>每次访问都从内存读,不被优化掉</td><td>能说明 spin_no 为什么 124</td></tr><tr><td>能写 SPSC 环形缓冲</td><td>head 生产者写、tail 消费者写</td><td>push/pop 不覆盖未读数据</td></tr><tr><td>能算容量</td><td>N=8 → 最多 7</td><td>pushed=7/drops=13 与输出一致</td></tr><tr><td>能区分满/空</td><td>next==tail 为满;head==tail 为空</td><td>empty_now=1</td></tr><tr><td>能说出 ISR 禁忌</td><td>不 printf/malloc/长循环</td><td>至少 2 条</td></tr><tr><td>能指出硬件边界</td><td>未在 MCU 上验证</td><td>承认 hardware-pending</td></tr></table></div></div><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>加了 volatile 仍丢数据</td><td>生产者/消费者速率、缓冲容量、临界区</td><td>容量足够且索引原子时丢包下降</td><td>增大缓冲/降低中断频率/加原子或临界区</td></tr><tr><td>主循环偶尔读到半包</td><td>ISR 与主循环是否共享结构体且无保护</td><td>读到的数据完整或明确丢弃</td><td>用双缓冲/序号/关中断保护</td></tr><tr><td>优化后逻辑失效</td><td>共享变量是否漏 volatile/atomic</td><td>加 volatile 后恢复</td><td>检查所有跨上下文变量</td></tr><tr><td>ISR 里 printf 卡死</td><td>是否调用非异步信号安全函数</td><td>改为置标志/入队,主循环打印</td><td>缩短 ISR,只做搬运</td></tr><tr><td>ringbuf 索引回绕错</td><td>取模 N 是否一致;N 是否 2 的幂</td><td>head/tail 都在 [0,N) 内循环</td><td>统一用 % N 或掩码</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:如果把 ringbuf 的 N 改成 16,连续 push 20 个再 pop,结果是多少?</summary><p>最多存 15 个,丢 5 个:pushed=15,drops=5,pop 出 0..14,empty_now=1。</p></details><details class="qa"><summary>练习 2:为什么 ISR 里不推荐调用 malloc/free?</summary><p>它们可能阻塞、加锁、不可重入;ISR 上下文里调用会破坏实时性甚至死锁。应在主循环分配/释放,ISR 只做搬运动作。</p></details><details class="qa"><summary>练习 3:volatile 能替代原子操作吗?</summary><p>不能。volatile 只保证“每次都访问内存”,不保证复合操作(读-改-写)的原子性;计数器/多字节共享仍需 atomics 或临界区。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
+<h3>8.1 深入:内存屏障、原子与真实中断</h3>
+<p>单核、单生产者/单消费者、索引为 8/16 位时,volatile + 顺序代码通常够用;但多核、DMA、编译器重排场景需要内存屏障或 C11 atomics。
+真实 MCU 还要处理中断优先级、嵌套、临界区与看门狗。下一步是把这些代码移植到具体芯片,用逻辑分析仪/示波器验证时序——这部分标 hardware-pending,
+不在本页伪造。</p>
+<div class="table-wrap"><table class=""><tr><th>机制</th><th>解决</th><th>本页是否覆盖</th></tr><tr><td>volatile</td><td>每次访问内存</td><td>是(模拟)</td></tr><tr><td>C11 atomics</td><td>复合操作原子性/可见性</td><td>提到,未实测</td></tr><tr><td>内存屏障</td><td>顺序与可见性</td><td>提到,未实测</td></tr><tr><td>硬件中断/优先级</td><td>真实时序</td><td>hardware-pending</td></tr></table></div><div class="grid2" style="margin-top:14px"><a class="card" href="/mcu/"><div class="t">MCU 与外设 →</div><div class="d">GPIO/定时器/串口中断的真实配置(需硬件)。</div><div class="tagline">方向</div></a><a class="card" href="/rtos/"><div class="t">RTOS →</div><div class="d">队列/信号量与中断协作。</div><div class="tagline">方向</div></a><a class="card" href="/projects/collect/"><div class="t">项目 M0 采集 →</div><div class="d">把环形缓冲用到采集链路。</div><div class="tagline">项目</div></a></div></div>
+</main>
+<script>
+(function(){
+  var DATA = [{"q": "跨 ISR 与主循环共享的标志变量必须加什么?", "options": ["const", "static", "volatile", "register"], "answer": 2, "explain": "volatile 阻止编译器把读优化掉;否则 -O2 下自旋可能永远看不到变化。"}, {"q": "N=8 的 SPSC 环形缓冲最多能存多少个未读字节?", "options": ["8", "7", "16", "取决于 int 大小"], "answer": 1, "explain": "留一个空位区分满/空,容量为 N−1=7。"}, {"q": "中断服务函数里最不应该做的是?", "options": ["置标志位", "写入环形缓冲", "调用 printf", "读寄存器"], "answer": 2, "explain": "printf 非异步信号安全、可能阻塞/重入;ISR 只做轻量搬运动作。"}];
+  var root = document.getElementById("quiz");
+  if (!root || !Array.isArray(DATA)) return;
+  var label = "ABCDE";
+  DATA.forEach(function(q, qi){
+    var wrap = document.createElement("div"); wrap.className = "q";
+    var stem = document.createElement("p"); stem.className = "stem";
+    stem.innerHTML = "<b>Q" + (qi + 1) + ".</b> " + q.q;
+    wrap.appendChild(stem);
+    var answered = false;
+    var opts = [];
+    q.options.forEach(function(text, oi){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt";
+      b.textContent = label.charAt(oi) + ". " + text;
+      b.addEventListener("click", function(){
+        if (answered) return;
+        answered = true;
+        var ok = oi === q.answer;
+        opts.forEach(function(o){ o.disabled = true; });
+        b.className = "opt " + (ok ? "right" : "wrong");
+        if (!ok) opts[q.answer].className = "opt right";
+        var ex = wrap.querySelector(".explain");
+        ex.className = "explain show";
+        ex.textContent = (ok ? "\u2713 \u6b63\u786e\u3002" : "\u2717 \u7b54\u6848\u662f " + label.charAt(q.answer) + "\u3002") + q.explain;
+      });
+      opts.push(b); wrap.appendChild(b);
+    });
+    var ex = document.createElement("div"); ex.className = "explain"; wrap.appendChild(ex);
+    root.appendChild(wrap);
+  });
+})();
+</script>
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

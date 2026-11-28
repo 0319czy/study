@@ -1,74 +1,300 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="C 语言入门教程:从第一个程序到指针、内存与多文件工程,每节可跟做。" /><title>C 语言入门:能跟着做的一套教程 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}.ch{border-left:3px solid #1e2a38;padding-left:14px;margin:22px 0}.ch h3{margin:0 0 8px}.ch .goal{color:#8b9bb0;font-size:12.5px;margin-bottom:8px}.ex{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:12px;margin:10px 0}.ex b{color:#5eead4}.ans{display:none;color:#8b9bb0;font-size:12.5px;margin-top:6px}.ans.show{display:block}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="C 入门:从 hello 到四阶段编译链接、五类可复现错误与 gdb 定位;全部命令用 gcc 13.3.0 实测,输出真实记录。" />
+<title>C 与工程工具 · C 语言 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+/* 本页只补布局与图表样式;颜色变量由 /shared/site.css 与 /shared/platform-light.css 提供 */
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.lesson-meta .chip b{color:inherit;font-weight:600}
+html[data-theme="light"] .lesson-meta .chip{border-color:#d8ded6;color:#5c6a63}
+.section{scroll-margin-top:76px}
+.section h3{font-size:15.5px;margin:20px 0 8px}
+.section h4{font-size:14px;margin:16px 0 6px;color:#c7d3df}
+html[data-theme="light"] .section h4{color:#33404a}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box{border:1px solid #26323f;border-radius:12px;padding:14px 16px;background:rgba(15,21,29,.55);margin:12px 0}
+html[data-theme="light"] .box{background:#fff;border-color:#d8ded6}
+.box h4{margin:0 0 8px;font-size:14.5px;color:#5eead4}
+html[data-theme="light"] .box h4{color:#0f766e}
+.note{border-left:3px solid #5eead4;background:rgba(94,234,212,.06);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .note{border-left-color:#0f766e;background:#e7f4f0}
+.warnbox{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .warnbox{border-left-color:#a16207;background:#fdf6e3}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7;tab-size:2}
+html[data-theme="light"] pre.code{background:#f1f4ee;border-color:#d8ded6;color:#16211d}
+.code-cap{font-size:12px;color:#8b9bb0;margin:10px 0 4px;font-family:ui-monospace,Menlo,monospace}
+html[data-theme="light"] .code-cap{color:#5c6a63}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+html[data-theme="light"] .out{border-left-color:#0f766e;background:#eef8f5}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.section table th:first-child,.section table td:first-child{white-space:nowrap}
+.page p,.page li,.page td,.page th,.page dd{overflow-wrap:anywhere;word-break:break-word}
+.table-wrap{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
+@media (max-width:720px){.section table th:first-child,.section table td:first-child{white-space:normal}}
+.table-wrap table{margin:0}
+.fig{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+html[data-theme="light"] .fig{background:#fff;border-color:#d8ded6}
+.fig text{fill:currentColor;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif}
+.fig .axis{stroke:currentColor;stroke-opacity:.35;stroke-width:1}
+.fig .grid{stroke:currentColor;stroke-opacity:.14;stroke-width:1}
+.fig .curve{stroke:#5eead4;fill:none;stroke-width:2}
+.fig .curve2{stroke:#7dd3fc;fill:none;stroke-width:2}
+.fig .curve3{stroke:#fbbf24;fill:none;stroke-width:2;stroke-dasharray:5 4}
+.fig .curve4{stroke:#f87171;fill:none;stroke-width:2;stroke-dasharray:3 3}
+.fig .marker{stroke:#f87171;stroke-opacity:.6;stroke-width:1;stroke-dasharray:4 4}
+.fig .legend{font-size:10.5px}
+html[data-theme="light"] .fig .curve{stroke:#0f766e}
+html[data-theme="light"] .fig .curve2{stroke:#0369a1}
+html[data-theme="light"] .fig .curve3{stroke:#a16207}
+html[data-theme="light"] .fig .curve4{stroke:#b91c1c}
+details.qa{border:1px solid #26323f;border-radius:10px;padding:10px 14px;margin:10px 0;background:rgba(15,21,29,.35)}
+html[data-theme="light"] details.qa{background:#fff;border-color:#d8ded6}
+details.qa summary{cursor:pointer;color:#5eead4;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] details.qa summary{color:#0f766e}
+details.qa p,details.qa ul{margin:8px 0 2px;line-height:1.8;font-size:13.5px}
+.q{margin:0 0 16px}
+.q .stem{font-size:14px;margin:0 0 7px;line-height:1.8}
+.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer;line-height:1.6}
+html[data-theme="light"] .q .opt{background:#fff;color:#16211d;border-color:#d8ded6}
+.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}
+.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
+html[data-theme="light"] .q .opt.right{border-color:rgba(15,118,110,.5);background:#e7f4f0;color:#0b5c56}
+html[data-theme="light"] .q .opt.wrong{border-color:rgba(185,28,28,.4);background:#fdeceb;color:#b91c1c}
+.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.75}
+.q .explain.show{display:block}
+html[data-theme="light"] .q .explain{color:#5c6a63}
+.steps{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+.steps>li{position:relative;padding:0 0 0 34px;margin:12px 0;line-height:1.8}
+.steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid #5eead4;color:#5eead4;font-size:12px;display:flex;align-items:center;justify-content:center}
+html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
+@media (max-width:720px){.fig{max-width:100%}}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
-</head><body>
-  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
-<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
-<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a>
+      <a href="/route/">学习路线</a>
+      <a href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a>
+      <a href="/projects/">项目实战</a>
+      <a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
-    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
-<main class="page"><div class="kicker">C 语言 · 入门教程</div><h1>C 语言入门:照着做,能学会</h1><p class="lead">这一页不是提纲。十节内容,每节都有能直接敲的代码、常见错误和练习;按顺序做,做完能独立写几十行的程序。</p><div class="section"><h2>1. 目标与学法</h2><p>学完这页,你能独立写出几十行的 C 程序,读懂编译错误和段错误,并知道下一步学什么。学法只有一条:每节的代码自己敲一遍、编译、改坏再修好;练习先做再看答案。预计 6–10 小时,分 3–5 次完成,不要一次刷完。</p><p class="muted">环境:Linux/macOS 终端或 Windows 的 WSL/MSYS2;编译器 gcc;编辑器任选。遇到错误先读第一个 error,再搜索“错误信息 + C”。</p></div><div class="section"><h2>2. 前置知识</h2><p>会开机、会用文件管理器、会输入命令即可。不需要任何编程基础。数学只需四则运算。</p></div><div class="section"><h2>3. 教程(10 节,按顺序学)</h2><div class="ch"><h3>1. 环境与第一个程序</h3><p class="goal">装好编译器,能编译、运行、改错。</p><p>Windows 装 MSYS2 或 WSL,Linux/macOS 一般自带 gcc。打开终端,输入 <code>gcc --version</code>,有版本号就说明能用。</p><p>新建 hello.c,内容如下。代码从 <code>#include</code> 开始:它把 printf 的声明引入;main 是入口;return 0 表示正常结束。注意每条语句末尾的分号,这是 C 的硬性要求。</p><pre class="code">#include &lt;stdio.h&gt;
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
+<main class="page">
+<div class="kicker">C · 入门 01</div>
+<h1>C 与工程工具</h1>
+<p class="lead">C 的第一关不是语法,而是“编译、链接、调试”这条链路。本课从 hello 开始,把五个真实错误逐个复现、修好,再用 gdb 定位一次段错误。</p>
+<div class="lesson-meta"><span class="chip">难度:零基础</span><span class="chip">预计 45 分钟</span><span class="chip">工具:gcc 13.3.0 · gdb 15.1</span><span class="chip">证据:principle + compiled</span></div>
+<div class="section" id="sec-1"><h2>1. 目标与成果</h2><div class="table-wrap"><table class=""><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>写、编译、运行一个多语句 C 程序;说出预处理/编译/汇编/链接四阶段的产物;读懂常见 gcc 报错并用 gdb 定位崩溃行。</td></tr><tr><td>会做</td><td>复现本页 5 类可复现错误(缺分号、缺头文件、未定义符号、链接缺对象、格式化输出)并给出修正命令。</td></tr><tr><td>可检查结果</td><td>hello 输出 hello, 1kni4r;stats 输出 n=8 sum=31 min=1 max=9 mean=3.88;链接错误、segfault 与 gdb 行号与本页一致。</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 说明 + <span class="pill ok">compiled</span> gcc 13.3.0 实测(命令与输出见实验 4;硬件无关)。</td></tr></table></div><div class="note">先看现象:明明是同一套语法,有人写出来直接跑,有人一编译就是十几行红字。本课先把“红字从哪来”拆开,再动手把 5 个错误逐个修好。</div></div><div class="section" id="sec-2"><h2>2. 前置知识</h2><div class="table-wrap"><table class=""><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>终端:cd / ls / mkdir / 运行命令</td><td>建目录、编译、运行</td><td><a href="/tools/">工具与资料</a></td></tr><tr><td>任意文本编辑器</td><td>保存 .c 文件并确认扩展名</td><td>无(能保存文件即可)</td></tr><tr><td>变量、if、for、函数的基本概念</td><td>读懂本页示例</td><td>无;本课从 hello 开始</td></tr></table></div><div class="note">本课是 C 路线起点,没有前置课程。如果连“终端里运行一条命令”都不熟,先花 10 分钟在 /tools/ 按操作系统装好 gcc 与编辑器,再回来;不需要先学别的语言。</div></div><div class="section" id="sec-3"><h2>3. 原理与示例</h2>
+<h3>3.1 现象:一个程序从源码到可执行文件</h3>
+<p>你写的 <code>hello.c</code> 只是文本。机器要执行它,必须经过四步:预处理、编译、汇编、链接。每一步都有自己的输入/输出,
+也对应不同种类的报错。先把这条链路看清,再谈“为什么报错”。</p>
+<figure style="margin:14px 0"><div><svg class="fig" viewBox="0 0 720 170" role="img" aria-label="编译链接四阶段">
+  <defs><marker id="p1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs>
+  <rect x="20" y="40" width="100" height="46" rx="8" fill="none" stroke="currentColor"/><text x="38" y="68">hello.c</text>
+  <line class="axis" x1="120" y1="63" x2="158" y2="63" marker-end="url(#p1)"/>
+  <rect x="160" y="40" width="100" height="46" rx="8" fill="none" stroke="currentColor"/><text x="172" y="62">gcc -E</text><text x="176" y="78" font-size="10">.i 文本</text>
+  <line class="axis" x1="260" y1="63" x2="298" y2="63" marker-end="url(#p1)"/>
+  <rect x="300" y="40" width="100" height="46" rx="8" fill="none" stroke="currentColor"/><text x="312" y="62">gcc -S</text><text x="316" y="78" font-size="10">.s 汇编</text>
+  <line class="axis" x1="400" y1="63" x2="438" y2="63" marker-end="url(#p1)"/>
+  <rect x="440" y="40" width="100" height="46" rx="8" fill="none" stroke="currentColor"/><text x="452" y="62">gcc -c</text><text x="456" y="78" font-size="10">.o 目标文件</text>
+  <line class="axis" x1="540" y1="63" x2="578" y2="63" marker-end="url(#p1)"/>
+  <rect x="580" y="40" width="120" height="46" rx="8" fill="none" stroke="currentColor"/><text x="594" y="62">链接</text><text x="592" y="78" font-size="10">可执行文件</text>
+  <text x="20" y="130" font-size="10">语法/类型错误发生在 -S/-c 阶段;undefined reference 发生在最后一步链接</text>
+</svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 1  预处理→编译→汇编→链接。报错发生在哪一步,决定了你该查语法、头文件还是链接命令。</figcaption></figure><div class="table-wrap"><table class=""><tr><th>阶段</th><th>命令</th><th>产物</th><th>常见错误</th></tr><tr><td>预处理</td><td>gcc -E hello.c -o hello.i</td><td>hello.i(展开后的 C 文本)</td><td>找不到头文件 / 宏展开异常</td></tr><tr><td>编译</td><td>gcc -S hello.c -o hello.s</td><td>hello.s(汇编文本)</td><td>语法错误、类型错误、隐式声明</td></tr><tr><td>汇编</td><td>gcc -c hello.c -o hello.o</td><td>hello.o(ELF 可重定位)</td><td>一般由前面的编译错误引起</td></tr><tr><td>链接</td><td>gcc hello.o -o hello</td><td>hello(可执行文件)</td><td>undefined reference、multiple definition</td></tr></table></div><div class="note">记忆法:预处理换文本,编译换语言(汇编),汇编换格式(机器码),链接拼积木(多个 .o + 库)。</div>
+<h3>3.2 算例:hello 与 stats</h3>
+<div class="box"><h4>输入、过程与预期</h4>
+<ul>
+<li><b>输入:</b>固定源码 hello.c 与 stats.c;工具 gcc 13.3.0,Linux x86_64。</li>
+<li><b>过程:</b>编译命令统一加 <code>-std=c11 -Wall -Wextra -O0 -g</code>;先编译再运行。</li>
+<li><b>预期 hello:</b>输出 <code>hello, 1kni4r</code>,退出码 0。</li>
+<li><b>预期 stats:</b>数组 {3,1,4,1,5,9,2,6} → <code>n=8 sum=31 min=1 max=9 mean=3.88</code>;</li>
+<li><b>为什么加 -Werror:</b>把“隐式声明”这类默认只是警告的问题升级为错误,避免带病发布。</li>
+</ul></div><h3>3.3 五类错误:现象、原因、修正</h3><div class="table-wrap"><table class=""><tr><th>错误文本(节选)</th><th>真实原因</th><th>修正</th></tr><tr><td>expected ';' before 'return'</td><td>上一行语句少分号</td><td>补 ; 后重编译</td></tr><tr><td>implicit declaration of function 'printf'</td><td>没包含 <stdio.h></td><td>加 #include <stdio.h>;或用 -Werror=implicit-function-declaration 强制暴露</td></tr><tr><td>fatal error: config.h: No such file</td><td>头文件不在搜索路径</td><td>改用已有头文件,或 -I 目录,或自己创建 config.h</td></tr><tr><td>undefined reference to 'helper_add'</td><td>只链接了调用方 .o,没把定义它的 .o/库放进链接命令</td><td>把 helper.c(或 helper.o)加到链接命令</td></tr><tr><td>format '%d' expects 'int', but argument has type 'double'</td><td>printf 格式符与参数类型不一致</td><td>用 %f(或强转 int),并开 -Wall</td></tr></table></div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+<p><b>工具:</b>gcc 13.3.0(Ubuntu 24.04)、GNU gdb 15.1、Linux x86_64。实验目录 <code>/tmp/c_course_lab/start</code>;
+下面每条命令都真实执行过,输出直接取自终端记录。</p>
+<h3>4.1 第一个程序:编译并运行</h3>
+<div class="code-cap">hello.c</div><pre class="code">#include &lt;stdio.h&gt;
 
-int main(void) {
-    printf("hello\n");
+int main(void)
+{
+    printf("hello, 1kni4r\n");
     return 0;
-}</pre><p>编译:<code>gcc hello.c -o hello</code>;运行:<code>./hello</code>。看到 hello 就成功了。故意删掉一个分号再编译,你会看到 error 和行号。读错误信息先看第一个 error,它通常才是根因;后面的报错往往是被它带出来的。</p><details style="margin:6px 0"><summary>练习 1:把 hello 改成打印自己的名字,编译运行。</summary><p class="ans show">答案:改 printf 的字符串即可。</p></details><details style="margin:6px 0"><summary>练习 2:删掉 return 0 会怎样?</summary><p class="ans show">答案:main 返回类型是 int,缺少返回值是未定义行为;加 -Wall 会提示。</p></details><details style="margin:6px 0"><summary>练习 3:编译时加 -Wall -Wextra 有什么好处?</summary><p class="ans show">答案:打开更多警告,提前发现类型/未使用等问题。</p></details></div><div class="ch"><h3>2. 变量与类型</h3><p class="goal">知道每种类型存什么、占多大、怎么打印。</p><p>C 是静态类型:变量必须先声明类型。常用:<code>int</code>(通常 4 字节)、<code>char</code>(1 字节)、<code>float</code>(4 字节)、<code>double</code>(8 字节)。<code>sizeof</code> 能打印实际大小,不同平台可能不同,写代码时不要硬编码。</p><pre class="code">#include &lt;stdio.h&gt;
-int main(void){
-    int age = 20;
-    double temp = 23.45;
-    char grade = 'A';
-    printf("age=%d temp=%.2f grade=%c\n", age, temp, grade);
-    printf("int=%zu double=%zu\n", sizeof(int), sizeof(double));
+}
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O0 -g hello.c -o build/hello
+$ ./build/hello</pre><div class="out"><div class="code-cap">实际输出</div><pre>hello, 1kni4r
+[exit=0]</pre></div><h3>4.2 带数组与循环的程序</h3><div class="code-cap">stats.c</div><pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stddef.h&gt;
+
+int main(void)
+{
+    int a[] = {3, 1, 4, 1, 5, 9, 2, 6};
+    const size_t n = sizeof(a) / sizeof(a[0]);
+    int sum = 0, min = a[0], max = a[0];
+
+    for (size_t i = 0; i &lt; n; ++i) {
+        sum += a[i];
+        if (a[i] &lt; min) min = a[i];
+        if (a[i] &gt; max) max = a[i];
+    }
+    printf("n=%zu sum=%d min=%d max=%d mean=%.2f\n",
+           n, sum, min, max, (double)sum / (double)n);
     return 0;
-}</pre><p>printf 的格式必须和参数类型匹配:%d 整数、%f/%.2f 浮点、%c 字符、%s 字符串、%zu 用于 sizeof。类型不匹配是初学者最常见的坑之一,编译器警告要认真看。</p><p>整数有范围:int 通常约 ±21 亿,溢出是未定义行为。需要更大用 long long。浮点数有精度问题:0.1+0.2 不等于 0.3,比较时用误差范围。</p><details style="margin:6px 0"><summary>练习 1:声明一个 float,用 %.1f 打印。</summary><p class="ans show">答案:float t=2.5f; printf("%.1f",t);</p></details><details style="margin:6px 0"><summary>练习 2:为什么 int 溢出危险?</summary><p class="ans show">答案:C 标准视为未定义行为,结果不可预测。</p></details><details style="margin:6px 0"><summary>练习 3:0.1+0.2==0.3 吗?</summary><p class="ans show">答案:通常为假,浮点二进制无法精确表示。</p></details></div><div class="ch"><h3>3. 运算符与表达式</h3><p class="goal">会算、会比较、会写条件与位操作。</p><p>算术:+ - * / %;注意整数除法 5/2 得 2,要小数需 5.0/2。关系 == != &gt; &lt; &gt;= &lt;=;逻辑 && || !;位运算 &amp; | ^ ~ &lt;&lt; &gt;&gt;。赋值 = 与比较 == 别写混。</p><pre class="code">int a = 5, b = 2;
-printf("%d %d %.1f\n", a/b, a%b, 5.0/b);
-int flags = 0;
-flags |= 1&lt;&lt;3;   /* 置位 bit3 */
-flags &amp;= ~(1&lt;&lt;3); /* 清位 bit3 */
-printf("bit3=%d\n", (flags&gt;&gt;3)&amp;1);</pre><p>短路:&& 左边为假就不再算右边,|| 左边为真就停止。利用这点可写 <code>if (p != NULL && p-&gt;x &gt; 0)</code>。优先级:不确定就加括号,别背表。</p><details style="margin:6px 0"><summary>练习 1:5/2 和 5.0/2 分别是什么?</summary><p class="ans show">答案:2 和 2.5。</p></details><details style="margin:6px 0"><summary>练习 2:如何测试第 n 位是否为 1?</summary><p class="ans show">答案:(x>>n)&1。</p></details><details style="margin:6px 0"><summary>练习 3:if (a = 1) 的问题?</summary><p class="ans show">答案:这是赋值不是比较,条件恒真;应写 ==。</p></details></div><div class="ch"><h3>4. 控制流</h3><p class="goal">用分支和循环组织逻辑。</p><p>if/else 按条件执行;for 适合计数循环;while 适合条件循环;do-while 至少执行一次;switch 按整数分支,记得 break。循环里 break 跳出,continue 进入下一轮。</p><pre class="code">for (int i = 1; i &lt;= 5; i++) {
-    if (i % 2 == 0) printf("%d 是偶数\n", i);
 }
-int n = 3;
-while (n &gt; 0) { printf("%d", n); n--; }
-printf("\n");</pre><p>写循环先想清楚三件事:初始值、继续条件、每轮怎么变。缺一个就会死循环或少算一次。调试时在循环里打印 <code>i</code> 的值,比盯着代码猜有效。</p><details style="margin:6px 0"><summary>练习 1:打印 1 到 100 的偶数和。</summary><p class="ans show">答案:循环累加 i%2==0 的 i。</p></details><details style="margin:6px 0"><summary>练习 2:while 条件写错会怎样?</summary><p class="ans show">答案:可能死循环,用 Ctrl+C 停。</p></details><details style="margin:6px 0"><summary>练习 3:switch 漏 break 会怎样?</summary><p class="ans show">答案:会继续执行下一个 case(fallthrough)。</p></details></div><div class="ch"><h3>5. 函数</h3><p class="goal">把逻辑拆成可复用、可测试的单元。</p><p>函数声明告诉编译器签名,定义给出实现。参数按值传递:C 默认拷贝一份,改形参不影响实参;要改外面需传指针。返回类型 void 表示不返回。</p><pre class="code">int add(int a, int b);   /* 声明 */
-int add(int a, int b) {  /* 定义 */
-    return a + b;
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O0 -g stats.c -o build/stats
+$ ./build/stats</pre><div class="out"><div class="code-cap">实际输出</div><pre>n=8 sum=31 min=1 max=9 mean=3.88</pre></div><h3>4.3 分开看四个阶段</h3><div class="code-cap">终端</div><pre class="code">$ gcc -E stats.c -o build/stats.i && wc -l build/stats.i
+$ gcc -S stats.c -o build/stats.s && wc -l build/stats.s
+$ gcc -c stats.c -o build/stats.o && file build/stats.o
+$ nm build/stats.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>842 build/stats.i
+123 build/stats.s
+build/stats.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+
+0000000000000000 T main
+                 U printf
+                 U __stack_chk_fail</pre></div><h3>4.4 五个可复现错误与修正</h3><p><b>(1) 少分号:</b>编译命令与真实报错如下,补上分号即可。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -c oops_semicolon.c -o /tmp/x.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>oops_semicolon.c: In function ‘main’:
+oops_semicolon.c:5:34: error: expected ‘;’ before ‘return’
+    5 |     printf("missing semicolon\n")
+      |                                  ^
+      |                                  ;
+    6 |     return 0;
+      |     ~~~~~~                        
+[exit=1]</pre></div><p><b>修正并验证:</b>补上分号后编译运行。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra oops_semicolon_fixed.c -o build/oops_semicolon_fixed && ./build/oops_semicolon_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok
+semicolon fixed</pre></div><p><b>(2) 缺 &lt;stdio.h&gt;:</b>默认只是警告并生成可执行文件;加 <code>-Werror=implicit-function-declaration</code> 后变成错误。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -c oops_header.c -o /tmp/y.o
+$ gcc -std=c11 -Wall -Wextra -Werror=implicit-function-declaration -c oops_header.c -o /tmp/y.o</pre><div class="out"><div class="code-cap">实际输出(两段)</div><pre>oops_header.c: In function ‘main’:
+oops_header.c:3:5: warning: implicit declaration of function ‘printf’ [-Wimplicit-function-declaration]
+    3 |     printf("no stdio.h\n");
+      |     ^~~~~~
+oops_header.c:1:1: note: include ‘&lt;stdio.h&gt;’ or provide a declaration of ‘printf’
+  +++ |+#include &lt;stdio.h&gt;
+    1 | int main(void)
+oops_header.c:3:5: warning: incompatible implicit declaration of built-in function ‘printf’ [-Wbuiltin-declaration-mismatch]
+    3 |     printf("no stdio.h\n");
+      |     ^~~~~~
+oops_header.c:3:5: note: include ‘&lt;stdio.h&gt;’ or provide a declaration of ‘printf’
+[exit=0]
+
+oops_header.c: In function ‘main’:
+oops_header.c:3:5: error: implicit declaration of function ‘printf’ [-Werror=implicit-function-declaration]
+    3 |     printf("no stdio.h\n");
+      |     ^~~~~~
+oops_header.c:1:1: note: include ‘&lt;stdio.h&gt;’ or provide a declaration of ‘printf’
+  +++ |+#include &lt;stdio.h&gt;
+    1 | int main(void)
+oops_header.c:3:5: warning: incompatible implicit declaration of built-in function ‘printf’ [-Wbuiltin-declaration-mismatch]
+    3 |     printf("no stdio.h\n");
+      |     ^~~~~~
+oops_header.c:3:5: note: include ‘&lt;stdio.h&gt;’ or provide a declaration of ‘printf’
+cc1: some warnings being treated as errors
+[exit=1]</pre></div><p><b>修正并验证:</b>包含 &lt;stdio.h&gt; 后,用 -Werror 重编译并运行。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -Werror=implicit-function-declaration oops_header_fixed.c -o build/oops_header_fixed && ./build/oops_header_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok (-Werror)
+stdio included</pre></div><p><b>(3) 头文件不存在:</b>把不存在的 config.h 换成真实存在的头文件,或补上该文件。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -c missing_header.c -o /tmp/z.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>missing_header.c:1:10: fatal error: config.h: 没有那个文件或目录
+    1 | #include "config.h"
+      |          ^~~~~~~~~~
+compilation terminated.
+[exit=1]</pre></div><p><b>修正并验证:</b>补一个真实存在的 config.h,再编译运行。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra missing_header_fixed.c -o build/missing_header_fixed && ./build/missing_header_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>header found, config version=1</pre></div><p><b>(4) 链接缺定义:</b>只链 main 的 .o,链接器找不到 helper_add;把 helper.c 一起编进来即可。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -c oops_link.c -o build/oops_link.o
+$ gcc build/oops_link.o -o build/oops_link
+$ gcc -std=c11 -Wall -Wextra build/oops_link.o helper.c -o build/oops_link && ./build/oops_link</pre><div class="out"><div class="code-cap">实际输出(先失败,后成功)</div><pre>/usr/bin/ld: build/oops_link.o: in function `main':
+oops_link.c:(.text+0x13): undefined reference to `helper_add'
+collect2: error: ld returned 1 exit status
+[exit=1]
+
+5</pre></div><p><b>(5) 格式化输出类型不匹配:</b><code>%d</code> 配 double 是未定义行为;编译器给警告,运行结果不可信。修正为 <code>%f</code>。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -c oops_printf.c -o /tmp/w.o
+$ gcc -std=c11 -Wall -Wextra oops_printf.c -o build/oops_printf && ./build/oops_printf</pre><div class="out"><div class="code-cap">实际输出(警告 + 运行结果)</div><pre>oops_printf.c: In function ‘main’:
+oops_printf.c:6:27: warning: format ‘%d’ expects argument of type ‘int’, but argument 2 has type ‘double’ [-Wformat=]
+    6 |     printf("x with %%d = %d\n", x);
+      |                          ~^     ~
+      |                           |     |
+      |                           int   double
+      |                          %f
+[exit=0]
+
+x with %d = 270608632
+[exit=0]</pre></div><p><b>修正并验证:</b>把 %d 改成 %.2f,警告消失、输出可读。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra oops_printf_fixed.c -o build/oops_printf_fixed && ./build/oops_printf_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok (no warning)
+x = 1.50</pre></div><h3>4.5 段错误与 gdb</h3><div class="code-cap">oops_segv.c</div><pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int *p = NULL;
+    printf("about to write through NULL\n");
+    *p = 42;
+    return 0;
 }
-void swap(int *a, int *b) {
-    int t = *a; *a = *b; *b = t;
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O0 -g oops_segv.c -o build/oops_segv
+$ ./build/oops_segv
+$ gdb -q -batch -ex run -ex bt -ex 'p p' ./build/oops_segv</pre><div class="out"><div class="code-cap">实际输出(先运行,再 gdb)</div><pre>bash: 第 129 行： 99592 段错误               （核心已转储） ./build/oops_segv
+[exit=139]
+
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Program received signal SIGSEGV, Segmentation fault.
+0x0000555555555170 in main () at oops_segv.c:7
+7	    *p = 42;
+#0  0x0000555555555170 in main () at oops_segv.c:7
+$1 = (int *) 0x0</pre></div><p><b>修正:</b>让指针指向有效变量,而不是 NULL。</p><div class="code-cap">oops_segv_fixed.c</div><pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int value = 42;
+    int *p = &amp;value;          /* 指向有效的栈变量 */
+    printf("value=%d\n", *p);
+    return 0;
 }
-int main(void) {
-    int x = 1, y = 2;
-    swap(&amp;x, &amp;y);
-    printf("%d %d\n", x, y);
-}</pre><p>递归要写清终止条件,否则栈溢出。函数别太长,一个函数做一件事,名字说清做什么。参数多时考虑用结构体。</p><details style="margin:6px 0"><summary>练习 1:写一个返回两数最大值的函数。</summary><p class="ans show">答案:int max(int a,int b){return a>b?a:b;}</p></details><details style="margin:6px 0"><summary>练习 2:为什么 swap 要指针?</summary><p class="ans show">答案:按值传递改不了实参。</p></details><details style="margin:6px 0"><summary>练习 3:递归缺少终止条件?</summary><p class="ans show">答案:无限递归,栈溢出崩溃。</p></details></div><div class="ch"><h3>6. 数组与字符串</h3><p class="goal">能存一组数据、能安全处理字符串。</p><p>数组是一段连续内存,下标从 0 开始,越界是未定义行为。C 字符串是以 '\0' 结尾的 char 数组;strlen 不算结尾的 0,strcpy 不检查目标大小。</p><pre class="code">int a[5] = {1,2,3,4,5};
-for (int i = 0; i &lt; 5; i++) printf("%d ", a[i]);
-char name[16] = "sensor";
-printf("%s len=%zu\n", name, strlen(name));</pre><p>数组作为函数参数会退化为指针,函数内 sizeof 得到的是指针大小,必须额外传长度。安全写法:snprintf 代替 sprintf,strncpy 并手动补 0。</p><details style="margin:6px 0"><summary>练习 1:数组下标从几开始?</summary><p class="ans show">答案:0。</p></details><details style="margin:6px 0"><summary>练习 2:strlen("abc") 是多少?</summary><p class="ans show">答案:3。</p></details><details style="margin:6px 0"><summary>练习 3:为什么 strlen 参数要保证有 \0?</summary><p class="ans show">答案:否则会越界读。</p></details></div><div class="ch"><h3>7. 指针</h3><p class="goal">看懂地址、解引用、指针与数组的关系。</p><p>指针存地址。&amp;x 取地址,*p 解引用。指针类型决定解引用时读几个字节、怎么解释。指针算术按元素大小移动:对 int* 加 1 前进 4 字节。</p><pre class="code">int x = 42;
-int *p = &amp;x;
-printf("%d\n", *p);
-int a[3] = {10,20,30};
-int *q = a;
-printf("%d %d\n", *q, *(q+2));</pre><p>数组名在多数场景退化为首元素地址。&amp;a[0] 与 a 值相同。空指针用 NULL;解引用空指针会崩。const 修饰指针有四种组合,先记:<code>const int *p</code> 不能改指向的值,<code>int *const p</code> 不能改指针本身。</p><details style="margin:6px 0"><summary>练习 1:p 指向 x,如何把 x 改成 7?</summary><p class="ans show">答案:*p = 7;</p></details><details style="margin:6px 0"><summary>练习 2:*(a+2) 等于?</summary><p class="ans show">答案:a[2]。</p></details><details style="margin:6px 0"><summary>练习 3:空指针解引用?</summary><p class="ans show">答案:崩溃,使用前判 NULL。</p></details></div><div class="ch"><h3>8. 结构体与 typedef</h3><p class="goal">把相关数据打包,写更清晰的代码。</p><p>结构体把多个字段放一起;typedef 起别名省去 struct 关键字。结构体可以嵌套、可以包含指针;赋值是逐成员拷贝(浅拷贝)。</p><pre class="code">typedef struct {
-    int id;
-    double temp;
-    char name[16];
-} Reading;
-Reading r = {1, 23.5, "sensor"};
-printf("%d %.1f %s\n", r.id, r.temp, r.name);
-Reading *p = &amp;r;
-printf("%d\n", p-&gt;id);</pre><p>结构体成员有对齐和填充,大小不一定等于字段之和;用 sizeof 看,别手算。大量数据用结构体数组或指针数组。</p><details style="margin:6px 0"><summary>练习 1:typedef 省了什么?</summary><p class="ans show">答案:写 struct Reading 变成 Reading。</p></details><details style="margin:6px 0"><summary>练习 2:p->id 等价?</summary><p class="ans show">答案:(*p).id。</p></details><details style="margin:6px 0"><summary>练习 3:结构体直接赋值是深拷贝吗?</summary><p class="ans show">答案:不是;含指针时只复制地址。</p></details></div><div class="ch"><h3>9. 内存:malloc/free 与调试</h3><p class="goal">理解堆、泄漏、越界,会用 ASan 定位。</p><p>栈上变量随函数返回消失;需要跨函数/大小运行时确定时用 malloc 在堆上分配,用完 free。malloc 返回 void*,可能失败返回 NULL。</p><pre class="code">int *p = malloc(10 * sizeof(int));
-if (p == NULL) return 1;
-for (int i = 0; i &lt; 10; i++) p[i] = i;
-free(p);
-p = NULL;   /* 防止悬垂 */</pre><p>常见错误:忘记 free(泄漏)、free 后还用(悬垂)、越界写、重复 free、malloc 大小算错。用 <code>gcc -g -fsanitize=address</code> 编译运行,ASan 会给出错误类型和行号。调试顺序:先复现,再看第一处报告,修复后重跑。</p><details style="margin:6px 0"><summary>练习 1:malloc(10*sizeof(int)) 分配多少字节?</summary><p class="ans show">答案:通常 40 字节。</p></details><details style="margin:6px 0"><summary>练习 2:free 后还能访问吗?</summary><p class="ans show">答案:不能,悬垂指针。</p></details><details style="margin:6px 0"><summary>练习 3:ASan 怎么开?</summary><p class="ans show">答案:编译加 -fsanitize=address -g。</p></details></div><div class="ch"><h3>10. 多文件、Makefile 与下一步</h3><p class="goal">把代码组织成工程。</p><p>把代码拆成 main.c/io.c/io.h:头文件声明接口,源文件实现;用 #pragma once 或 include guard 防重复包含。Makefile 记录目标、依赖、命令,实现增量构建。</p><pre class="code">CC=gcc
-CFLAGS=-Wall -Wextra -g
-app: main.o io.o
-	$(CC) $(CFLAGS) -o app main.o io.o
-%.o: %.c
-	$(CC) $(CFLAGS) -c $&lt; -o $@
-clean:
-	rm -f *.o app</pre><p>下一步:把“读 CSV、算平均值、打印”写成多文件小项目;然后去 <a href="/c/memory-debug/">指针与内存调试</a> 和 <a href="/c/struct-bit/">结构体/位运算</a>。每天写 30–60 行、跑通再改,比只看不写快得多。</p><details style="margin:6px 0"><summary>练习 1:头文件为什么需要 guard?</summary><p class="ans show">答案:防止重复包含导致重复定义。</p></details><details style="margin:6px 0"><summary>练习 2:make 如何增量编译?</summary><p class="ans show">答案:按目标与依赖的时间戳。</p></details><details style="margin:6px 0"><summary>练习 3:学完这十节下一步?</summary><p class="ans show">答案:做一个小项目,再学内存调试。</p></details></div></div><div class="section"><h2>4. 综合练习</h2><p>写一个程序:读入 5 个温度(可写死在数组里),计算平均值、最大值、最小值,并打印。要求拆成至少两个函数,用数组,编译时加 -Wall 无警告。做完再看 <a href="/c/memory-debug/">下一课</a>。</p></div><div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>通过标准</th></tr><tr><td>能独立编译运行</td><td>hello 与练习程序都能跑</td></tr><tr><td>能读错误</td><td>看到 error 知道文件和行号,能改对</td></tr><tr><td>指针</td><td>能解释 &amp;、*、数组退化</td></tr><tr><td>内存</td><td>能用 ASan 定位一次越界</td></tr><tr><td>工程</td><td>能把代码拆成两个文件并用 Makefile 构建</td></tr></table></div><div class="section"><h2>6. 学不会时怎么办</h2><p>先确认是不是环境问题(编译器没装、路径不对);再把错误信息复制搜索;然后缩小代码:删到只剩出问题的那几行。卡住超过 30 分钟,先跳过做下一节,回头再看。不要抄答案骗自己。</p></div>
-<div class="section"><h2>7. 小测</h2><div id="quiz"></div></div>
-<div class="section"><h2>8. 下一步</h2><p><a href="/c/memory-debug/">指针与内存调试</a> · <a href="/c/struct-bit/">结构体与位运算</a> · <a href="/c/files-build/">文件与构建</a> · <a href="/c/">C 子站</a></p><p class="muted" style="font-size:12.5px">证据边界:示例代码在 gcc 13 上可编译运行;你的环境可能略有差异。</p></div>
-</main><script>(function(){var D=[["C 程序入口是?", ["main", "start", "init", "run"], 0, "main。"], ["printf 打印 double 用?", ["%d", "%f", "%c", "%s"], 1, "%f 或 %.2f。"], ["5/2 的结果?", ["2.5", "2", "3", "0"], 1, "整数除法。"], ["数组下标从?", ["0", "1", "-1", "任意"], 0, "从 0。"], ["取地址用?", ["*", "&", "->", "."], 1, "&。"], ["解引用用?", ["*", "&", "->", "."], 0, "*。"], ["字符串结尾?", ["'\\0'", "'\\n'", "空格", "无"], 0, "0 字节。"], ["malloc 失败返回?", ["0", "NULL", "-1", "随机"], 1, "NULL。"], ["free 后应?", ["继续用", "置 NULL", "再 free", "忽略"], 1, "置 NULL。"], ["ASan 编译选项?", ["-fsanitize=address", "-O3", "-static", "-lm"], 0, "-fsanitize=address。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O0 -g oops_segv_fixed.c -o build/oops_segv_fixed && ./build/oops_segv_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>value=42</pre></div></div><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能跑通 hello / stats</td><td>hello, 1kni4r;n=8 sum=31 ... mean=3.88</td><td>两条命令退出码 0,输出逐字符一致</td></tr><tr><td>能说出四阶段产物</td><td>.i / .s / .o / 可执行文件</td><td>能指出 nm 中 U 与 T 的含义</td></tr><tr><td>能复现并修好少分号</td><td>expected ';' before 'return'</td><td>补分号后编译无错误</td></tr><tr><td>能解释 undefined reference</td><td>链接器缺 helper_add 的定义</td><td>把 helper.c 加入链接后输出 5</td></tr><tr><td>能用 gdb 定位崩溃</td><td>oops_segv.c:7、p=0x0</td><td>能把 NULL 改为有效地址后跑通</td></tr><tr><td>能识别格式化错误</td><td>%d 配 double 的警告与不可信输出</td><td>能改成 %f 并解释为什么</td></tr></table></div></div><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>gcc: command not found</td><td>PATH、是否装 build-essential</td><td>gcc --version 有输出</td><td>按 /tools/ 安装;或改用容器/在线环境</td></tr><tr><td>报错里的行号对不上</td><td>是否编辑了磁盘上的另一个同名文件;是否用 -o 覆盖</td><td>gcc 报的文件路径与你的 pwd 一致</td><td>用绝对路径编译;ls -l 看时间戳</td></tr><tr><td>保存成 hello.c.txt</td><td>编辑器默认扩展名/隐藏后缀</td><td>ls 显示 hello.c</td><td>重命名;或编译时指定真实文件名</td></tr><tr><td>gdb 没有行号</td><td>编译是否带 -g、是否 -O0</td><td>bt 显示文件:行号</td><td>加 -g -O0 重新编译</td></tr><tr><td>错误文本与页面不完全一致</td><td>gcc 版本/locale 不同</td><td>错误类别一致(语法/链接/格式)</td><td>对照 3.3 的类别,不要只背字符串</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:把 hello.c 的 main 返回类型写成 void 会怎样?</summary><p>C11 下 main 必须是 int(或等价形式);写 void main 在 gcc 13 会警告/报错。修正:改回 int main(void),并 return 0。</p></details><details class="qa"><summary>练习 2:为什么只编译不链接时, nm 显示 printf 是 U?</summary><p>U 表示 undefined,当前 .o 只有调用、没有定义;printf 的定义在 C 库里,由链接器在最后一步解析。</p></details><details class="qa"><summary>练习 3:加 -Werror 会带来什么变化?</summary><p>所有警告变错误,编译在第一个警告处失败。好处是避免带病代码;代价是需要逐条修警告,适合 CI 或最终构建。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
+<h3>8.1 深入:从“能跑”到“可信”</h3>
+<p>本课的命令刻意加了 <code>-Wall -Wextra -O0 -g</code>:警告全开、优化关闭、调试信息保留。发布构建常用 <code>-O2</code>,
+但优化会让变量被重排、内联,调试更困难;所以“调试用 -O0,发布用 -O2”是常见分工。还可以加 <code>-fsanitize=address,undefined</code>
+提前抓越界、悬垂指针和未定义行为——这正是下一课的内容。</p>
+<div class="table-wrap"><table class=""><tr><th>构建选项</th><th>作用</th><th>什么时候用</th></tr><tr><td>-Wall -Wextra</td><td>打开常用警告</td><td>所有开发构建</td></tr><tr><td>-Werror</td><td>警告即错误</td><td>CI/提交前</td></tr><tr><td>-O0 -g</td><td>关闭优化、保留调试信息</td><td>调试</td></tr><tr><td>-O2</td><td>优化</td><td>发布</td></tr><tr><td>-fsanitize=address</td><td>内存错误检查</td><td>测试阶段(下一课)</td></tr></table></div><div class="grid2" style="margin-top:14px"><a class="card" href="/c/memory-debug/"><div class="t">下一课:指针、内存与调试 →</div><div class="d">栈/堆、悬垂指针、ASan 与 gdb 的系统用法。</div><div class="tagline">下一课</div></a><a class="card" href="/c/struct-bit/"><div class="t">结构体、位运算与寄存器 →</div><div class="d">sizeof/offsetof、对齐、位掩码与寄存器映射。</div><div class="tagline">核心课</div></a><a class="card" href="/tools/"><div class="t">工具与资料 →</div><div class="d">gcc/gdb/git 安装与速查。</div><div class="tagline">参考</div></a><a class="card" href="/projects/collect/"><div class="t">项目 M0 采集 →</div><div class="d">把 C 用到真实采集链路(或离线回放)。</div><div class="tagline">项目</div></a></div></div>
+</main>
+<script>
+(function(){
+  var DATA = [{"q": "哪条命令只做到“汇编”阶段,产物是 .o?", "options": ["gcc -E", "gcc -S", "gcc -c", "gcc main.o -o app"], "answer": 2, "explain": "gcc -c 把源码/汇编变成可重定位目标文件 .o;gcc -E 得 .i,gcc -S 得 .s。"}, {"q": "报错 undefined reference to 'helper_add',最可能的原因是?", "options": ["缺少分号", "头文件没包含", "链接命令少了定义 helper_add 的 .o/库", "printf 格式错"], "answer": 2, "explain": "这是链接错误:调用方有符号引用,但链接器找不到定义;补 helper.o 或 helper.c。"}, {"q": "gdb 的 bt 在段错误时最有用的信息是?", "options": ["CPU 温度", "调用栈/出错文件与行号", "编译器版本", "链接顺序"], "answer": 1, "explain": "bt 显示调用栈,顶部帧通常直接给出出错文件:行号;配合 p 变量定位空指针。"}];
+  var root = document.getElementById("quiz");
+  if (!root || !Array.isArray(DATA)) return;
+  var label = "ABCDE";
+  DATA.forEach(function(q, qi){
+    var wrap = document.createElement("div"); wrap.className = "q";
+    var stem = document.createElement("p"); stem.className = "stem";
+    stem.innerHTML = "<b>Q" + (qi + 1) + ".</b> " + q.q;
+    wrap.appendChild(stem);
+    var answered = false;
+    var opts = [];
+    q.options.forEach(function(text, oi){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt";
+      b.textContent = label.charAt(oi) + ". " + text;
+      b.addEventListener("click", function(){
+        if (answered) return;
+        answered = true;
+        var ok = oi === q.answer;
+        opts.forEach(function(o){ o.disabled = true; });
+        b.className = "opt " + (ok ? "right" : "wrong");
+        if (!ok) opts[q.answer].className = "opt right";
+        var ex = wrap.querySelector(".explain");
+        ex.className = "explain show";
+        ex.textContent = (ok ? "\u2713 \u6b63\u786e\u3002" : "\u2717 \u7b54\u6848\u662f " + label.charAt(q.answer) + "\u3002") + q.explain;
+      });
+      opts.push(b); wrap.appendChild(b);
+    });
+    var ex = document.createElement("div"); ex.className = "explain"; wrap.appendChild(ex);
+    root.appendChild(wrap);
+  });
+})();
+</script>
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

@@ -1,11 +1,80 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="C 语言学科子站:从能编译到能定位内存错误。两门课:入门、指针与内存调试。" />
-  <title>C 语言学科子站 · 1kni4r.top · 1kni4r.top</title>
-  <link rel="stylesheet" href="/shared/site.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="C 语言五门课:入门与工程工具、指针内存与调试、结构体位运算、文件多文件构建、嵌入式 C;全部示例 gcc 13.3.0 实测。" />
+<title>C 语言:从入门到能写嵌入式工程 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+/* 本页只补布局与图表样式;颜色变量由 /shared/site.css 与 /shared/platform-light.css 提供 */
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.lesson-meta .chip b{color:inherit;font-weight:600}
+html[data-theme="light"] .lesson-meta .chip{border-color:#d8ded6;color:#5c6a63}
+.section{scroll-margin-top:76px}
+.section h3{font-size:15.5px;margin:20px 0 8px}
+.section h4{font-size:14px;margin:16px 0 6px;color:#c7d3df}
+html[data-theme="light"] .section h4{color:#33404a}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box{border:1px solid #26323f;border-radius:12px;padding:14px 16px;background:rgba(15,21,29,.55);margin:12px 0}
+html[data-theme="light"] .box{background:#fff;border-color:#d8ded6}
+.box h4{margin:0 0 8px;font-size:14.5px;color:#5eead4}
+html[data-theme="light"] .box h4{color:#0f766e}
+.note{border-left:3px solid #5eead4;background:rgba(94,234,212,.06);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .note{border-left-color:#0f766e;background:#e7f4f0}
+.warnbox{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .warnbox{border-left-color:#a16207;background:#fdf6e3}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7;tab-size:2}
+html[data-theme="light"] pre.code{background:#f1f4ee;border-color:#d8ded6;color:#16211d}
+.code-cap{font-size:12px;color:#8b9bb0;margin:10px 0 4px;font-family:ui-monospace,Menlo,monospace}
+html[data-theme="light"] .code-cap{color:#5c6a63}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+html[data-theme="light"] .out{border-left-color:#0f766e;background:#eef8f5}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.section table th:first-child,.section table td:first-child{white-space:nowrap}
+.page p,.page li,.page td,.page th,.page dd{overflow-wrap:anywhere;word-break:break-word}
+.table-wrap{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
+@media (max-width:720px){.section table th:first-child,.section table td:first-child{white-space:normal}}
+.table-wrap table{margin:0}
+.fig{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+html[data-theme="light"] .fig{background:#fff;border-color:#d8ded6}
+.fig text{fill:currentColor;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif}
+.fig .axis{stroke:currentColor;stroke-opacity:.35;stroke-width:1}
+.fig .grid{stroke:currentColor;stroke-opacity:.14;stroke-width:1}
+.fig .curve{stroke:#5eead4;fill:none;stroke-width:2}
+.fig .curve2{stroke:#7dd3fc;fill:none;stroke-width:2}
+.fig .curve3{stroke:#fbbf24;fill:none;stroke-width:2;stroke-dasharray:5 4}
+.fig .curve4{stroke:#f87171;fill:none;stroke-width:2;stroke-dasharray:3 3}
+.fig .marker{stroke:#f87171;stroke-opacity:.6;stroke-width:1;stroke-dasharray:4 4}
+.fig .legend{font-size:10.5px}
+html[data-theme="light"] .fig .curve{stroke:#0f766e}
+html[data-theme="light"] .fig .curve2{stroke:#0369a1}
+html[data-theme="light"] .fig .curve3{stroke:#a16207}
+html[data-theme="light"] .fig .curve4{stroke:#b91c1c}
+details.qa{border:1px solid #26323f;border-radius:10px;padding:10px 14px;margin:10px 0;background:rgba(15,21,29,.35)}
+html[data-theme="light"] details.qa{background:#fff;border-color:#d8ded6}
+details.qa summary{cursor:pointer;color:#5eead4;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] details.qa summary{color:#0f766e}
+details.qa p,details.qa ul{margin:8px 0 2px;line-height:1.8;font-size:13.5px}
+.q{margin:0 0 16px}
+.q .stem{font-size:14px;margin:0 0 7px;line-height:1.8}
+.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer;line-height:1.6}
+html[data-theme="light"] .q .opt{background:#fff;color:#16211d;border-color:#d8ded6}
+.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}
+.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
+html[data-theme="light"] .q .opt.right{border-color:rgba(15,118,110,.5);background:#e7f4f0;color:#0b5c56}
+html[data-theme="light"] .q .opt.wrong{border-color:rgba(185,28,28,.4);background:#fdeceb;color:#b91c1c}
+.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.75}
+.q .explain.show{display:block}
+html[data-theme="light"] .q .explain{color:#5c6a63}
+.steps{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+.steps>li{position:relative;padding:0 0 0 34px;margin:12px 0;line-height:1.8}
+.steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid #5eead4;color:#5eead4;font-size:12px;display:flex;align-items:center;justify-content:center}
+html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
+@media (max-width:720px){.fig{max-width:100%}}
+</style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head>
@@ -24,45 +93,50 @@
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
     <a class="navsearch" href="/search/">搜索 ⌕</a>
   </nav>
+<main class="page">
+<div class="kicker">SUBJECT · C 语言</div>
+<h1>C 语言:从入门到能写嵌入式工程</h1>
+<p class="lead">五门课从“能把 .c 变成可执行文件”开始,到指针与内存调试、结构体与位操作、文件与多文件工程,最后进入
+volatile / 中断 / 环形缓冲的嵌入式 C。每课都有可复制的命令、真实终端输出、排障与折叠练习;不接后端,不依赖模型 API。</p>
+<div class="lesson-meta">
+  <span class="chip">5 门课 · 8 段结构</span>
+  <span class="chip">工具:gcc 13.3.0 · gdb 15.1 · make 4.3</span>
+  <span class="chip">证据:principle + compiled</span>
+  <span class="chip">嵌入式:<span class="pill warn">hardware-pending</span></span>
+</div>
 
-  <main class="page">
-    <div class="kicker">SUBJECT · C 语言</div>
-    <h1>C 语言:从入门到能写嵌入式工程</h1>
-    <p class="lead">C 是嵌入式的底子。这里从语法、指针与内存开始,一路到结构体/位运算、文件与多文件工程、嵌入式 C 的中断与内存约束。五门课可以按顺序学,也可以只挑需要的那门。</p>
-    <div class="section">
-      <h2>五门课</h2>
-      <div class="grid">
-        <a class="card" href="/c/start/">
-          <div class="t">C 与工程工具(入门)</div>
-          <div class="d">指针与数组、位操作、编译链接、Git、gdb 调试;8 段结构,证据 principle + compiled。</div>
-          <div class="tagline">从零开始 →</div>
-        </a>
-        <a class="card" href="/c/memory-debug/">
-          <div class="t">C 进阶:指针、内存与调试</div>
-          <div class="d">栈/堆布局、结构体对齐、ASan 与 gdb 定位越界/悬垂/未初始化;8 段 + 小测。</div>
-          <div class="tagline">继续进阶 →</div>
-        </a>
-      </div>
-    </div>
-    <div class="section"><h2>继续进阶</h2><div class="grid">
-<a class="card" href="/c/struct-bit/"><div class="t">结构体、位运算与寄存器</div><div class="d">结构体对齐、位域、union、位操作、寄存器映射。</div><div class="tagline">继续 →</div></a>
-<a class="card" href="/c/files-build/"><div class="t">文件、多文件与构建</div><div class="d">标准 I/O、多文件工程、Makefile、gdb/ASan。</div><div class="tagline">继续 →</div></a>
-<a class="card" href="/c/embedded/"><div class="t">嵌入式 C</div><div class="d">volatile、中断安全、环形缓冲、状态机、内存段。</div><div class="tagline">继续 →</div></a>
-</div></div>
-    <div class="section">
-      <h2>先修与兼容</h2>
-      <table>
-        <tr><th>项</th><th>说明</th></tr>
-        <tr><td>先修</td><td>无(会开机、会用终端即可)</td></tr>
-        <tr><td>旧地址</td><td><a href="/foundations/c/">/foundations/c/</a> 与 <a href="/foundations/c-advanced/">/foundations/c-advanced/</a> 继续可用(原文兼容);主地址为本站两门课</td></tr>
-        <tr><td>证据</td><td>principle / compiled(本机 gcc 13.3.0 可复现命令)</td></tr>
-      </table>
-    </div>
-    <div class="section">
-      <h2>下一步</h2>
-      <p><a href="/digital/">数字电路子站</a> · <a href="/foundations/linux-user/">Linux 用户态入门</a> · <a href="/projects/collect/">项目 M0</a> · <a href="/route/">学习路线</a></p>
-    </div>
-  </main>
+<div class="section">
+  <h2>五门课(按顺序学)</h2>
+  <p class="lead">每门课都保留“可跟做”的结构:目标与先修 → 现象 → 具体算例 → 可复制命令与真实输出 → 排障 → 折叠练习 → 下一步。
+  全部 C 代码用 gcc 13.3.0 实测;嵌入式页的硬件部分标 hardware-pending。</p>
+  <div class="grid">
+<a class="card" href="/c/start/"><div class="tagline">入门 01</div><div class="t">C 与工程工具</div><div class="d">写、编译、运行、调试;5 类真实错误与修正。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:无(会用终端即可)</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能复现并修好 5 个编译/链接/调试错误</div></a><a class="card" href="/c/memory-debug/"><div class="tagline">进阶 02</div><div class="t">指针、内存与调试</div><div class="d">栈/堆、指针生命周期、ASan 四类内存错误。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:C 与工程工具</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能用 ASan 定位并修好 UAF/double free/泄漏/越界</div></a><a class="card" href="/c/struct-bit/"><div class="tagline">核心 03</div><div class="t">结构体、位运算与寄存器</div><div class="d">sizeof/offsetof、对齐、位域、union、位掩码。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:C 与工程工具、指针内存</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能实测布局并写出寄存器位操作</div></a><a class="card" href="/c/files-build/"><div class="tagline">核心 04</div><div class="t">文件、多文件与构建</div><div class="d">标准 I/O、坏行处理、链接错误、Makefile。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:入门 + 结构体/位运算</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能修好 undefined reference 与 multiple definition</div></a><a class="card" href="/c/embedded/"><div class="tagline">核心 05</div><div class="t">嵌入式 C</div><div class="d">volatile、中断安全、SPSC 环形缓冲、内存段。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:多文件构建、指针内存</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能复现 volatile 差异并写不覆盖的环形缓冲</div></a>
+  </div>
+</div>
+<div class="section">
+  <h2>怎么学:一条可执行的顺序</h2>
+  <table>
+    <tr><th>步骤</th><th>课程</th><th>做完能做什么</th><th>检查方式</th></tr>
+    <tr><td>1</td><td><a href="/c/start/">C 与工程工具</a></td><td>写、编译、运行、用 gdb 定位崩溃</td><td>修好 5 类错误,hello/stats 输出一致</td></tr>
+    <tr><td>2</td><td><a href="/c/memory-debug/">指针、内存与调试</a></td><td>管理指针生命周期,用 ASan 找内存错误</td><td>UAF/double free/泄漏/越界四类都复现并修好</td></tr>
+    <tr><td>3</td><td><a href="/c/struct-bit/">结构体、位运算与寄存器</a></td><td>实测布局,写位掩码与寄存器映射</td><td>sizeof/offsetof 与页面表格一致</td></tr>
+    <tr><td>4</td><td><a href="/c/files-build/">文件、多文件与构建</a></td><td>读带坏行的 CSV,拆分工程并构建</td><td>parse 统计正确;链接错误能修;make 能跑</td></tr>
+    <tr><td>5</td><td><a href="/c/embedded/">嵌入式 C</a></td><td>volatile 与中断共享状态、环形缓冲</td><td>volatile 退出 vs timeout 124;N=8 缓冲 7 收 13 丢</td></tr>
+  </table>
+</div>
+<div class="section">
+  <h2>先修、证据与工具</h2>
+  <table>
+    <tr><th>项</th><th>说明</th></tr>
+    <tr><td>先修</td><td>无硬性前置;会开机、会用终端即可。第 2–5 门课各自在前面课程基础上递进。</td></tr>
+    <tr><td>工具</td><td>gcc 13.3.0(Ubuntu 13.3.0-6ubuntu2~24.04.1)、GNU gdb 15.1、GNU Make 4.3、binutils;Linux x86-64 实测。</td></tr>
+    <tr><td>证据</td><td><span class="pill ok">compiled</span> 所有 C 示例均在本机编译运行并贴出真实输出;<span class="pill warn">hardware-pending</span> 嵌入式页未连接真实 MCU。</td></tr>
+    <tr><td>旧地址</td><td><a href="/foundations/c/">/foundations/c/</a> 与 <a href="/foundations/c-advanced/">/foundations/c-advanced/</a> 继续可用;本站 <code>/c/</code> 为五门课主入口。</td></tr>
+    <tr><td>下一步</td><td><a href="/mcu/">MCU 与外设</a> · <a href="/foundations/linux-user/">Linux 用户态</a> · <a href="/projects/collect/">项目 M0</a> · <a href="/route/">学习路线</a></td></tr>
+  </table>
+</div>
+
+</main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

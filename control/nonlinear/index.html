@@ -119,7 +119,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
   但线性化不能证明全局;−x³ 项在远离原点时提供额外阻尼
 
 倒立摆:
-  稳定平衡 θ=0: ẍ=−(g/l)θ → A=[[0,1],[−g/l,0]],特征值 ±j√(g/l)
+  稳定平衡 θ=0: θ̈=−(g/l)θ → A=[[0,1],[−g/l,0]],特征值 ±j√(g/l)
   不稳定平衡 θ=π: 令 δ=θ−π,δ̈=(g/l)δ → 特征值 ±√(g/l)</pre><div class="note">“局部稳定”只说明小扰动;大扰动可能离开吸引域。反过来,线性化特征值在虚轴上时(临界情况),线性化不能下结论,需要 Lyapunov 或中心流形。</div>
 <h3>3.4 算例:把每个数字算出来</h3>
 <div class="box"><h4>输入、过程与预期</h4>
@@ -130,7 +130,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>对照:</b>线性 ẋ=−x 的同样阈值需要 ln10=2.303 s。</li>
 <li><b>倒立摆:</b>l=0.5 m 时 √(g/l)=√19.62=4.429 rad/s;稳定平衡特征值 ±j4.429,不稳定平衡 ±4.429。</li>
 <li><b>预期判据:</b>脚本输出的 4 位小数与上面一致;若阈值时刻差异大,检查 dt 与 RK4 实现。</li>
-</ul></div><h3>3.6 适用边界</h3><div class="warnbox">Lyapunov 函数不唯一,找不到不等于不稳定;V̇≤0 只给稳定,要渐近需 LaSalle/Krasovskii 等工具。线性化只对双曲平衡点(特征值不在虚轴)给出明确结论。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">Lyapunov 函数不唯一,找不到不等于不稳定;V̇≤0 只给稳定,要渐近需 LaSalle/Krasovskii 等工具。线性化只对双曲平衡点(特征值不在虚轴)给出明确结论。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4。保存为 <code>nonlinear.py</code>;用 RK4 积分并记录穿过 0.1 阈值的时刻。</p>
 <div class="code-cap">nonlinear.py</div><pre class="code">import numpy as np
 # dx/dt = -x - x^3

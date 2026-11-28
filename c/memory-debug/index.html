@@ -1,22 +1,80 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="把"能编译"推进到"能定位内存错误":指针与数组退化、结构体对齐、栈/堆布局,用 gdb 与 ASan 复现并修复三类常见错误。" />
-  <title>C 进阶:指针、内存与调试 · C 学科子站 · 1kni4r.top</title>
-  <link rel="stylesheet" href="/shared/site.css" />
-  <style>
-    .q { margin-bottom: 14px; }
-    .q .stem { font-size: 14px; margin: 0 0 7px; color: #e6edf3; }
-    .q .opt { display: block; width: 100%; text-align: left; border: 1px solid #26323f; border-radius: 8px; padding: 8px 10px; margin: 5px 0; font-size: 13px; color: #c7d3df; background: #0e141b; cursor: pointer; }
-    .q .opt.right { border-color: rgba(94,234,212,.55); background: rgba(94,234,212,.08); color: #5eead4; }
-    .q .opt.wrong { border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.08); color: #f87171; }
-    .q .explain { display: none; color: #8b9bb0; font-size: 12.5px; margin: 6px 0 0; line-height: 1.7; }
-    .q .explain.show { display: block; }
-  </style>
-<style>html,body{overflow-x:hidden}pre,table{max-width:100%}pre{overflow-x:auto}</style>
-<link rel="canonical" href="https://1kni4r.top/c/memory-debug/" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="C 进阶:栈/堆布局、指针生命周期、use-after-free/double free/泄漏/越界;gcc 13.3.0 + ASan 实测修正前后输出。" />
+<title>指针、内存与调试 · C 语言 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+/* 本页只补布局与图表样式;颜色变量由 /shared/site.css 与 /shared/platform-light.css 提供 */
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.lesson-meta .chip b{color:inherit;font-weight:600}
+html[data-theme="light"] .lesson-meta .chip{border-color:#d8ded6;color:#5c6a63}
+.section{scroll-margin-top:76px}
+.section h3{font-size:15.5px;margin:20px 0 8px}
+.section h4{font-size:14px;margin:16px 0 6px;color:#c7d3df}
+html[data-theme="light"] .section h4{color:#33404a}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box{border:1px solid #26323f;border-radius:12px;padding:14px 16px;background:rgba(15,21,29,.55);margin:12px 0}
+html[data-theme="light"] .box{background:#fff;border-color:#d8ded6}
+.box h4{margin:0 0 8px;font-size:14.5px;color:#5eead4}
+html[data-theme="light"] .box h4{color:#0f766e}
+.note{border-left:3px solid #5eead4;background:rgba(94,234,212,.06);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .note{border-left-color:#0f766e;background:#e7f4f0}
+.warnbox{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .warnbox{border-left-color:#a16207;background:#fdf6e3}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7;tab-size:2}
+html[data-theme="light"] pre.code{background:#f1f4ee;border-color:#d8ded6;color:#16211d}
+.code-cap{font-size:12px;color:#8b9bb0;margin:10px 0 4px;font-family:ui-monospace,Menlo,monospace}
+html[data-theme="light"] .code-cap{color:#5c6a63}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+html[data-theme="light"] .out{border-left-color:#0f766e;background:#eef8f5}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.section table th:first-child,.section table td:first-child{white-space:nowrap}
+.page p,.page li,.page td,.page th,.page dd{overflow-wrap:anywhere;word-break:break-word}
+.table-wrap{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
+@media (max-width:720px){.section table th:first-child,.section table td:first-child{white-space:normal}}
+.table-wrap table{margin:0}
+.fig{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+html[data-theme="light"] .fig{background:#fff;border-color:#d8ded6}
+.fig text{fill:currentColor;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif}
+.fig .axis{stroke:currentColor;stroke-opacity:.35;stroke-width:1}
+.fig .grid{stroke:currentColor;stroke-opacity:.14;stroke-width:1}
+.fig .curve{stroke:#5eead4;fill:none;stroke-width:2}
+.fig .curve2{stroke:#7dd3fc;fill:none;stroke-width:2}
+.fig .curve3{stroke:#fbbf24;fill:none;stroke-width:2;stroke-dasharray:5 4}
+.fig .curve4{stroke:#f87171;fill:none;stroke-width:2;stroke-dasharray:3 3}
+.fig .marker{stroke:#f87171;stroke-opacity:.6;stroke-width:1;stroke-dasharray:4 4}
+.fig .legend{font-size:10.5px}
+html[data-theme="light"] .fig .curve{stroke:#0f766e}
+html[data-theme="light"] .fig .curve2{stroke:#0369a1}
+html[data-theme="light"] .fig .curve3{stroke:#a16207}
+html[data-theme="light"] .fig .curve4{stroke:#b91c1c}
+details.qa{border:1px solid #26323f;border-radius:10px;padding:10px 14px;margin:10px 0;background:rgba(15,21,29,.35)}
+html[data-theme="light"] details.qa{background:#fff;border-color:#d8ded6}
+details.qa summary{cursor:pointer;color:#5eead4;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] details.qa summary{color:#0f766e}
+details.qa p,details.qa ul{margin:8px 0 2px;line-height:1.8;font-size:13.5px}
+.q{margin:0 0 16px}
+.q .stem{font-size:14px;margin:0 0 7px;line-height:1.8}
+.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer;line-height:1.6}
+html[data-theme="light"] .q .opt{background:#fff;color:#16211d;border-color:#d8ded6}
+.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}
+.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
+html[data-theme="light"] .q .opt.right{border-color:rgba(15,118,110,.5);background:#e7f4f0;color:#0b5c56}
+html[data-theme="light"] .q .opt.wrong{border-color:rgba(185,28,28,.4);background:#fdeceb;color:#b91c1c}
+.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.75}
+.q .explain.show{display:block}
+html[data-theme="light"] .q .explain{color:#5c6a63}
+.steps{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+.steps>li{position:relative;padding:0 0 0 34px;margin:12px 0;line-height:1.8}
+.steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid #5eead4;color:#5eead4;font-size:12px;display:flex;align-items:center;justify-content:center}
+html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
+@media (max-width:720px){.fig{max-width:100%}}
+</style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head>
@@ -28,110 +86,214 @@
       <a href="/route/">学习路线</a>
       <a href="/knowledge/">知识库</a>
       <a href="/labs/">实验室</a>
-      <a class="active" href="/projects/">项目实战</a>
+      <a href="/projects/">项目实战</a>
       <a href="/tools/">工具与资料</a>
     </div>
     <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
     <a class="navsearch" href="/search/">搜索 ⌕</a>
   </nav>
-
-  <main class="page">
-    <div class="kicker">FOUNDATIONS · C 进阶</div>
-    <h1>C 进阶:指针、内存与调试</h1>
-    <p class="lead">把"能编译"推进到"能定位内存错误":指针与数组退化、结构体对齐、栈/堆布局,用 gdb 与 ASan 复现并修复三类常见错误。</p>
-    <p class="muted">主地址:<code>/c/memory-debug/</code> · 旧地址 <a href="/foundations/c-advanced/">/foundations/c-advanced/</a> 继续可用 · 学科首页:<a href="/c/">/c/</a></p>
-    <div class="section">
-      <h2>1. 目标与成果</h2>
-      <table>
-        <tr><th>项</th><th>内容</th></tr>
-        <tr><td>能力</td><td>能解释指针、数组退化、结构体对齐与栈/堆布局;能用 gdb 与 ASan 定位内存错误</td></tr>
-        <tr><td>可检查结果</td><td>复现并修复 3 类错误:越界写、悬垂指针、未初始化读;留下 ASan 报告与修复对比</td></tr>
-        <tr><td>证据标识</td><td><span class="pill">principle</span> · <span class="pill ok">compiled</span>(本机 gcc 13.3.0 可复现命令)</td></tr>
-      </table>
-    </div>
-    <div class="section">
-      <h2>2. 前置知识</h2>
-      <table>
-        <tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr>
-        <tr><td>C 基础语法与编译</td><td>变量、函数、数组、指针初步</td><td><a href="/foundations/c/">C 与工程工具</a></td></tr>
-        <tr><td>终端与 gcc</td><td>编译、运行、看报错</td><td><a href="/foundations/linux-user/">Linux 用户态入门</a></td></tr>
-      </table>
-    </div>
-    <div class="section">
-      <h2>3. 原理与图示</h2>
-      <p>C 的内存布局:栈(函数局部变量、向下增长)、堆(malloc/free)、全局/静态区、只读段。数组作为函数参数时退化为指针,<code>sizeof</code> 只在定义处有效。</p>
-      <p>结构体对齐:成员按最大对齐数补齐,<code>sizeof(struct)</code> 可能大于成员之和;调整成员顺序可减小体积。</p>
-      <p><code>const</code> 修饰的是"只读视图",不保证底层不被改;<code>volatile</code> 告诉编译器"每次都要真正读写",用于硬件寄存器与中断共享变量。</p>      <pre class="code">struct reading { uint32_t seq; int16_t temp; uint8_t hum; };  /* 4+2+1+1 补齐 = 8 */</pre>
-    </div>
-    <div class="section">
-      <h2>4. 操作实验</h2>
-      <ol><li>把下面三段程序分别保存为 <code>oob.c</code>、<code>dangling.c</code>、<code>uninit.c</code>。</li><li>用 <code>gcc -g -fsanitize=address -o /tmp/x oob.c</code> 编译并运行,记录 ASan 报告的"错误类型 + 文件:行号"。</li><li>用 <code>gdb /tmp/x</code> 的 <code>bt</code> 查看调用栈;修复后重新编译运行,确认报告消失。</li><li>把三次对比写进错题本或 /archive/ 的笔记。</li></ol>      <pre class="code">/* oob.c */
+<main class="page">
+<div class="kicker">C · 进阶 02</div>
+<h1>指针、内存与调试</h1>
+<p class="lead">指针错误不是“玄学崩溃”。本课先画清内存布局,再用四段真实程序让 ASan 把错误类型、出错行和修正后的行为都打出来。</p>
+<div class="lesson-meta"><span class="chip">难度:进阶</span><span class="chip">预计 50 分钟</span><span class="chip">工具:gcc 13.3.0 + ASan</span><span class="chip">证据:principle + compiled</span></div>
+<div class="section" id="sec-1"><h2>1. 目标与成果</h2><div class="table-wrap"><table class=""><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>说清栈/堆/静态区/代码段;按“分配→初始化→使用→释放→置空”管理指针生命周期;用 ASan 与 gdb 定位内存错误。</td></tr><tr><td>会做</td><td>复现 use-after-free、double free、泄漏、栈越界四类错误,读懂 ASan 首行/关键帧,并写出修正版本。</td></tr><tr><td>可检查结果</td><td>uaf 报 heap-use-after-free;double free 报 attempting double-free;leak 报 48 byte(s) leaked in 3 allocation(s);overflow 报 stack-buffer-overflow;修正版全部正常退出。</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 说明 + <span class="pill ok">compiled</span> gcc 13.3.0 + AddressSanitizer 实测(输出含可变地址,见实验 4)。</td></tr></table></div><div class="note">先看现象:同样用 malloc/free,有人程序稳定,有人偶发崩溃、有人越跑越慢(泄漏)。本课把四类内存错误的“真实现场”用 ASan 打印出来,再逐个修正。</div></div><div class="section" id="sec-2"><h2>2. 前置知识</h2><div class="table-wrap"><table class=""><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>C 基础语法与编译/运行</td><td>写本课程序</td><td><a href="/c/start/">C 与工程工具</a></td></tr><tr><td>指针、malloc/free 的基本写法</td><td>本课的错误案例</td><td>本课 3.2 会重讲生命周期</td></tr><tr><td>终端与 gdb 基本命令</td><td>看崩溃位置</td><td><a href="/c/start/">入门课 4.5</a></td></tr></table></div><div class="note">先修课程:C 与工程工具。本课不要求算法/数据结构基础;但必须能独立编译并运行一个 .c 文件。</div></div><div class="section" id="sec-3"><h2>3. 原理与示例</h2>
+<h3>3.1 现象:四类错误,四种崩溃</h3>
+<p>悬垂读取(uaf)在 free 之后仍读;double free 对同一指针释放两次;泄漏是分配后不释放;栈越界写坏了不该写的位置。
+正常运行时它们可能“看起来没事”,换台机器/换优化级别就爆发。ASan 会把错误类型、地址和出错行打印出来。</p>
+<figure style="margin:14px 0"><div><svg class="fig" viewBox="0 0 700 250" role="img" aria-label="进程内存布局">
+  <rect x="40" y="30" width="620" height="36" rx="6" fill="none" stroke="currentColor"/>
+  <text x="52" y="54">高地址:栈(局部变量、返回地址)</text>
+  <rect x="40" y="78" width="620" height="60" rx="6" fill="none" stroke="currentColor"/>
+  <text x="52" y="104">堆:malloc/free 管理,向高地址增长</text>
+  <text x="52" y="124" font-size="10">已释放的块仍可能留着旧数据 → 悬垂指针</text>
+  <rect x="40" y="150" width="300" height="36" rx="6" fill="none" stroke="currentColor"/>
+  <text x="52" y="174">.data(已初始化全局/静态)</text>
+  <rect x="360" y="150" width="300" height="36" rx="6" fill="none" stroke="currentColor"/>
+  <text x="372" y="174">.bss(未初始化全局/静态)</text>
+  <rect x="40" y="198" width="620" height="30" rx="6" fill="none" stroke="currentColor"/>
+  <text x="52" y="218">.text(机器指令)</text>
+  <text x="40" y="245" font-size="10">示意:具体地址由 ASLR 决定;本页 layout 程序打印的地址每次运行可能不同。</text>
+</svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 1  进程内存布局示意。栈/堆/静态区/代码段;具体地址由 ASLR 决定,课堂输出中的地址每次可能不同。</figcaption></figure>
+<h3>3.2 指针生命周期:五步</h3>
+<div class="table-wrap"><table class=""><tr><th>阶段</th><th>正确做法</th><th>常见错误</th></tr><tr><td>分配</td><td>malloc/calloc 后检查 NULL</td><td>不检查、分配大小算错</td></tr><tr><td>初始化</td><td>写入确定值再读</td><td>读未初始化内存(UB)</td></tr><tr><td>使用</td><td>只在有效生命周期内访问</td><td>越界、悬垂读取、类型双关错误</td></tr><tr><td>释放</td><td>free 一次且只一次</td><td>double free、释放非堆指针</td></tr><tr><td>置空</td><td>free 后 p=NULL</td><td>继续使用旧指针</td></tr></table></div><h3>3.3 算例:输入、过程与预期</h3><div class="box"><h4>以 uaf.c 为例</h4>
+<ul>
+<li><b>输入:</b>4 字节 int,malloc 一次;编译 gcc 13.3.0,-g -O0 -fsanitize=address。</li>
+<li><b>过程:</b>*p=42(合法)→ free(p)(释放)→ 再读 *p(悬垂)。</li>
+<li><b>预期:</b>ASan 报 <code>heap-use-after-free</code>,READ of size 4,出错行 uaf.c:11;退出码 1(程序被 ASan 终止)。</li>
+<li><b>修正版:</b>free 后 p=NULL,读取前判空;输出 <code>after free: pointer is NULL, no read</code>。</li>
+<li><b>关键判据:</b>错误类型与行号稳定;地址/PID 每次不同,不能拿来比较。</li>
+</ul></div><h3>3.4 ASan 报错怎么读</h3><div class="table-wrap"><table class=""><tr><th>字段</th><th>含义</th></tr><tr><td>ERROR: AddressSanitizer: heap-use-after-free</td><td>错误类型:访问已释放堆内存</td></tr><tr><td>READ/WRITE of size N</td><td>越界/非法访问的宽度</td></tr><tr><td>#0 ... in main file:line</td><td>第一现场:你的代码行</td></tr><tr><td>#1 ... free/malloc</td><td>这块内存是在哪里分配/释放的</td></tr><tr><td>SUMMARY: ...</td><td>一句话总结与关键文件行</td></tr></table></div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+<p><b>工具:</b>gcc 13.3.0 + 内置 AddressSanitizer;Linux x86_64。实验目录 <code>/tmp/c_course_lab/mem</code>。
+编译统一用 <code>-std=c11 -Wall -Wextra -g -O0 -fsanitize=address</code>;修正版用普通 gcc 编译。</p>
+<h3>4.1 先看布局:局部变量、全局变量与堆</h3><div class="code-cap">layout.c</div><pre class="code">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-int main(void) { int *p = malloc(4 * sizeof(int)); p[4] = 1; free(p); return 0; }
-/* dangling.c */
-int main(void) { int *p = malloc(sizeof(int)); free(p); return *p; }
-/* uninit.c */
-#include &lt;stdio.h&gt;
-int main(void) { int x; return x &gt; 0 ? 0 : 1; }</pre>
-    </div>
-    <div class="section">
-      <h2>5. 结果检查</h2>
-      <table>
-        <tr><th>检查项</th><th>预期</th></tr>
-        <tr><td>越界写</td><td>ASan 报 heap-buffer-overflow,含文件:行号</td></tr>
-        <tr><td>悬垂指针</td><td>ASan 报 heap-use-after-free</td></tr>
-        <tr><td>未初始化读</td><td>valgrind 或 -Wuninitialized 提示(ASan 不覆盖)</td></tr>
-        <tr><td>修复后</td><td>三次运行均无错误报告;gdb bt 只在出错时使用</td></tr>
-      </table>
-    </div>
-    <div class="section">
-      <h2>6. 故障排查</h2>
-      <table>
-        <tr><th>现象</th><th>检查步骤</th><th>预期结果</th><th>下一分支</th></tr>
-        <tr><td>段错误但无 ASan 报告</td><td>是否忘了 -g/-fsanitize=address?是否直接运行了旧二进制?</td><td>重新编译并确认文件时间</td><td>用 gdb bt 或 core 文件</td></tr>
-        <tr><td>结构体 sizeof 与预期不符</td><td>对齐规则与成员顺序</td><td>按最大对齐数补齐</td><td>重排成员或加 packing(慎用)</td></tr>
-        <tr><td>优化后行为改变</td><td>未定义行为被优化利用</td><td>-O0 与 -O2 对比</td><td>先修 UB,再谈优化</td></tr>
-      </table>
-    </div>
-    <p class="muted" style="font-size:12.5px">证据边界:示例命令在本机 gcc 13.3.0 可复现;真实硬件相关问题请结合具体板卡验证。</p>
-    <div class="section">
-      <h2>7. 小测</h2>
-      <p class="muted">点选选项立即判分;答错会标出正确项并给出解释。</p>
-      <div id="quiz"></div>
-    </div>
 
-    <div class="section">
-      <h2>8. 下一步</h2>
-      <p><a href="/foundations/c/">← 回到 C 与工程工具</a> · <a href="/foundations/circuits/">数字电路入门</a> · <a href="/projects/collect/">用 M0 采集练习</a></p>
-    </div>
-  </main>
-  <script>
-    (function () {
-      var DATA = [{"q": "数组作为函数参数传入后,函数内 sizeof(arr) 得到什么?", "opts": ["数组总字节数", "指针大小(通常是 8 或 4 字节)", "元素个数", "编译错误"], "a": 1, "ex": "数组在形参中退化为指针,必须额外传长度。"}, {"q": "ASan 能直接发现哪一类问题?", "opts": ["未初始化读", "堆越界与 use-after-free", "逻辑错误", "内存泄漏(部分场景)"], "a": 1, "ex": "ASan 主要覆盖越界/悬垂;未初始化用 MSan/valgrind,泄漏可用 LeakSanitizer 但需确认。"}, {"q": "volatile 的主要作用是?", "opts": ["让变量只读", "保证原子性", "阻止编译器把每次访问优化成缓存值", "加锁"], "a": 2, "ex": "volatile 不保证原子性,也不替代锁;它只约束编译器对访问的合并/消除。"}];
-      var root = document.getElementById('quiz');
-      DATA.forEach(function (q, i) {
-        var box = document.createElement('div'); box.className = 'q';
-        var stem = document.createElement('p'); stem.className = 'stem';
-        stem.textContent = (i + 1) + '. ' + q.q; box.appendChild(stem);
-        q.opts.forEach(function (o, oi) {
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'opt';
-          b.textContent = String.fromCharCode(65 + oi) + '. ' + o;
-          b.addEventListener('click', function () {
-            if (box.dataset.done) return;
-            box.dataset.done = '1';
-            var right = oi === q.a;
-            b.className += right ? ' right' : ' wrong';
-            if (!right) box.querySelectorAll('.opt')[q.a].className += ' right';
-            var ex = document.createElement('p'); ex.className = 'explain show'; ex.textContent = q.ex;
-            box.appendChild(ex);
-          });
-          box.appendChild(b);
-        });
-        root.appendChild(box);
+int g_data = 7;                 /* .data */
+int g_zero;                     /* .bss  */
+static int g_static = 3;        /* .data */
+
+int main(void)
+{
+    static int s_local = 5;     /* 静态存储区,不是栈 */
+    int local = 1;              /* 栈 */
+    int *heap = malloc(4 * sizeof *heap);
+    if (heap == NULL) return 1;
+    heap[0] = 11;
+
+    printf("local   = %p\n", (void *)&amp;local);
+    printf("g_data  = %p\n", (void *)&amp;g_data);
+    printf("g_zero  = %p\n", (void *)&amp;g_zero);
+    printf("g_static= %p\n", (void *)&amp;g_static);
+    printf("s_local = %p\n", (void *)&amp;s_local);
+    printf("heap    = %p\n", (void *)heap);
+    printf("sizeof(int)=%zu sizeof(int*)=%zu\n", sizeof(int), sizeof(int *));
+    free(heap);
+    return 0;
+}
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -g -O0 layout.c -o build/layout
+$ ./build/layout</pre><div class="out"><div class="code-cap">实际输出(地址随 ASLR 变化;重点看 栈/堆/静态区 的相对位置)</div><pre>local   = 0x7ffed856f9bc
+g_data  = 0x57a95cdd7010
+g_zero  = 0x57a95cdd7020
+g_static= 0x57a95cdd7014
+s_local = 0x57a95cdd7018
+heap    = 0x57a97d5d02a0
+sizeof(int)=4 sizeof(int*)=8
+</pre></div><h3>4.2 悬垂指针:free 之后继续读</h3><div class="code-cap">uaf.c</div><pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    int *p = malloc(sizeof *p);
+    if (p == NULL) return 1;
+    *p = 42;
+    printf("before free: %d\n", *p);
+    free(p);
+    printf("after free: %d\n", *p);   /* 悬垂指针:已释放仍读取 */
+    return 0;
+}
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -g -O0 -fsanitize=address uaf.c -o build/uaf
+$ ./build/uaf</pre><div class="out"><div class="code-cap">ASan 输出节选(完整输出含 PID/地址,每次不同;错误类型与行号稳定)</div><pre>==99824==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000010 at pc 0x598adb259314 bp 0x7fff15313c30 sp 0x7fff15313c20
+READ of size 4 at 0x502000000010 thread T0
+    #0 0x598adb259313 in main /tmp/c_course_lab/mem/uaf.c:11
+    #0 0x79609e4fc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #0 0x79609e4fd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+SUMMARY: AddressSanitizer: heap-use-after-free /tmp/c_course_lab/mem/uaf.c:11 in main
+</pre></div><p><b>修正:</b>free 后置空,读取前判空。</p><div class="code-cap">uaf_fixed.c</div><pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    int *p = malloc(sizeof *p);
+    if (p == NULL) return 1;
+    *p = 42;
+    printf("before free: %d\n", *p);
+    free(p);
+    p = NULL;                        /* 释放后立刻置空 */
+    if (p != NULL) {
+        printf("after free: %d\n", *p);
+    } else {
+        printf("after free: pointer is NULL, no read\n");
+    }
+    return 0;
+}
+</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -g -O0 uaf_fixed.c -o build/uaf_fixed && ./build/uaf_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>before free: 42
+after free: pointer is NULL, no read
+</pre></div><h3>4.3 其他三类错误</h3><div class="code-cap">double_free.c</div><pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    int *p = malloc(sizeof *p);
+    if (p == NULL) return 1;
+    free(p);
+    free(p);                         /* 第二次 free:同一块内存释放两次 */
+    return 0;
+}
+</pre><div class="out"><div class="code-cap">ASan 输出节选</div><pre>==99825==ERROR: AddressSanitizer: attempting double-free on 0x502000000010 in thread T0:
+    #0 0x7065582fc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #0 0x7065582fc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #0 0x7065582fd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+SUMMARY: AddressSanitizer: double-free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52 in free
+</pre></div><div class="code-cap">overflow.c</div><pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a[4] = {0};
+    for (int i = 0; i &lt;= 4; ++i) {   /* i==4 越界 */
+        a[i] = i;
+    }
+    printf("a[0]=%d\n", a[0]);
+    return 0;
+}
+</pre><div class="out"><div class="code-cap">ASan 输出节选</div><pre>==99828==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7632d0b00030 at pc 0x5c7c13910371 bp 0x7fffc96cae70 sp 0x7fffc96cae60
+WRITE of size 4 at 0x7632d0b00030 thread T0
+    #0 0x5c7c13910370 in main /tmp/c_course_lab/mem/overflow.c:7
+    #0 0x5c7c13910278 in main /tmp/c_course_lab/mem/overflow.c:4
+SUMMARY: AddressSanitizer: stack-buffer-overflow /tmp/c_course_lab/mem/overflow.c:7 in main
+</pre></div><div class="code-cap">leak.c</div><pre class="code">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    for (int i = 0; i &lt; 3; ++i) {
+        int *p = malloc(16);
+        if (p == NULL) return 1;
+        p[0] = i;
+    }
+    printf("3 blocks allocated, none freed\n");
+    return 0;
+}
+</pre><div class="out"><div class="code-cap">ASan/LSan 输出节选</div><pre>==99826==ERROR: LeakSanitizer: detected memory leaks
+    #0 0x7e9dfe6fd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+SUMMARY: AddressSanitizer: 48 byte(s) leaked in 3 allocation(s).
+</pre></div><div class="table-wrap"><table class=""><tr><th>错误</th><th>触发方式</th><th>ASan 关键行</th><th>修正</th></tr><tr><td>use-after-free</td><td>free 后读</td><td>heap-use-after-free</td><td>置 NULL + 判空</td></tr><tr><td>double free</td><td>free 两次</td><td>attempting double-free</td><td>只 free 一次</td></tr><tr><td>内存泄漏</td><td>malloc 不 free</td><td>48 byte(s) leaked in 3 allocation(s)</td><td>每条路径都释放</td></tr><tr><td>栈越界</td><td>a[4] 下标写到 a[4]</td><td>stack-buffer-overflow</td><td>循环条件改 i<4</td></tr></table></div></div><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能画出内存布局</td><td>栈/堆/.data/.bss/.text</td><td>能指出局部变量在栈、malloc 在堆</td></tr><tr><td>能复现 uaf</td><td>heap-use-after-free,uaf.c:11</td><td>ASan 输出第一行匹配</td></tr><tr><td>能修好 uaf</td><td>after free: pointer is NULL, no read</td><td>修正版退出码 0</td></tr><tr><td>能解释 double free</td><td>同一块内存被释放两次</td><td>ASan 报 attempting double-free</td></tr><tr><td>能读泄漏报告</td><td>48 bytes in 3 allocations</td><td>能指出是哪三次 malloc</td></tr><tr><td>能修好越界</td><td>循环改 i<4</td><td>ASan 无报错、程序正常</td></tr></table></div></div><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>ASan 报错但行号是库函数</td><td>看 SUMMARY 与 #0 中的 project 路径</td><td>能找到自己的 .c 行</td><td>用 -g -O0 重编译;按 SUMMARY 定位</td></tr><tr><td>程序在 ASan 下正常、普通编译崩溃</td><td>是否越界写到了未使用区域;优化级别</td><td>ASan 能提前暴露</td><td>测试阶段始终开 ASan;别用 -O2 掩盖</td></tr><tr><td>ASan 报 stack-use-after-return</td><td>是否返回了局部变量地址</td><td>函数返回后指针失效</td><td>改为返回值/传入缓冲区/堆分配</td></tr><tr><td>free 时崩溃但之前正常</td><td>是否重复 free、指针是否被覆盖</td><td>free 参数必须是 malloc 返回值</td><td>打印指针;检查所有 free 路径</td></tr><tr><td>找不到 ASan 运行时</td><td>编译/链接是否都加了 -fsanitize=address</td><td>gcc 版本支持(13.3 支持)</td><td>检查命令;或用 valgrind 替代</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:malloc 后不检查 NULL,最坏会怎样?</summary><p>解引用 NULL 会段错误;更隐蔽的是后续逻辑把 0 当有效地址。修正:分配后立即 if (p == NULL) 处理。</p></details><details class="qa"><summary>练习 2:为什么 free 后要置 NULL,而不是只 free?</summary><p>置 NULL 让“误用旧指针”尽早以可检测方式暴露(判空/ASan),而不是读到已释放内存的脏数据;也避免 double free。</p></details><details class="qa"><summary>练习 3:同一块内存 free 两次为什么危险?</summary><p>第二次 free 会破坏分配器元数据,可能崩溃或给攻击者留下可利用条件;ASan 会直接报 double-free。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
+<h3>8.1 深入:栈 vs 堆的取舍与工具链</h3>
+<table><tr><th>维度</th><th>栈</th><th>堆</th></tr>
+<tr><td>分配速度</td><td>快(移动栈指针)</td><td>慢(分配器管理)</td></tr>
+<tr><td>生命周期</td><td>函数返回即失效</td><td>直到 free</td></tr>
+<tr><td>大小</td><td>有限(通常 8 MB 左右)</td><td>受内存与碎片限制</td></tr>
+<tr><td>常见错误</td><td>越界、返回局部地址</td><td>泄漏、UAF、double free</td></tr></table>
+<p>工具链:ASan 适合开发/CI,速度快、报告直接;valgrind 更慢但能查未初始化读等;gdb 适合看现场。三者不互相替代,组合使用。</p>
+<div class="grid2" style="margin-top:14px"><a class="card" href="/c/struct-bit/"><div class="t">下一课:结构体、位运算与寄存器 →</div><div class="d">sizeof/offsetof、对齐、位域与位掩码。</div><div class="tagline">下一课</div></a><a class="card" href="/c/embedded/"><div class="t">嵌入式 C →</div><div class="d">volatile、中断安全与环形缓冲。</div><div class="tagline">进阶</div></a><a class="card" href="/projects/collect/"><div class="t">项目 M0 采集 →</div><div class="d">把内存管理用到采集缓冲与数据帧。</div><div class="tagline">项目</div></a></div></div>
+</main>
+<script>
+(function(){
+  var DATA = [{"q": "free(p) 之后继续读 *p,属于哪类错误?", "options": ["内存泄漏", "use-after-free(悬垂指针)", "double free", "栈越界"], "answer": 1, "explain": "p 指向的内存已归还分配器,继续访问是 heap-use-after-free。"}, {"q": "malloc 后不 free 且丢失指针,会造成?", "options": ["栈溢出", "内存泄漏", "编译错误", "double free"], "answer": 1, "explain": "这块堆内存无法再被释放,进程生命周期内泄漏;LeakSanitizer 会报告。"}, {"q": "ASan 报告的 #0 帧通常表示?", "options": ["分配大小", "第一现场(出错代码行)", "编译器版本", "线程数"], "answer": 1, "explain": "#0 是第一个调用帧,通常就是你的代码出错位置;后面的帧用于追溯分配/释放点。"}];
+  var root = document.getElementById("quiz");
+  if (!root || !Array.isArray(DATA)) return;
+  var label = "ABCDE";
+  DATA.forEach(function(q, qi){
+    var wrap = document.createElement("div"); wrap.className = "q";
+    var stem = document.createElement("p"); stem.className = "stem";
+    stem.innerHTML = "<b>Q" + (qi + 1) + ".</b> " + q.q;
+    wrap.appendChild(stem);
+    var answered = false;
+    var opts = [];
+    q.options.forEach(function(text, oi){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt";
+      b.textContent = label.charAt(oi) + ". " + text;
+      b.addEventListener("click", function(){
+        if (answered) return;
+        answered = true;
+        var ok = oi === q.answer;
+        opts.forEach(function(o){ o.disabled = true; });
+        b.className = "opt " + (ok ? "right" : "wrong");
+        if (!ok) opts[q.answer].className = "opt right";
+        var ex = wrap.querySelector(".explain");
+        ex.className = "explain show";
+        ex.textContent = (ok ? "\u2713 \u6b63\u786e\u3002" : "\u2717 \u7b54\u6848\u662f " + label.charAt(q.answer) + "\u3002") + q.explain;
       });
-    })();
-  </script>
+      opts.push(b); wrap.appendChild(b);
+    });
+    var ex = document.createElement("div"); ex.className = "explain"; wrap.appendChild(ex);
+    root.appendChild(wrap);
+  });
+})();
+</script>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

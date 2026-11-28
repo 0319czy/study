@@ -1,84 +1,659 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Python 入门教程:从安装到文件、异常、类与综合项目,每节可跟做。" /><title>Python 入门:跟着做能学会 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}.ch{border-left:3px solid #1e2a38;padding-left:14px;margin:22px 0}.ch h3{margin:0 0 8px}.ch .goal{color:#8b9bb0;font-size:12.5px;margin-bottom:8px}.ans{display:none;color:#8b9bb0;font-size:12.5px;margin-top:6px}.ans.show{display:block}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
-</head><body>
-  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
-<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
-<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Python 入门跟做课:从变量、列表、函数、CSV、异常到完整项目——读传感器 CSV,计算温湿度统计,输出 JSON/CSV 与坏行报告。Python 3.12.3 实际运行。" />
+  <title>Python 入门:从语法到 CSV 小项目 · 1kni4r.top</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --line:#1e2a38; --line-2:#2c4257; --text:#e6edf3; --muted:#8b9bb0; --accent:#5eead4; --accent-2:#7dd3fc; --warn:#fbbf24; --danger:#fb7185; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; }
+    .page { padding-top:28px; overflow-wrap:anywhere; }
+    .breadcrumb { display:flex; flex-wrap:wrap; gap:7px; align-items:center; font-size:12.5px; color:var(--muted); font-family:var(--mono); }
+    .breadcrumb a { color:var(--muted); text-decoration:none; } .breadcrumb a:hover { color:var(--accent); }
+    .breadcrumb .sep { color:#3b4d61; }
+    .meta-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .chip { font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-family:var(--mono); }
+    .chip b { color:#c7d3df; font-weight:600; }
+    .howto { margin:18px 0 0; border:1px solid var(--line); border-radius:12px; padding:13px 15px; background:linear-gradient(160deg,rgba(19,27,37,.75),rgba(11,17,24,.75)); font-size:13px; line-height:1.8; color:#c7d3df; }
+    .howto b { color:#fff; } .howto .split { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:6px; color:var(--muted); } .howto .split b { color:var(--accent-2); }
+    .phenomenon { border-left:3px solid var(--warn); background:rgba(251,191,36,.06); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
+    .phenomenon b { color:#fff; }
+    .example { border-left:3px solid var(--accent-2); background:rgba(125,211,252,.055); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
+    .example b { color:#fff; }
+    .warnbox { border-left:3px solid var(--danger); background:rgba(251,113,133,.06); border-radius:0 10px 10px 0; padding:11px 14px; margin:12px 0; font-size:13px; line-height:1.75; color:#c7d3df; }
+    .warnbox b { color:#fff; }
+    .formula { margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0a0f16; color:#dbe7f2; font-family:var(--mono); font-size:13px; line-height:1.95; overflow-x:auto; }
+    .formula em { color:var(--accent); font-style:normal; } .formula .dim { color:var(--muted); }
+    .table-wrap { overflow-x:auto; margin:12px 0; } .table-wrap table { width:100%; min-width:560px; } .table-wrap th,.table-wrap td { font-size:12.5px; } .table-wrap td b { color:#e6edf3; }
+    .flow { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:14px 0; padding:12px; border:1px solid var(--line); border-radius:12px; background:linear-gradient(160deg,rgba(19,27,37,.65),rgba(11,17,24,.65)); font-size:12.5px; line-height:1.6; }
+    .flow span { border:1px solid var(--line-2); border-radius:8px; padding:5px 9px; color:#c7d3df; background:#0b1118; font-family:var(--mono); }
+    .flow b { color:var(--accent); font-weight:600; }
+    .code { margin:12px 0; padding:13px 15px; border:1px solid #16212c; border-radius:10px; background:#0b1117; color:#c7d3df; font-family:var(--mono); font-size:12.5px; line-height:1.7; overflow-x:auto; }
+    .output { margin:10px 0 0; padding:11px 14px; border:1px solid #1c3a34; border-radius:10px; background:#07120f; color:#9fe7d8; font-family:var(--mono); font-size:12.5px; line-height:1.75; overflow-x:auto; }
+    .cmd { color:#7dd3fc; }
+    .run-note { font-size:12px; color:var(--muted); line-height:1.7; }
+    .steps { margin:12px 0; padding:13px 15px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .steps summary { cursor:pointer; font-size:13px; color:var(--accent-2); } .steps ol { margin:9px 0 0; padding-left:21px; } .steps li { font-size:13px; line-height:1.8; color:#c7d3df; margin:5px 0; }
+    details.answer { margin:12px 0; border:1px solid var(--line); border-radius:10px; background:#0b1118; padding:11px 14px; }
+    details.answer summary { cursor:pointer; font-size:13px; color:var(--accent-2); } details.answer p { margin:8px 0 0; font-size:13px; line-height:1.8; color:#c7d3df; }
+    .check-list { list-style:none; margin:12px 0; padding:0; display:flex; flex-direction:column; gap:7px; }
+    .check-item { display:flex; gap:9px; align-items:flex-start; border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:#0b1118; cursor:pointer; }
+    .check-item input { flex:none; width:16px; height:16px; margin-top:3px; accent-color:var(--accent); }
+    .check-item .txt { font-size:13px; line-height:1.7; color:#c7d3df; } .check-item .crit { display:block; margin-top:2px; font-size:12px; color:var(--muted); }
+    .check-item.done { border-color:rgba(94,234,212,.4); background:rgba(94,234,212,.05); } .check-count { font-family:var(--mono); font-size:12.5px; color:var(--accent); }
+    .status-line { margin-top:10px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0b1118; font-size:12.5px; line-height:1.7; color:var(--muted); }
+    .status-line.ok { border-color:rgba(94,234,212,.4); color:var(--accent); }
+    .fault { margin:10px 0; border:1px solid var(--line); border-radius:12px; background:#0b1118; }
+    .fault summary { display:flex; gap:9px; align-items:center; padding:12px 14px; cursor:pointer; font-size:14px; font-weight:600; color:var(--text); list-style:none; }
+    .fault summary::-webkit-details-marker { display:none; } .fault summary::before { content:"+"; color:var(--accent); font-family:var(--mono); } .fault[open] summary::before { content:"−"; }
+    .fault-body { padding:0 14px 13px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+    .fault-field { border:1px solid rgba(30,42,56,.75); border-radius:9px; padding:9px 11px; }
+    .fault-field .k { font-family:var(--mono); font-size:10.5px; letter-spacing:.05em; color:var(--accent-2); } .fault-field .v { margin-top:4px; font-size:12.5px; line-height:1.7; color:#c7d3df; }
+    .q { margin:0 0 12px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .q .stem { font-size:13.5px; line-height:1.7; color:#e6edf3; margin:0 0 7px; }
+    .q .opt { display:block; width:100%; text-align:left; border:1px solid #26323f; border-radius:8px; padding:8px 10px; margin:5px 0; font:inherit; font-size:13px; color:#c7d3df; background:#0e141b; cursor:pointer; }
+    .q .opt.right { border-color:rgba(94,234,212,.55); background:rgba(94,234,212,.1); color:#5eead4; } .q .opt.wrong { border-color:rgba(248,113,113,.55); background:rgba(248,113,113,.1); color:#f87171; }
+    .q .explain { display:none; color:#8b9bb0; font-size:12.5px; margin:7px 0 0; line-height:1.75; } .q .explain.show { display:block; }
+    .quiz-bar { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
+    .footer { margin-top:34px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; line-height:1.8; color:#5f7183; }
+    html[data-theme="light"] .howto, html[data-theme="light"] .steps, html[data-theme="light"] details.answer,
+    html[data-theme="light"] .fault, html[data-theme="light"] .check-item, html[data-theme="light"] .q,
+    html[data-theme="light"] .code, html[data-theme="light"] .status-line { background:#fff !important; border-color:#d8ded6 !important; color:#16211d !important; }
+    html[data-theme="light"] .howto, html[data-theme="light"] .steps li, html[data-theme="light"] details.answer p,
+    html[data-theme="light"] .fault-field .v, html[data-theme="light"] .check-item .txt, html[data-theme="light"] .q .stem,
+    html[data-theme="light"] .q .opt { color:#33404a !important; }
+    html[data-theme="light"] .chip, html[data-theme="light"] .run-note { color:#5c6a63 !important; }
+    html[data-theme="light"] .formula, html[data-theme="light"] .flow { background:#f1f4ee !important; color:#16211d !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .flow span { background:#fff !important; color:#16211d !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .output { background:#f1f8f4 !important; color:#0b5c56 !important; border-color:#b9d8cd !important; }
+    html[data-theme="light"] .phenomenon { background:#fff8e8 !important; color:#4b3b16 !important; } html[data-theme="light"] .phenomenon b { color:#16211d !important; }
+    html[data-theme="light"] .example { background:#eef7fb !important; color:#26424d !important; } html[data-theme="light"] .example b { color:#16211d !important; }
+    html[data-theme="light"] .warnbox { background:#fdeceb !important; color:#5b1a1a !important; } html[data-theme="light"] .warnbox b { color:#16211d !important; }
+    @media (max-width:880px) { .fault-body { grid-template-columns:1fr; } }
+    @media (max-width:720px) { .page { padding-left:16px; padding-right:16px; } .table-wrap table { min-width:0; } .table-wrap th, .table-wrap td { padding:8px 7px; } }
+  </style>
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a><a href="/route/">学习路线</a><a class="active" href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
-    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
-<main class="page"><div class="kicker">Python · 入门教程</div><h1>Python 入门:照着做,能学会</h1><p class="lead">十节内容,每节都有能直接跑的代码、常见错误和练习;最后做一个读 CSV 出统计的小项目。</p><div class="section"><h2>1. 目标与学法</h2><p>学完能写脚本处理文件、读串口、算统计、调用接口。十节内容按顺序做,每节代码自己敲、故意改坏再修好;练习先做再看答案。预计 5–8 小时,分 3 次完成。</p><p class="muted">环境:Python 3.10+;编辑器任选;终端里用 python3(Windows 可能是 python)。</p></div><div class="section"><h2>2. 前置知识</h2><p>会开机、会用文件管理器和终端即可;不需要编程基础。</p></div><div class="section"><h2>3. 教程(10 节)</h2><div class="ch"><h3>1. 安装与运行</h3><p class="goal">装好 Python,能在终端和文件里跑代码。</p><p>Windows 去 python.org 下载安装,勾选 “Add Python to PATH”;Linux 一般自带 <code>python3</code>;macOS 用 <code>brew install python</code>。装完打开终端:</p><pre class="code">python3 --version
-python3 -c "print('hello')"</pre><p>看到版本号和 hello 就成功了。写文件 hello.py:</p><pre class="code">print("hello")</pre><p>运行 <code>python3 hello.py</code>。Python 靠缩进表示代码块,不用分号;冒号后面换行并缩进 4 个空格。缩进错了会报 IndentationError,这是 Python 最常见的错误。</p><details style="margin:6px 0"><summary>练习 1:打印 hello 并运行。</summary><p class="ans show">答案:print("hello")。</p></details><details style="margin:6px 0"><summary>练习 2:为什么 Python 不能随便缩进?</summary><p class="ans show">答案:缩进就是语法,表示代码块。</p></details><details style="margin:6px 0"><summary>练习 3:pip 是做什么的?</summary><p class="ans show">答案:安装第三方包,pip install requests。</p></details></div><div class="ch"><h3>2. 变量、类型与输入输出</h3><p class="goal">会声明变量、转换类型、格式化输出。</p><p>Python 是动态类型:变量不需要声明类型,赋值就创建。<code>int</code>、<code>float</code>、<code>str</code>、<code>bool</code>、<code>None</code> 最常用。用 <code>type()</code> 查看类型。</p><pre class="code">name = "sensor"
-age = 3
-temp = 23.5
-ok = True
-print(f"{name} age={age} temp={temp:.1f}")
-print(type(age), type(temp))</pre><p>输入用 <code>input()</code>,读到的是字符串,做数学要转换:<code>n = int(input("n: "))</code>。f-string 用 <code>{表达式}</code> 嵌入变量,<code>:.1f</code> 表示保留一位小数。</p><p>注意:整数除法 <code>//</code> 向下取整,<code>/</code> 得到浮点;字符串不能直接和数字相加,要 <code>str()</code> 或 f-string。</p><details style="margin:6px 0"><summary>练习 1:把 age 转成字符串再拼接。</summary><p class="ans show">答案:str(age) 或 f"{age}"。</p></details><details style="margin:6px 0"><summary>练习 2:input 返回什么类型?</summary><p class="ans show">答案:str。</p></details><details style="margin:6px 0"><summary>练习 3:7//2 与 7/2 分别?</summary><p class="ans show">答案:3 与 3.5。</p></details></div><div class="ch"><h3>3. 列表、字典与循环</h3><p class="goal">能存一组数据并遍历处理。</p><p>列表用方括号,有序可变;字典用花括号存键值;元组不可变;集合去重。遍历用 for:</p><pre class="code">temps = [23.1, 24.5, 22.8]
-temps.append(25.0)
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
+
+  <main class="page" data-lesson-id="python:start-csv-project">
+    <div class="breadcrumb">
+      <a href="/knowledge/">知识库</a><span class="sep">/</span><a href="/python/">Python</a><span class="sep">/</span><span>Python 入门</span>
+    </div>
+    <div class="kicker">PYTHON · 01 · BEGINNER PROJECT</div>
+    <h1>Python 入门:从语法到传感器 CSV 小项目</h1>
+    <p class="lead">
+      这一课不只讲语法。最后你会写出一个真正能运行的小项目:读 8 行传感器 CSV,跳过 4 行坏数据,
+      算出温度和湿度的平均值/中位数/极值,输出 <code>summary.json</code> 与 <code>summary.csv</code>。
+      下面的输出都是 Python 3.12.3 实际运行得到的。
+    </p>
+    <div class="meta-row">
+      <span class="chip">课程 <b>python:start-csv-project</b></span>
+      <span class="chip">预计 <b>5–8 小时</b></span>
+      <span class="chip">Python <b>3.12.3</b></span>
+      <span class="chip">运行时依赖 <b>仅标准库</b></span>
+      <span class="chip">输出 <b>实际运行</b></span>
+    </div>
+    <div class="howto">
+      <b>怎么读:</b>每节先看现象,再算一个具体数字,然后运行代码;最后到第 4 段把项目完整跑通。
+      <div class="split"><span><b>跟着做(必做):</b>3.1–3.3 小例、第 4 段项目、第 5/6 段检查</span><span><b>深入理解(选做):</b>CSV 类型、异常边界、argparse 设计</span></div>
+    </div>
+
+    <!-- 1 目标 -->
+    <section class="section" id="goal">
+      <h2>1. 目标:最后交什么</h2>
+      <ul>
+        <li><b>能跑:</b>在终端运行 <code>python3 analyze.py sensor.csv</code>,看到有效行、坏行与统计结果。</li>
+        <li><b>能算:</b>算出样本平均值与中位数,并解释为什么手工算 8 行容易错。</li>
+        <li><b>能处理坏数据:</b>对空值、非数字、超出范围的数据给出原因,不崩溃。</li>
+        <li><b>能输出:</b>生成可被别的程序读取的 <code>summary.json</code> 和表格 <code>summary.csv</code>。</li>
+        <li><b>能用命令行:</b>会用 <code>--json</code>、<code>--csv</code>、<code>--min-temp</code>、<code>--help</code>;文件不存在时有明确提示。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <tr><th>交付物</th><th>验收标准</th></tr>
+          <tr><td><code>sensor.csv</code></td><td>8 行数据:4 行合法、4 行分别因非数字/超范围/空值/超范围被跳过</td></tr>
+          <tr><td><code>analyze.py</code></td><td>能读取 CSV、校验、统计、写 JSON 与 CSV、解析命令行参数</td></tr>
+          <tr><td><code>summary.json</code></td><td>temp_c 均值 23.375、中位数 23.25;hum_pct 均值 55.375、中位数 55.25</td></tr>
+          <tr><td>运行输出</td><td>显示总行 8、有效 4、坏行 4、4 条坏行原因、两个输出文件路径</td></tr>
+        </table>
+      </div>
+      <p class="run-note">工具:Python 3.12.3、终端、任意文本编辑器。入门项目不需要 pip 安装包;不用数据库、不用网络、不用后端。</p>
+    </section>
+
+    <!-- 2 先修 -->
+    <section class="section" id="prereq">
+      <h2>2. 先修与准备:先确认版本</h2>
+      <p>会打开终端、会切换目录即可。先确认 Python 版本,再准备项目目录。</p>
+      <pre class="code"><span class="cmd">$ python3 --version</span>
+Python 3.12.3</pre>
+      <p>如果输出不是 3.12.x,先装 Python 3.12;本页所有输出都在 3.12.3 下运行。可选虚拟环境(本项目只用标准库,不用也可):</p>
+      <pre class="code">python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python3 --version</pre>
+      <details class="answer">
+        <summary>自测:这三行分别输出什么?(先自己答)</summary>
+        <p><code>7 // 2</code> → 3(向下取整);<code>float("3.5") + 1</code> → 4.5;<code>len({"a": 1})</code> → 1。答不出第 2 个也没关系,3.1 会用到类型转换。</p>
+      </details>
+      <div class="table-wrap">
+        <table>
+          <tr><th>符号 / 术语</th><th>含义</th></tr>
+          <tr><td><code>csv.DictReader</code></td><td>把 CSV 每行读成“以表头为键”的字典,值默认是字符串</td></tr>
+          <tr><td><code>float(raw)</code></td><td>把字符串转成浮点数;遇到 <code>"abc"</code> 抛 <code>ValueError</code></td></tr>
+          <tr><td><code>Path.exists()</code></td><td>检查文件/目录是否存在,避免难看的 traceback</td></tr>
+          <tr><td><code>statistics.mean / median</code></td><td>均值 / 中位数;中位数要先排序(库函数已处理)</td></tr>
+          <tr><td><code>argparse</code></td><td>标准库命令行解析;自动生成 <code>--help</code></td></tr>
+          <tr><td><code>utf-8-sig</code></td><td>兼容带 BOM 的 UTF-8 CSV(Excel 常见)</td></tr>
+        </table>
+      </div>
+      <p class="run-note">项目文件布局:<code>sensor.csv</code>(输入)、<code>analyze.py</code>(代码)、<code>summary.json</code> / <code>summary.csv</code>(输出)。</p>
+    </section>
+
+    <!-- 3 原理 -->
+    <section class="section" id="principles">
+      <h2>3. 原理与跟做:四个最小知识块</h2>
+
+      <h3>3.1 现象:代码看起来没错,却报 IndentationError</h3>
+      <div class="phenomenon"><b>现象:</b>抄了一段 <code>for</code> 循环,运行时提示 <code>IndentationError: expected an indented block</code>。Python 用缩进表示代码块,不是排版。</div>
+      <pre class="code">temps = [23.1, 24.5]
 for t in temps:
+print(t)</pre>
+      <pre class="output">  File "/tmp/python-course/start/indent_bad.py", line 3
     print(t)
-config = {"port": "ttyUSB0", "baud": 115200}
-print(config["baud"])
-for k, v in config.items():
-    print(k, v)</pre><p>常用:len、sum、max、min、sorted;列表推导式 <code>[t*2 for t in temps]</code>;enumerate 同时拿下标和值;range(n) 生成 0..n-1。索引从 0 开始,越界会 IndexError。</p><details style="margin:6px 0"><summary>练习 1:求 temps 平均值。</summary><p class="ans show">答案:sum(temps)/len(temps)。</p></details><details style="margin:6px 0"><summary>练习 2:字典取不存在的键会?</summary><p class="ans show">答案:KeyError,可用 get。</p></details><details style="margin:6px 0"><summary>练习 3:range(1,5) 包含 5 吗?</summary><p class="ans show">答案:不包含,是 1..4。</p></details></div><div class="ch"><h3>4. 函数与模块</h3><p class="goal">把逻辑拆成函数,会用标准库。</p><p>函数用 def 定义,缩进写函数体;可以用 return 返回,也可以不返回(None)。参数可以有默认值,调用时用关键字更清楚。</p><pre class="code">def average(xs):
-    return sum(xs) / len(xs)
+    ^
+IndentationError: expected an indented block after 'for' statement on line 2</pre>
+      <p class="run-note">路径前缀随你的项目目录变化;错误类型与行号一致。</p>
+      <p>修正:<code>print(t)</code> 前面缩进 4 个空格。正确的最小代码与输出:</p>
+      <pre class="code">temps = [23.1, 24.5, 22.8]
+avg = sum(temps) / len(temps)
+print(f"n={len(temps)} avg={avg:.2f}")
+print(f"{temps[0]:.1f}°C")</pre>
+      <pre class="output">n=3 avg=23.47
+23.1°C</pre>
+      <div class="example"><b>算例:</b>3 个温度 23.1、24.5、22.8,平均值 = (23.1+24.5+22.8)/3 = <b>23.47°C</b>;代码用 <code>sum/len</code>,<code>:.2f</code> 只负责显示,不改变存储值。</div>
+      <details class="answer"><summary>练习 3.1:<code>len("sensor")</code> 和 <code>len([1,2,3])</code> 分别是?</summary><p>6 和 3。字符串按字符数、列表按元素个数;两者都从 1 开始计数长度,不是索引。</p></details>
 
-def describe(name, value, unit="C"):
-    return f"{name}={value}{unit}"
+      <h3>3.2 现象:手工算平均值,漏掉一行就全错</h3>
+      <div class="phenomenon"><b>现象:</b>把 8 行温度抄到纸上算平均,漏掉一行,结果差了 0.3°C;再改一次又忘了单位。程序应该把“读入、求和、计数”一次做对。</div>
+      <p>列表保存一组值,函数封装计算,<code>statistics</code> 提供均值与中位数:</p>
+      <pre class="code">import statistics
 
-print(average([1,2,3]))
-print(describe("temp", 23.5))
-print(describe("temp", 23.5, unit="°"))</pre><p>import 引入模块:import math、from datetime import datetime、import os/pathlib。标准库先查,不够再 pip。函数内赋值不会改外面的变量,除非用 global(尽量别用)。</p><details style="margin:6px 0"><summary>练习 1:写一个返回最大值的函数。</summary><p class="ans show">答案:def mymax(xs): return max(xs)。</p></details><details style="margin:6px 0"><summary>练习 2:默认参数有什么好处?</summary><p class="ans show">答案:调用简单,可选覆盖。</p></details><details style="margin:6px 0"><summary>练习 3:import math 后怎么用?</summary><p class="ans show">答案:math.sqrt(2)。</p></details></div><div class="ch"><h3>5. 文件、CSV 与 JSON</h3><p class="goal">能读数据文件、保存结果。</p><p>用 with open 打开文件,自动关闭;读文本用 r,写用 w;CSV 用 csv 模块,JSON 用 json 模块。</p><pre class="code">import csv, json
+temps = [23.1, 23.4, 24.2, 22.8]
+print("mean=", statistics.mean(temps))
+print("median=", statistics.median(temps))</pre>
+      <pre class="output">mean= 23.375
+median= 23.25</pre>
+      <div class="example"><b>算例:</b>4 个合法温度 23.1、23.4、24.2、22.8。均值 = 93.5/4 = <b>23.375</b>;排序后 22.8、23.1、23.4、24.2,中位数 = (23.1+23.4)/2 = <b>23.25</b>。预期输出与上面一致。</div>
+      <details class="answer"><summary>练习 3.2:如果只有 3 个值,中位数是第几个?</summary><p>排序后第 2 个(下标 1)。偶数个才是中间两个的平均值;这一步由 <code>statistics.median</code> 处理。</p></details>
 
-with open("data.csv", newline="", encoding="utf-8") as f:
-    rows = list(csv.DictReader(f))
-print(rows[0])
-
-with open("out.json", "w", encoding="utf-8") as f:
-    json.dump(rows, f, ensure_ascii=False, indent=2)</pre><p>路径用 pathlib.Path 更省心:Path("data").mkdir(exist_ok=True)。文件不存在会 FileNotFoundError,先检查或用 try/except。</p><details style="margin:6px 0"><summary>练习 1:csv.DictReader 返回什么?</summary><p class="ans show">答案:按表头生成字典的迭代器。</p></details><details style="margin:6px 0"><summary>练习 2:为什么用 with open?</summary><p class="ans show">答案:自动关闭,异常也安全。</p></details><details style="margin:6px 0"><summary>练习 3:json.dump 的 ensure_ascii?</summary><p class="ans show">答案:False 保留中文。</p></details></div><div class="ch"><h3>6. 异常处理</h3><p class="goal">程序出错时不崩,能给提示。</p><p>try/except 捕获异常,finally 无论是否异常都执行。只捕获你预期的异常,不要一把抓 Exception 掩盖问题。</p><pre class="code">try:
-    n = int(input("n: "))
-    print(10 / n)
+      <h3>3.3 现象:CSV 里混着 <code>abc</code> 和空单元格</h3>
+      <div class="phenomenon"><b>现象:</b>Excel 导出的 CSV 中有空单元格、手误输入的 <code>abc</code>、还有 126°C 这种不合理值。直接 <code>float()</code> 会崩,整份数据处理不下去。</div>
+      <p>把“转换 + 范围检查”放进 <code>try/except</code>,坏行记录原因后跳过:</p>
+      <pre class="code">raw = "abc"
+try:
+    temp = float(raw)
 except ValueError:
-    print("不是整数")
-except ZeroDivisionError:
-    print("不能为 0")
-finally:
-    print("结束")</pre><p>读文件、解析 JSON、网络请求都可能失败;在边界处理,内部逻辑用异常向上抛。raise 主动抛异常,assert 用于检查不应该发生的条件。</p><details style="margin:6px 0"><summary>练习 1:除数为 0 抛什么异常?</summary><p class="ans show">答案:ZeroDivisionError。</p></details><details style="margin:6px 0"><summary>练习 2:捕获所有异常有什么问题?</summary><p class="ans show">答案:会掩盖 bug。</p></details><details style="margin:6px 0"><summary>练习 3:finally 何时执行?</summary><p class="ans show">答案:总会执行。</p></details></div><div class="ch"><h3>7. 类与对象(基础)</h3><p class="goal">会定义类、创建对象、写方法。</p><p>类把数据和操作放在一起。__init__ 初始化对象,self 指向实例。类适合管理有状态的东西(比如一个串口连接、一个传感器)。</p><pre class="code">class Sensor:
-    def __init__(self, name):
-        self.name = name
-        self.readings = []
-    def add(self, value):
-        self.readings.append(value)
-    def avg(self):
-        return sum(self.readings) / len(self.readings) if self.readings else 0
+    print(f"跳过坏行: temp_c={raw!r} 不是数字")</pre>
+      <pre class="output">跳过坏行: temp_c='abc' 不是数字</pre>
+      <div class="example"><b>算例:</b>原始值 <code>"abc"</code> → <code>float()</code> 抛 <code>ValueError</code> → 记录“temp_c 不是数字” → 不计入统计。预期有效行数从 8 降到 4,而不是程序崩溃。</div>
+      <details class="answer"><summary>练习 3.3:空字符串 <code>""</code> 和 <code>"abc"</code> 的失败原因一样吗?</summary><p>不一样。<code>""</code> 先被“必填字段为空”检查拦住;<code>"abc"</code> 是非空但 <code>float()</code> 转不了。分开报原因,排障时才知道是漏填还是填错。</p></details>
 
-s = Sensor("temp")
-s.add(23.5)
-print(s.name, s.avg())</pre><p>先会用类,再考虑继承。数据类可以用 dataclass 少写样板:</p><pre class="code">from dataclasses import dataclass
-@dataclass
-class Reading:
-    seq: int
-    temp: float</pre><details style="margin:6px 0"><summary>练习 1:self 是什么?</summary><p class="ans show">答案:指向实例本身。</p></details><details style="margin:6px 0"><summary>练习 2:__init__ 何时调用?</summary><p class="ans show">答案:创建对象时。</p></details><details style="margin:6px 0"><summary>练习 3:列表为空时 avg 会?</summary><p class="ans show">答案:除零;代码里已用 if 处理。</p></details></div><div class="ch"><h3>8. 虚拟环境与常用库</h3><p class="goal">给每个项目独立依赖,装库不污染系统。</p><p>项目目录里创建虚拟环境并激活,再 pip 安装;别人的电脑按 requirements.txt 复现。</p><pre class="code">python3 -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install requests pyserial
-pip freeze &gt; requirements.txt</pre><p>常用库:requests(HTTP)、pyserial(串口)、pandas(表格分析,较大)、matplotlib(画图)、pytest(测试)、argparse(命令行参数)。库是工具,先掌握标准库,需要时再装。</p><details style="margin:6px 0"><summary>练习 1:为什么用 venv?</summary><p class="ans show">答案:隔离依赖,避免版本冲突。</p></details><details style="margin:6px 0"><summary>练习 2:怎么复现依赖?</summary><p class="ans show">答案:pip install -r requirements.txt。</p></details><details style="margin:6px 0"><summary>练习 3:requests 用来?</summary><p class="ans show">答案:发 HTTP 请求。</p></details></div><div class="ch"><h3>9. 综合小项目</h3><p class="goal">把前面学的串起来,做一个能用的脚本。</p><p>目标:读一个温度 CSV,算平均值/最高/最低,输出 JSON,并处理文件不存在、字段缺失的情况。</p><pre class="code">import csv, json, sys
+      <h3>3.4 现象:文件明明在,程序却说找不到</h3>
+      <div class="phenomenon"><b>现象:</b>终端在项目根目录运行脚本没问题,换到上一层目录运行就报 <code>FileNotFoundError</code>。文件没丢,是“相对路径基于当前工作目录”变了。</div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>检查</th><th>预期</th><th>处理</th></tr>
+          <tr><td>当前目录</td><td><code>pwd</code> 显示 <code>sensor.csv</code> 所在目录</td><td><code>cd</code> 到项目目录,或传绝对路径</td></tr>
+          <tr><td>文件编码</td><td>UTF-8(可带 BOM)</td><td>读取用 <code>encoding="utf-8-sig"</code></td></tr>
+          <tr><td>表头</td><td>timestamp,temp_c,hum_pct</td><td>先打印 <code>reader.fieldnames</code></td></tr>
+          <tr><td>输出目录</td><td><code>summary.json</code> 的父目录存在</td><td>先创建目录或换到可写路径</td></tr>
+        </table>
+      </div>
+      <p class="run-note">这是本项目实际运行的错误输出(只保留错误行);exit code 为 1。不是 traceback,而是明确的用户提示。</p>
+    </section>
+
+    <!-- 4 项目 -->
+    <section class="section" id="project">
+      <h2>4. 综合项目:传感器 CSV → 统计 → JSON/CSV</h2>
+      <div class="phenomenon"><b>现象:</b>现在把前面几块拼起来。目标不是“能 print”,而是交给别人一个可以重复运行的文件工具:给定 CSV,它知道怎么跳过坏行、输出什么格式、参数怎么改。</div>
+      <div class="flow"><span>sensor.csv</span><b>→</b><span>DictReader</span><b>→</b><span>逐行校验</span><b>→</b><span>有效行统计</span><b>→</b><span>summary.json / summary.csv</span><b>+</b><span>坏行原因</span></div>
+      <h3>4.1 输入:8 行传感器 CSV</h3>
+      <pre class="code">timestamp,temp_c,hum_pct
+2026-11-29T08:00:00,23.1,55.0
+2026-11-29T08:01:00,23.4,55.5
+2026-11-29T08:02:00,abc,54.0
+2026-11-29T08:03:00,24.0,101.0
+2026-11-29T08:04:00,,56.0
+2026-11-29T08:05:00,126.0,50.0
+2026-11-29T08:06:00,24.2,56.2
+2026-11-29T08:07:00,22.8,54.8</pre>
+      <p>坏行分别是:第 4 行 <code>abc</code>(非数字)、第 5 行湿度 101(超范围)、第 6 行温度空、第 7 行温度 126(超范围)。合法行 4 行,期望统计:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>列</th><th>有效数</th><th>min</th><th>max</th><th>mean</th><th>median</th></tr>
+          <tr><td>temp_c</td><td>4</td><td>22.8</td><td>24.2</td><td>23.375</td><td>23.25</td></tr>
+          <tr><td>hum_pct</td><td>4</td><td>54.8</td><td>56.2</td><td>55.375</td><td>55.25</td></tr>
+        </table>
+      </div>
+      <h3>4.2 完整代码 <code>analyze.py</code>(可复制)</h3>
+      <pre class="code">#!/usr/bin/env python3
+"""读传感器 CSV,统计温湿度,输出 JSON 与 CSV 摘要。
+仅使用 Python 3.12 标准库,无第三方依赖。"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import statistics
 from pathlib import Path
 
-def load(path):
-    with open(path, newline="", encoding="utf-8") as f:
-        return [{k: float(v) for k, v in row.items() if k in ("temp","hum")} for row in csv.DictReader(f)]
+REQUIRED = ("timestamp", "temp_c", "hum_pct")
+LIMITS = {"temp_c": (-40.0, 125.0), "hum_pct": (0.0, 100.0)}
 
-def stats(xs, key):
-    vals = [x[key] for x in xs if key in x]
-    return {"n": len(vals), "avg": sum(vals)/len(vals), "max": max(vals), "min": min(vals)} if vals else {}
+
+class BadRow(Exception):
+    """一行数据不合法;message 直接展示给用户。"""
+
+
+def parse_row(row: dict[str, str]) -&gt; dict[str, float | str]:
+    for key in REQUIRED:
+        if not row.get(key, "").strip():
+            raise BadRow(f"{key} 为空")
+
+    values: dict[str, float] = {}
+    for key in ("temp_c", "hum_pct"):
+        raw = row[key].strip()
+        try:
+            values[key] = float(raw)
+        except ValueError:
+            raise BadRow(f"{key} 不是数字: {raw!r}") from None
+
+    for key, (low, high) in LIMITS.items():
+        if not low &lt;= values[key] &lt;= high:
+            raise BadRow(f"{key} 超出 {low:g}..{high:g}: {values[key]}")
+
+    return {"timestamp": row["timestamp"].strip(), **values}
+
+
+def load_rows(path: Path) -&gt; tuple[list[dict], list[dict]]:
+    valid: list[dict] = []
+    bad: list[dict] = []
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise SystemExit("CSV 没有表头")
+        missing = [k for k in REQUIRED if k not in reader.fieldnames]
+        if missing:
+            raise SystemExit(f"缺少列: {missing};实际表头: {reader.fieldnames}")
+        for line_no, row in enumerate(reader, start=2):
+            try:
+                valid.append(parse_row(row))
+            except BadRow as exc:
+                bad.append({
+                    "line": line_no,
+                    "reason": str(exc),
+                    "row": {k: row.get(k, "") for k in REQUIRED},
+                })
+    return valid, bad
+
+
+def summarize(values: list[float]) -&gt; dict[str, float | int]:
+    return {
+        "count": len(values),
+        "min": min(values),
+        "max": max(values),
+        "mean": round(statistics.mean(values), 4),
+        "median": round(statistics.median(values), 4),
+    }
+
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser(description="传感器 CSV → 统计 JSON/CSV")
+    parser.add_argument("input", type=Path, help="输入 CSV")
+    parser.add_argument("--json", type=Path, default=Path("summary.json"), help="统计 JSON 输出")
+    parser.add_argument("--csv", type=Path, default=Path("summary.csv"), help="统计 CSV 输出")
+    parser.add_argument("--min-temp", type=float, default=None, help="只统计温度不低于该值的行")
+    args = parser.parse_args()
+
+    if not args.input.exists():
+        raise SystemExit(f"输入文件不存在: {args.input}")
+
+    valid, bad = load_rows(args.input)
+    original_valid = len(valid)
+    filtered = 0
+    if args.min_temp is not None:
+        valid = [r for r in valid if r["temp_c"] &gt;= args.min_temp]
+        filtered = original_valid - len(valid)
+
+    if not valid:
+        raise SystemExit("没有有效行,无法统计")
+
+    summary = {
+        "input": str(args.input),
+        "total_rows": original_valid + len(bad),
+        "valid_rows": len(valid),
+        "invalid_rows": len(bad),
+        "filtered_by_min_temp": filtered,
+        "stats": {
+            "temp_c": summarize([r["temp_c"] for r in valid]),
+            "hum_pct": summarize([r["hum_pct"] for r in valid]),
+        },
+        "bad_rows": bad,
+    }
+    args.json.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    with args.csv.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["metric", "count", "min", "max", "mean", "median"])
+        for key in ("temp_c", "hum_pct"):
+            s = summary["stats"][key]
+            writer.writerow([key, s["count"], s["min"], s["max"], s["mean"], s["median"]])
+
+    print(f"读取: {args.input}")
+    print(f"总行: {original_valid + len(bad)};有效: {len(valid)};坏行: {len(bad)};min-temp 过滤: {filtered}")
+    if bad:
+        print("坏行:")
+        for item in bad:
+            print(f"  第 {item['line']} 行: {item['reason']}")
+    for key in ("temp_c", "hum_pct"):
+        s = summary["stats"][key]
+        print(f"{key}: n={s['count']} min={s['min']} max={s['max']} mean={s['mean']} median={s['median']}")
+    print(f"已写: {args.json}")
+    print(f"已写: {args.csv}")
+
 
 if __name__ == "__main__":
-    p = Path(sys.argv[1] if len(sys.argv) > 1 else "data.csv")
-    if not p.exists():
-        sys.exit("文件不存在: " + str(p))
-    data = load(p)
-    out = {"temp": stats(data, "temp"), "hum": stats(data, "hum")}
-    print(json.dumps(out, ensure_ascii=False, indent=2))</pre><p>运行 <code>python3 analyze.py data.csv</code>。先跑通,再加功能:按时间过滤、画图、写回 CSV。做项目时先让最小版本跑起来,再逐步加,不要一开始写一大坨。</p><details style="margin:6px 0"><summary>练习 1:为什么先检查文件存在?</summary><p class="ans show">答案:避免难看的 traceback,给明确提示。</p></details><details style="margin:6px 0"><summary>练习 2:if __name__ == "__main__" 作用?</summary><p class="ans show">答案:只在直接运行时执行。</p></details><details style="margin:6px 0"><summary>练习 3:下一步加什么?</summary><p class="ans show">答案:时间过滤/绘图/异常记录。</p></details></div><div class="ch"><h3>10. 配环境和学习路线</h3><p class="goal">知道下一步学什么,遇到问题怎么查。</p><p>学完这页,日常脚本、数据处理、串口读取基本够用。继续的方向:</p><ul><li>与硬件:A 用 pyserial 读串口,把 M3 网关数据接进来;</li><li>数据处理:pandas/CSV 清洗、画图;</li><li>Web/API:requests、FastAPI 写小接口;</li><li>工程化:虚拟环境、测试(pytest)、日志、打包。</li></ul><p>遇到问题按这个顺序排查:读报错最后一行(TypeError/KeyError/FileNotFoundError)、打印中间变量、把代码缩到最小复现、再搜索“错误信息 + Python”。卡住 30 分钟先跳过,别硬耗。</p><details style="margin:6px 0"><summary>练习 1:串口通信用哪个库?</summary><p class="ans show">答案:pyserial。</p></details><details style="margin:6px 0"><summary>练习 2:AttributeError 通常什么原因?</summary><p class="ans show">答案:对象没有该属性/方法,拼写或类型不对。</p></details><details style="margin:6px 0"><summary>练习 3:怎么快速验证一段代码?</summary><p class="ans show">答案:python3 -c 或 REPL 里试。</p></details></div></div><div class="section"><h2>4. 结果检查</h2><table><tr><th>检查项</th><th>通过标准</th></tr><tr><td>能跑脚本</td><td>hello 与综合小项目都能运行</td></tr><tr><td>数据</td><td>能读 CSV、字典、算平均值</td></tr><tr><td>文件</td><td>能读写 JSON 并处理不存在文件</td></tr><tr><td>异常</td><td>能对输入/文件错误给出提示</td></tr><tr><td>工程</td><td>会用 venv 和 requirements.txt</td></tr></table></div>
-<div class="section"><h2>7. 小测</h2><div id="quiz"></div></div>
-<div class="section"><h2>8. 下一步</h2><p><a href="/python/scripting/">实用脚本与数据处理</a> · <a href="/c/start/">C 语言入门</a> · <a href="/linux-user/start/">Linux 用户态</a> · <a href="/projects/m3/">M3 网关</a></p><p class="muted" style="font-size:12.5px">证据边界:示例在 Python 3.10+ 可运行;不同版本输出可能略有差异。</p></div>
-</main><script>(function(){var D=[["Python 缩进作用?", ["排版", "表示代码块", "注释", "无作用"], 1, "缩进是语法。"], ["input 返回?", ["int", "float", "str", "自动判断"], 2, "字符串。"], ["7//2 等于?", ["3.5", "3", "4", "2"], 1, "向下取整。"], ["字典取不存在的键?", ["返回 None", "KeyError", "0", "空"], 1, "KeyError。"], ["with open 的好处?", ["更快", "自动关闭", "加密", "压缩"], 1, "自动关闭。"], ["捕获异常用?", ["try/except", "if/else", "for", "with"], 0, "try/except。"], ["虚构环境命令?", ["python -m venv .venv", "pip venv", "python venv", "env python"], 0, "python -m venv。"], ["__init__ 何时执行?", ["导入时", "创建对象时", "删除时", "每次调用"], 1, "实例化。"], ["JSON 中文保留需要?", ["ensure_ascii=False", "indent=2", "sort_keys", "编码"], 0, "ensure_ascii=False。"], ["串口用?", ["requests", "pyserial", "pandas", "flask"], 1, "pyserial。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+    main()</pre>
+      <h3>4.3 运行与正常输出</h3>
+      <pre class="code"><span class="cmd">$ python3 analyze.py sensor.csv --json summary.json --csv summary.csv</span></pre>
+      <pre class="output">读取: sensor.csv
+总行: 8;有效: 4;坏行: 4;min-temp 过滤: 0
+坏行:
+  第 4 行: temp_c 不是数字: 'abc'
+  第 5 行: hum_pct 超出 0..100: 101.0
+  第 6 行: temp_c 为空
+  第 7 行: temp_c 超出 -40..125: 126.0
+temp_c: n=4 min=22.8 max=24.2 mean=23.375 median=23.25
+hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
+已写: summary.json
+已写: summary.csv</pre>
+      <p><b>实际保留的 4 行合法数据(与 clean 输出一致):</b></p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>timestamp</th><th>temp_c / °C</th><th>hum_pct / %</th></tr>
+          <tr><td>2026-11-29T08:00:00</td><td>23.1</td><td>55.0</td></tr>
+          <tr><td>2026-11-29T08:01:00</td><td>23.4</td><td>55.5</td></tr>
+          <tr><td>2026-11-29T08:06:00</td><td>24.2</td><td>56.2</td></tr>
+          <tr><td>2026-11-29T08:07:00</td><td>22.8</td><td>54.8</td></tr>
+        </table>
+      </div>
+      <h3>4.4 输出文件</h3>
+      <pre class="code"><span class="cmd">$ cat summary.json</span>
+{
+  "input": "sensor.csv",
+  "total_rows": 8,
+  "valid_rows": 4,
+  "invalid_rows": 4,
+  "filtered_by_min_temp": 0,
+  "stats": {
+    "temp_c": {
+      "count": 4,
+      "min": 22.8,
+      "max": 24.2,
+      "mean": 23.375,
+      "median": 23.25
+    },
+    "hum_pct": {
+      "count": 4,
+      "min": 54.8,
+      "max": 56.2,
+      "mean": 55.375,
+      "median": 55.25
+    }
+  },
+  "bad_rows": [
+    {
+      "line": 4,
+      "reason": "temp_c 不是数字: 'abc'",
+      "row": {
+        "timestamp": "2026-11-29T08:02:00",
+        "temp_c": "abc",
+        "hum_pct": "54.0"
+      }
+    },
+    {
+      "line": 5,
+      "reason": "hum_pct 超出 0..100: 101.0",
+      "row": {
+        "timestamp": "2026-11-29T08:03:00",
+        "temp_c": "24.0",
+        "hum_pct": "101.0"
+      }
+    },
+    {
+      "line": 6,
+      "reason": "temp_c 为空",
+      "row": {
+        "timestamp": "2026-11-29T08:04:00",
+        "temp_c": "",
+        "hum_pct": "56.0"
+      }
+    },
+    {
+      "line": 7,
+      "reason": "temp_c 超出 -40..125: 126.0",
+      "row": {
+        "timestamp": "2026-11-29T08:05:00",
+        "temp_c": "126.0",
+        "hum_pct": "50.0"
+      }
+    }
+  ]
+}</pre>
+      <pre class="code"><span class="cmd">$ cat summary.csv</span>
+metric,count,min,max,mean,median
+temp_c,4,22.8,24.2,23.375,23.25
+hum_pct,4,54.8,56.2,55.375,55.25</pre>
+      <h3>4.5 命令行参数与过滤</h3>
+      <pre class="code"><span class="cmd">$ python3 analyze.py --help</span>
+usage: analyze.py [-h] [--json JSON] [--csv CSV] [--min-temp MIN_TEMP] input
+
+传感器 CSV → 统计 JSON/CSV
+
+positional arguments:
+  input                输入 CSV
+
+options:
+  -h, --help           show this help message and exit
+  --json JSON          统计 JSON 输出
+  --csv CSV            统计 CSV 输出
+  --min-temp MIN_TEMP  只统计温度不低于该值的行</pre>
+      <pre class="code"><span class="cmd">$ python3 analyze.py sensor.csv --json min.json --csv min.csv --min-temp 23.2</span>
+读取: sensor.csv
+总行: 8;有效: 2;坏行: 4;min-temp 过滤: 2
+坏行:
+  第 4 行: temp_c 不是数字: 'abc'
+  第 5 行: hum_pct 超出 0..100: 101.0
+  第 6 行: temp_c 为空
+  第 7 行: temp_c 超出 -40..125: 126.0
+temp_c: n=2 min=23.4 max=24.2 mean=23.8 median=23.8
+hum_pct: n=2 min=55.5 max=56.2 mean=55.85 median=55.85
+已写: min.json
+已写: min.csv</pre>
+      <p>预期:<code>--min-temp 23.2</code> 只保留温度 ≥23.2 的 2 行;总行仍是 8,其中 2 行被过滤,4 行坏行不变。</p>
+      <h3>4.6 文件不存在时</h3>
+      <pre class="code"><span class="cmd">$ python3 analyze.py no-such.csv</span>
+输入文件不存在: no-such.csv</pre>
+      <p class="run-note">退出码为 1;错误提示包含文件名。真正写文件前先检查 <code>Path.exists()</code>,比让 Python 抛 traceback 更适合给最终用户。</p>
+      <details class="steps">
+        <summary>跟做步骤与检查(展开)</summary>
+        <ol>
+          <li>新建目录 <code>python-csv</code>,把上面的 CSV 保存为 <code>sensor.csv</code>;把完整代码保存为 <code>analyze.py</code>,两个文件放同一目录。</li>
+          <li>先运行 <code>python3 analyze.py sensor.csv</code>,确认总行 8、有效 4、坏行 4;若数字不同,先检查 CSV 是否少了行或表头被改。</li>
+          <li>打开 <code>summary.json</code>,核对 temp_c 的 mean=23.375、median=23.25;打开 <code>summary.csv</code>,核对两行。</li>
+          <li>运行 <code>--min-temp 23.2</code>,确认有效 2、过滤 2;再运行 <code>--help</code>,确认四个选项都在。</li>
+          <li>故意把输入文件名改错,确认得到“输入文件不存在”而不是 traceback。</li>
+          <li>把 CSV 中第 4 行改成 <code>23.5</code>,再跑一次;有效行应变成 5,坏行 3,均值会变化。先手算再核对。</li>
+        </ol>
+      </details>
+      <div class="warnbox"><b>不要跳过坏行处理:</b>真实传感器数据一定会有空值/异常值。把坏行原因写进 JSON,后续才能统计“丢了多少、为什么丢”;直接 <code>dropna</code> 或 <code>except: pass</code> 会让问题消失但没人知道。</div>
+    </section>
+
+    <!-- 5 检查 -->
+    <section class="section" id="check">
+      <h2>5. 结果检查:逐项对答案</h2>
+      <ul class="check-list">
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能运行 <code>python3 analyze.py sensor.csv</code>,看到总行 8、有效 4、坏行 4。<span class="crit">预期输出包含“总行: 8;有效: 4;坏行: 4”。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能算出并核对 temp_c 的 mean=23.375、median=23.25。<span class="crit">有效温度 23.1、23.4、24.2、22.8;总和 93.5。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能解释 4 条坏行分别为什么被丢。<span class="crit">非数字 'abc';湿度 101 超 0..100;温度空;温度 126 超 -40..125。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能打开 summary.json 与 summary.csv,并说清两者的用途。<span class="crit">JSON 给程序/后续处理;CSV 给表格/人看。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能用 --min-temp 23.2 得到有效 2、过滤 2,并用 --help 看参数。<span class="crit">过滤后有效 2 行;总行仍 8;坏行仍 4。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我实际运行过上面的代码,输出与页面一致。<span class="crit">用 Python 3.12.3;命令与输出见 4.3–4.6。</span></span></label></li>
+      </ul>
+      <p class="check-count" id="checkCount">已勾选 0 / 6</p>
+      <div class="status-line" id="checkStatus">还剩 6 项:回到对应小节补一遍。</div>
+    </section>
+
+    <!-- 6 排障 -->
+    <section class="section" id="troubleshoot">
+      <h2>6. 故障排查:看哪里 → 预期 → 下一步</h2>
+      <p>Python 报错先读最后一行;但数据问题往往不报错,只是结果不对。下面按“看哪里/预期/下一步”排查。</p>
+      <details class="fault">
+        <summary>FileNotFoundError: 找不到 sensor.csv</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">在终端运行 <code>pwd</code> 和 <code>ls</code>,确认当前目录有 <code>sensor.csv</code>;检查命令里的路径是否写错。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">脚本明确打印“输入文件不存在: xxx”并 exit 1,而不是抛 traceback;文件存在时继续。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">用绝对路径,或先 <code>cd</code> 到项目目录;代码里用 <code>Path.exists()</code> 给出友好提示。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>UnicodeDecodeError: 读取 CSV 时报编码错误</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">确认文件实际编码;Excel 导出的 UTF-8 常带 BOM;检查 <code>open(..., encoding=...)</code>。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">统一用 <code>encoding="utf-8-sig"</code> 后,表头和中文能正常读取,不再报错。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">若文件不是 UTF-8,先转换编码;不要用 <code>errors="ignore"</code> 把坏字符静默丢掉。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>KeyError: 'temp_c' 或结果全空</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">打印 <code>reader.fieldnames</code>,看表头实际拼写;检查 BOM、空格、大小写(如 <code>Temp_C</code>)。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">表头包含 timestamp、temp_c、hum_pct 三列;不匹配时脚本给出“缺少列”提示。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">修 CSV 表头或调整列名映射;不要用 <code>row.get("temp")</code> 猜一个不存在的键。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>结果里有效行数不对,或平均值偏了</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">看坏行 JSON/输出里的行号与原因;核对 CSV 行数(是否多空行、少行);检查范围边界是否写反。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">8 行中正好 4 行有效、4 行坏;temp_c mean=23.375。行号从 2 开始(第 1 行是表头)。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">先修输入数据或校验规则,再统计;不要为了“跑通”直接删掉坏行逻辑。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>PermissionError / 输出目录不存在</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">看 <code>--json</code>/<code>--csv</code> 的父目录是否存在、当前用户是否有写权限;检查路径是否写成目录。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">目录存在且可写时,两个文件都被创建;否则有明确错误。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">先 <code>mkdir -p out</code>,或把输出路径改到项目目录;不要用管理员权限硬跑。</div></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 7 小测 -->
+    <section class="section" id="quiz">
+      <h2>7. 小测:7 题即时判分</h2>
+      <p>点选后立即判分并显示解析;答错回到对应小节。</p>
+      <div id="quizRoot"></div>
+      <div class="quiz-bar"><button type="button" class="btn" id="quizReset">重置小测</button></div>
+      <div class="status-line" id="quizStatus">已答 0 / 7;全部答完后再进入下一步。</div>
+    </section>
+
+    <!-- 8 下一步 -->
+    <section class="section" id="next">
+      <h2>8. 下一步:把项目变成可测试工具</h2>
+      <ul>
+        <li><a href="/python/scripting/">下一课:实用脚本 — 清洗 CSV、argparse 与 pytest</a> — 把 <code>analyze.py</code> 里的清洗逻辑抽成函数,加 <code>--min-temp</code> 与 6 条 pytest 测试。</li>
+        <li><a href="/c/start/">C 与工程工具</a> — 理解内存与编译,和 Python 工具链互补。</li>
+        <li><a href="/linux-user/start/">Linux 用户态入门</a> — 在设备端运行脚本、读串口。</li>
+        <li><a href="/projects/m3/">M3 网关数据</a> — 把清洗后的数据接入网关链路。</li>
+      </ul>
+      <p class="run-note">证据:本页 Python 命令与输出在 Python 3.12.3 实际运行;没有连接真实传感器,也没有调用网络或后端。</p>
+    </section>
+
+    <div class="footer">
+      Python 入门 · 更新 2026-11-29 · <a href="/python/">Python 学科首页</a> · <a href="/python/scripting/">下一课</a><br>
+      页面内小测与勾选为纯内联 JS;代码块可直接复制,无需构建工具。
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (s, r) { return (r || document).querySelector(s); };
+      var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+      (function initChecks() {
+        var checks = $$('.js-check'), count = $('#checkCount'), status = $('#checkStatus');
+        if (!checks.length) return;
+        function update() {
+          var n = checks.filter(function (c) { return c.checked; }).length;
+          checks.forEach(function (c) { var item = c.closest('.check-item'); if (item) item.classList.toggle('done', c.checked); });
+          count.textContent = '已勾选 ' + n + ' / ' + checks.length;
+          status.textContent = n === checks.length ? '全部达成:可以进入小测或下一课。' : '还剩 ' + (checks.length - n) + ' 项:回到对应小节补一遍。';
+          status.className = 'status-line ' + (n === checks.length ? 'ok' : '');
+        }
+        checks.forEach(function (c) { c.addEventListener('change', update); }); update();
+      })();
+
+      (function initQuiz() {
+        var DATA = [
+          { q: 'Python 中表示代码块的是?', o: ['分号', '缩进', '花括号', '括号'], a: 1, e: 'Python 用缩进表示代码块;缩进错误会报 IndentationError。' },
+          { q: '7 // 2 的结果是?', o: ['3.5', '3', '4', '2'], a: 1, e: '// 是向下取整除法,7//2=3;/ 才得到 3.5。' },
+          { q: 'csv.DictReader 每行返回的值默认是什么类型?', o: ['已经是 int', '已经是 float', '字符串', '自动推断'], a: 2, e: 'CSV 里的值默认是字符串,需要 float()/int() 转换。' },
+          { q: 'float("abc") 会怎样?', o: ['得到 0.0', '得到 NaN', '抛 ValueError', '跳过'], a: 2, e: '非数字字符串无法转换,抛 ValueError;应在边界捕获并记录坏行。' },
+          { q: '本项目 8 行数据中,有效行与坏行分别是?', o: ['5 有效/3 坏', '4 有效/4 坏', '6 有效/2 坏', '7 有效/1 坏'], a: 1, e: '坏行为 abc、湿度 101、温度空、温度 126;其余 4 行有效。' },
+          { q: '有效温度 23.1、23.4、24.2、22.8 的均值是?', o: ['23.25', '23.375', '23.5', '24.0'], a: 1, e: '总和 93.5,除以 4 得 23.375;23.25 是中位数。' },
+          { q: '文件不存在时,较友好的处理是?', o: ['让它抛 traceback', '先 Path.exists() 再报明确错误', '直接返回空统计', '用 try/except 全部吞掉'], a: 1, e: '先检查路径,给出“输入文件不存在”并 exit 1;不要静默返回空结果。' }
+        ];
+        var root = $('#quizRoot'), status = $('#quizStatus'), reset = $('#quizReset'), answered = 0;
+        function build() {
+          if (!root) return; root.innerHTML = ''; answered = 0;
+          DATA.forEach(function (q, i) {
+            var box = document.createElement('div'); box.className = 'q';
+            var stem = document.createElement('p'); stem.className = 'stem'; stem.textContent = (i + 1) + '. ' + q.q; box.appendChild(stem);
+            q.o.forEach(function (opt, oi) {
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = String.fromCharCode(65 + oi) + '. ' + opt;
+              b.addEventListener('click', function () {
+                if (box.dataset.done) return; box.dataset.done = '1'; answered++;
+                var ok = oi === q.a; b.className += ok ? ' right' : ' wrong';
+                if (!ok) box.querySelectorAll('.opt')[q.a].className += ' right';
+                var ex = document.createElement('p'); ex.className = 'explain show'; ex.textContent = '解析:' + q.e; box.appendChild(ex);
+                status.textContent = '已答 ' + answered + ' / ' + DATA.length + (answered === DATA.length ? ';可看错题解析或重置。' : ';继续。');
+              });
+              box.appendChild(b);
+            });
+            root.appendChild(box);
+          });
+          status.textContent = '已答 0 / ' + DATA.length + ';全部答完后再进入下一步。'; status.className = 'status-line';
+        }
+        if (reset) reset.addEventListener('click', build); build();
+      })();
+    })();
+  </script>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

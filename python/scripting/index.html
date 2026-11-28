@@ -1,52 +1,638 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Python 实用脚本:数据清洗、命令行、HTTP、日志与测试。" /><title>Python 实用脚本与数据处理 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
-</head><body>
-  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
-<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
-<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Python 实用脚本:清洁传感器 CSV、argparse 命令行、坏行 JSON 报告与 pytest 测试。Python 3.12.3 + pytest 7.4.4 实际运行输出。" />
+  <title>Python 实用脚本:清洗 CSV、argparse 与 pytest · 1kni4r.top</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --line:#1e2a38; --line-2:#2c4257; --text:#e6edf3; --muted:#8b9bb0; --accent:#5eead4; --accent-2:#7dd3fc; --warn:#fbbf24; --danger:#fb7185; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; }
+    .page { padding-top:28px; overflow-wrap:anywhere; }
+    .breadcrumb { display:flex; flex-wrap:wrap; gap:7px; align-items:center; font-size:12.5px; color:var(--muted); font-family:var(--mono); }
+    .breadcrumb a { color:var(--muted); text-decoration:none; } .breadcrumb a:hover { color:var(--accent); }
+    .breadcrumb .sep { color:#3b4d61; }
+    .meta-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .chip { font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-family:var(--mono); }
+    .chip b { color:#c7d3df; font-weight:600; }
+    .howto { margin:18px 0 0; border:1px solid var(--line); border-radius:12px; padding:13px 15px; background:linear-gradient(160deg,rgba(19,27,37,.75),rgba(11,17,24,.75)); font-size:13px; line-height:1.8; color:#c7d3df; }
+    .howto b { color:#fff; } .howto .split { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:6px; color:var(--muted); } .howto .split b { color:var(--accent-2); }
+    .phenomenon { border-left:3px solid var(--warn); background:rgba(251,191,36,.06); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
+    .phenomenon b { color:#fff; }
+    .example { border-left:3px solid var(--accent-2); background:rgba(125,211,252,.055); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
+    .example b { color:#fff; }
+    .warnbox { border-left:3px solid var(--danger); background:rgba(251,113,133,.06); border-radius:0 10px 10px 0; padding:11px 14px; margin:12px 0; font-size:13px; line-height:1.75; color:#c7d3df; }
+    .warnbox b { color:#fff; }
+    .formula { margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0a0f16; color:#dbe7f2; font-family:var(--mono); font-size:13px; line-height:1.95; overflow-x:auto; }
+    .formula em { color:var(--accent); font-style:normal; } .formula .dim { color:var(--muted); }
+    .table-wrap { overflow-x:auto; margin:12px 0; } .table-wrap table { width:100%; min-width:560px; } .table-wrap th,.table-wrap td { font-size:12.5px; } .table-wrap td b { color:#e6edf3; }
+    .flow { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:14px 0; padding:12px; border:1px solid var(--line); border-radius:12px; background:linear-gradient(160deg,rgba(19,27,37,.65),rgba(11,17,24,.65)); font-size:12.5px; line-height:1.6; }
+    .flow span { border:1px solid var(--line-2); border-radius:8px; padding:5px 9px; color:#c7d3df; background:#0b1118; font-family:var(--mono); }
+    .flow b { color:var(--accent); font-weight:600; }
+    .code { margin:12px 0; padding:13px 15px; border:1px solid #16212c; border-radius:10px; background:#0b1117; color:#c7d3df; font-family:var(--mono); font-size:12.5px; line-height:1.7; overflow-x:auto; }
+    .output { margin:10px 0 0; padding:11px 14px; border:1px solid #1c3a34; border-radius:10px; background:#07120f; color:#9fe7d8; font-family:var(--mono); font-size:12.5px; line-height:1.75; overflow-x:auto; }
+    .cmd { color:#7dd3fc; }
+    .run-note { font-size:12px; color:var(--muted); line-height:1.7; }
+    .steps { margin:12px 0; padding:13px 15px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .steps summary { cursor:pointer; font-size:13px; color:var(--accent-2); } .steps ol { margin:9px 0 0; padding-left:21px; } .steps li { font-size:13px; line-height:1.8; color:#c7d3df; margin:5px 0; }
+    details.answer { margin:12px 0; border:1px solid var(--line); border-radius:10px; background:#0b1118; padding:11px 14px; }
+    details.answer summary { cursor:pointer; font-size:13px; color:var(--accent-2); } details.answer p { margin:8px 0 0; font-size:13px; line-height:1.8; color:#c7d3df; }
+    .check-list { list-style:none; margin:12px 0; padding:0; display:flex; flex-direction:column; gap:7px; }
+    .check-item { display:flex; gap:9px; align-items:flex-start; border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:#0b1118; cursor:pointer; }
+    .check-item input { flex:none; width:16px; height:16px; margin-top:3px; accent-color:var(--accent); }
+    .check-item .txt { font-size:13px; line-height:1.7; color:#c7d3df; } .check-item .crit { display:block; margin-top:2px; font-size:12px; color:var(--muted); }
+    .check-item.done { border-color:rgba(94,234,212,.4); background:rgba(94,234,212,.05); } .check-count { font-family:var(--mono); font-size:12.5px; color:var(--accent); }
+    .status-line { margin-top:10px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0b1118; font-size:12.5px; line-height:1.7; color:var(--muted); }
+    .status-line.ok { border-color:rgba(94,234,212,.4); color:var(--accent); }
+    .fault { margin:10px 0; border:1px solid var(--line); border-radius:12px; background:#0b1118; }
+    .fault summary { display:flex; gap:9px; align-items:center; padding:12px 14px; cursor:pointer; font-size:14px; font-weight:600; color:var(--text); list-style:none; }
+    .fault summary::-webkit-details-marker { display:none; } .fault summary::before { content:"+"; color:var(--accent); font-family:var(--mono); } .fault[open] summary::before { content:"−"; }
+    .fault-body { padding:0 14px 13px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+    .fault-field { border:1px solid rgba(30,42,56,.75); border-radius:9px; padding:9px 11px; }
+    .fault-field .k { font-family:var(--mono); font-size:10.5px; letter-spacing:.05em; color:var(--accent-2); } .fault-field .v { margin-top:4px; font-size:12.5px; line-height:1.7; color:#c7d3df; }
+    .q { margin:0 0 12px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .q .stem { font-size:13.5px; line-height:1.7; color:#e6edf3; margin:0 0 7px; }
+    .q .opt { display:block; width:100%; text-align:left; border:1px solid #26323f; border-radius:8px; padding:8px 10px; margin:5px 0; font:inherit; font-size:13px; color:#c7d3df; background:#0e141b; cursor:pointer; }
+    .q .opt.right { border-color:rgba(94,234,212,.55); background:rgba(94,234,212,.1); color:#5eead4; } .q .opt.wrong { border-color:rgba(248,113,113,.55); background:rgba(248,113,113,.1); color:#f87171; }
+    .q .explain { display:none; color:#8b9bb0; font-size:12.5px; margin:7px 0 0; line-height:1.75; } .q .explain.show { display:block; }
+    .quiz-bar { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
+    .footer { margin-top:34px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; line-height:1.8; color:#5f7183; }
+    html[data-theme="light"] .howto, html[data-theme="light"] .steps, html[data-theme="light"] details.answer,
+    html[data-theme="light"] .fault, html[data-theme="light"] .check-item, html[data-theme="light"] .q,
+    html[data-theme="light"] .code, html[data-theme="light"] .status-line { background:#fff !important; border-color:#d8ded6 !important; color:#16211d !important; }
+    html[data-theme="light"] .howto, html[data-theme="light"] .steps li, html[data-theme="light"] details.answer p,
+    html[data-theme="light"] .fault-field .v, html[data-theme="light"] .check-item .txt, html[data-theme="light"] .q .stem,
+    html[data-theme="light"] .q .opt { color:#33404a !important; }
+    html[data-theme="light"] .chip, html[data-theme="light"] .run-note { color:#5c6a63 !important; }
+    html[data-theme="light"] .formula, html[data-theme="light"] .flow { background:#f1f4ee !important; color:#16211d !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .flow span { background:#fff !important; color:#16211d !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .output { background:#f1f8f4 !important; color:#0b5c56 !important; border-color:#b9d8cd !important; }
+    html[data-theme="light"] .phenomenon { background:#fff8e8 !important; color:#4b3b16 !important; } html[data-theme="light"] .phenomenon b { color:#16211d !important; }
+    html[data-theme="light"] .example { background:#eef7fb !important; color:#26424d !important; } html[data-theme="light"] .example b { color:#16211d !important; }
+    html[data-theme="light"] .warnbox { background:#fdeceb !important; color:#5b1a1a !important; } html[data-theme="light"] .warnbox b { color:#16211d !important; }
+    @media (max-width:880px) { .fault-body { grid-template-columns:1fr; } }
+    @media (max-width:720px) { .page { padding-left:16px; padding-right:16px; } .table-wrap table { min-width:0; } .table-wrap th, .table-wrap td { padding:8px 7px; } }
+  </style>
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a><a href="/route/">学习路线</a><a class="active" href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
-    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
-<main class="page"><div class="kicker">Python · 实用脚本</div><h1>Python 实用脚本:清洗数据、写工具、加测试</h1><p class="lead">把入门的语法用到真实任务上:读脏 CSV、写命令行工具、调接口、写测试。每一步都有可运行的代码。</p><div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>写数据清洗脚本、命令行工具、调用 API、给脚本写测试</td></tr><tr><td>结果</td><td>清洗一份温度 CSV(缺失/异常值);写 CLI 参数;用 pytest 测一个函数</td></tr><tr><td>前置</td><td><a href="/python/start/">Python 入门</a></td></tr></table></div>
-<div class="section"><h2>2. 前置知识</h2><p>会变量、列表字典、函数、文件读写、try/except 即可。</p></div>
-<div class="section"><h2>3. 原理与示例</h2>
-<p>CSV/JSON 用标准库;数据量大时再上 pandas(注意它是额外依赖)。正则用 re.search/findall,先小样本验证再批量跑。HTTP 用 requests,设 timeout、检查状态码、处理 JSON。命令行用 argparse,把参数、默认值、帮助写清楚。日志用 logging,比 print 更容易分级和关闭。测试用 pytest:给定输入、断言输出。</p>
-<pre class="code">import argparse, csv, json, logging, re
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
 
-def clean(row):
-    try:
-        t = float(row["temp"]); h = float(row["hum"])
-    except (KeyError, ValueError):
-        return None
-    if not (-40 &lt;= t &lt;= 125) or not (0 &lt;= h &lt;= 100):
-        return None
-    return {"temp": t, "hum": h}
+  <main class="page" data-lesson-id="python:scripting-clean-pytest">
+    <div class="breadcrumb">
+      <a href="/knowledge/">知识库</a><span class="sep">/</span><a href="/python/">Python</a><span class="sep">/</span><span>实用脚本</span>
+    </div>
+    <div class="kicker">PYTHON · 02 · SCRIPTS &amp; TESTS</div>
+    <h1>Python 实用脚本:清洗 CSV、argparse 与 pytest</h1>
+    <p class="lead">
+      真实数据不会刚好干净。这一课把 8 行传感器 CSV 里的 4 行坏数据找出来,写成可复用的
+      <code>clean_sensor.py</code>:命令行输入、合法行 CSV、坏行 JSON 报告,并用 pytest 覆盖 6 个测试。
+      下面的代码、文件与测试输出都在 Python 3.12.3 / pytest 7.4.4 下实际运行。
+    </p>
+    <div class="meta-row">
+      <span class="chip">课程 <b>python:scripting-clean-pytest</b></span>
+      <span class="chip">预计 <b>2–3 小时</b></span>
+      <span class="chip">Python <b>3.12.3</b></span>
+      <span class="chip">pytest <b>7.4.4</b></span>
+      <span class="chip">网络 <b>核心不需要</b></span>
+    </div>
+    <div class="howto">
+      <b>怎么读:</b>3.1 先看脏数据,3.2 写清洗函数,3.3 加命令行,3.4 写测试;第 4 段把完整工程跑一遍。
+      <div class="split"><span><b>跟着做(必做):</b>8 行 CSV、clean_sensor.py、test 文件、pytest 6 passed</span><span><b>深入理解(选做):</b>argparse 设计、pytest 参数化、错误分类</span></div>
+    </div>
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("path")
-    ap.add_argument("--out", default="clean.json")
-    args = ap.parse_args()
-    logging.basicConfig(level=logging.INFO)
-    with open(args.path, newline="", encoding="utf-8") as f:
-        rows = [clean(r) for r in csv.DictReader(f)]
-    rows = [r for r in rows if r]
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(rows, f, ensure_ascii=False, indent=2)
-    logging.info("kept %d rows", len(rows))
+    <!-- 1 目标 -->
+    <section class="section" id="goal">
+      <h2>1. 目标:交一个可复用的清洗工具</h2>
+      <ul>
+        <li><b>清洗:</b>读入 CSV,合法行保留,坏行记录行号、原因和原始值;不因一条坏数据崩溃。</li>
+        <li><b>CLI:</b>用 argparse 提供 <code>input</code>、<code>--out</code>、<code>--report</code>、<code>--min-temp</code>,自动生成 <code>--help</code>。</li>
+        <li><b>输出:</b>生成 <code>clean.csv</code>(4 行合法数据)与 <code>bad_rows.json</code>(4 条坏行)。</li>
+        <li><b>测试:</b>用 pytest 覆盖合法行、非数字、超范围、缺字段;运行 <code>pytest -q</code> 得到 6 passed。</li>
+        <li><b>边界:</b>区分“坏行”(数据不合法)与“被阈值过滤”(合法但 &lt; min-temp),不把两者混为一谈。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <tr><th>交付物</th><th>验收标准</th></tr>
+          <tr><td><code>clean_sensor.py</code></td><td>可运行、可被 import;清洗函数返回 (记录, 原因) 二元组</td></tr>
+          <tr><td><code>test_clean_sensor.py</code></td><td>6 个测试全部通过;故意改坏规则应能测出</td></tr>
+          <tr><td><code>clean.csv</code></td><td>4 行合法数据(表头 + 4 行)</td></tr>
+          <tr><td><code>bad_rows.json</code></td><td>4 条坏行,含 line/reason/row;kept=4,dropped=4,filtered=0</td></tr>
+        </table>
+      </div>
+      <p class="run-note">运行时依赖:Python 3.12 标准库,无第三方包。开发依赖:pytest==7.4.4(只用于测试)。</p>
+    </section>
+
+    <!-- 2 先修 -->
+    <section class="section" id="prereq">
+      <h2>2. 先修:会函数、文件与异常</h2>
+      <p>需要先完成 <a href="/python/start/">Python 入门</a>,尤其是列表字典、函数、<code>with open</code>、<code>try/except</code>。先确认环境:</p>
+      <pre class="code"><span class="cmd">$ python3 --version</span>
+Python 3.12.3
+<span class="cmd">$ python3 -m pytest --version</span>
+pytest 7.4.4</pre>
+      <details class="answer">
+        <summary>自测:为什么要让 <code>clean_row</code> 返回两个值?</summary>
+        <p>因为调用方既要拿到合法记录,也要知道坏行为什么坏。返回 <code>(record, None)</code> 表示合法,<code>(None, reason)</code> 表示坏行;这比只返回 <code>None</code> 更容易写测试和生成 <code>bad_rows.json</code>。</p>
+      </details>
+      <div class="table-wrap">
+        <table>
+          <tr><th>先修符号</th><th>本课用法</th></tr>
+          <tr><td><code>csv.DictReader</code></td><td>每行是字符串字典;用 <code>row["temp_c"]</code> 取值</td></tr>
+          <tr><td><code>try/except ValueError</code></td><td>把非数字字段变成可报告的坏行,而不是崩溃</td></tr>
+          <tr><td><code>argparse.ArgumentParser</code></td><td>解析位置参数与选项,自动生成帮助</td></tr>
+          <tr><td><code>pytest.mark.parametrize</code></td><td>用同一测试函数覆盖多种坏行</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 原理 -->
+    <section class="section" id="principles">
+      <h2>3. 原理:脏数据、命令行与测试</h2>
+
+      <h3>3.1 现象:3000 行传感器数据里,手工筛坏行会漏</h3>
+      <div class="phenomenon"><b>现象:</b>一份现场 CSV 里混着空值、<code>abc</code>、101% 湿度和 126°C。复制到 Excel 筛一遍,漏掉 2 行;换个人再筛,结果又不同。清洗规则必须写成代码。</div>
+      <div class="example">
+        <b>算例(输入/规则/预期):</b>我们固定用 8 条数据行 + 1 行表头的传感器 CSV。<br>
+        合法:温度 22.8–24.2°C、湿度 54.8–56.2%,共 <b>4 行</b>;<br>
+        坏行:非数字 1 行、湿度 101 超 0–100 1 行、温度空 1 行、温度 126 超 −40–125 1 行,共 <b>4 行</b>。<br>
+        预期输出:<code>kept=4, dropped=4, filtered=0</code>。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>行号</th><th>原始值</th><th>判定</th><th>原因</th></tr>
+          <tr><td>4</td><td>temp_c=abc</td><td>丢弃</td><td>不是数字</td></tr>
+          <tr><td>5</td><td>hum_pct=101.0</td><td>丢弃</td><td>超出 0..100</td></tr>
+          <tr><td>6</td><td>temp_c=空</td><td>丢弃</td><td>必填字段为空</td></tr>
+          <tr><td>7</td><td>temp_c=126.0</td><td>丢弃</td><td>超出 -40..125</td></tr>
+          <tr><td>2,3,8,9</td><td>正常温湿度</td><td>保留</td><td>合法</td></tr>
+        </table>
+      </div>
+
+      <h3>3.2 现象:清洗规则散落在 main 里,无法单独测试</h3>
+      <div class="phenomenon"><b>现象:</b>如果清洗逻辑全部写在 <code>main()</code> 里,想测“湿度 101”必须造一个文件、运行整个程序、再解析输出;改一条规则也不知道有没有回归。</div>
+      <p>把“一行 → 合法记录或原因”抽成纯函数 <code>clean_row(row)</code>,不碰文件、不打印。这样既能被 CLI 调用,也能被 pytest 直接调用:</p>
+      <div class="formula">
+        <em>clean_row(row) → (record, None)</em>　合法<br>
+        <em>clean_row(row) → (None, reason)</em>　坏行<br>
+        <span class="dim">规则:timestamp/temp_c/hum_pct 必填;temp_c ∈ [-40, 125];hum_pct ∈ [0, 100]。</span>
+      </div>
+      <div class="example">
+        <b>算例:</b>输入 <code>{"timestamp":"t1","temp_c":"23.1","hum_pct":"55"}</code> → 输出 <code>({"timestamp":"t1","temp_c":23.1,"hum_pct":55.0}, None)</code>;<br>
+        输入 <code>{"timestamp":"t2","temp_c":"abc","hum_pct":"55"}</code> → 输出 <code>(None, "temp_c 不是数字: 'abc'")</code>。
+      </div>
+      <details class="answer">
+        <summary>练习 3.2:为什么不在 clean_row 里 print 错误,而是返回 reason?</summary>
+        <p>print 会污染 CLI 输出,也无法被测试断言;返回 reason 后,CLI 决定打印,测试决定断言,pytest 不需要捕获 stdout。副作用(打印/写文件)留在最外层 <code>main</code>。</p>
+      </details>
+
+      <h3>3.3 现象:换一个输入文件就要改代码</h3>
+      <div class="phenomenon"><b>现象:</b>脚本里写死 <code>sensor.csv</code> 和 <code>clean.csv</code>,换目录/换日期就要改源码;别人也不知道有哪些参数。</div>
+      <p>argparse 把输入、输出和过滤阈值变成命令行参数,并自动生成帮助。实际 <code>--help</code> 输出:</p>
+      <pre class="code"><span class="cmd">$ python3 clean_sensor.py --help</span>
+usage: clean_sensor.py [-h] [--out OUT] [--report REPORT]
+                       [--min-temp MIN_TEMP]
+                       input
+
+清洗传感器 CSV,输出合法行与坏行报告
+
+positional arguments:
+  input                输入 CSV
+
+options:
+  -h, --help           show this help message and exit
+  --out OUT            清洗后的 CSV
+  --report REPORT      坏行 JSON 报告
+  --min-temp MIN_TEMP  只保留温度不低于该值的合法行</pre>
+      <div class="table-wrap">
+        <table>
+          <tr><th>参数</th><th>类型</th><th>默认</th><th>作用</th></tr>
+          <tr><td><code>input</code></td><td>path</td><td>必填</td><td>输入 CSV</td></tr>
+          <tr><td><code>--out</code></td><td>path</td><td>clean.csv</td><td>合法行输出</td></tr>
+          <tr><td><code>--report</code></td><td>path</td><td>bad_rows.json</td><td>坏行报告</td></tr>
+          <tr><td><code>--min-temp</code></td><td>float</td><td>None</td><td>只保留温度不低于该值的合法行</td></tr>
+        </table>
+      </div>
+
+      <h3>3.4 现象:改一行清洗规则,不知道有没有弄坏别的</h3>
+      <div class="phenomenon"><b>现象:</b>把温度上限从 125 改到 100,手工测试只试了正常行,没发现 126°C 仍被放进 clean.csv。没有测试就只能靠运气。</div>
+      <p>pytest 的最小结构是“安排输入 → 调用函数 → 断言结果”。用参数化覆盖多种坏行,测试函数保持短小:</p>
+      <pre class="code">from clean_sensor import clean_row
+
+def test_valid_row():
+    record, reason = clean_row({"timestamp": "t1", "temp_c": "23.1", "hum_pct": "55"})
+    assert reason is None
+    assert record["temp_c"] == 23.1
+</pre>
+      <p>预期运行结果(实际输出,耗时随机器略变):</p>
+      <pre class="output">$ python3 -m pytest -q
+......                                                                   [100%]
+6 passed in 0.01s</pre>
+      <p class="run-note">6 个测试:1 个合法行 + 4 个参数化坏行 + 1 个缺列。故意把规则改错时,对应测试会失败,证明测试确实在检查而不是走过场。</p>
+      <details class="answer">
+        <summary>练习 3.4:测试 <code>--min-temp</code> 过滤,应该测 <code>clean_row</code> 还是测 CLI?</summary>
+        <p><code>clean_row</code> 只负责“一行是否合法”,没有阈值概念;<code>--min-temp</code> 是 <code>main</code> 里的过滤策略。要测过滤,应针对“读取 + 过滤”的函数或直接运行 CLI 断言输出文件(例如 kept=1、filtered=3)。不要把一个 CLI 行为硬塞进 <code>clean_row</code> 的单元测试。</p>
+      </details>
+
+      <h3>3.5 可选:requests 需要联网;离线替代怎么读</h3>
+      <div class="warnbox"><b>网络边界:</b>下面的 requests 示例<b>需要联网</b>且需要 <code>pip install requests</code>;本课没有执行它,不作为验收依据。核心清洗与 pytest 不需要网络。</div>
+      <pre class="code"># 可选:需要联网 + pip install requests;本课程未执行此段
+import requests
+
+r = requests.get("https://httpbin.org/json", timeout=5)
+r.raise_for_status()
+print(r.json())</pre>
+      <p>如果没有网络,把接口响应保存成 <code>response.json</code>,再用标准库离线解析;这条路径不需要 requests:</p>
+      <pre class="code">import json
+from pathlib import Path
+
+data = json.loads(Path("response.json").read_text(encoding="utf-8"))
+print(data.get("slideshow", {}).get("title", "(no title)"))</pre>
+      <p class="run-note">离线示例只演示“读已保存的 JSON”,同样没有调用网络;真实接口字段以你保存的文件为准。</p>
+    </section>
+
+    <!-- 4 项目 -->
+    <section class="section" id="project">
+      <h2>4. 综合项目:clean_sensor.py + pytest</h2>
+      <div class="flow"><span>sensor.csv</span><b>→</b><span>clean_row</span><b>→</b><span>clean.csv</span><b>+</b><span>bad_rows.json</span><b>→</b><span>pytest</span><b>→</b><span>6 passed</span></div>
+      <h3>4.1 输入 CSV(与入门课同一份)</h3>
+      <pre class="code">timestamp,temp_c,hum_pct
+2026-11-29T08:00:00,23.1,55.0
+2026-11-29T08:01:00,23.4,55.5
+2026-11-29T08:02:00,abc,54.0
+2026-11-29T08:03:00,24.0,101.0
+2026-11-29T08:04:00,,56.0
+2026-11-29T08:05:00,126.0,50.0
+2026-11-29T08:06:00,24.2,56.2
+2026-11-29T08:07:00,22.8,54.8</pre>
+      <h3>4.2 <code>clean_sensor.py</code>(完整可复制)</h3>
+      <pre class="code">#!/usr/bin/env python3
+"""清洗传感器 CSV:保留合法行,输出干净 CSV 与坏行报告。
+运行时仅需 Python 3.12 标准库;测试需要 pytest。"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+REQUIRED = ("timestamp", "temp_c", "hum_pct")
+LIMITS = {"temp_c": (-40.0, 125.0), "hum_pct": (0.0, 100.0)}
+
+
+def clean_row(row: dict[str, str]) -&gt; tuple[dict | None, str | None]:
+    """返回 (干净记录, None) 或 (None, 坏行原因)。便于 pytest 直接调用。"""
+    for key in REQUIRED:
+        if not row.get(key, "").strip():
+            return None, f"{key} 为空"
+
+    values: dict[str, float] = {}
+    for key in ("temp_c", "hum_pct"):
+        raw = row[key].strip()
+        try:
+            values[key] = float(raw)
+        except ValueError:
+            return None, f"{key} 不是数字: {raw!r}"
+
+    for key, (low, high) in LIMITS.items():
+        if not low &lt;= values[key] &lt;= high:
+            return None, f"{key} 超出 {low:g}..{high:g}: {values[key]}"
+
+    return {"timestamp": row["timestamp"].strip(), **values}, None
+
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser(description="清洗传感器 CSV,输出合法行与坏行报告")
+    parser.add_argument("input", type=Path, help="输入 CSV")
+    parser.add_argument("--out", type=Path, default=Path("clean.csv"), help="清洗后的 CSV")
+    parser.add_argument("--report", type=Path, default=Path("bad_rows.json"), help="坏行 JSON 报告")
+    parser.add_argument("--min-temp", type=float, default=None, help="只保留温度不低于该值的合法行")
+    args = parser.parse_args()
+
+    if not args.input.exists():
+        raise SystemExit(f"输入文件不存在: {args.input}")
+
+    clean: list[dict] = []
+    bad: list[dict] = []
+    filtered = 0
+    with args.input.open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise SystemExit("CSV 没有表头")
+        missing = [k for k in REQUIRED if k not in reader.fieldnames]
+        if missing:
+            raise SystemExit(f"缺少列: {missing};实际表头: {reader.fieldnames}")
+        for line_no, row in enumerate(reader, start=2):
+            record, reason = clean_row(row)
+            if reason:
+                bad.append({"line": line_no, "reason": reason, "row": {k: row.get(k, "") for k in REQUIRED}})
+            elif args.min_temp is not None and record["temp_c"] &lt; args.min_temp:
+                filtered += 1
+            else:
+                clean.append(record)
+
+    with args.out.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(REQUIRED)
+        for r in clean:
+            writer.writerow([r["timestamp"], r["temp_c"], r["hum_pct"]])
+
+    report = {
+        "input": str(args.input),
+        "kept": len(clean),
+        "dropped": len(bad),
+        "filtered": filtered,
+        "bad_rows": bad,
+    }
+    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print(f"输入: {args.input}")
+    print(f"保留: {len(clean)} 行;丢弃: {len(bad)} 行;min-temp 过滤: {filtered} 行")
+    for item in bad:
+        print(f"  第 {item['line']} 行: {item['reason']}")
+    print(f"写出: {args.out}")
+    print(f"写出: {args.report}")
+
 
 if __name__ == "__main__":
     main()</pre>
-<p>网络请求示例(需要网络):</p>
-<pre class="code">import requests
-r = requests.get("https://httpbin.org/json", timeout=5)
-r.raise_for_status()
-data = r.json()
-print(data)</pre>
-</div>
-<div class="section"><h2>4. 操作实验</h2><ol><li>造一份含缺失、超范围、非数字的温度 CSV,跑上面的清洗脚本,核对保留行数。</li><li>给 clean() 写 3 个 pytest 用例(正常/非数字/超范围),运行 pytest。</li><li>加 --min-temp 参数,只保留大于阈值的行;用 --help 检查帮助。</li><li>可选:用 requests 调一个公开 JSON API,打印关键字段,处理超时/非 200。</li></ol></div>
-<div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>清洗</td><td>非法行被剔除,统计与手工核对一致</td></tr><tr><td>CLI</td><td>--help 清楚,默认值生效</td></tr><tr><td>测试</td><td>pytest 全绿,故意改错能测出</td></tr><tr><td>网络</td><td>超时/非 200 有提示</td></tr></table></div>
-<div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>原因</th><th>处理</th></tr><tr><td>KeyError</td><td>表头/字段名不符</td><td>打印第一行确认</td></tr><tr><td>编码错误</td><td>文件不是 UTF-8</td><td>指定 encoding 或用 errors</td></tr><tr><td>请求卡住</td><td>无 timeout</td><td>加 timeout</td></tr><tr><td>pytest 找不到</td><td>没安装/路径</td><td>pip install pytest,在项目根运行</td></tr></table></div>
-<div class="section"><h2>7. 小测</h2><div id="quiz"></div></div>
-<div class="section"><h2>8. 下一步</h2><p><a href="/python/">Python 子站</a> · <a href="/python/start/">入门教程</a> · <a href="/projects/m3/">M3 网关</a> · <a href="/linux-user/serial-pty/">串口与 PTY</a></p><p class="muted" style="font-size:12.5px">证据边界:示例在 Python 3.10+ 可运行;网络示例需联网。</p></div>
-</main><script>(function(){var D=[["CSV 读取标准库?", ["csv", "json", "os", "re"], 0, "csv。"], ["写 CLI 参数用?", ["argparse", "sys", "os", "csv"], 0, "argparse。"], ["HTTP 请求用?", ["requests", "urllib", "socket", "json"], 0, "requests。"], ["测试框架?", ["pytest", "pandas", "flask", "numpy"], 0, "pytest。"], ["正则模块?", ["re", "regex", "regexp", "str"], 0, "re。"], ["日志模块?", ["logging", "log", "print", "syslog"], 0, "logging。"], ["raise_for_status 作用?", ["非 2xx 抛异常", "打印", "重试", "关闭"], 0, "检查状态码。"], ["测试函数命名?", ["test_ 开头", "任意", "main", "check"], 0, "pytest 默认收集 test_。"], ["pandas 适合?", ["表格处理", "串口", "Web", "GUI"], 0, "表格。"], ["json.dump 参数?", ["ensure_ascii", "indent", "sort_keys", "async"], 0, "中文设置。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+      <h3>4.3 <code>test_clean_sensor.py</code>(完整可复制)</h3>
+      <pre class="code">import pytest
+
+from clean_sensor import clean_row
+
+
+def test_valid_row():
+    record, reason = clean_row({"timestamp": "t1", "temp_c": "23.1", "hum_pct": "55"})
+    assert reason is None
+    assert record == {"timestamp": "t1", "temp_c": 23.1, "hum_pct": 55.0}
+
+
+@pytest.mark.parametrize(
+    ("row", "reason"),
+    [
+        ({"timestamp": "t2", "temp_c": "abc", "hum_pct": "55"}, "temp_c 不是数字"),
+        ({"timestamp": "t3", "temp_c": "24", "hum_pct": "101"}, "hum_pct 超出"),
+        ({"timestamp": "t4", "temp_c": "", "hum_pct": "55"}, "temp_c 为空"),
+        ({"timestamp": "t5", "temp_c": "126", "hum_pct": "55"}, "temp_c 超出"),
+    ],
+)
+def test_bad_rows(row, reason):
+    record, got = clean_row(row)
+    assert record is None
+    assert reason in got
+
+
+def test_missing_column_key():
+    record, reason = clean_row({"timestamp": "t6", "temp_c": "23"})
+    assert record is None
+    assert "hum_pct" in reason</pre>
+      <h3>4.4 运行 CLI 与正常输出</h3>
+      <pre class="code"><span class="cmd">$ python3 clean_sensor.py ../data/sensor.csv --out clean.csv --report bad_rows.json</span>
+输入: ../data/sensor.csv
+保留: 4 行;丢弃: 4 行;min-temp 过滤: 0 行
+  第 4 行: temp_c 不是数字: 'abc'
+  第 5 行: hum_pct 超出 0..100: 101.0
+  第 6 行: temp_c 为空
+  第 7 行: temp_c 超出 -40..125: 126.0
+写出: clean.csv
+写出: bad_rows.json</pre>
+      <pre class="code"><span class="cmd">$ cat clean.csv</span>
+timestamp,temp_c,hum_pct
+2026-11-29T08:00:00,23.1,55.0
+2026-11-29T08:01:00,23.4,55.5
+2026-11-29T08:06:00,24.2,56.2
+2026-11-29T08:07:00,22.8,54.8</pre>
+      <pre class="code"><span class="cmd">$ cat bad_rows.json</span>
+{
+  "input": "../data/sensor.csv",
+  "kept": 4,
+  "dropped": 4,
+  "filtered": 0,
+  "bad_rows": [
+    {
+      "line": 4,
+      "reason": "temp_c 不是数字: 'abc'",
+      "row": {
+        "timestamp": "2026-11-29T08:02:00",
+        "temp_c": "abc",
+        "hum_pct": "54.0"
+      }
+    },
+    {
+      "line": 5,
+      "reason": "hum_pct 超出 0..100: 101.0",
+      "row": {
+        "timestamp": "2026-11-29T08:03:00",
+        "temp_c": "24.0",
+        "hum_pct": "101.0"
+      }
+    },
+    {
+      "line": 6,
+      "reason": "temp_c 为空",
+      "row": {
+        "timestamp": "2026-11-29T08:04:00",
+        "temp_c": "",
+        "hum_pct": "56.0"
+      }
+    },
+    {
+      "line": 7,
+      "reason": "temp_c 超出 -40..125: 126.0",
+      "row": {
+        "timestamp": "2026-11-29T08:05:00",
+        "temp_c": "126.0",
+        "hum_pct": "50.0"
+      }
+    }
+  ]
+}</pre>
+      <p><b>怎么读:</b><code>kept=4</code> 表示 4 行合法数据进入 clean.csv;<code>dropped=4</code> 表示 4 行坏数据进入 bad_rows.json;<code>filtered=0</code> 表示没有因为 <code>--min-temp</code> 被过滤。坏行里保留原始 <code>row</code>,方便回查 CSV。</p>
+      <h3>4.5 跑测试</h3>
+      <pre class="code"><span class="cmd">$ python3 -m pytest -q</span>
+......                                                                   [100%]
+6 passed in 0.01s</pre>
+      <h3>4.6 阈值过滤与文件不存在</h3>
+      <pre class="code"><span class="cmd">$ python3 clean_sensor.py ../data/sensor.csv --out clean2.csv --report bad2.json --min-temp 23.5</span>
+输入: ../data/sensor.csv
+保留: 1 行;丢弃: 4 行;min-temp 过滤: 3 行
+  第 4 行: temp_c 不是数字: 'abc'
+  第 5 行: hum_pct 超出 0..100: 101.0
+  第 6 行: temp_c 为空
+  第 7 行: temp_c 超出 -40..125: 126.0
+写出: clean2.csv
+写出: bad2.json</pre>
+      <pre class="code"><span class="cmd">$ python3 clean_sensor.py no-such.csv</span>
+输入文件不存在: no-such.csv</pre>
+      <p>预期:<code>--min-temp 23.5</code> 保留 1 行(24.2),丢弃 4 行坏行,过滤 3 行合法但低于阈值的行。文件不存在时 exit 1,给出明确路径。</p>
+      <h3>4.7 依赖文件</h3>
+      <pre class="code"># requirements-dev.txt(仅测试需要;运行时无第三方依赖)
+pytest==7.4.4</pre>
+      <details class="steps">
+        <summary>跟做步骤与检查(展开)</summary>
+        <ol>
+          <li>建项目目录,放入 <code>sensor.csv</code>;再保存 <code>clean_sensor.py</code> 与 <code>test_clean_sensor.py</code>。</li>
+          <li>运行 <code>python3 clean_sensor.py ../data/sensor.csv --out clean.csv --report bad_rows.json</code>,核对 <code>保留 4 行;丢弃 4 行;过滤 0 行</code>。</li>
+          <li>打开 clean.csv:应只有表头 + 4 行;打开 bad_rows.json:应有 4 条,行号 4/5/6/7。</li>
+          <li>运行 <code>python3 -m pytest -q</code>,应显示 <code>6 passed</code>;把温度上限临时改错,再跑一次,确认有测试失败,然后改回。</li>
+          <li>运行 <code>--min-temp 23.5</code>,核对 kept=1、filtered=3;故意写错输入路径,确认友好报错。</li>
+        </ol>
+      </details>
+      <div class="warnbox"><b>不要用一条 <code>except: pass</code> 掩盖坏数据:</b>本项目的 bad_rows.json 记录行号、原因、原始行。以后发现“数据变少”时,能直接回答“哪一行、为什么”,而不是重新猜。</div>
+    </section>
+
+    <!-- 5 检查 -->
+    <section class="section" id="check">
+      <h2>5. 结果检查:逐项对答案</h2>
+      <ul class="check-list">
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能运行 CLI,并得到 kept=4、dropped=4、filtered=0。<span class="crit">输出:“保留: 4 行;丢弃: 4 行;min-temp 过滤: 0 行”。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能解释 clean.csv 与 bad_rows.json 各放什么。<span class="crit">clean.csv 放 4 行合法数据;bad_rows.json 放 4 条坏行及原因。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能运行 pytest 并看到 6 passed。<span class="crit">运行 python3 -m pytest -q;6 个测试通过。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能说出 4 条坏行的原因。<span class="crit">非数字、湿度 101 超范围、温度空、温度 126 超范围。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能用 --min-temp 23.5 得到 kept=1、dropped=4、filtered=3。<span class="crit">保留 24.2;过滤 23.1、23.4、22.8;坏行不变。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我知道 requests 示例需要联网,并会用离线 JSON 文件替代。<span class="crit">核心流程不需要网络;requests 未作为本课验收。</span></span></label></li>
+      </ul>
+      <p class="check-count" id="checkCount">已勾选 0 / 6</p>
+      <div class="status-line" id="checkStatus">还剩 6 项:回到对应小节补一遍。</div>
+    </section>
+
+    <!-- 6 排障 -->
+    <section class="section" id="troubleshoot">
+      <h2>6. 故障排查:看哪里 → 预期 → 下一步</h2>
+      <details class="fault">
+        <summary>pytest 显示 no tests ran / ModuleNotFoundError</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">确认在项目目录运行;测试文件名/函数名是否以 <code>test_</code> 开头;是否能 <code>import clean_sensor</code>;pytest 是否装在当前 Python。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">在含 <code>clean_sensor.py</code> 与 <code>test_clean_sensor.py</code> 的目录运行,收集到 6 个测试并全部通过。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">先 <code>python3 -c "import clean_sensor"</code> 验证导入;再 <code>python3 -m pytest -q</code>;不要用系统另一个 pytest。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>KeyError: 'temp_c' 或字段名不一致</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">打印 <code>reader.fieldnames</code>;检查 BOM、空格、大小写;确认 CSV 表头确实是 timestamp,temp_c,hum_pct。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">表头完全匹配;不匹配时脚本在读取阶段给出“缺少列”提示,而不是在 clean_row 深处 KeyError。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">修 CSV 表头或建立列名映射;不要用 <code>row.get("temp")</code> 掩盖拼写错误。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>UnicodeDecodeError / 中文乱码</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">检查文件实际编码;Excel 常见 UTF-8 BOM。<code>open</code> 是否指定 <code>encoding="utf-8-sig"</code>。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">表头和中文可读,不再抛 UnicodeDecodeError;输出 JSON 里中文正常。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">统一编码后重跑;不要用 <code>errors="ignore"</code> 静默吞坏字符。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>坏行数为 0 / 合法行却减少了</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">看 bad_rows.json 每条的 reason 和原始 row;检查范围上下限是否写反;检查是否把 filtered 当成 dropped。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">8 行数据:4 条 bad、4 条 kept;--min-temp 23.5 时 kept=1、filtered=3、dropped=4。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">先修规则或输入,再统计;不要把“合法但低于阈值”算成坏行。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>网络请求卡住 / 报证书错误(可选内容)</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">是否设置 <code>timeout=5</code>;是否检查 <code>r.raise_for_status()</code>;公司网络是否有代理/证书拦截。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">非 2xx 或超时会抛异常并有提示;不把卡住当成“程序死了”。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">加 timeout 与异常处理;没有网络时改用保存的 response.json 离线解析,核心清洗不依赖网络。</div></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 7 小测 -->
+    <section class="section" id="quiz">
+      <h2>7. 小测:6 题即时判分</h2>
+      <p>点选后立即判分并显示解析;答错回到对应小节。</p>
+      <div id="quizRoot"></div>
+      <div class="quiz-bar"><button type="button" class="btn" id="quizReset">重置小测</button></div>
+      <div class="status-line" id="quizStatus">已答 0 / 6;全部答完后再进入下一步。</div>
+    </section>
+
+    <!-- 8 下一步 -->
+    <section class="section" id="next">
+      <h2>8. 下一步:接到真实项目</h2>
+      <ul>
+        <li><a href="/python/start/">回到 Python 入门</a> — 如果对函数、异常、CSV 还不熟,先补完再回来。</li>
+        <li><a href="/projects/m3/">M3 网关数据</a> — 把清洗后的 CSV/JSON 接入网关的接收、存储与查询。</li>
+        <li><a href="/linux-user/serial-pty/">串口与 PTY</a> — 在 Linux 上用 pyserial 读真实设备,数据格式同样需要清洗。</li>
+        <li><a href="/linux-build/">构建脚本</a> — 用 Python 或 Make 把重复的构建/部署步骤自动化。</li>
+      </ul>
+      <p class="run-note">证据:代码与输出在 Python 3.12.3 实际运行;pytest 7.4.4 实际输出 6 passed;requests 段落未执行、需联网,已提供离线 JSON 替代。未连接真实传感器。</p>
+    </section>
+
+    <div class="footer">
+      Python 实用脚本 · 更新 2026-11-29 · <a href="/python/">Python 学科首页</a> · <a href="/python/start/">上一课:入门</a><br>
+      页面内小测与勾选为纯内联 JS;代码块可直接复制。
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (s, r) { return (r || document).querySelector(s); };
+      var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+      (function initChecks() {
+        var checks = $$('.js-check'), count = $('#checkCount'), status = $('#checkStatus');
+        if (!checks.length) return;
+        function update() {
+          var n = checks.filter(function (c) { return c.checked; }).length;
+          checks.forEach(function (c) { var item = c.closest('.check-item'); if (item) item.classList.toggle('done', c.checked); });
+          count.textContent = '已勾选 ' + n + ' / ' + checks.length;
+          status.textContent = n === checks.length ? '全部达成:可以进入小测或下一课。' : '还剩 ' + (checks.length - n) + ' 项:回到对应小节补一遍。';
+          status.className = 'status-line ' + (n === checks.length ? 'ok' : '');
+        }
+        checks.forEach(function (c) { c.addEventListener('change', update); }); update();
+      })();
+
+      (function initQuiz() {
+        var DATA = [
+          { q: 'csv.DictReader 读到的数字字段,默认类型是?', o: ['int', 'float', '字符串', '自动推断'], a: 2, e: 'CSV 值默认是字符串,要显式 float()/int() 转换。' },
+          { q: '本项目的 8 行数据中,合法/坏行分别是?', o: ['5/3', '4/4', '6/2', '7/1'], a: 1, e: '坏行为 abc、湿度 101、温度空、温度 126;4 行合法。' },
+          { q: 'argparse 的作用是?', o: ['读 CSV', '解析命令行参数并生成帮助', '写测试', '画图'], a: 1, e: 'argparse 解析位置参数/选项,自动生成 --help。' },
+          { q: 'pytest 默认收集什么命名的测试?', o: ['test_ 开头的函数/文件', '任意函数', 'main()', 'run()'], a: 0, e: '默认收集 test_*.py 中 test_ 开头的测试函数。' },
+          { q: 'clean_row 对湿度 101 应返回?', o: ['保留记录', '返回 None 和原因', '抛未捕获异常', '改成 100'], a: 1, e: '101 超出 0..100,应返回 (None, "hum_pct 超出 ...") 而不是静默修改。' },
+          { q: 'requests 示例为什么标“可选”?', o: ['代码太长', '需要联网和第三方包', 'Python 不支持', '会把文件删掉'], a: 1, e: 'requests 不是标准库,需要 pip 安装和网络;核心清洗/测试不需要它。' }
+        ];
+        var root = $('#quizRoot'), status = $('#quizStatus'), reset = $('#quizReset'), answered = 0;
+        function build() {
+          if (!root) return; root.innerHTML = ''; answered = 0;
+          DATA.forEach(function (q, i) {
+            var box = document.createElement('div'); box.className = 'q';
+            var stem = document.createElement('p'); stem.className = 'stem'; stem.textContent = (i + 1) + '. ' + q.q; box.appendChild(stem);
+            q.o.forEach(function (opt, oi) {
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = String.fromCharCode(65 + oi) + '. ' + opt;
+              b.addEventListener('click', function () {
+                if (box.dataset.done) return; box.dataset.done = '1'; answered++;
+                var ok = oi === q.a; b.className += ok ? ' right' : ' wrong';
+                if (!ok) box.querySelectorAll('.opt')[q.a].className += ' right';
+                var ex = document.createElement('p'); ex.className = 'explain show'; ex.textContent = '解析:' + q.e; box.appendChild(ex);
+                status.textContent = '已答 ' + answered + ' / ' + DATA.length + (answered === DATA.length ? ';可看错题解析或重置。' : ';继续。');
+              });
+              box.appendChild(b);
+            });
+            root.appendChild(box);
+          });
+          status.textContent = '已答 0 / ' + DATA.length + ';全部答完后再进入下一步。'; status.className = 'status-line';
+        }
+        if (reset) reset.addEventListener('click', build); build();
+      })();
+    })();
+  </script>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>
