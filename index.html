@@ -585,6 +585,13 @@
         try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
         render();
       });
+      (function () {
+        var link = document.querySelector('.hero-primary');
+        if (!link) return;
+        var p = load();
+        var t = p && p.task ? find(TASKS, p.task) : null;
+        if (t) { link.href = t[2]; link.textContent = '继续:' + t[1]; }
+      })();
       render();
     })();
 
