@@ -132,7 +132,16 @@ Routh 表:
 <li><b>K=30:</b>ωc=1.9813 rad/s,PM=23.65°,GM=2.333 倍=7.36 dB。</li>
 <li><b>延迟:</b>0.05 s 延迟在 ωc 处附加 1.5224×0.05 rad=0.0761 rad=4.36° 相位;PM 允许的最大附加延迟≈PM/ωc=0.410 s(K=20)、0.208 s(K=30)。</li>
 <li><b>预期判据:</b>你的数值结果与上面 4 位有效数字一致(±0.1%);若不一致,先查 ωpc 是否用了 √10 而不是其他值。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">GM/PM 是线性回路、单输入单输出、无延迟情况下的小信号指标;强非线性、饱和、纯延迟、多变量耦合都可能让“看起来有余量”的系统在实际中失稳。延迟的 PM/ωc 估计只在小相位下可靠。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">GM/PM 是线性回路、单输入单输出、无延迟情况下的小信号指标;强非线性、饱和、纯延迟、多变量耦合都可能让“看起来有余量”的系统在实际中失稳。延迟的 PM/ωc 估计只在小相位下可靠。</div></div><div class="section" id="stab-demo">
+<h2>3.6 专属演示:极点位置与超调</h2>
+<p>二阶标准形 ωn²/(s²+2ζωn s+ωn²),取 ωn=2。切换 ζ,看极点实部与超调;ζ<0 时右半平面,不稳定。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="st-02">ζ=0.2</button><button id="st-07">ζ=0.7</button><button id="st-12">ζ=1.2</button><button id="st-neg">ζ=−0.2</button><button id="st-reset">复位</button></div>
+<div id="st-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var z=0.7,wn=2;function draw(){var re=-z*wn,im=wn*Math.sqrt(Math.abs(1-z*z));var mp=z>0&&z<1?Math.exp(-Math.PI*z/Math.sqrt(1-z*z))*100:0;document.getElementById('st-out').innerHTML='ζ='+z+' → 极点 '+re.toFixed(2)+' ± j'+im.toFixed(2)+' · '+(re<0?'稳定':'不稳定')+' · 超调≈'+mp.toFixed(1)+'%<br>极点实部决定衰减/发散;ζ 越大超调越小。';}
+[['st-02',0.2],['st-07',0.7],['st-12',1.2],['st-neg',-0.2]].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){z=x[1];draw();});});
+document.getElementById('st-reset').addEventListener('click',function(){z=0.7;draw();});draw();})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + scipy 1.11.4(只用 <code>scipy.optimize.brentq</code> 解 |L|=1)。保存为 <code>stability.py</code>。</p>
 <div class="code-cap">stability.py</div><pre class="code">import numpy as np
 from scipy.optimize import brentq

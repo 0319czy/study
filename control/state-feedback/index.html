@@ -134,7 +134,17 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>观测误差:</b>e1(t)=−3e^(−12t)+4e^(−16t) → e1(0.1)=−0.0960,e1(0.5)=−0.0061。</li>
 <li><b>阶跃响应:</b>y(t)=1−4e^(−3t)+3e^(−4t) → y(0.1)=0.0477,y(0.5)=0.5135,y(1)=0.8558,y(2)=0.9911。</li>
 <li><b>预期判据:</b>输出极点对、e1 与 y 的 4 位小数与上面一致。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">观测器依赖模型精度:模型错,估计就会有偏。噪声大时用卡尔曼滤波;执行器饱和时,观测器可能“看到”不存在的状态。分离原理只在 LTI、无饱和、无噪声条件下严格成立。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">观测器依赖模型精度:模型错,估计就会有偏。噪声大时用卡尔曼滤波;执行器饱和时,观测器可能“看到”不存在的状态。分离原理只在 LTI、无饱和、无噪声条件下严格成立。</div></div><div class="section" id="sf-demo">
+<h2>3.6 专属演示:极点配置求 K</h2>
+<p>双积分器 x=[p,v],u=−Kx,K=[k1,k2],闭环 s²+k2 s+k1。期望极点 −2、−3 时对比系数得 K=[6,5]。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="sf-23">期望 −2,−3</button><button id="sf-45">期望 −4,−5</button><button id="sf-reset">复位</button></div>
+<div id="sf-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){function draw(a,b){var k1=a*b,k2=-(a+b);document.getElementById('sf-out').innerHTML='闭环 (s+'+(-a)+')(s+'+(-b)+')=s²+'+k2+'s+'+k1+' → K=['+k1+','+k2+']<br>极点越靠左响应越快,但控制量/饱和风险也越大。';}
+document.getElementById('sf-23').addEventListener('click',function(){draw(-2,-3);});
+document.getElementById('sf-45').addEventListener('click',function(){draw(-4,-5);});
+document.getElementById('sf-reset').addEventListener('click',function(){draw(-2,-3);});draw(-2,-3);})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4。保存为 <code>state_feedback.py</code>。</p>
 <div class="code-cap">state_feedback.py</div><pre class="code">import numpy as np
 A = np.array([[0,1],[0,0]]); B = np.array([[0],[1]]); C = np.array([[1,0]])

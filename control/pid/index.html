@@ -128,7 +128,18 @@ Ziegler–Nichols 反应曲线(FOPDT: K·e^(−Ls)/(τs+1)):
 <li><b>无抗饱和 PID:</b>峰值 2.834 → 超调 (2.834−2)/2=41.7%;回到 ±2% 约 7.88 s。</li>
 <li><b>有抗饱和 PID:</b>峰值 2.049 → 超调 2.5%;调节时间约 2.14 s;ess≈0.007(考虑 0.2 s 延迟与离散)。</li>
 <li><b>预期判据:</b>仿真输出三行分别接近 1.785/1.713、2.834/41.7%、2.049/2.5%。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">PID 适合单回路、延迟不大、模型近似已知的场合;强非线性、多变量耦合、约束主导时应考虑状态反馈/LQR/MPC。微分项对测量噪声敏感,实际要加一阶滤波(N=5–20)并限制微分增益。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">PID 适合单回路、延迟不大、模型近似已知的场合;强非线性、多变量耦合、约束主导时应考虑状态反馈/LQR/MPC。微分项对测量噪声敏感,实际要加一阶滤波(N=5–20)并限制微分增益。</div></div><div class="section" id="pid-demo">
+<h2>3.6 专属演示:静差、积分与执行器上限</h2>
+<p>一阶对象、目标 1。P 控制稳态误差 ess=1/(1+Kp);加积分在可达时消差;执行器上限 0.8、负载 0.2 时最大稳态只有 0.6。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="pd-k2">Kp=2</button><button id="pd-k4">Kp=4</button><button id="pd-k8">Kp=8</button><button id="pd-i">加积分</button><button id="pd-lim">执行器上限 0.8/负载 0.2</button><button id="pd-reset">复位</button></div>
+<div id="pd-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var K=4,useI=false,lim=false;function draw(){var ess=useI?0:1/(1+K);var maxv=lim?0.6:1;document.getElementById('pd-out').innerHTML='Kp='+K+(useI?' + I':'')+(lim?' · 上限 0.8/负载 0.2':'')+' → ess='+ess.toFixed(3)+' · 最大稳态='+maxv.toFixed(2)+(lim?'(加 I 也上不去)':'')+'<br>静差靠提高低频增益/积分;上限由执行器决定,积分不能突破。';}
+[['pd-k2',2],['pd-k4',4],['pd-k8',8]].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){K=x[1];draw();});});
+document.getElementById('pd-i').addEventListener('click',function(){useI=!useI;draw();});
+document.getElementById('pd-lim').addEventListener('click',function(){lim=!lim;draw();});
+document.getElementById('pd-reset').addEventListener('click',function(){K=4;useI=false;lim=false;draw();});draw();})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3,标准库即可。保存为 <code>pid.py</code>;对象用一阶 + 0.2 s 延迟队列模拟,控制器每 10 ms 执行一次。</p>
 <div class="code-cap">pid.py</div><pre class="code"># FOPDT: K=2, tau=1s, L=0.2s; PID 限幅 ±1.5; r=2
 Ts, Kp, Ti, Td = 0.01, 3.0, 0.4, 0.1

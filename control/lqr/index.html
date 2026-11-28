@@ -130,7 +130,19 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>代价:</b>J=x0ᵀPx0=1.732。</li>
 <li><b>对照:</b>Q=diag(100,1) → K=[10,4.583],极点 −2.291±2.179j,Mp=3.68%,ts=1.87 s,J=45.83。</li>
 <li><b>预期判据:</b>脚本输出的 K/P/J/极点与上面 3 位有效数字一致;阶跃响应需加 N 才到 1。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">LQR 是线性、无约束、二次代价、已知模型下的最优;它不保证鲁棒性(可能有任意小的增益裕度),也不处理执行器饱和、延迟与非线性。工程上常加参考前馈、观测器(LQG)、限制与鲁棒性检查。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">LQR 是线性、无约束、二次代价、已知模型下的最优;它不保证鲁棒性(可能有任意小的增益裕度),也不处理执行器饱和、延迟与非线性。工程上常加参考前馈、观测器(LQG)、限制与鲁棒性检查。</div></div><div class="section" id="lqr-demo">
+<h2>3.6 专属演示:Q/R 与增益趋势</h2>
+<p>双积分器、Q=diag(q,q)、R=r。定性趋势:Q 增大→更压状态、K 与峰值控制量上升;R 增大→省控制、收敛变慢。数值以脚本/Riccati 为准。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="lq-q1">Q 小(1)</button><button id="lq-q10">Q 大(10)</button><button id="lq-r1">R=1</button><button id="lq-r10">R=10</button><button id="lq-reset">复位</button></div>
+<div id="lq-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var q=1,r=1;function draw(){var ratio=(q/r).toFixed(2);document.getElementById('lq-out').innerHTML='Q/R='+ratio+' → '+(q>=10?'压状态更强、K 更大、饱和风险升高':(r>=10?'更省控制、收敛更慢':'基准'))+'<br>Q/R 决定折中;实际 K 由 Riccati 求得,必须检查限幅。';}
+document.getElementById('lq-q1').addEventListener('click',function(){q=1;draw();});
+document.getElementById('lq-q10').addEventListener('click',function(){q=10;draw();});
+document.getElementById('lq-r1').addEventListener('click',function(){r=1;draw();});
+document.getElementById('lq-r10').addEventListener('click',function(){r=10;draw();});
+document.getElementById('lq-reset').addEventListener('click',function(){q=1;r=1;draw();});draw();})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4 + scipy 1.11.4。保存为 <code>lqr.py</code>;用 <code>scipy.linalg.solve_continuous_are</code> 解 CARE,并加 N 前馈。</p>
 <div class="code-cap">lqr.py</div><pre class="code">import numpy as np
 from scipy import linalg, signal
