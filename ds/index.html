@@ -73,8 +73,60 @@
 <p><b>预期:</b>最后 used=7 而不是 8——因为用「(head+1)%cap==tail」判断满,永远留一格空位。这就是为什么 cap=8 的环形缓冲区最多放 7 个元素。单位:格;这里的「used」是元素个数,不是字节。</p>
 </div>
 
+<div class="section" id="ring-demo">
+<h2>5. 先动手:8 槽队列走一遍</h2>
+<p>下面每一步都会同时改变图和状态表。先点 5 次「写入」,再点 2 次「读出」,再写 4 次,最后试图写第 8 个——观察它为什么被拒绝。</p>
+<style>
+.ring-demo{background:#0b1117;border:1px solid #16212c;border-radius:12px;padding:14px;margin:14px 0}
+.ring-slots{display:flex;gap:8px;flex-wrap:wrap}
+.ring-slot{width:56px;height:56px;border:1px solid #26323f;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#c7d3df;font-weight:700;position:relative}
+.ring-slot .idx{position:absolute;top:2px;left:5px;font-size:10px;color:#8b9bb0;font-weight:400}
+.ring-slot .ptr{position:absolute;bottom:-18px;font-size:10px;color:#5eead4;left:50%;transform:translateX(-50%)}
+.ring-slot.filled{background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.5)}
+.ring-readout{margin:24px 0 10px;color:#9fb3c8;font-family:ui-monospace,monospace;font-size:13px}
+.ring-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ring-btns button{background:#111a22;border:1px solid #26323f;color:#e6edf3;border-radius:8px;padding:8px 12px;cursor:pointer}
+.ring-btns button:hover{border-color:#5eead4;color:#5eead4}
+</style>
+<div class="ring-demo">
+<div class="ring-slots" id="ringSlots"></div>
+<div class="ring-readout" id="ringReadout">head=0 tail=0 used=0</div>
+<div class="ring-btns"><button id="ringPush" type="button">写入下一项</button><button id="ringPop" type="button">读出</button><button id="ringReset" type="button">复位</button></div>
+<p class="muted" id="ringLog">顺序:A,B,C…;容量 8,但用「留一格」判满,所以最多 7 个。</p>
+</div>
+<script>(function(){
+ var cap=8,buf=new Array(cap).fill(null),head=0,tail=0,next=0,letters='ABCDEFGHIJ';
+ var slots=document.getElementById('ringSlots'),readout=document.getElementById('ringReadout'),log=document.getElementById('ringLog');
+ function used(){return (head-tail+cap)%cap;}
+ function draw(){
+  slots.innerHTML='';
+  for(var i=0;i<cap;i++){
+   var d=document.createElement('div');d.className='ring-slot'+(buf[i]?' filled':'');
+   var idx=document.createElement('span');idx.className='idx';idx.textContent=i;d.appendChild(idx);
+   var v=document.createElement('span');v.textContent=buf[i]||'';d.appendChild(v);
+   if(i===head){var p=document.createElement('span');p.className='ptr';p.textContent='head';d.appendChild(p);}
+   if(i===tail){var q=document.createElement('span');q.className='ptr';q.textContent='tail';d.appendChild(q);}
+   slots.appendChild(d);
+  }
+  readout.textContent='head='+head+' tail='+tail+' used='+used()+' / 7(留一格)';
+ }
+ document.getElementById('ringPush').addEventListener('click',function(){
+  if((head+1)%cap===tail){log.textContent='第 '+(next+1)+' 项('+letters[next]+')被拒绝:full。(head+1)%cap==tail,既有 7 项不变。';draw();return;}
+  buf[head]=letters[next];log.textContent='写入 '+letters[next]+' 到槽 '+head+';head → '+((head+1)%cap);
+  head=(head+1)%cap;next++;draw();
+ });
+ document.getElementById('ringPop').addEventListener('click',function(){
+  if(head===tail){log.textContent='读出失败:empty(head==tail)。';draw();return;}
+  var v=buf[tail];buf[tail]=null;log.textContent='读出 '+v+' 从槽 '+tail+';tail → '+((tail+1)%cap);
+  tail=(tail+1)%cap;draw();
+ });
+ document.getElementById('ringReset').addEventListener('click',function(){buf=new Array(cap).fill(null);head=tail=next=0;log.textContent='已复位:head=0 tail=0 used=0。';draw();});
+ draw();
+})();</script>
+</div>
+
 <div class="section" id="lab-ring-buffer" data-lab-data-lab-ref="lab-ring-buffer">
-<h2>5. 跟做实验:20 行 Python 验证</h2>
+<h2>6. 跟做实验:20 行 Python 验证</h2>
 <p class="muted">工具:Python 3.10+;只用标准库;无需联网。把下面代码保存为 <code>ring.py</code>,在终端运行 <code>python3 ring.py</code>。预计 5 分钟。</p>
 <ol>
 <li>新建 <code>ring.py</code>,原样输入代码,先不运行,自己按第 4 节算一遍 head/tail。</li>
@@ -124,7 +176,7 @@ full: full</pre>
 </div>
 
 <div class="section" id="check">
-<h2>6. 结果检查</h2>
+<h2>7. 结果检查</h2>
 <table>
 <tr><th>检查项</th><th>预期</th><th>不通过先看</th></tr>
 <tr><td>入队顺序</td><td>A B C D E 依次占 0–4</td><td><code>head</code> 是否先写后加一</td></tr>
@@ -135,7 +187,7 @@ full: full</pre>
 </div>
 
 <div class="section" id="trouble">
-<h2>7. 故障排查</h2>
+<h2>8. 故障排查</h2>
 <p>下面三个是真实调试里最常见的现象。排查顺序统一为:<b>先定位看哪里 → 写出预期 → 再决定下一步</b>。</p>
 <table>
 <tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr>
@@ -147,7 +199,7 @@ full: full</pre>
 </div>
 
 <div class="section" id="practice">
-<h2>8. 应用练习(答案折叠)</h2>
+<h2>9. 应用练习(答案折叠)</h2>
 <details>
 <summary>练习 1:cap=6、head=4、tail=4 时 used 是多少?再入队 1 个后 head 和 used 各是多少?</summary>
 <p class="muted">答案:used=(4-4+6)%6=0,队列为空。入队 1 个后 head=(4+1)%6=5,used=(5-4+6)%6=1。</p>
@@ -163,7 +215,7 @@ full: full</pre>
 </div>
 
 <div class="section" id="deeper">
-<h2>9. 深入与迁移</h2>
+<h2>10. 深入与迁移</h2>
 <p><b>为什么环形缓冲区比「数组整体左移」快:</b>左移一次要搬 n 个元素,入队 n 次的搬运量是 O(n²);环形缓冲区每次只改两个下标,是 O(1)。当 n=1000、每次搬 4 字节时,左移方案约搬 200 万字节,而环形方案只写 4000 字节。</p>
 <p><b>失效前提:</b>环形缓冲区容量固定。生产者持续快于消费者时,只能覆盖(丢老数据)或阻塞(反压)。需要「无限增长」时应换动态数组/链表队列,或把消费端做成独立线程并监控丢弃计数。</p>
 <p><b>迁移:</b>把「留一格」换成额外 <code>count</code> 变量,就能用满 cap 个槽,代价是多维护一个计数;把数组换成「块链表」就得到无锁队列常见的 ring + batch 结构。哈希表扩容时把「取模」换成「按 2 的幂位与」,但扩容后要重新分布所有键。</p>
@@ -180,13 +232,13 @@ full: full</pre>
 </div>
 
 <div class="section" id="quiz-section">
-<h2>10. 小测</h2>
+<h2>11. 小测</h2>
 <p class="muted">点选即时判分;答错会标出正确项并给解析。题目覆盖本页的复杂度、栈队列、哈希表、树与排序。</p>
 <div id="quiz"></div>
 </div>
 
 <div class="section" id="next">
-<h2>11. 下一步</h2>
+<h2>12. 下一步</h2>
 <p>接着学:<a href="/c/start/">C 语言入门</a>(把 ring.py 用 C 写一遍,理解指针与数组)· <a href="/python/start/">Python 入门</a>(文件与异常)· <a href="/network/">网络技术</a>(用环形缓冲区接串口/网络数据)。</p>
 <p class="muted">完成标准:能不看答案复述「cap=8 最多放 7 个」的原因,并把它写进自己的实验记录。</p>
 </div>
