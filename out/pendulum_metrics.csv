@@ -1,0 +1,5 @@
+kind,name,noise_sigma,estimator,max_abs_th_deg,max_abs_x_m,max_abs_u,settle_s,failed,final_th_deg,final_x_m,rms_xd_est_err
+control,默认平衡,0.0,none,3.43,0.433,4.35,6.77,False,0.33,-0.03,
+control,角度优先,0.0,none,3.43,0.324,5.08,7.72,False,0.1,-0.044,
+estimation,默认 + raw 估计,0.002,raw,3.43,0.433,7.56,6.77,False,0.33,-0.03,0.712
+estimation,默认 + ema 估计,0.002,ema,3.43,0.437,4.56,6.71,False,0.33,-0.033,0.053

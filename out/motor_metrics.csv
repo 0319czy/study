@@ -1,0 +1,4 @@
+name,rise_90_s,overshoot_pct,steady_error_rpm,max_abs_u,final_w
+motor-pi,0.082,0.0,0.003,48.14,5.999
+motor-p,,0.0,1.0,48.0,5.0
+motor-high-gain,0.028,0.0,0.0,60.0,6.0
