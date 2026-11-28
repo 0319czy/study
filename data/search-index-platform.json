@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-28T17:17:51.009Z",
+  "generatedAt": "2026-11-28T17:56:28.029Z",
   "site": "platform",
-  "count": 59,
+  "count": 60,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -533,6 +533,15 @@
       "type": "lesson",
       "route": "/embedded/",
       "keywords": "嵌入式总览 course:embedded lesson 平台层 · 基础课/项目/方向 platform 嵌入式 mcu rtos linux 驱动"
+    },
+    {
+      "id": "platform:lab:ds:ring-demo",
+      "title": "环形缓冲区:8 槽队列(可点)",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lab",
+      "route": "/ds/#ring-demo",
+      "keywords": "环形缓冲区:8 槽队列(可点) ds:ring-demo lab 平台层 · 基础课/项目/方向 platform 数据结构 环形缓冲区 队列 head tail 回绕"
     }
   ]
 }

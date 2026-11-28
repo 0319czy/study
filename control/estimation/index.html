@@ -134,7 +134,25 @@ LQG:
 <li><b>第 3 步:</b>P⁻=0.03192,K=0.4438,x̂=−0.1684,P=0.01775。</li>
 <li><b>稳态:</b>K=0.3904,P=0.01562;后 4 步 P 已基本不变。</li>
 <li><b>预期判据:</b>8 步输出与实验表一致;末步 P=0.01563 已逼近稳态 0.01562。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">标准卡尔曼滤波假设线性模型、高斯噪声、Q/R 已知;模型错或噪声非高斯时,估计会有偏,可用 EKF/UKF/粒子滤波,但要承担更多假设。LQG 的最优性也依赖 Q/R 与噪声统计。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">标准卡尔曼滤波假设线性模型、高斯噪声、Q/R 已知;模型错或噪声非高斯时,估计会有偏,可用 EKF/UKF/粒子滤波,但要承担更多假设。LQG 的最优性也依赖 Q/R 与噪声统计。</div></div><div class="section" id="kalman-demo">
+<h2>3.6 专属演示:一步预测 + 一步更新</h2>
+<p>固定 Q=0.01、R=0.04,先验 P=0.01562(稳态后验),测量 z=1.00。点「预测」看 P 增到 Q,点「更新」看 K、x̂、P 怎么变。数值与本节稳态算例一致。</p>
+<style>.kd{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:12px;margin:10px 0}.kd b{color:#5eead4}.kd button{background:#111a22;border:1px solid #26323f;color:#e6edf3;border-radius:8px;padding:6px 10px;margin-right:8px;cursor:pointer}.kd button:hover{border-color:#5eead4;color:#5eead4}</style>
+<div class="kd">
+<div id="kd-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8"></div>
+<button id="kd-pred" type="button">预测(P+=Q)</button><button id="kd-upd" type="button">更新(用 z=1.00)</button><button id="kd-reset" type="button">复位</button>
+</div>
+<script>(function(){
+ var x=0,P=0.01562,Q=0.01,R=0.04,z=1.00,step=0;
+ function fmt(v){return v.toFixed(5);}
+ function draw(){document.getElementById('kd-out').innerHTML='P='+fmt(P)+' · x̂='+fmt(x)+' · K=(上一步) '+(step?'0.39043':'—')+'<br>公式:K=P/(P+R);更新后 P=(1−K)P;预测 P+=Q';}
+ document.getElementById('kd-pred').addEventListener('click',function(){P+=Q;step=0;draw();});
+ document.getElementById('kd-upd').addEventListener('click',function(){var K=P/(P+R);x=x+K*(z-x);P=(1-K)*P;document.getElementById('kd-out').innerHTML='K='+fmt(K)+' · x̂='+fmt(x)+' · P='+fmt(P)+'<br>代入:K='+fmt(P)+'/(...);x̂ 向测量靠近;P 变小。';});
+ document.getElementById('kd-reset').addEventListener('click',function(){x=0;P=0.01562;step=0;draw();});
+ draw();
+})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3,标准库即可。保存为 <code>estimation.py</code>;输入是本页固定的 8 个测量值,便于复现。</p>
 <div class="code-cap">estimation.py</div><pre class="code">import math
 Q, R = 0.01, 0.04                    # 过程/测量噪声方差

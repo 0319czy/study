@@ -131,7 +131,25 @@ QP 标准形式(一般情形):
 <li><b>滚动 1:</b>执行 u0=−0.5;若实际增益 1.2,则 x1=1.4(模型预测 1.5)。</li>
 <li><b>真实滚动(实际增益 1.2):</b>x=1.4→0.8→0.2→−0.04→−0.04;第 4 步后停在 −0.04,这是模型增益偏差造成的稳态偏置。</li>
 <li><b>预期判据:</b>脚本输出与上面的序列一致;模型预测与实际轨迹的偏差随步数增大。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">MPC 需要可信模型、可在线求解(或离线表)、约束可行;模型偏差、延迟、噪声会降低性能。无约束、无终端代价的短视 MPC 不一定稳定;工程上要加终端约束/终端代价或足够长时域。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">MPC 需要可信模型、可在线求解(或离线表)、约束可行;模型偏差、延迟、噪声会降低性能。无约束、无终端代价的短视 MPC 不一定稳定;工程上要加终端约束/终端代价或足够长时域。</div></div><div class="section" id="mpc-demo">
+<h2>3.6 专属演示:候选序列与「只执行第一步」</h2>
+<p>一维系统 x<sub>k+1</sub>=x<sub>k</sub>+u<sub>k</sub>,x0=2,|u|≤0.5,代价 Σx²(N=3)。比较两个候选序列,观察代价,再执行第一步。</p>
+<style>.md{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:12px;margin:10px 0}.md button{background:#111a22;border:1px solid #26323f;color:#e6edf3;border-radius:8px;padding:6px 10px;margin-right:8px;cursor:pointer}.md button:hover{border-color:#5eead4;color:#5eead4}</style>
+<div class="md">
+<div id="md-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8">x0=2;先选一个候选序列。</div>
+<button id="md-a" type="button">候选 A:[-0.5,-0.5,-0.5]</button><button id="md-b" type="button">候选 B:[-0.5,-0.5,0]</button><button id="md-step" type="button">执行第一步</button><button id="md-reset" type="button">复位</button>
+</div>
+<script>(function(){
+ var x=2;
+ function cost(us){var y=x,c=0;for(var i=0;i<us.length;i++){y+=us[i];c+=y*y;}return {y:y,c:c};}
+ function show(name,us){var r=cost(us);document.getElementById('md-out').innerHTML=name+' · 预测 x=['+us.map(function(u,i){return (x+us.slice(0,i+1).reduce(function(a,b){return a+b;},0)).toFixed(1);}).join(', ')+'] · 代价='+r.c.toFixed(2)+'<br>约束 |u|≤0.5;只执行第一步,下一步用新状态重新优化。';}
+ document.getElementById('md-a').addEventListener('click',function(){show('A',[-0.5,-0.5,-0.5]);});
+ document.getElementById('md-b').addEventListener('click',function(){show('B',[-0.5,-0.5,0]);});
+ document.getElementById('md-step').addEventListener('click',function(){x+= -0.5;document.getElementById('md-out').innerHTML='执行 u0=-0.5;新状态 x1='+x.toFixed(1)+'。下一轮从 x1 重新预测(滚动优化)。';});
+ document.getElementById('md-reset').addEventListener('click',function(){x=2;document.getElementById('md-out').innerHTML='x0=2;先选一个候选序列。';});
+})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4。保存为 <code>mpc.py</code>;用 0.1 网格枚举 N=3 的 11³ 组输入,再演示滚动。</p>
 <div class="code-cap">mpc.py</div><pre class="code">import numpy as np
 x0, umax, N = 2.0, 0.5, 3
