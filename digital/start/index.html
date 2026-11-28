@@ -454,7 +454,8 @@
         </div>
       </div>
 
-      <div class="lab" id="lab-timing" data-lab-id="digital:dff-setup-hold">
+      <details style="margin:12px 0"><summary style="cursor:pointer;color:#9fb3c8">先猜:D 在 19 ns 变化、时钟上升沿 20 ns、t<sub>su</sub>=2 ns、t<sub>h</sub>=1 ns,够吗?</summary><p class="muted">答案:19 ns 距沿只有 1 ns < 2 ns,<b>违反建立时间</b>;20.5 ns 变化则违反保持(需保持到 21 ns);16 ns 满足。点实验 2 单步核对。</p></details>
+<div class="lab" id="lab-timing" data-lab-id="digital:dff-setup-hold">
         <div class="lab-head"><span class="lab-no">实验 2</span><h3>D 触发器时序与 f<sub>max</sub> 预算</h3><span class="sim">simulated</span></div>
         <p class="lab-goal">拖动“数据变化时刻”,观察 D 在时钟沿前 2ns 内变化时 Q 变成不确定。再用下方预算器算 100MHz / 50MHz 是否违例。预期:沿前 5ns 通过;沿前 1ns 违例;100MHz slack −2ns,50MHz slack +8ns。</p>
         <div class="lab-grid">

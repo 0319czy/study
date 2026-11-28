@@ -300,7 +300,8 @@
       <h2>4. 操作实验:调偏置、看削顶、算滤波</h2>
       <p>3 个实验都在浏览器内运行,参数可调;每个都给出正常输出。实际面包板测量需要示波器,标 hardware-pending。</p>
 
-      <div class="lab" id="lab-bias" data-lab-id="analog:bjt-bias">
+      <details style="margin:12px 0"><summary style="cursor:pointer;color:#9fb3c8">先猜:60 mVpp 输入时输出先削顶还是先削底?</summary><p class="muted">答案取决于 Q 点:Q 点偏离中心时,正/负半周会先触到饱和或截止;没有固定“先削顶”。点实验 1 切换默认与 60 mVpp 预设,看削顶方向与剩余摆幅。</p></details>
+<div class="lab" id="lab-bias" data-lab-id="analog:bjt-bias">
         <div class="lab-head"><span class="lab-no">实验 1</span><h3>共射偏置与削顶:从 Q 点到波形</h3><span class="sim">simulated</span></div>
         <p class="lab-goal">调 V<sub>CC</sub>、R1/R2/R<sub>C</sub>/R<sub>E</sub>、β 和输入幅度,观察 I<sub>E</sub>、V<sub>CE</sub>、A<sub>v</sub> 与输出波形。预期默认 12V/47k/10k/4.7k/1k/β100 → V<sub>CE</sub>≈4.66V、A<sub>v</sub>≈−234.7;输入 20mV<sub>pp</sub> 不削顶,60mV<sub>pp</sub> 削顶。</p>
         <div class="lab-grid">
