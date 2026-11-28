@@ -139,7 +139,7 @@ document.getElementById('pd-i').addEventListener('click',function(){useI=!useI;d
 document.getElementById('pd-lim').addEventListener('click',function(){lim=!lim;draw();});
 document.getElementById('pd-reset').addEventListener('click',function(){K=4;useI=false;lim=false;draw();});draw();})();</script>
 </div>
-<div class="section" id="sec-4"><h2>4. 操作实验</h2>
+<p class="muted" style="font-size:12.5px;margin:8px 0"><b>模型说明:</b>本页 3.6 演示用归一化一阶对象讲解静差/积分/饱和;实验 1 是寻迹小车、实验 3 是电机,属于不同对象与初值。不要把演示数值直接当小车/电机结果。</p><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3,标准库即可。保存为 <code>pid.py</code>;对象用一阶 + 0.2 s 延迟队列模拟,控制器每 10 ms 执行一次。</p>
 <div class="code-cap">pid.py</div><pre class="code"># FOPDT: K=2, tau=1s, L=0.2s; PID 限幅 ±1.5; r=2
 Ts, Kp, Ti, Td = 0.01, 3.0, 0.4, 0.1

@@ -142,7 +142,7 @@ document.getElementById('lq-r1').addEventListener('click',function(){r=1;draw();
 document.getElementById('lq-r10').addEventListener('click',function(){r=10;draw();});
 document.getElementById('lq-reset').addEventListener('click',function(){q=1;r=1;draw();});draw();})();</script>
 </div>
-<div class="section" id="sec-4"><h2>4. 操作实验</h2>
+<p class="muted" style="font-size:12.5px;margin:8px 0"><b>模型说明:</b>本页先讲双积分器原点调节,再迁移到倒立摆;实验 2 的倒立摆有自己的状态顺序、单位、平衡点与扰动。两组曲线不能混用同一结论。</p><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4 + scipy 1.11.4。保存为 <code>lqr.py</code>;用 <code>scipy.linalg.solve_continuous_are</code> 解 CARE,并加 N 前馈。</p>
 <div class="code-cap">lqr.py</div><pre class="code">import numpy as np
 from scipy import linalg, signal
