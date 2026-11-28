@@ -1,17 +1,833 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="模拟电子技术系统课:半导体、二极管、BJT、MOSFET、放大、频响、反馈、运放、电源与振荡。" /><title>模拟电子技术:从器件到运放 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
-</head><body>
-  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
-<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
-<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="模拟电子技术跟做课:分压偏置、共射放大、截止与饱和、RC 滤波、负反馈与运放。含算例、波形单位、可调仿真和真实运行的 Python 输出。" />
+  <title>模拟电子技术:从偏置到反馈 · 1kni4r.top</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --line:#1e2a38; --line-2:#2c4257; --text:#e6edf3; --muted:#8b9bb0; --accent:#5eead4; --accent-2:#7dd3fc; --warn:#fbbf24; --danger:#fb7185; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; }
+    .page { overflow-wrap:anywhere; }
+    .page { padding-top:28px; }
+    .breadcrumb { display:flex; flex-wrap:wrap; gap:7px; align-items:center; font-size:12.5px; color:var(--muted); font-family:var(--mono); }
+    .breadcrumb a { color:var(--muted); text-decoration:none; } .breadcrumb a:hover { color:var(--accent); }
+    .breadcrumb .sep { color:#3b4d61; }
+    .meta-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .chip { font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-family:var(--mono); }
+    .chip b { color:#c7d3df; font-weight:600; }
+    .howto { margin:18px 0 0; border:1px solid var(--line); border-radius:12px; padding:13px 15px; background:linear-gradient(160deg,rgba(19,27,37,.75),rgba(11,17,24,.75)); font-size:13px; line-height:1.8; color:#c7d3df; }
+    .howto b { color:#fff; } .howto .split { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:6px; color:var(--muted); } .howto .split b { color:var(--accent-2); }
+    .phenomenon { border-left:3px solid var(--warn); background:rgba(251,191,36,.06); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
+    .phenomenon b { color:#fff; }
+    .example { border-left:3px solid var(--accent-2); background:rgba(125,211,252,.055); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
+    .example b { color:#fff; }
+    .warnbox { border-left:3px solid var(--danger); background:rgba(251,113,133,.06); border-radius:0 10px 10px 0; padding:11px 14px; margin:12px 0; font-size:13px; line-height:1.75; color:#c7d3df; }
+    .warnbox b { color:#fff; }
+    .formula { margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0a0f16; color:#dbe7f2; font-family:var(--mono); font-size:13px; line-height:1.95; overflow-x:auto; }
+    .formula em { color:var(--accent); font-style:normal; } .formula .dim { color:var(--muted); }
+    .table-wrap { overflow-x:auto; margin:12px 0; } .table-wrap table { width:100%; min-width:540px; } .table-wrap th,.table-wrap td { font-size:12.5px; } .table-wrap td b { color:#e6edf3; }
+    .diagram { margin:14px 0; border:1px solid var(--line); border-radius:12px; background:#0a1017; padding:10px 10px 6px; }
+    .diagram svg { display:block; width:100%; height:auto; } .diagram figcaption { padding:7px 4px 3px; text-align:center; font-size:12px; line-height:1.7; color:var(--muted); }
+    .lab { margin:16px 0; padding:17px; border:1px solid #24384c; border-radius:14px; background:linear-gradient(170deg,rgba(18,28,40,.86),rgba(9,14,20,.86)); scroll-margin-top:78px; }
+    .lab-head { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:5px; }
+    .lab-no { font-family:var(--mono); font-size:11px; font-weight:700; color:#06231f; background:var(--accent); border-radius:7px; padding:2px 8px; }
+    .lab-head h3 { margin:0; font-size:16px; }
+    .sim { font-family:var(--mono); font-size:10.5px; color:var(--warn); border:1px solid rgba(251,191,36,.38); border-radius:999px; padding:1px 7px; }
+    .lab-goal { margin:6px 0 12px; font-size:13px; line-height:1.75; color:var(--muted); }
+    .lab-grid { display:grid; grid-template-columns:330px minmax(0,1fr); gap:16px; align-items:start; }
+    .field-label { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12.5px; color:var(--muted); margin-bottom:6px; }
+    .field-label .val { font-family:var(--mono); color:var(--accent); white-space:nowrap; }
+    input[type=range] { width:100%; accent-color:var(--accent); }
+    select { font:inherit; width:100%; background:#0b1118; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+    .btn { font:inherit; font-size:13px; cursor:pointer; color:var(--text); background:#101822; border:1px solid var(--line); border-radius:9px; padding:8px 12px; }
+    .btn:hover { border-color:var(--line-2); } .btn.primary { color:#06231f; background:var(--accent); border-color:var(--accent); font-weight:700; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .readouts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .ro { border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:#0b1118; min-width:0; }
+    .ro .k { font-size:11px; color:var(--muted); } .ro .v { margin-top:3px; font-family:var(--mono); font-size:14px; color:var(--text); word-break:break-word; }
+    .ro .v.ok { color:var(--accent); } .ro .v.warn { color:var(--warn); } .ro .v.bad { color:var(--danger); }
+    .canvas-card { border:1px solid var(--line); border-radius:12px; background:#070c12; padding:10px; }
+    .canvas-card canvas { display:block; width:100%; height:270px; }
+    .canvas-legend { display:flex; flex-wrap:wrap; gap:10px; padding:8px 2px 0; font-size:11.5px; color:var(--muted); }
+    .canvas-legend i { display:inline-block; width:15px; height:2px; vertical-align:middle; margin-right:5px; }
+    .status-line { margin-top:10px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0b1118; font-size:12.5px; line-height:1.7; color:var(--muted); }
+    .status-line.ok { border-color:rgba(94,234,212,.4); color:var(--accent); } .status-line.bad { border-color:rgba(251,113,133,.45); color:var(--danger); } .status-line.warn { border-color:rgba(251,191,36,.45); color:var(--warn); }
+    .steps { margin:12px 0; padding:13px 15px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .steps summary { cursor:pointer; font-size:13px; color:var(--accent-2); } .steps ol { margin:9px 0 0; padding-left:21px; } .steps li { font-size:13px; line-height:1.8; color:#c7d3df; margin:5px 0; }
+    details.answer { margin:12px 0; border:1px solid var(--line); border-radius:10px; background:#0b1118; padding:11px 14px; }
+    details.answer summary { cursor:pointer; font-size:13px; color:var(--accent-2); } details.answer p { margin:8px 0 0; font-size:13px; line-height:1.8; color:#c7d3df; }
+    .code { margin:12px 0; padding:13px 15px; border:1px solid #16212c; border-radius:10px; background:#0b1117; color:#c7d3df; font-family:var(--mono); font-size:12.5px; line-height:1.7; overflow-x:auto; }
+    .output { margin:10px 0 0; padding:11px 14px; border:1px solid #1c3a34; border-radius:10px; background:#07120f; color:#9fe7d8; font-family:var(--mono); font-size:12.5px; line-height:1.75; overflow-x:auto; }
+    .run-note { font-size:12px; color:var(--muted); line-height:1.7; }
+    .fault { margin:10px 0; border:1px solid var(--line); border-radius:12px; background:#0b1118; }
+    .fault summary { display:flex; gap:9px; align-items:center; padding:12px 14px; cursor:pointer; font-size:14px; font-weight:600; color:var(--text); list-style:none; }
+    .fault summary::-webkit-details-marker { display:none; } .fault summary::before { content:"+"; color:var(--accent); font-family:var(--mono); } .fault[open] summary::before { content:"−"; }
+    .fault-body { padding:0 14px 13px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+    .fault-field { border:1px solid rgba(30,42,56,.75); border-radius:9px; padding:9px 11px; }
+    .fault-field .k { font-family:var(--mono); font-size:10.5px; letter-spacing:.05em; color:var(--accent-2); } .fault-field .v { margin-top:4px; font-size:12.5px; line-height:1.7; color:#c7d3df; }
+    .check-list { list-style:none; margin:12px 0; padding:0; display:flex; flex-direction:column; gap:7px; }
+    .check-item { display:flex; gap:9px; align-items:flex-start; border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:#0b1118; cursor:pointer; }
+    .check-item input { flex:none; width:16px; height:16px; margin-top:3px; accent-color:var(--accent); }
+    .check-item .txt { font-size:13px; line-height:1.7; color:#c7d3df; } .check-item .crit { display:block; margin-top:2px; font-size:12px; color:var(--muted); }
+    .check-item.done { border-color:rgba(94,234,212,.4); background:rgba(94,234,212,.05); } .check-count { font-family:var(--mono); font-size:12.5px; color:var(--accent); }
+    .q { margin:0 0 12px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .q .stem { font-size:13.5px; line-height:1.7; color:#e6edf3; margin:0 0 7px; }
+    .q .opt { display:block; width:100%; text-align:left; border:1px solid #26323f; border-radius:8px; padding:8px 10px; margin:5px 0; font:inherit; font-size:13px; color:#c7d3df; background:#0e141b; cursor:pointer; }
+    .q .opt.right { border-color:rgba(94,234,212,.55); background:rgba(94,234,212,.1); color:#5eead4; } .q .opt.wrong { border-color:rgba(248,113,113,.55); background:rgba(248,113,113,.1); color:#f87171; }
+    .q .explain { display:none; color:#8b9bb0; font-size:12.5px; margin:7px 0 0; line-height:1.75; } .q .explain.show { display:block; }
+    .quiz-bar { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
+    .footer { margin-top:34px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; line-height:1.8; color:#5f7183; }
+    html[data-theme="light"] .howto, html[data-theme="light"] .lab, html[data-theme="light"] .ro, html[data-theme="light"] .status-line,
+    html[data-theme="light"] .steps, html[data-theme="light"] details.answer, html[data-theme="light"] .fault, html[data-theme="light"] .check-item,
+    html[data-theme="light"] .q, html[data-theme="light"] .code, html[data-theme="light"] select { background:#fff !important; border-color:#d8ded6 !important; color:#16211d !important; }
+    html[data-theme="light"] .howto, html[data-theme="light"] .steps li, html[data-theme="light"] details.answer p, html[data-theme="light"] .fault-field .v,
+    html[data-theme="light"] .check-item .txt, html[data-theme="light"] .q .stem, html[data-theme="light"] .q .opt { color:#33404a !important; }
+    html[data-theme="light"] .ro .v, html[data-theme="light"] .status-line { color:#16211d !important; }
+    html[data-theme="light"] .chip, html[data-theme="light"] .lab-goal, html[data-theme="light"] .run-note { color:#5c6a63 !important; }
+    html[data-theme="light"] .formula { background:#f1f4ee !important; color:#16211d !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .output { background:#f1f8f4 !important; color:#0b5c56 !important; border-color:#b9d8cd !important; }
+    html[data-theme="light"] .phenomenon { background:#fff8e8 !important; color:#4b3b16 !important; } html[data-theme="light"] .phenomenon b { color:#16211d !important; }
+    html[data-theme="light"] .example { background:#eef7fb !important; color:#26424d !important; } html[data-theme="light"] .example b { color:#16211d !important; }
+    html[data-theme="light"] .warnbox { background:#fdeceb !important; color:#5b1a1a !important; } html[data-theme="light"] .warnbox b { color:#16211d !important; }
+    @media (max-width:880px) { .lab-grid { grid-template-columns:1fr; } .fault-body { grid-template-columns:1fr; } }
+    @media (max-width:720px) { .page { padding-left:16px; padding-right:16px; } .readouts { grid-template-columns:1fr 1fr; } .table-wrap table { min-width:0; } .table-wrap th, .table-wrap td { padding:8px 7px; } }
+  </style>
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a>
+      <a href="/route/">学习路线</a>
+      <a class="active" href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a>
+      <a href="/projects/">项目实战</a>
+      <a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
-    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
-<main class="page"><div class="kicker">ANALOG · 学科课程</div><h1>模拟电子技术:从器件到运放</h1><p class="lead">模电不是“背公式”:从半导体与二极管,到 BJT/MOSFET 放大、频率响应、反馈、运放、电源与振荡;每个结论都用 /analog/ 的交互实验核对。</p><div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>分析二极管/BJT/MOSFET 电路,算静态工作点、增益与输入输出电阻;解释频响、反馈、运放与电源/振荡</td></tr><tr><td>可检查结果</td><td>完成 3 个电路计算(二极管整流、共射偏置与增益、运放放大),与 /analog/ 站交互结果对照</td></tr><tr><td>证据</td><td>principle + /analog/ 模拟实验</td></tr></table></div><div class="section"><h2>2. 前置知识</h2><table><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>电路基础</td><td>欧姆定律、KVL/KCL、戴维南</td><td>无</td></tr><tr><td>微积分</td><td>微分/积分、复数阻抗</td><td>无</td></tr><tr><td>数字电路</td><td>ADC/DAC 接口</td><td><a href="/digital/start/">数字电路</a></td></tr></table></div><div class="section"><h2>3. 原理</h2><h3>半导体与 PN 结</h3><p>本征/掺杂半导体;PN 结扩散与漂移;正向导通(Vd≈0.7V 硅)、反向截止、击穿。二极管用于整流、稳压(齐纳)、钳位与保护。</p><h3>BJT</h3><p>β=IC/IB;截止/放大/饱和三区;分压偏置 + 射极电阻稳定工作点;共射 Av≈−Rc/re(re≈26mV/IE),输入电阻约 β·re,输出电阻约 Rc。大信号摆幅受饱和/截止限制。</p><h3>MOSFET</h3><p>阈值 Vth;线性区/饱和区;共源 Av≈−gm·RD;跨导 gm 与偏置电流相关;栅极高阻、注意栅极保护与驱动。</p><h3>频率响应</h3><p>耦合/旁路电容与结电容形成主极点;kHz–MHz 后增益下降;密勒效应放大输入电容;GBW=Av·f3dB 近似常数。</p><h3>反馈</h3><p>四种组态(电压/电流、串联/并联);负反馈牺牲增益换带宽、降失真、改输入输出阻抗;稳定性看相位裕度/增益裕度,需补偿。</p><h3>运放</h3><p>理想:虚短虚断、无穷增益;反相 Av=−Rf/Rin、同相 1+Rf/Rin、加法、积分/微分、差分;实际看 GBW、压摆率、失调、轨到轨。</p><h3>电源与振荡</h3><p>线性稳压/LDO:压差、效率、纹波;开关电源效率高但有 EMI/纹波;RC 相移/文氏桥振荡满足巴克豪森(|Aβ|=1,相位 360°)。</p><pre class="code">共射增益:Av ≈ -Rc / re,re ≈ 26mV/IE
-运放反相:Vo = -(Rf/Rin)Vi
-同相:Vo = (1+Rf/Rin)Vi
-GBW = Av × f3dB
-巴克豪森:|Aβ|=1,∠Aβ=0°/360°</pre></div><div class="section"><h2>4. 操作实验</h2><p><b>实验目的:</b>用 <a href="/analog/">知电 · 模拟电子技术</a> 的交互实验核对 3 个电路计算。</p><p><b>环境:</b>浏览器 /analog/ 交互 + 纸笔计算;可选面包板/万用表(硬件证据 hardware-pending)。</p><p><b>步骤:</b></p><ol><li>二极管整流:半波/桥式,画输入输出波形,估输出直流与纹波。</li><li>BJT 共射:用分压偏置算 IC、VCE、Av;在 /analog/ 负载线实验对照。</li><li>运放:反相放大 Av=−10,输入 0.5V,算输出;验证 GBW 限制。</li><li>用模拟实验记录 3 组数据,写结论与误差来源。</li></ol></div><div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>二极管整流</td><td>输出有直流分量,纹波可估</td></tr><tr><td>共射偏置</td><td>IC/VCE 在放大区,Av 符号正确</td></tr><tr><td>运放</td><td>输出与公式一致,考虑限幅</td></tr><tr><td>频响</td><td>GBW 与带宽趋势一致</td></tr></table></div><div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>原因</th><th>处理</th></tr><tr><td>输出削顶</td><td>偏置/摆幅不足</td><td>调工作点/电源</td></tr><tr><td>增益偏低</td><td>re/负载/带宽</td><td>重算/看频响</td></tr><tr><td>运放振荡</td><td>容性负载/补偿</td><td>加隔离/补偿</td></tr><tr><td>纹波大</td><td>滤波不足</td><td>加电容/LDO</td></tr><tr><td>饱和失真</td><td>工作点靠近饱和</td><td>调整偏置</td></tr></table></div>
-<div class="section"><h2>7. 小测</h2><p class="muted">点选即时判分;答错标出正确项并给解析。</p><div id="quiz"></div></div>
-<div class="section"><h2>8. 下一步</h2><p><a href="/analog/">知电 · 模拟电子技术实验手册</a> · <a href="/digital/start/">数字电路</a> · <a href="/control/">控制理论</a> · <a href="/pcb/">PCB</a></p><p class="muted" style="font-size:12.5px">证据边界:principle + /analog/ 模拟实验;真实器件/板卡需 hardware-pending。</p></div>
-</main><script>(function(){var D=[["硅二极管正向导通压降约?", ["0.2V", "0.7V", "1.4V", "5V"], 1, "约 0.7V。"], ["BJT 放大区条件?", ["发射结反偏", "发射结正偏、集电结反偏", "两结正偏", "两结反偏"], 1, "放大区。"], ["共射增益公式?", ["−Rc/re", "Rc/re", "−re/Rc", "βRc"], 0, "反相且约 Rc/re。"], ["负反馈的作用?", ["提高增益", "降带宽", "牺牲增益换带宽/降失真", "消除电源"], 2, "典型权衡。"], ["运放虚短的依据?", ["无穷增益/负反馈", "输入电阻大", "输出小", "电源"], 0, "闭环负反馈。"], ["反相放大 Av?", ["1+Rf/Rin", "−Rf/Rin", "Rf/Rin", "−Rin/Rf"], 1, "反相。"], ["GBW 指?", ["增益×带宽", "电源×增益", "带宽/增益", "增益/带宽"], 0, "增益带宽积近似常数。"], ["LDO 主要缺点?", ["效率低/压差", "无稳压", "不能调", "频率高"], 0, "压差与效率。"], ["振荡器条件?", ["|Aβ|>1", "|Aβ|=1 且相位满足", "|Aβ|<1", "无反馈"], 1, "巴克豪森。"], ["MOSFET 栅极特点?", ["低阻", "高阻需防静电", "电流驱动", "无阈值"], 1, "高阻、易受 ESD。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
+
+  <main class="page" data-lesson-id="analog:bias-feedback">
+    <div class="breadcrumb">
+      <a href="/knowledge/">知识库</a><span class="sep">/</span>
+      <a href="/analog/">模拟电子技术</a><span class="sep">/</span>
+      <span>从偏置到反馈</span>
+    </div>
+    <div class="kicker">ANALOG · 01 · BIAS TO FEEDBACK</div>
+    <h1>模拟电子技术:从偏置到反馈</h1>
+    <p class="lead">
+      同一个共射放大器,输入 20mV<sub>pp</sub> 时声音清楚,加到 60mV<sub>pp</sub> 就破音——不是三极管“坏了”,而是工作点把输出顶到了电源轨。
+      这一课从分压偏置算起,经过放大、截止/饱和、RC 滤波,最后用负反馈把增益和带宽讲清楚。所有波形都标单位。
+    </p>
+    <div class="meta-row">
+      <span class="chip">课程 <b>analog:bias-feedback</b></span>
+      <span class="chip">预计 <b>90 分钟</b></span>
+      <span class="chip">先修 <b>欧姆定律 + KVL</b></span>
+      <span class="chip">证据 <b>principle + simulated</b></span>
+      <span class="chip">Python 样例 <b>已运行</b></span>
+    </div>
+    <div class="howto">
+      <b>怎么读:</b>3.1 先看破音现象;3.2 算静态工作点;3.3 看输入增大时如何截止/饱和;3.4 学 RC 滤波;3.5 用负反馈收尾。第 4 段有 3 个可调仿真。
+      <div class="split"><span><b>跟着做(必做):</b>偏置算例、增益与削顶、RC 截止频率、反馈增益/带宽、3 个实验</span><span><b>深入理解(选做):</b>re 模型、负载线、环路增益与稳定性</span></div>
+    </div>
+
+    <!-- 1 目标 -->
+    <section class="section" id="goal">
+      <h2>1. 目标:能算、能看、能解释</h2>
+      <ul>
+        <li><b>算偏置:</b>给 V<sub>CC</sub>、R1、R2、R<sub>C</sub>、R<sub>E</sub>、β、V<sub>BE</sub>,算出 V<sub>BB</sub>、R<sub>B</sub>、I<sub>E</sub>、I<sub>C</sub>、V<sub>CE</sub>,判断是否在放大区。</li>
+        <li><b>算增益:</b>用 r<sub>e</sub>≈26mV/I<sub>E</sub> 算共射电压增益 A<sub>v</sub>≈−R<sub>C</sub>/r<sub>e</sub>,并解释负号表示反相。</li>
+        <li><b>解释截止/饱和:</b>算出 Q 点后,判断输入多大时输出会削顶;区分截止(I<sub>C</sub>≈0)与饱和(V<sub>CE</sub>≈0.2V)。</li>
+        <li><b>算滤波:</b>用 f<sub>c</sub>=1/(2πRC) 算截止频率,算某频率下的增益(dB)、相位和输出幅度。</li>
+        <li><b>算反馈:</b>用 A<sub>cl</sub>=1+R<sub>f</sub>/R<sub>in</sub> 算闭环增益,用 GBW/A<sub>cl</sub> 估算闭环带宽,并说明负反馈牺牲增益换什么。</li>
+        <li><b>排障:</b>看到削顶、增益偏低、运放振荡、滤波器截止频率不对时,知道先测哪里、预期多少、下一步改什么。</li>
+      </ul>
+      <p class="run-note">材料:纸笔 + 浏览器;想跑代码需要 Python 3(样例行在 Python 3.12.3 运行)。面包板/示波器/信号源可选,实物部分 hardware-pending,本课没有替你测量。</p>
+    </section>
+
+    <!-- 2 先修 -->
+    <section class="section" id="prereq">
+      <h2>2. 先修:先把直流量算对</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>先修</th><th>最低要求</th><th>去哪补</th></tr>
+          <tr><td>欧姆定律与 KVL</td><td>会算串联分压、回路电压和;知道电流方向</td><td>任意电路基础;本课 3.2 会完整演示</td></tr>
+          <tr><td>二极管</td><td>知道硅二极管正向约 0.7V、反向截止</td><td><a href="/analog/learn/diode">知电 · 二极管</a></td></tr>
+          <tr><td>数字接口</td><td>知道 ADC 输入范围与采样</td><td><a href="/digital/sampling-debounce/">数字电路实战</a></td></tr>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>符号</th><th>含义与单位</th></tr>
+          <tr><td>V<sub>CC</sub>、V<sub>CE</sub></td><td>电源电压、集电极-发射极电压,单位 V</td></tr>
+          <tr><td>I<sub>B</sub>、I<sub>C</sub>、I<sub>E</sub></td><td>基极/集电极/发射极电流,单位 mA 或 µA</td></tr>
+          <tr><td>β</td><td>BJT 电流放大系数,I<sub>C</sub>≈βI<sub>B</sub>;无量纲,不同器件差异大</td></tr>
+          <tr><td>r<sub>e</sub></td><td>发射结小信号电阻,r<sub>e</sub>≈26mV/I<sub>E</sub>(室温),单位 Ω</td></tr>
+          <tr><td>V<sub>pp</sub>、dB、°</td><td>峰峰值电压(V 或 mV)、增益分贝、相位角度</td></tr>
+        </table>
+      </div>
+      <details class="answer">
+        <summary>先修自测:12V 经 10kΩ 和 20kΩ 串联,20kΩ 上的电压是多少?</summary>
+        <p>V=12×20/(10+20)=8V。电流 I=12/30kΩ=0.4mA。分压公式和 KVL 都要会用;3.2 的偏置就是分压 + 发射极电阻。</p>
+      </details>
+    </section>
+
+    <!-- 3 原理 -->
+    <section class="section" id="principles">
+      <h2>3. 原理与图示:从静态工作点到反馈</h2>
+
+      <h3>3.1 现象:音量一大就破音,是管子坏了吗?</h3>
+      <div class="phenomenon"><b>现象:</b>共射放大器输入 20mV<sub>pp</sub> 的 1kHz 正弦,输出干净;把输入加到 60mV<sub>pp</sub>,扬声器出现“破音”,示波器上输出波形的顶部/底部被削平。断电测三极管,器件并没有坏。</div>
+      <p>原因是<b>静态工作点(Q 点)</b>决定了输出能向上、向下摆多少。输入信号乘以增益后,如果超出电源轨或三极管的饱和/截止边界,波形就被削掉。先算 Q 点,再谈增益。</p>
+
+      <h3>3.2 偏置:先把 Q 点放到放大区中间</h3>
+      <div class="phenomenon"><b>现象:</b>同一块板换一只 β 从 100 到 200 的三极管,不调偏置时输出波形上下不对称,甚至一边被削平——Q 点已经变了。偏置的目的就是先把直流工作点固定住。</div>
+      <p>采用分压偏置 + 发射极电阻:R1、R2 把基极电位固定,V<sub>BE</sub>≈0.7V,R<sub>E</sub> 提供直流负反馈稳定 I<sub>C</sub>。忽略基极电流对分压的轻微影响时:</p>
+      <div class="formula">
+        <em>V<sub>BB</sub> = V<sub>CC</sub> × R2 / (R1 + R2)</em>　　<em>R<sub>B</sub> = R1 ∥ R2 = R1R2/(R1+R2)</em><br>
+        <em>I<sub>E</sub> = (V<sub>BB</sub> − V<sub>BE</sub>) / (R<sub>E</sub> + R<sub>B</sub>/β)</em>　　<em>I<sub>C</sub> = β/(β+1) × I<sub>E</sub></em><br>
+        <em>V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>R<sub>C</sub> − I<sub>E</sub>R<sub>E</sub></em><br>
+        <span class="dim">单位:V、mA、kΩ 要统一。V<sub>BE</sub>≈0.7V(硅管);β 取 100。</span>
+      </div>
+      <div class="example">
+        <b>算例(完整输入/过程/预期):</b>V<sub>CC</sub>=12V,R1=47kΩ,R2=10kΩ,R<sub>C</sub>=4.7kΩ,R<sub>E</sub>=1kΩ,β=100,V<sub>BE</sub>=0.7V。<br>
+        V<sub>BB</sub>=12×10/(47+10)=12×10/57=<b>2.105V</b>;R<sub>B</sub>=47×10/57=<b>8.246kΩ</b>。<br>
+        I<sub>E</sub>=(2.105−0.7)/(1k+8.246k/100)=1.405/1.0825=<b>1.298mA</b>;I<sub>C</sub>=100/101×1.298=<b>1.285mA</b>。<br>
+        V<sub>CE</sub>=12−1.285×4.7−1.298×1=<b>4.661V</b>。V<sub>CE</sub> 在 0.2V 与 12V 之间,三极管在<b>放大区</b>。<br>
+        r<sub>e</sub>=26mV/1.298mA=<b>20.03Ω</b>;A<sub>v</sub>≈−R<sub>C</sub>/r<sub>e</sub>=−4700/20.03=<b>−234.7</b>(反相,空载,发射极旁路)。
+      </div>
+      <figure class="diagram">
+        <svg viewBox="0 0 720 250" role="img" aria-label="共射放大器直流负载线,横轴 VCE 单位伏,纵轴 IC 单位毫安">
+          <line x1="80" y1="200" x2="650" y2="200" stroke="#3b4d61" stroke-width="1"/>
+          <line x1="80" y1="30" x2="80" y2="200" stroke="#3b4d61" stroke-width="1"/>
+          <g fill="#6f8296" font-size="10" font-family="monospace">
+            <text x="80" y="218">0V</text><text x="290" y="218">4.66V</text><text x="620" y="218">12V</text>
+            <text x="70" y="204" text-anchor="end">0</text><text x="70" y="118" text-anchor="end">1.29mA</text><text x="70" y="66" text-anchor="end">2.1mA</text>
+          </g>
+          <line x1="80" y1="67" x2="650" y2="200" stroke="#7dd3fc" stroke-width="2"/>
+          <circle cx="300" cy="118" r="5" fill="#fbbf24"/>
+          <text x="312" y="114" fill="#fbbf24" font-size="11" font-family="monospace">Q(4.66V, 1.29mA)</text>
+          <text x="90" y="60" fill="#8b9bb0" font-size="10" font-family="monospace">负载线:I_C=(V_CC−V_CE)/(R_C+R_E)</text>
+          <text x="90" y="185" fill="#8b9bb0" font-size="10" font-family="monospace">饱和区:V_CE 小、I_C 大</text>
+          <text x="470" y="45" fill="#8b9bb0" font-size="10" font-family="monospace">截止区:I_C≈0</text>
+          <text x="80" y="240" fill="#6f8296" font-size="10" font-family="monospace">横轴:V_CE / V;纵轴:I_C / mA;负载线示意,未含负载</text>
+        </svg>
+        <figcaption>直流负载线与 Q 点:Q 点决定输出能向截止/饱和两个方向摆多少;示意图,参数取 3.2 算例。</figcaption>
+      </figure>
+      <details class="answer">
+        <summary>练习:如果 R<sub>E</sub> 没有并联旁路电容,共射增益大约变成多少?</summary>
+        <p>没有旁路时,发射极电阻全部参与交流负反馈,A<sub>v</sub>≈−R<sub>C</sub>/(R<sub>E</sub>+r<sub>e</sub>)≈−4700/(1000+20)=<b>−4.6</b>,比 −234.7 小约 51 倍。代价是增益降低,好处是线性更好、工作点更稳。旁路电容的作用是让 R<sub>E</sub> 在交流上近似短路。</p>
+      </details>
+
+      <h3>3.3 放大、截止与饱和:输出能摆多大?</h3>
+      <div class="phenomenon"><b>现象:</b>把输入从 20mV<sub>pp</sub> 慢慢调大,输出先是线性变大;超过某个点后,波形顶部/底部变平,声音破音。三极管没有坏,是输出撞到了电源轨或饱和边界。</div>
+      <p>Q 点确定后,输出只能沿负载线上下移动。上边界是 V<sub>CC</sub>(截止),下边界是 V<sub>CE(sat)</sub>≈0.2V(饱和);加上发射极电压 V<sub>E</sub>=I<sub>E</sub>R<sub>E</sub>,集电极输出下界约为 V<sub>E</sub>+0.2V。</p>
+      <div class="example">
+        <b>算例(同一 Q 点):</b>V<sub>C</sub>=V<sub>CC</sub>−I<sub>C</sub>R<sub>C</sub>=12−1.285×4.7=<b>5.96V</b>;V<sub>E</sub>=1.298×1=<b>1.30V</b>。<br>
+        上摆空间 = 12−5.96=<b>6.04V</b>;下摆空间 = 5.96−(1.30+0.2)=<b>4.46V</b>。对称摆幅取较小值,最大不失真输出约 <b>8.9V<sub>pp</sub></b>。<br>
+        输入 20mV<sub>pp</sub> → 输出需求 234.7×20mV≈<b>4.69V<sub>pp</sub></b>,小于 8.9V<sub>pp</sub>,不削顶。<br>
+        输入 60mV<sub>pp</sub> → 需求 234.7×60mV≈<b>14.1V<sub>pp</sub></b> &gt; 8.9V<sub>pp</sub>,顶部/底部被削,出现失真。<br>
+        最大不失真输入约 8.9V<sub>pp</sub>/234.7≈<b>38mV<sub>pp</sub></b>(空载,未计负载)。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>区域</th><th>判据</th><th>输出会发生什么</th></tr>
+          <tr><td>截止</td><td>I<sub>B</sub>≈0,I<sub>C</sub>≈0,V<sub>CE</sub>≈V<sub>CC</sub></td><td>输出靠近 V<sub>CC</sub>,顶部削平</td></tr>
+          <tr><td>放大</td><td>发射结正偏、集电结反偏;V<sub>CE</sub> 在 0.2V 与 V<sub>CC</sub> 之间</td><td>小信号近似线性放大</td></tr>
+          <tr><td>饱和</td><td>V<sub>CE</sub>≈0.2V,I<sub>C</sub> 由外部电阻限制</td><td>输出靠近地/发射极,底部削平</td></tr>
+        </table>
+      </div>
+      <div class="warnbox"><b>注意:</b>“增益 × 输入”只在三极管仍处于放大区时成立;一旦进入截止/饱和,输出被电源轨钳住,公式失效。接 10kΩ 负载后增益会降到约 −159.6,最大摆幅也要重算。</div>
+
+      <h3>3.4 滤波:高频为什么被“吃掉”?</h3>
+      <div class="phenomenon"><b>现象:</b>放大器输入方波,输出边沿变圆;把输入频率从 100Hz 提到 10kHz,输出幅度明显变小并滞后。这是 RC/寄生电容形成低通,高频被衰减。</div>
+      <p>一阶 RC 低通由串联 R 和对地 C 组成。低频时 C 近似开路,输出≈输入;高频时 C 阻抗变小,把输出短路到地。截止频率定义在增益下降 3dB(约 0.707 倍)处:</p>
+      <div class="formula">
+        <em>f<sub>c</sub> = 1 / (2πRC)</em>　　<em>|H(f)| = 1 / √(1+(f/f<sub>c</sub>)<sup>2</sup>)</em>　　<em>φ = −arctan(f/f<sub>c</sub>)</em><br>
+        <span class="dim">R=1kΩ、C=100nF → f_c=1/(2π×1000×100×10⁻⁹)=1591.55Hz</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>频率 f</th><th>|H|</th><th>增益 dB</th><th>相位</th><th>输入 1V<sub>pp</sub> 时输出</th></tr>
+          <tr><td>100Hz</td><td>0.9980</td><td>−0.02dB</td><td>−3.60°</td><td>0.998V<sub>pp</sub></td></tr>
+          <tr><td>1591.55Hz(=f<sub>c</sub>)</td><td>0.7071</td><td>−3.01dB</td><td>−45.00°</td><td>0.707V<sub>pp</sub></td></tr>
+          <tr><td>10kHz</td><td>0.1572</td><td>−16.07dB</td><td>−80.96°</td><td>0.157V<sub>pp</sub></td></tr>
+        </table>
+      </div>
+      <div class="example"><b>算例:</b>输入 1V<sub>pp</sub>、f=10kHz、f<sub>c</sub>=1591.55Hz。|H|=1/√(1+(10000/1591.55)²)=1/√(1+39.48)=<b>0.157</b>,输出 0.157V<sub>pp</sub>,相位约 −80.96°。换成 100Hz:|H|≈0.998,输出几乎不变。</div>
+      <details class="answer">
+        <summary>练习:R=2kΩ、C=47nF,f<sub>c</sub> 是多少?10kHz 时输出约多少?</summary>
+        <p>f<sub>c</sub>=1/(2π×2000×47×10<sup>−9</sup>)≈<b>1693Hz</b>。10kHz 时 f/f<sub>c</sub>≈5.91,|H|≈1/√(1+34.9)≈0.167,输入 1V<sub>pp</sub> 输出约 0.167V<sub>pp</sub>。推理:截止频率与 RC 成反比;频率超过 f<sub>c</sub> 后每 10 倍频程衰减约 20dB。</p>
+      </details>
+
+      <h3>3.5 反馈:为什么牺牲增益反而更好?</h3>
+      <div class="phenomenon"><b>现象:</b>开环运放的增益标称 10<sup>5</sup>,但换批次、升温度就变;接成 10 倍闭环后,增益稳定在 10,带宽也从几十 Hz 扩到约 100kHz。代价是“少放大了很多倍”。</div>
+      <p>把输出的一部分送回输入,并与输入相减,就是负反馈。以同相运放为例:R<sub>f</sub> 从输出接回反相端,R<sub>in</sub> 从反相端接地,闭环增益由电阻比决定,几乎不依赖运放的开环增益:</p>
+      <div class="formula">
+        <em>A<sub>cl</sub> = 1 + R<sub>f</sub> / R<sub>in</sub></em>　　<em>β = R<sub>in</sub> / (R<sub>in</sub> + R<sub>f</sub>)</em>　　<em>BW<sub>cl</sub> ≈ GBW / A<sub>cl</sub></em><br>
+        <span class="dim">例:R_f=9kΩ、R_in=1kΩ、GBW=1MHz → A_cl=10(20dB),β=0.10,BW≈100kHz。</span>
+      </div>
+      <div class="example">
+        <b>算例:</b>输入 0.20V 峰值,同相放大 10 倍 → 输出 2.0V 峰值(4.0V<sub>pp</sub>)。若运放供电 ±5V,输出上限约 5V:输入峰值超过 5/10=<b>0.5V</b> 就会被削顶。<br>
+        开环时运放增益可能 10<sup>5</sup>,但带宽只有几十 Hz;闭环增益降到 10,带宽按 GBW/10 扩到约 100kHz。代价是增益,换来更宽的带宽、更低的失真和更稳定的增益。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>指标</th><th>开环</th><th>闭环(负反馈)</th><th>原因</th></tr>
+          <tr><td>增益</td><td>很高但离散</td><td>由 R<sub>f</sub>/R<sub>in</sub> 决定</td><td>增益对器件参数不敏感</td></tr>
+          <tr><td>带宽</td><td>窄</td><td>约 GBW/A<sub>cl</sub></td><td>增益带宽积近似常数</td></tr>
+          <tr><td>失真/输出阻抗</td><td>较大</td><td>降低</td><td>环路增益把误差压小</td></tr>
+          <tr><td>稳定性</td><td>—</td><td>需看相位裕度</td><td>反馈可能引入振荡,要补偿</td></tr>
+        </table>
+      </div>
+      <details class="answer">
+        <summary>练习:R<sub>f</sub>=19kΩ、R<sub>in</sub>=1kΩ、GBW=1MHz,闭环增益、带宽、±5V 下最大输入峰值?</summary>
+        <p>A<sub>cl</sub>=1+19/1=<b>20</b>;BW≈1MHz/20=<b>50kHz</b>;最大输出峰值约 5V,输入峰值上限=5/20=<b>0.25V</b>(0.5V<sub>pp</sub>)。如果输入 0.3V 峰值,输出会削顶到约 5V。</p>
+      </details>
+    </section>
+
+    <!-- 4 实验 -->
+    <section class="section" id="experiment">
+      <h2>4. 操作实验:调偏置、看削顶、算滤波</h2>
+      <p>3 个实验都在浏览器内运行,参数可调;每个都给出正常输出。实际面包板测量需要示波器,标 hardware-pending。</p>
+
+      <div class="lab" id="lab-bias" data-lab-id="analog:bjt-bias">
+        <div class="lab-head"><span class="lab-no">实验 1</span><h3>共射偏置与削顶:从 Q 点到波形</h3><span class="sim">simulated</span></div>
+        <p class="lab-goal">调 V<sub>CC</sub>、R1/R2/R<sub>C</sub>/R<sub>E</sub>、β 和输入幅度,观察 I<sub>E</sub>、V<sub>CE</sub>、A<sub>v</sub> 与输出波形。预期默认 12V/47k/10k/4.7k/1k/β100 → V<sub>CE</sub>≈4.66V、A<sub>v</sub>≈−234.7;输入 20mV<sub>pp</sub> 不削顶,60mV<sub>pp</sub> 削顶。</p>
+        <div class="lab-grid">
+          <div class="controls">
+            <div>
+              <div class="field-label"><span>电源 V<sub>CC</sub></span><span class="val" id="bVccVal">12.0 V</span></div>
+              <input type="range" id="bVcc" min="5" max="18" step="0.5" value="12" aria-label="电源电压,单位伏" />
+            </div>
+            <div>
+              <div class="field-label"><span>R1(上偏置)</span><span class="val" id="bR1Val">47 kΩ</span></div>
+              <input type="range" id="bR1" min="10" max="100" step="1" value="47" aria-label="上偏置电阻 R1,单位千欧" />
+            </div>
+            <div>
+              <div class="field-label"><span>R2(下偏置)</span><span class="val" id="bR2Val">10 kΩ</span></div>
+              <input type="range" id="bR2" min="4.7" max="47" step="0.1" value="10" aria-label="下偏置电阻 R2,单位千欧" />
+            </div>
+            <div>
+              <div class="field-label"><span>R<sub>C</sub>(集电极)</span><span class="val" id="bRcVal">4.7 kΩ</span></div>
+              <input type="range" id="bRc" min="1" max="10" step="0.1" value="4.7" aria-label="集电极电阻 RC,单位千欧" />
+            </div>
+            <div>
+              <div class="field-label"><span>R<sub>E</sub>(发射极)</span><span class="val" id="bReVal">1.0 kΩ</span></div>
+              <input type="range" id="bRe" min="0.1" max="2" step="0.1" value="1" aria-label="发射极电阻 RE,单位千欧" />
+            </div>
+            <div>
+              <div class="field-label"><span>β(电流放大系数)</span><span class="val" id="bBetaVal">100</span></div>
+              <input type="range" id="bBeta" min="50" max="300" step="5" value="100" aria-label="BJT 电流放大系数 beta" />
+            </div>
+            <div>
+              <div class="field-label"><span>输入幅度 V<sub>in</sub></span><span class="val" id="bVinVal">20 mVpp</span></div>
+              <input type="range" id="bVin" min="5" max="100" step="1" value="20" aria-label="输入峰峰值幅度,单位毫伏" />
+            </div>
+            <div class="btn-row"><button type="button" class="btn" id="bPresetNoClip">20mVpp 不削顶</button><button type="button" class="btn" id="bPresetClip">60mVpp 削顶</button><button type="button" class="btn" id="bPresetDefault">恢复默认</button></div>
+          </div>
+          <div class="viz">
+            <div class="readouts">
+              <div class="ro"><div class="k">V<sub>BB</sub></div><div class="v" id="bVbb">2.105 V</div></div>
+              <div class="ro"><div class="k">I<sub>E</sub></div><div class="v" id="bIe">1.298 mA</div></div>
+              <div class="ro"><div class="k">V<sub>CE</sub></div><div class="v" id="bVce">4.661 V</div></div>
+              <div class="ro"><div class="k">r<sub>e</sub></div><div class="v" id="bReRead">20.03 Ω</div></div>
+              <div class="ro"><div class="k">A<sub>v</sub>(空载,反相)</div><div class="v" id="bAv">−234.7</div></div>
+              <div class="ro"><div class="k">输出 V<sub>pp</sub>(模型)</div><div class="v" id="bVout">4.69 Vpp</div></div>
+            </div>
+            <div class="status-line ok" id="bStatus">放大区,不削顶;最大不失真输入约 38mVpp。</div>
+            <div class="canvas-card" style="margin-top:10px">
+              <canvas id="bCanvas" role="img" aria-label="共射放大器输入毫伏与输出伏波形,横轴毫秒"></canvas>
+              <div class="canvas-legend"><span><i style="background:#7dd3fc"></i>输入(mV)</span><span><i style="background:#5eead4"></i>输出(V,含削顶)</span></div>
+            </div>
+            <p class="run-note" style="margin:8px 0 0">模型:小信号 A<sub>v</sub>≈−R<sub>C</sub>/r<sub>e</sub>,输出以 V<sub>C</sub> 为中心并限制在 [V<sub>E</sub>+0.2V, V<sub>CC</sub>];未计高频、负载与失真细节,不是 SPICE 仿真。</p>
+          </div>
+        </div>
+        <details class="steps">
+          <summary>实验步骤与正常输出</summary>
+          <ol>
+            <li>默认:核对 V<sub>BB</sub>≈2.105V、I<sub>E</sub>≈1.298mA、V<sub>CE</sub>≈4.66V、A<sub>v</sub>≈−234.7、输出≈4.69V<sub>pp</sub>,状态“不削顶”。</li>
+            <li>点“60mVpp 削顶”:输出需求约 14.1V<sub>pp</sub>,超过约 8.9V<sub>pp</sub> 的可用摆幅,波形顶部/底部被削。</li>
+            <li>把 β 改到 200:观察 I<sub>E</sub>、V<sub>CE</sub> 变化;β 变大时 I<sub>B</sub> 影响变小,但 Q 点仍受 R1/R2/R<sub>C</sub>/R<sub>E</sub> 主导。</li>
+            <li>把 R<sub>C</sub> 调到 10kΩ:Q 点下移、增益变大,但可用摆幅变小,更容易削顶;说明“增益和摆幅要折中”。</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="lab" id="lab-filter" data-lab-id="analog:rc-lowpass">
+        <div class="lab-head"><span class="lab-no">实验 2</span><h3>RC 低通:算 f<sub>c</sub>,看相位</h3><span class="sim">simulated</span></div>
+        <p class="lab-goal">调 R、C、频率,观察输出幅度与相位。预期 R=1kΩ、C=100nF → f<sub>c</sub>≈1591.55Hz;100Hz 输出≈0.998V<sub>pp</sub>,10kHz 输出≈0.157V<sub>pp</sub>(输入 1V<sub>pp</sub>)。</p>
+        <div class="lab-grid">
+          <div class="controls">
+            <div>
+              <div class="field-label"><span>R</span><span class="val" id="fRVal">1.0 kΩ</span></div>
+              <input type="range" id="fR" min="100" max="10000" step="100" value="1000" aria-label="滤波电阻,单位欧姆" />
+            </div>
+            <div>
+              <div class="field-label"><span>C</span><span class="val" id="fCVal">100 nF</span></div>
+              <input type="range" id="fC" min="10" max="10000" step="10" value="100" aria-label="滤波电容,单位纳法" />
+            </div>
+            <div>
+              <div class="field-label"><span>频率 f</span><span class="val" id="fFreqVal">100 Hz</span></div>
+              <input type="range" id="fFreq" min="10" max="20000" step="10" value="100" aria-label="输入信号频率,单位赫兹" />
+            </div>
+            <div class="btn-row"><button type="button" class="btn" data-freq="100">100Hz</button><button type="button" class="btn" data-freq="1591.55">截止频率</button><button type="button" class="btn" data-freq="10000">10kHz</button></div>
+            <div class="readouts">
+              <div class="ro"><div class="k">f<sub>c</sub></div><div class="v ok" id="fFc">1591.55 Hz</div></div>
+              <div class="ro"><div class="k">|H| / 增益</div><div class="v" id="fGain">0.9980</div></div>
+              <div class="ro"><div class="k">相位</div><div class="v" id="fPhase">−3.60°</div></div>
+              <div class="ro"><div class="k">输出(输入 1Vpp)</div><div class="v" id="fOut">0.998 Vpp</div></div>
+            </div>
+            <div class="status-line ok" id="fStatus">低频:输出几乎等于输入。</div>
+          </div>
+          <div class="viz">
+            <div class="canvas-card">
+              <canvas id="fCanvas" role="img" aria-label="RC 低通输入输出波形,横轴毫秒,纵轴伏"></canvas>
+              <div class="canvas-legend"><span><i style="background:#7dd3fc"></i>输入 1Vpp</span><span><i style="background:#5eead4"></i>输出</span></div>
+            </div>
+            <p class="run-note" style="margin:8px 0 0">横轴按当前频率显示 2 个周期,单位 ms;纵轴 V。模型为一阶 RC 稳态相量,不含源阻抗与负载。</p>
+          </div>
+        </div>
+        <details class="steps">
+          <summary>实验步骤与正常输出</summary>
+          <ol>
+            <li>默认 100Hz:核对 f<sub>c</sub>≈1591.55Hz、|H|≈0.998、输出≈0.998V<sub>pp</sub>、相位≈−3.6°。</li>
+            <li>点“10kHz”:|H|≈0.157、输出≈0.157V<sub>pp</sub>、相位≈−81°,波形明显变小并滞后。</li>
+            <li>点“截止频率”:|H|≈0.707、输出≈0.707V<sub>pp</sub>、相位≈−45°;这是“−3dB 点”的定义。</li>
+            <li>把 C 改成 220nF:R=1kΩ 时 f<sub>c</sub>≈723Hz;在 1kHz 下输出应比原来更小。</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="lab" id="lab-feedback" data-lab-id="analog:opamp-feedback">
+        <div class="lab-head"><span class="lab-no">实验 3</span><h3>负反馈:增益、带宽与削顶边界</h3><span class="sim">simulated</span></div>
+        <p class="lab-goal">调 R<sub>f</sub>/R<sub>in</sub>/GBW,观察闭环增益、带宽和 ±5V 供电下的最大输入峰值。预期 Rf=9kΩ、Rin=1kΩ、GBW=1MHz → A<sub>cl</sub>=10(20dB)、β=0.10、带宽≈100kHz、最大输入峰值 0.5V。</p>
+        <div class="lab-grid">
+          <div class="controls">
+            <div>
+              <div class="field-label"><span>R<sub>f</sub></span><span class="val" id="fbRfVal">9.0 kΩ</span></div>
+              <input type="range" id="fbRf" min="1" max="100" step="1" value="9" aria-label="反馈电阻 Rf,单位千欧" />
+            </div>
+            <div>
+              <div class="field-label"><span>R<sub>in</sub></span><span class="val" id="fbRinVal">1.0 kΩ</span></div>
+              <input type="range" id="fbRin" min="1" max="10" step="0.1" value="1" aria-label="输入电阻 Rin,单位千欧" />
+            </div>
+            <div>
+              <div class="field-label"><span>GBW</span><span class="val" id="fbGbwVal">1.0 MHz</span></div>
+              <input type="range" id="fbGbw" min="0.1" max="10" step="0.1" value="1" aria-label="运放增益带宽积,单位兆赫" />
+            </div>
+            <div class="readouts">
+              <div class="ro"><div class="k">A<sub>cl</sub>(同相)</div><div class="v ok" id="fbAcl">10.0</div></div>
+              <div class="ro"><div class="k">增益 dB</div><div class="v" id="fbDb">20.0 dB</div></div>
+              <div class="ro"><div class="k">反馈系数 β</div><div class="v" id="fbBeta">0.10</div></div>
+              <div class="ro"><div class="k">闭环带宽</div><div class="v" id="fbBw">100.0 kHz</div></div>
+              <div class="ro"><div class="k">±5V 下最大输入峰值</div><div class="v" id="fbMaxIn">0.500 V</div></div>
+              <div class="ro"><div class="k">0.20V 峰值输入 → 输出</div><div class="v" id="fbOut">2.00 V 峰值</div></div>
+            </div>
+            <div class="status-line ok" id="fbStatus">闭环工作:增益由电阻比决定,带宽约 100kHz。</div>
+          </div>
+          <div>
+            <div class="table-wrap">
+              <table>
+                <tr><th>配置</th><th>增益</th><th>带宽(GBW=1MHz)</th></tr>
+                <tr><td>开环(理想)</td><td>10<sup>5</sup> 量级</td><td>几十 Hz</td></tr>
+                <tr><td>闭环 A<sub>cl</sub>=10</td><td>20dB</td><td>约 100kHz</td></tr>
+                <tr><td>闭环 A<sub>cl</sub>=100</td><td>40dB</td><td>约 10kHz</td></tr>
+              </table>
+            </div>
+            <p class="run-note">公式假设运放理想、GBW 常数、无压摆率限制;真实运放还要看相位裕度、容性负载和供电。这个实验是示意,不替真实器件选型。</p>
+          </div>
+        </div>
+        <details class="steps">
+          <summary>实验步骤与正常输出</summary>
+          <ol>
+            <li>默认:R<sub>f</sub>=9k、R<sub>in</sub>=1k → A<sub>cl</sub>=10、20dB、β=0.10、BW≈100kHz、最大输入峰值 0.5V。</li>
+            <li>把 R<sub>f</sub> 调到 19k:R<sub>in</sub>=1k → A<sub>cl</sub>=20,带宽≈50kHz,最大输入峰值 0.25V;增益翻倍,带宽减半。</li>
+            <li>把 GBW 改成 2MHz:A<sub>cl</sub>=10 时带宽≈200kHz;说明“增益带宽积近似常数”。</li>
+            <li>输入 0.2V 峰值 → 输出 2.0V 峰值(4.0V<sub>pp</sub>),未超 ±5V;若输入 0.6V 峰值,理论输出 6V 会削顶到电源轨。</li>
+          </ol>
+        </details>
+      </div>
+
+      <h3>4.4 可复制代码与真实运行输出</h3>
+      <p>下面代码把 3.2/3.4/3.5 的算例写成可复现脚本。输出是本页编写时用 Python 3.12.3 实际运行的结果,不是手填。</p>
+      <pre class="code">import math
+VCC, R1, R2, RC, RE, beta, VBE = 12.0, 47e3, 10e3, 4.7e3, 1e3, 100.0, 0.7
+VBB = VCC * R2 / (R1 + R2)
+RB = R1 * R2 / (R1 + R2)
+IE = (VBB - VBE) / (RE + RB / beta)
+IC = beta / (beta + 1) * IE
+VCE = VCC - IC * RC - IE * RE
+re = 0.026 / IE
+Av = -RC / re
+Rin = RB * (beta * re) / (RB + beta * re)
+print(f"VBB={VBB:.3f} V RB={RB/1e3:.3f} kohm")
+print(f"IE={IE*1e3:.3f} mA IC={IC*1e3:.3f} mA VCE={VCE:.3f} V")
+print(f"re={re:.2f} ohm Av(no load)={Av:.1f} Rin={Rin/1e3:.3f} kohm")
+RL = 10e3
+Av_load = -(RC * RL / (RC + RL)) / re
+print(f"Av(RL=10k)={Av_load:.1f}")
+R, C = 1e3, 100e-9
+fc = 1 / (2 * math.pi * R * C)
+print(f"fc={fc:.2f} Hz")
+for f in (100.0, fc, 10e3):
+    H = 1 / math.sqrt(1 + (f / fc) ** 2)
+    ph = -math.degrees(math.atan(f / fc))
+    print(f"f={f:.1f} Hz |H|={H:.4f} ({20*math.log10(H):.2f} dB) phase={ph:.2f} deg Vout={H:.4f} Vpp")
+Rf, Rin2, GBW = 9e3, 1e3, 1e6
+Acl = 1 + Rf / Rin2
+beta_fb = Rin2 / (Rin2 + Rf)
+print(f"non-inverting Acl={Acl:.1f} ({20*math.log10(Acl):.1f} dB) beta={beta_fb:.2f} BW={GBW/Acl/1e3:.1f} kHz")</pre>
+      <pre class="output">$ python3 analog_calc.py
+VBB=2.105 V RB=8.246 kohm
+IE=1.298 mA IC=1.285 mA VCE=4.661 V
+re=20.03 ohm Av(no load)=-234.7 Rin=1.611 kohm
+Av(RL=10k)=-159.6
+fc=1591.55 Hz
+f=100.0 Hz |H|=0.9980 (-0.02 dB) phase=-3.60 deg Vout=0.9980 Vpp
+f=1591.5 Hz |H|=0.7071 (-3.01 dB) phase=-45.00 deg Vout=0.7071 Vpp
+f=10000.0 Hz |H|=0.1572 (-16.07 dB) phase=-80.96 deg Vout=0.1572 Vpp
+non-inverting Acl=10.0 (20.0 dB) beta=0.10 BW=100.0 kHz</pre>
+      <p class="run-note">代码只用 Python 标准库;页面内波形为 simulated,Python 输出为实际运行。真实器件需 hardware-pending,不能把这里的理想值当实测。</p>
+    </section>
+
+    <!-- 5 检查 -->
+    <section class="section" id="check">
+      <h2>5. 结果检查:算对再勾</h2>
+      <ul class="check-list">
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能算出 3.2 的 V<sub>BB</sub>、I<sub>E</sub>、V<sub>CE</sub>,并判断在放大区。<span class="crit">预期:V_BB≈2.105V、IE≈1.298mA、VCE≈4.661V;0.2V&lt;VCE&lt;12V。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能算出 A<sub>v</sub>≈−234.7,并解释负号、r<sub>e</sub> 和空载/带载差异。<span class="crit">r_e≈20.03Ω;空载 −234.7;接 10kΩ 负载约 −159.6。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能解释输入 60mVpp 时为什么会削顶。<span class="crit">需求约 14.1Vpp,可用约 8.9Vpp;最大不失真输入约 38mVpp(空载)。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能算 RC 低通 f<sub>c</sub>=1591.55Hz,并说出 10kHz 时输出约 0.157Vpp。<span class="crit">|H|=1/√(1+(f/fc)²);相位 −arctan(f/fc)。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能算同相运放 A<sub>cl</sub>=10、带宽≈100kHz、最大输入峰值 0.5V。<span class="crit">A_cl=1+Rf/Rin;BW≈GBW/Acl;±5V 输出上限。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我实际运行过 Python 样例,输出与页面一致。<span class="crit">运行 python3 analog_calc.py;应看到 9 行输出。</span></span></label></li>
+      </ul>
+      <p class="check-count" id="checkCount">已勾选 0 / 6</p>
+      <div class="status-line" id="checkStatus">还剩 6 项:回到对应小节补一遍。</div>
+    </section>
+
+    <!-- 6 排障 -->
+    <section class="section" id="troubleshoot">
+      <h2>6. 故障排查:看哪里 → 预期 → 下一步</h2>
+      <p>模电排障先看直流工作点,再看交流波形;不要一上来换电阻。</p>
+      <details class="fault">
+        <summary>输出波形顶部/底部被削平,声音破音</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">万用表测 V<sub>CE</sub> 和 V<sub>C</sub>;示波器看输出上下摆幅;核对输入幅度是否过大;查负载是否把交流负载线拉陡。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">V<sub>CE</sub> 在 0.2V 与 V<sub>CC</sub> 之间且靠近中点;空载时最大不失真输出约 8.9V<sub>pp</sub>;输入 20mV<sub>pp</sub> 不应削顶。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">减小输入或提高 V<sub>CC</sub>;重新设计 Q 点使上下摆幅对称;带载时重算 A<sub>v</sub> 与摆幅。用实验 1 先复现,再到实物按 hardware-pending 清单测。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>实测增益远低于 −234.7</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">查发射极旁路电容是否接好、容量是否够;查是否接了 10kΩ 负载;查信号频率是否超过高频截止;查 β 与 I<sub>E</sub> 是否与设计一致。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">中频、空载、R<sub>E</sub> 完全旁路时接近 −234.7;带 10kΩ 负载约 −159.6;没有旁路时仅约 −4.6。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">补/换旁路电容;确认负载;用示波器双通道同时看输入/输出算实际增益;记录频率与幅度条件。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>运放闭环电路振荡、发热或输出自激</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">查电源去耦(0.1µF 靠近电源脚)、反馈走线、负载是否容性;用示波器看输出是否有高频振荡;查反馈电阻是否虚焊。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">输出稳定在设定值,无高频自激;电源脚电压干净;相位裕度足够(数据手册给出)。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">加电源去耦;容性负载串小电阻隔离;按数据手册加补偿;降低反馈网络阻抗。振荡是硬件问题,不能只靠软件滤波。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>RC 滤波器实测截止频率与计算不符</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">用万用表/电桥测实际 R、C(注意容差);查前级输出阻抗是否与 R 串联;查后级负载是否并联在 C 上;查探头 1X/10X 是否加载。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">R=1kΩ、C=100nF 时 f<sub>c</sub>≈1591.55Hz;100Hz 输出≈0.998V<sub>pp</sub>;10kHz 输出≈0.157V<sub>pp</sub>(1V<sub>pp</sub> 输入)。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">按实测元件值重算;加缓冲隔离前后级;换 1% 电阻/5% 电容;用 10X 探头测高频。记录实测条件。</div></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 7 小测 -->
+    <section class="section" id="quiz">
+      <h2>7. 小测:6 题即时判分</h2>
+      <p>点选后立即判分并显示解析。答错先看解析,再回对应小节。</p>
+      <div id="quizRoot"></div>
+      <div class="quiz-bar"><button type="button" class="btn" id="quizReset">重置小测</button></div>
+      <div class="status-line" id="quizStatus">已答 0 / 6;全部答完后再进入下一步。</div>
+    </section>
+
+    <!-- 8 下一步 -->
+    <section class="section" id="next">
+      <h2>8. 下一步:把模拟前端接到数字采样</h2>
+      <ul>
+        <li><a href="/analog/">知电 · 模拟电子技术实验手册</a> — 二极管、BJT、MOSFET、频响、反馈等交互实验;本课算例可在这里对照。</li>
+        <li><a href="/digital/sampling-debounce/">数字电路实战:去抖、采样与 ADC</a> — 把放大后的信号送进 ADC,处理参考、量化与混叠。</li>
+        <li><a href="/projects/collect/">项目 M0 采集</a> — 从传感器前端到数字采样,记录一条完整链路。</li>
+        <li><a href="/pcb/">PCB 设计</a> — 把偏置、去耦和地回流落到实际板子。</li>
+      </ul>
+      <p class="run-note">证据边界:本课公式与算例为 principle;页面内波形为 simulated;Python 输出为实际运行;真实器件/板卡需 hardware-pending,本课没有替你测量。</p>
+    </section>
+
+    <div class="footer">
+      模拟电子技术 · 更新 2026-11-29 · <a href="/knowledge/">知识库</a> · <a href="/analog/">知电 · 模拟电子技术</a><br>
+      页面内交互全部为纯内联 JS,无外部库、无后端请求。
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (s, r) { return (r || document).querySelector(s); };
+      var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+      var VT = 0.026, VBE = 0.7, VCE_SAT = 0.2;
+
+      /* ---------- 实验 1:共射偏置 ---------- */
+      (function () {
+        var Vcc = $('#bVcc'), R1 = $('#bR1'), R2 = $('#bR2'), Rc = $('#bRc'), Re = $('#bRe'), beta = $('#bBeta'), vin = $('#bVin');
+        if (!Vcc) return;
+        var el = {
+          Vcc: $('#bVccVal'), R1: $('#bR1Val'), R2: $('#bR2Val'), Rc: $('#bRcVal'), Re: $('#bReVal'), beta: $('#bBetaVal'), vin: $('#bVinVal'),
+          Vbb: $('#bVbb'), Ie: $('#bIe'), Vce: $('#bVce'), re: $('#bReRead'), Av: $('#bAv'), Vout: $('#bVout'), status: $('#bStatus')
+        };
+        var canvas = $('#bCanvas'), ctx = canvas.getContext('2d');
+        function calc() {
+          var vcc = parseFloat(Vcc.value), r1 = parseFloat(R1.value) * 1e3, r2 = parseFloat(R2.value) * 1e3;
+          var rc = parseFloat(Rc.value) * 1e3, re = parseFloat(Re.value) * 1e3, b = parseFloat(beta.value);
+          var vinpp = parseFloat(vin.value);
+          var vbb = vcc * r2 / (r1 + r2), rb = r1 * r2 / (r1 + r2);
+          var out = { vcc: vcc, r1: r1, r2: r2, rc: rc, Re: re, re: re, b: b, vinpp: vinpp, vbb: vbb, rb: rb };
+          if (vbb <= VBE + 0.02) { out.state = 'cutoff'; out.Ie = 0; out.Ic = 0; out.Vce = vcc; out.re = Infinity; out.Av = -Infinity; out.vc = vcc; out.ve = 0; return out; }
+          out.Ie = (vbb - VBE) / (re + rb / b);
+          out.Ic = b / (b + 1) * out.Ie;
+          out.Vce = vcc - out.Ic * rc - out.Ie * re;
+          out.re = VT / out.Ie;
+          out.Av = -rc / out.re;
+          out.vc = vcc - out.Ic * rc;
+          out.ve = out.Ie * re;
+          out.state = out.Vce <= VCE_SAT ? 'sat' : (out.Vce >= vcc - 0.05 ? 'cutoff' : 'active');
+          out.maxSym = Math.min(out.vc - (out.ve + VCE_SAT), vcc - out.vc);
+          out.maxInputPP = out.Av === -Infinity ? 0 : 2 * out.maxSym / Math.abs(out.Av) * 1000;
+          // 输出波形采样
+          var n = 240, lo = out.ve + VCE_SAT, hi = vcc, arr = [], max = -Infinity, min = Infinity;
+          for (var i = 0; i <= n; i++) {
+            var ph = 2 * Math.PI * i / n;
+            var v = out.vc + out.Av * (vinpp / 1000 / 2) * Math.sin(ph);
+            if (v > hi) v = hi; if (v < lo) v = lo;
+            arr.push({ ph: ph, v: v });
+            if (v > max) max = v; if (v < min) min = v;
+          }
+          out.voutpp = max - min;
+          out.wave = arr;
+          out.clipped = out.Ie > 0 && out.vinpp > out.maxInputPP + 1e-6;
+          return out;
+        }
+        function fmt(v, d) { return Number.isFinite(v) ? v.toFixed(d === undefined ? 3 : d) : '—'; }
+        function draw(res) {
+          var cssW = canvas.clientWidth || 640, cssH = canvas.clientHeight || 270;
+          var dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cssW, cssH);
+          var pad = { l: 54, r: 14, t: 20, b: 24 }, w = Math.max(10, cssW - pad.l - pad.r);
+          var topH = (cssH - pad.t - pad.b) * 0.38, botH = (cssH - pad.t - pad.b) * 0.5, gap = 14;
+          var yTopBase = pad.t + topH, yBotBase = pad.t + topH + gap, yBotTop = yBotBase - botH;
+          ctx.strokeStyle = 'rgba(30,42,56,.9)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.l, yTopBase); ctx.lineTo(pad.l + w, yTopBase); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad.l, yBotBase); ctx.lineTo(pad.l + w, yBotBase); ctx.stroke();
+          ctx.fillStyle = '#8b9bb0'; ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+          ctx.fillText('输入 / mV', 4, 12); ctx.fillText('输出 / V', 4, yBotTop - 8);
+          ctx.textAlign = 'center'; ctx.fillText('时间 / ms', pad.l + w / 2, cssH - 6);
+          var x = function (i) { return pad.l + (i / 240) * w; };
+          // 输入(±vinpp/2)
+          ctx.beginPath();
+          for (var i = 0; i <= 240; i++) {
+            var yy = yTopBase - (Math.sin(2 * Math.PI * i / 240) * (res.vinpp / 2)) / 100 * (topH - 8);
+            if (i === 0) ctx.moveTo(x(i), yy); else ctx.lineTo(x(i), yy);
+          }
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.6; ctx.stroke();
+          // 输出
+          if (res.wave) {
+            var max = Math.max.apply(null, res.wave.map(function (p) { return p.v; }));
+            var min = Math.min.apply(null, res.wave.map(function (p) { return p.v; }));
+            var span = Math.max(1, max - min);
+            ctx.beginPath();
+            res.wave.forEach(function (p, j) { var yy = yBotTop + (max - p.v) / span * (botH - 6); if (j === 0) ctx.moveTo(x(j), yy); else ctx.lineTo(x(j), yy); });
+            ctx.strokeStyle = res.clipped ? '#fbbf24' : '#5eead4'; ctx.lineWidth = 2; ctx.stroke();
+          }
+          ctx.fillStyle = '#6f8296'; ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'right';
+          ctx.fillText('2 个周期', pad.l + w - 2, yBotBase + 12);
+        }
+        function update() {
+          var res = calc();
+          el.Vcc.textContent = res.vcc.toFixed(1) + ' V'; el.R1.textContent = (res.r1 / 1e3).toFixed(0) + ' kΩ';
+          el.R2.textContent = (res.r2 / 1e3).toFixed(1) + ' kΩ'; el.Rc.textContent = (res.rc / 1e3).toFixed(1) + ' kΩ';
+          el.Re.textContent = (res.Re / 1e3).toFixed(1) + ' kΩ'; el.beta.textContent = res.b; el.vin.textContent = res.vinpp + ' mVpp';
+          el.Vbb.textContent = fmt(res.vbb, 3) + ' V';
+          if (res.state === 'cutoff' || res.Ie === 0) {
+            el.Ie.textContent = '≈0 mA'; el.Vce.textContent = res.vcc.toFixed(2) + ' V'; el.re.textContent = '—'; el.Av.textContent = '—'; el.Vout.textContent = '0 Vpp';
+            el.status.textContent = '截止:V_BB≤0.7V,没有基极电流;先把 R2/R1 调到 V_BB>0.7V。'; el.status.className = 'status-line bad'; draw(res); return;
+          }
+          el.Ie.textContent = (res.Ie * 1e3).toFixed(3) + ' mA';
+          el.Vce.textContent = res.Vce.toFixed(3) + ' V';
+          el.re.textContent = res.re.toFixed(2) + ' Ω';
+          el.Av.textContent = (res.Av > 0 ? '+' : '') + res.Av.toFixed(1);
+          el.Vout.textContent = res.voutpp.toFixed(2) + ' Vpp';
+          if (res.state === 'sat') {
+            el.status.textContent = '饱和:V_CE≤0.2V,输出底部被钳住;减小 R_C 或增大 R_E / 降低 V_BB。'; el.status.className = 'status-line bad';
+          } else if (res.clipped) {
+            el.status.textContent = '削顶:输入 ' + res.vinpp + 'mVpp 需要 ' + (Math.abs(res.Av) * res.vinpp / 1000).toFixed(1) + 'Vpp,超过可用摆幅;最大不失真约 ' + res.maxInputPP.toFixed(0) + 'mVpp。'; el.status.className = 'status-line bad';
+          } else {
+            el.status.textContent = '放大区,不削顶;最大不失真输入约 ' + res.maxInputPP.toFixed(0) + 'mVpp(空载模型)。'; el.status.className = 'status-line ok';
+          }
+          draw(res);
+        }
+        [Vcc, R1, R2, Rc, Re, beta, vin].forEach(function (s) { s.addEventListener('input', update); });
+        $('#bPresetNoClip').addEventListener('click', function () { vin.value = 20; update(); });
+        $('#bPresetClip').addEventListener('click', function () { vin.value = 60; update(); });
+        $('#bPresetDefault').addEventListener('click', function () {
+          Vcc.value = 12; R1.value = 47; R2.value = 10; Rc.value = 4.7; Re.value = 1; beta.value = 100; vin.value = 20; update();
+        });
+        canvas.__redraw = update; update();
+      })();
+
+      /* ---------- 实验 2:RC 低通 ---------- */
+      (function () {
+        var R = $('#fR'), C = $('#fC'), F = $('#fFreq');
+        if (!R) return;
+        var rVal = $('#fRVal'), cVal = $('#fCVal'), fVal = $('#fFreqVal'), fcEl = $('#fFc'), gainEl = $('#fGain'), phaseEl = $('#fPhase'), outEl = $('#fOut'), statusEl = $('#fStatus');
+        var canvas = $('#fCanvas'), ctx = canvas.getContext('2d');
+        function calc() {
+          var r = parseFloat(R.value), c = parseFloat(C.value) * 1e-9, f = parseFloat(F.value);
+          var fc = 1 / (2 * Math.PI * r * c);
+          var gain = 1 / Math.sqrt(1 + Math.pow(f / fc, 2));
+          var phase = -Math.atan(f / fc) * 180 / Math.PI;
+          return { r: r, c: c, f: f, fc: fc, gain: gain, phase: phase, out: gain };
+        }
+        function draw(res) {
+          var cssW = canvas.clientWidth || 640, cssH = canvas.clientHeight || 270;
+          var dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cssW, cssH);
+          var pad = { l: 48, r: 14, t: 22, b: 28 }, w = Math.max(10, cssW - pad.l - pad.r), h = Math.max(10, cssH - pad.t - pad.b);
+          var win = 2 / res.f; // 秒
+          var X = function (t) { return pad.l + (t / win) * w; };
+          var cy = pad.t + h / 2, amp = h * 0.38;
+          ctx.strokeStyle = 'rgba(30,42,56,.9)'; ctx.lineWidth = 1;
+          for (var i = 0; i <= 8; i++) { var xt = pad.l + (i / 8) * w; ctx.beginPath(); ctx.moveTo(xt, pad.t); ctx.lineTo(xt, pad.t + h); ctx.stroke(); }
+          ctx.beginPath(); ctx.moveTo(pad.l, cy); ctx.lineTo(pad.l + w, cy); ctx.stroke();
+          ctx.fillStyle = '#6f8296'; ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+          ctx.fillText('输入/输出 / V', 4, 12);
+          ctx.textAlign = 'center';
+          var ms = win * 1000;
+          ctx.textAlign = 'left'; ctx.fillText('0ms', pad.l, cssH - 8);
+          ctx.textAlign = 'center'; ctx.fillText((ms / 2).toFixed(ms < 10 ? 2 : 1) + 'ms', pad.l + w / 2, cssH - 8);
+          ctx.textAlign = 'right'; ctx.fillText(ms.toFixed(ms < 10 ? 2 : 1) + 'ms', pad.l + w, cssH - 8);
+          // 输入与输出共用纵轴标尺:0.6V 对应 AMP
+          var scale = amp / 0.6;
+          ctx.beginPath();
+          for (i = 0; i <= 300; i++) { var t = i / 300 * win; var yy = cy - 0.5 * Math.sin(2 * Math.PI * res.f * t) * scale; if (i === 0) ctx.moveTo(X(t), yy); else ctx.lineTo(X(t), yy); }
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.beginPath();
+          for (i = 0; i <= 300; i++) { t = i / 300 * win; var outAmp = 0.5 * res.gain; yy = cy - outAmp * Math.sin(2 * Math.PI * res.f * t + res.phase * Math.PI / 180) * scale; if (i === 0) ctx.moveTo(X(t), yy); else ctx.lineTo(X(t), yy); }
+          ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 2; ctx.stroke();
+        }
+        function update() {
+          var res = calc();
+          rVal.textContent = (res.r / 1000).toFixed(1) + ' kΩ';
+          cVal.textContent = (res.c * 1e9).toFixed(0) + ' nF';
+          fVal.textContent = res.f >= 1000 ? (res.f / 1000).toFixed(2) + ' kHz' : res.f.toFixed(0) + ' Hz';
+          fcEl.textContent = res.fc >= 1000 ? (res.fc / 1000).toFixed(2) + ' kHz' : res.fc.toFixed(2) + ' Hz';
+          gainEl.textContent = res.gain.toFixed(4) + ' (' + (20 * Math.log10(res.gain)).toFixed(2) + ' dB)';
+          phaseEl.textContent = res.phase.toFixed(2) + '°';
+          outEl.textContent = res.out.toFixed(3) + ' Vpp';
+          statusEl.textContent = res.f < res.fc / 3 ? '低频:输出几乎等于输入。' : (res.f > res.fc * 3 ? '高频:输出被衰减并明显滞后。' : '接近截止:输出约 0.707 倍、相位约 −45°。');
+          statusEl.className = 'status-line ' + (res.f > res.fc * 3 ? 'warn' : 'ok');
+          draw(res);
+        }
+        [R, C, F].forEach(function (s) { s.addEventListener('input', update); });
+        $$('.btn[data-freq]').forEach(function (b) { b.addEventListener('click', function () { F.value = b.getAttribute('data-freq'); update(); }); });
+        canvas.__redraw = update; update();
+      })();
+
+      /* ---------- 实验 3:负反馈 ---------- */
+      (function () {
+        var Rf = $('#fbRf'), Rin = $('#fbRin'), G = $('#fbGbw');
+        if (!Rf) return;
+        var rfVal = $('#fbRfVal'), rinVal = $('#fbRinVal'), gVal = $('#fbGbwVal'), aclEl = $('#fbAcl'), dbEl = $('#fbDb'), betaEl = $('#fbBeta'), bwEl = $('#fbBw'), maxEl = $('#fbMaxIn'), outEl = $('#fbOut'), statusEl = $('#fbStatus');
+        function update() {
+          var rf = parseFloat(Rf.value), rin = parseFloat(Rin.value), gbw = parseFloat(G.value) * 1e6;
+          var acl = 1 + rf / rin, beta = rin / (rin + rf), bw = gbw / acl, maxIn = 5 / acl, out = 0.20 * acl;
+          rfVal.textContent = rf.toFixed(1) + ' kΩ'; rinVal.textContent = rin.toFixed(1) + ' kΩ'; gVal.textContent = (gbw / 1e6).toFixed(1) + ' MHz';
+          aclEl.textContent = acl.toFixed(1); dbEl.textContent = (20 * Math.log10(acl)).toFixed(1) + ' dB';
+          betaEl.textContent = beta.toFixed(2); bwEl.textContent = (bw / 1000).toFixed(1) + ' kHz';
+          maxEl.textContent = maxIn.toFixed(3) + ' V'; outEl.textContent = out.toFixed(2) + ' V 峰值';
+          statusEl.textContent = '闭环工作:增益由电阻比决定,带宽约 ' + (bw / 1000).toFixed(1) + 'kHz;输入峰值超过 ' + maxIn.toFixed(2) + 'V 会削顶。';
+          statusEl.className = 'status-line ok';
+        }
+        [Rf, Rin, G].forEach(function (s) { s.addEventListener('input', update); }); update();
+      })();
+
+      /* ---------- 结果检查 ---------- */
+      (function () {
+        var checks = $$('.js-check'), count = $('#checkCount'), status = $('#checkStatus');
+        if (!checks.length) return;
+        function update() {
+          var n = checks.filter(function (c) { return c.checked; }).length;
+          checks.forEach(function (c) { var item = c.closest('.check-item'); if (item) item.classList.toggle('done', c.checked); });
+          count.textContent = '已勾选 ' + n + ' / ' + checks.length;
+          status.textContent = n === checks.length ? '全部达成:可以进入小测或下一课。' : '还剩 ' + (checks.length - n) + ' 项:回到对应小节补一遍。';
+          status.className = 'status-line ' + (n === checks.length ? 'ok' : '');
+        }
+        checks.forEach(function (c) { c.addEventListener('change', update); }); update();
+      })();
+
+      /* ---------- 小测 ---------- */
+      (function () {
+        var DATA = [
+          { q: 'BJT 工作在放大区的条件是?', o: ['发射结反偏、集电结反偏', '发射结正偏、集电结反偏', '两结都正偏', '两结都反偏'], a: 1, e: '放大区:发射结正偏、集电结反偏;两结正偏是饱和,两结反偏是截止。' },
+          { q: '共射放大器 A_v≈?', o: ['−R_C/r_e', 'R_C/r_e', '−r_e/R_C', 'βR_C'], a: 0, e: 'A_v≈−R_C/r_e,r_e≈26mV/I_E;负号表示反相。' },
+          { q: 'V_CE≈0.2V、I_C 由外部电阻限制,说明 BJT 处于?', o: ['截止', '放大', '饱和', '击穿'], a: 2, e: 'V_CE 很小、I_C 不再随 I_B 增大,是饱和;截止时 I_C≈0、V_CE≈V_CC。' },
+          { q: '负反馈的主要作用是?', o: ['提高增益、降低带宽', '牺牲增益换带宽/降失真', '消除电源', '让运放不用供电'], a: 1, e: '负反馈用增益换带宽、降低失真和输出阻抗;稳定性要另外看相位裕度。' },
+          { q: '同相运放 A_cl 等于?', o: ['1+R_f/R_in', '−R_f/R_in', 'R_f/R_in', '−1−R_f/R_in'], a: 0, e: '同相:A_cl=1+Rf/Rin;反相:A_cl=−Rf/Rin。' },
+          { q: 'R=1kΩ、C=100nF 的低通截止频率约?', o: ['159Hz', '1.59kHz', '15.9kHz', '159kHz'], a: 1, e: 'fc=1/(2π×1000×100×10⁻⁹)≈1591.55Hz≈1.59kHz。' }
+        ];
+        var root = $('#quizRoot'), status = $('#quizStatus'), reset = $('#quizReset'), answered = 0;
+        function build() {
+          if (!root) return; root.innerHTML = ''; answered = 0;
+          DATA.forEach(function (q, i) {
+            var box = document.createElement('div'); box.className = 'q';
+            var stem = document.createElement('p'); stem.className = 'stem'; stem.textContent = (i + 1) + '. ' + q.q; box.appendChild(stem);
+            q.o.forEach(function (opt, oi) {
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = String.fromCharCode(65 + oi) + '. ' + opt;
+              b.addEventListener('click', function () {
+                if (box.dataset.done) return; box.dataset.done = '1'; answered++;
+                var ok = oi === q.a; b.className += ok ? ' right' : ' wrong';
+                if (!ok) box.querySelectorAll('.opt')[q.a].className += ' right';
+                var ex = document.createElement('p'); ex.className = 'explain show'; ex.textContent = '解析:' + q.e; box.appendChild(ex);
+                status.textContent = '已答 ' + answered + ' / ' + DATA.length + (answered === DATA.length ? ';可看错题解析或重置。' : ';继续。');
+              });
+              box.appendChild(b);
+            });
+            root.appendChild(box);
+          });
+          status.textContent = '已答 0 / ' + DATA.length + ';全部答完后再进入下一步。'; status.className = 'status-line';
+        }
+        if (reset) reset.addEventListener('click', build); build();
+      })();
+
+      (function () {
+        var timer;
+        window.addEventListener('resize', function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            ['bCanvas', 'fCanvas'].forEach(function (id) { var c = document.getElementById(id); if (c && c.__redraw) c.__redraw(); });
+          }, 150);
+        });
+      })();
+    })();
+  </script>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

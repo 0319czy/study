@@ -75,3 +75,9 @@ html[data-theme="dark"] a.btn-primary,
 html[data-theme="dark"] a[class*="btn-primary"] { color: #06231f !important; }
 html[data-theme="dark"] .site-header { background: #111815 !important; }
 html[data-theme="dark"] { --header-bg: #111815; }
+
+/* 低对比补充(2026-11-28 整改) */
+html[data-theme="dark"] main a:not([class*="btn"]) { color: #93c5fd; }
+html[data-theme="light"] svg text { fill: #33404a !important; }
+html[data-theme="dark"] [class*="text-emerald-"],
+html[data-theme="dark"] [class*="text-teal-"] { color: #5eead4 !important; }

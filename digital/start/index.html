@@ -1,34 +1,920 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="数字电路系统课:数制、逻辑门、布尔代数、组合逻辑、触发器、寄存器、计数器、时序分析与 ADC 接口。" /><title>数字电路:从逻辑门到时序系统 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>
-.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}
-.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
-.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}
-pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}
-</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
-</head><body>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="数字电路跟做课:二进制与真值表、布尔化简、全加器、D 触发器与 setup/hold 时序、模 10 计数器。含可复现算例、页面内仿真和真实运行的 Python 样例。" />
+  <title>数字电路:从逻辑门到时序系统 · 1kni4r.top</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --panel: #0f151d; --panel-2: #131b25; --line: #1e2a38; --line-2: #2c4257;
+      --text: #e6edf3; --muted: #8b9bb0; --accent: #5eead4; --accent-2: #7dd3fc;
+      --warn: #fbbf24; --danger: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .page { padding-top: 28px; }
+    .breadcrumb { display:flex; flex-wrap:wrap; gap:7px; align-items:center; font-size:12.5px; color:var(--muted); font-family:var(--mono); }
+    .breadcrumb a { color:var(--muted); text-decoration:none; }
+    .breadcrumb a:hover { color:var(--accent); }
+    .breadcrumb .sep { color:#3b4d61; }
+    .meta-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .chip { font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-family:var(--mono); }
+    .chip b { color:#c7d3df; font-weight:600; }
+    .howto { margin:18px 0 0; border:1px solid var(--line); border-radius:12px; padding:13px 15px; background:linear-gradient(160deg,rgba(19,27,37,.75),rgba(11,17,24,.75)); font-size:13px; line-height:1.8; color:#c7d3df; }
+    .howto b { color:#fff; }
+    .howto .split { display:flex; flex-wrap:wrap; gap:10px 24px; margin-top:6px; }
+    .howto .split span { color:var(--muted); }
+    .howto .split b { color:var(--accent-2); }
+    .phenomenon { border-left:3px solid var(--warn); background:rgba(251,191,36,.06); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
+    .phenomenon b { color:#fff; }
+    .example { border-left:3px solid var(--accent-2); background:rgba(125,211,252,.055); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
+    .example b { color:#fff; }
+    .note { border-left:3px solid var(--line-2); background:rgba(139,155,176,.05); border-radius:0 10px 10px 0; padding:11px 14px; margin:12px 0; font-size:13px; line-height:1.75; color:var(--muted); }
+    .formula { margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0a0f16; color:#dbe7f2; font-family:var(--mono); font-size:13px; line-height:1.95; overflow-x:auto; }
+    .formula em { color:var(--accent); font-style:normal; }
+    .formula .dim { color:var(--muted); }
+    .table-wrap { overflow-x:auto; margin:12px 0; }
+    .table-wrap table { width:100%; min-width:540px; }
+    .table-wrap th, .table-wrap td { font-size:12.5px; }
+    .table-wrap td b { color:#e6edf3; }
+    .diagram { margin:14px 0; border:1px solid var(--line); border-radius:12px; background:#0a1017; padding:10px 10px 6px; }
+    .diagram svg { display:block; width:100%; height:auto; }
+    .diagram figcaption { padding:7px 4px 3px; text-align:center; font-size:12px; line-height:1.7; color:var(--muted); }
+    .lab { margin:16px 0; padding:17px; border:1px solid #24384c; border-radius:14px; background:linear-gradient(170deg,rgba(18,28,40,.86),rgba(9,14,20,.86)); scroll-margin-top:78px; }
+    .lab-head { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:5px; }
+    .lab-no { font-family:var(--mono); font-size:11px; font-weight:700; color:#06231f; background:var(--accent); border-radius:7px; padding:2px 8px; }
+    .lab-head h3 { margin:0; font-size:16px; }
+    .sim { font-family:var(--mono); font-size:10.5px; color:var(--warn); border:1px solid rgba(251,191,36,.38); border-radius:999px; padding:1px 7px; }
+    .lab-goal { margin:6px 0 12px; font-size:13px; line-height:1.75; color:var(--muted); }
+    .lab-grid { display:grid; grid-template-columns:330px minmax(0,1fr); gap:16px; align-items:start; }
+    .field-label { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12.5px; color:var(--muted); margin-bottom:6px; }
+    .field-label .val { font-family:var(--mono); color:var(--accent); white-space:nowrap; }
+    .btn { font:inherit; font-size:13px; cursor:pointer; color:var(--text); background:#101822; border:1px solid var(--line); border-radius:9px; padding:8px 12px; }
+    .btn:hover { border-color:var(--line-2); }
+    .btn.primary { color:#06231f; background:var(--accent); border-color:var(--accent); font-weight:700; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .bit-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .bit { flex:1 1 72px; font:inherit; font-family:var(--mono); font-size:14px; cursor:pointer; color:var(--muted); background:#0b1118; border:1px solid var(--line); border-radius:9px; padding:9px 6px; }
+    .bit.on { color:#06231f; background:var(--accent); border-color:var(--accent); font-weight:700; }
+    .readouts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .ro { border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:#0b1118; min-width:0; }
+    .ro .k { font-size:11px; color:var(--muted); }
+    .ro .v { margin-top:3px; font-family:var(--mono); font-size:14px; color:var(--text); word-break:break-word; }
+    .ro .v.ok { color:var(--accent); }
+    .ro .v.warn { color:var(--warn); }
+    .ro .v.bad { color:var(--danger); }
+    .canvas-card { border:1px solid var(--line); border-radius:12px; background:#070c12; padding:10px; }
+    .canvas-card canvas { display:block; width:100%; height:248px; }
+    .canvas-legend { display:flex; flex-wrap:wrap; gap:10px; padding:8px 2px 0; font-size:11.5px; color:var(--muted); }
+    .canvas-legend i { display:inline-block; width:15px; height:2px; vertical-align:middle; margin-right:5px; }
+    .truth-table tr.active td { background:rgba(94,234,212,.10); color:#e6edf3; }
+    .status-line { margin-top:10px; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0b1118; font-size:12.5px; line-height:1.7; color:var(--muted); }
+    .status-line.ok { border-color:rgba(94,234,212,.4); color:var(--accent); }
+    .status-line.bad { border-color:rgba(251,113,133,.45); color:var(--danger); }
+    .steps { margin:12px 0; padding:13px 15px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .steps summary { cursor:pointer; font-size:13px; color:var(--accent-2); }
+    .steps ol { margin:9px 0 0; padding-left:21px; }
+    .steps li { font-size:13px; line-height:1.8; color:#c7d3df; margin:5px 0; }
+    details.answer { margin:12px 0; border:1px solid var(--line); border-radius:10px; background:#0b1118; padding:11px 14px; }
+    details.answer summary { cursor:pointer; font-size:13px; color:var(--accent-2); }
+    details.answer p { margin:8px 0 0; font-size:13px; line-height:1.8; color:#c7d3df; }
+    .code { margin:12px 0; padding:13px 15px; border:1px solid #16212c; border-radius:10px; background:#0b1117; color:#c7d3df; font-family:var(--mono); font-size:12.5px; line-height:1.7; overflow-x:auto; }
+    .output { margin:10px 0 0; padding:11px 14px; border:1px solid #1c3a34; border-radius:10px; background:#07120f; color:#9fe7d8; font-family:var(--mono); font-size:12.5px; line-height:1.75; overflow-x:auto; }
+    .run-note { font-size:12px; color:var(--muted); line-height:1.7; }
+    .fault { margin:10px 0; border:1px solid var(--line); border-radius:12px; background:#0b1118; }
+    .fault summary { display:flex; gap:9px; align-items:center; padding:12px 14px; cursor:pointer; font-size:14px; font-weight:600; color:var(--text); list-style:none; }
+    .fault summary::-webkit-details-marker { display:none; }
+    .fault summary::before { content:"+"; color:var(--accent); font-family:var(--mono); }
+    .fault[open] summary::before { content:"−"; }
+    .fault-body { padding:0 14px 13px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+    .fault-field { border:1px solid rgba(30,42,56,.75); border-radius:9px; padding:9px 11px; }
+    .fault-field .k { font-family:var(--mono); font-size:10.5px; letter-spacing:.05em; color:var(--accent-2); }
+    .fault-field .v { margin-top:4px; font-size:12.5px; line-height:1.7; color:#c7d3df; }
+    .check-list { list-style:none; margin:12px 0; padding:0; display:flex; flex-direction:column; gap:7px; }
+    .check-item { display:flex; gap:9px; align-items:flex-start; border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:#0b1118; cursor:pointer; }
+    .check-item input { flex:none; width:16px; height:16px; margin-top:3px; accent-color:var(--accent); }
+    .check-item .txt { font-size:13px; line-height:1.7; color:#c7d3df; }
+    .check-item .crit { display:block; margin-top:2px; font-size:12px; color:var(--muted); }
+    .check-item.done { border-color:rgba(94,234,212,.4); background:rgba(94,234,212,.05); }
+    .check-count { font-family:var(--mono); font-size:12.5px; color:var(--accent); }
+    .q { margin:0 0 12px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .q .stem { font-size:13.5px; line-height:1.7; color:#e6edf3; margin:0 0 7px; }
+    .q .opt { display:block; width:100%; text-align:left; border:1px solid #26323f; border-radius:8px; padding:8px 10px; margin:5px 0; font:inherit; font-size:13px; color:#c7d3df; background:#0e141b; cursor:pointer; }
+    .q .opt.right { border-color:rgba(94,234,212,.55); background:rgba(94,234,212,.1); color:#5eead4; }
+    .q .opt.wrong { border-color:rgba(248,113,113,.55); background:rgba(248,113,113,.1); color:#f87171; }
+    .q .explain { display:none; color:#8b9bb0; font-size:12.5px; margin:7px 0 0; line-height:1.75; }
+    .q .explain.show { display:block; }
+    .quiz-bar { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
+    .footer { margin-top:34px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; line-height:1.8; color:#5f7183; }
+    html[data-theme="light"] .howto, html[data-theme="light"] .lab, html[data-theme="light"] .ro,
+    html[data-theme="light"] .status-line, html[data-theme="light"] .steps, html[data-theme="light"] details.answer,
+    html[data-theme="light"] .fault, html[data-theme="light"] .check-item, html[data-theme="light"] .q,
+    html[data-theme="light"] .code { background:#fff !important; border-color:#d8ded6 !important; color:#16211d !important; }
+    html[data-theme="light"] .howto, html[data-theme="light"] .steps li, html[data-theme="light"] details.answer p,
+    html[data-theme="light"] .fault-field .v, html[data-theme="light"] .check-item .txt, html[data-theme="light"] .q .stem,
+    html[data-theme="light"] .q .opt { color:#33404a !important; }
+    html[data-theme="light"] .ro .v, html[data-theme="light"] .status-line { color:#16211d !important; }
+    html[data-theme="light"] .chip, html[data-theme="light"] .lab-goal, html[data-theme="light"] .run-note { color:#5c6a63 !important; }
+    html[data-theme="light"] .formula { background:#f1f4ee !important; color:#16211d !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .output { background:#f1f8f4 !important; color:#0b5c56 !important; border-color:#b9d8cd !important; }
+    html[data-theme="light"] .phenomenon { background:#fff8e8 !important; color:#4b3b16 !important; }
+    html[data-theme="light"] .phenomenon b { color:#16211d !important; }
+    html[data-theme="light"] .example { background:#eef7fb !important; color:#26424d !important; }
+    html[data-theme="light"] .example b { color:#16211d !important; }
+    html[data-theme="light"] .bit { background:#fff !important; color:#33404a !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .bit.on { background:#0f766e !important; color:#fff !important; border-color:#0f766e !important; }
+    @media (max-width: 880px) { .lab-grid { grid-template-columns:1fr; } .fault-body { grid-template-columns:1fr; } }
+    @media (max-width: 720px) { .page { padding-left:16px; padding-right:16px; } .readouts { grid-template-columns:1fr 1fr; } .table-wrap table { min-width:0; } .table-wrap th, .table-wrap td { padding:8px 7px; } }
+  </style>
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
   <nav class="topnav">
     <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
     <div class="navlinks">
-      <a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a>
-      <a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a>
+      <a href="/">学习工作台</a>
+      <a href="/route/">学习路线</a>
+      <a class="active" href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a>
+      <a href="/projects/">项目实战</a>
+      <a href="/tools/">工具与资料</a>
     </div>
     <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
     <a class="navsearch" href="/search/">搜索 ⌕</a>
   </nav>
-<main class="page"><div class="kicker">DIGITAL / ANALOG · 学科课程</div><h1>数字电路:从逻辑门到时序系统</h1><p class="lead">这不是“按键去抖课”,而是数字电路的主干:数制与编码、逻辑门、布尔化简、组合逻辑、触发器/寄存器/计数器、时序约束与接口。</p><div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>看懂组合/时序电路,写真值表、化简、画时序图,做加法器/计数器/分频</td></tr><tr><td>可检查结果</td><td>4 位加法器进位正确;模 10 计数器序列正确;时序约束与竞争冒险能解释</td></tr><tr><td>证据</td><td>principle + 逻辑仿真(可复现代码)</td></tr></table></div><div class="section"><h2>2. 前置知识</h2><table><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>二进制与进制转换</td><td>数制、位权</td><td>无</td></tr><tr><td>布尔代数</td><td>与/或/非、真值表</td><td>无</td></tr><tr><td>基础电路</td><td>高/低电平、门电路符号</td><td><a href="/digital/start/">本课</a></td></tr></table></div><div class="section"><h2>3. 原理与图示</h2><h3>数制与编码</h3><p>二进制按位权展开;BCD 用 4 位表示 0–9;格雷码相邻只变 1 位,用于编码器/跨时钟域。例:1011₂=11₁₀;BCD 1001=9。</p><h3>逻辑门与真值表</h3><table><tr><th>门</th><th>行为</th></tr><tr><td>与 AND</td><td>全 1 出 1</td></tr><tr><td>或 OR</td><td>有 1 出 1</td></tr><tr><td>非 NOT</td><td>取反</td></tr><tr><td>异或 XOR</td><td>不同出 1</td></tr><tr><td>与非/或非</td><td>反相输出</td></tr></table><h3>布尔代数与卡诺图</h3><p>用 A+A'=1、A+A'B=A+B 等化简;卡诺图圈相邻 1(2 的幂),消去变化位。目标:两级与或或与或非实现。</p><h3>组合逻辑</h3><p>半加器 S=A⊕B、C=AB;全加器 S=A⊕B⊕Cin、Cout=AB+Cin(A⊕B);4 位行波进位;比较器(A>B);3-8 译码器;2 选 1 MUX。组合逻辑无记忆,输出只由当前输入决定。</p><h3>时序逻辑</h3><p>锁存器电平敏感,触发器边沿敏感;D 触发器 Q+=D;JK、T 触发器;寄存器由多 D 触发器并联;计数器(模 2^n/模 N)与分频(1/2^n 或按模)。时序电路含状态,输出依赖当前输入与状态。</p><h3>时序分析</h3><p>建立时间 tsu、保持时间 th、时钟到输出 tco;最大频率 fmax≈1/(tco+tcomb+tsu)。竞争冒险:静态 1 冒险用冗余项/加电容;跨时钟域用两级同步器,避免亚稳态。</p><h3>ADC/DAC 接口</h3><p>ADC 采样→量化→编码;采样率满足 Nyquist;DAC 输出保持/滤波。数字系统与模拟世界的接口要加抗混叠与驱动。</p><pre class="code">4 位加法器(行波进位)位宽 4
-S_i=A_i⊕B_i⊕C_i,C_{i+1}=A_iB_i+C_i(A_i⊕B_i)
-模 10 计数器:计到 9 清零,状态 0..9
-fmax≈1/(tco+tcomb+tsu)</pre></div><div class="section"><h2>4. 操作实验</h2><p><b>实验目的:</b>完成组合逻辑设计与时序电路分析,验证真值表、进位与计数器序列。</p><p><b>环境:</b>纸笔 + 逻辑仿真(Python 布尔/位运算)+ 可选 FPGA/74 系列实验板。</p><p><b>步骤:</b></p><ol><li>写真值表并用卡诺图化简一个 3 输入多数表决电路。</li><li>用位运算实现 4 位加法器,验证 7+9=16(进位)。</li><li>实现模 10 计数器,打印 0..9 循环与复位。</li><li>画建立/保持时序图,计算一组 tsu/th 下的 fmax。</li><li>用 Python 逻辑仿真验证;记录波形/真值表。</li></ol><pre class="code"># 4 位加法器
-def add4(a,b):
-    s=0;c=0;out=[]
+
+  <main class="page" data-lesson-id="digital:logic-timing">
+    <div class="breadcrumb">
+      <a href="/knowledge/">知识库</a><span class="sep">/</span>
+      <a href="/digital/">数字电路</a><span class="sep">/</span>
+      <span>从逻辑门到时序系统</span>
+    </div>
+    <div class="kicker">DIGITAL · 01 · LOGIC &amp; TIMING</div>
+    <h1>数字电路:从逻辑门到时序系统</h1>
+    <p class="lead">
+      一个 4 位加法器为什么会在 7+9 时显示 0?一个数据在时钟沿前 1ns 才稳定,触发器为什么可能输出错值?
+      这一课先把 0/1 写成真值表,再用触发器和计数器把“时间”装进电路。每节都先给现象,再用具体数字算清。
+    </p>
+    <div class="meta-row">
+      <span class="chip">课程 <b>digital:logic-timing</b></span>
+      <span class="chip">预计 <b>90 分钟</b></span>
+      <span class="chip">先修 <b>二进制位权</b></span>
+      <span class="chip">证据 <b>principle + simulated</b></span>
+      <span class="chip">Python 样例 <b>已运行</b></span>
+    </div>
+    <div class="howto">
+      <b>怎么读:</b>每节先看「现象」,再手算一个「算例」,然后到第 4 段做页面内仿真。最后用「排障」和折叠练习检查自己。
+      <div class="split">
+        <span><b>跟着做(必做):</b>现象、算例、3 个实验、排障、小测</span>
+        <span><b>深入理解(选做):</b>布尔化简、竞争冒险、同步/异步计数器对比</span>
+      </div>
+    </div>
+
+    <!-- ============ 1 目标 ============ -->
+    <section class="section" id="goal">
+      <h2>1. 目标:做完能拿走什么</h2>
+      <p>完成本课后,你应该能独立完成下面这些可检查的动作:</p>
+      <ul>
+        <li><b>写与读真值表:</b>看到逻辑门或文字描述,能列出全部输入组合;能把多数表决写成 <code>F=AB+AC+BC</code>。</li>
+        <li><b>设计加法器:</b>写出 1 位全加器的 8 行真值表,解释 4 位行波进位,并算出 7+9=16、3+5=8。</li>
+        <li><b>分析触发器时序:</b>说出 D 触发器在时钟上升沿做什么;用 t<sub>co</sub>、t<sub>comb</sub>、t<sub>su</sub> 判断一条路径在 100MHz 下是否违例,并算 f<sub>max</sub>。</li>
+        <li><b>做计数器:</b>写出模 10 计数器的 0–9 序列,解释为什么需要 4 个触发器、10–15 这 6 个状态为什么不用。</li>
+        <li><b>定位典型故障:</b>遇到计数器乱跳、触发器偶发错误、仿真对但实物有毛刺时,知道先看哪里、预期是什么、下一步做什么。</li>
+      </ul>
+      <p class="run-note">材料:纸笔 + 浏览器即可完成实验;想跑代码需要 Python 3(本文样例在 3.12.3 运行)。面包板/74 系列可选,实物部分标 hardware-pending,本课没有替你实测。</p>
+    </section>
+
+    <!-- ============ 2 先修 ============ -->
+    <section class="section" id="prereq">
+      <h2>2. 先修:三个自测与一张符号表</h2>
+      <details class="answer">
+        <summary>先做三个自测(答案折叠,先自己算)</summary>
+        <p>① 1011₂ 等于十进制多少?② 4 位二进制最大能表示多少?③ C 里 <code>5 &amp; 3</code>、<code>5 | 3</code>、<code>5 ^ 3</code> 分别是多少?<br>
+        答案:① 8+2+1=11;② 15(1111₂);③ 1、7、6。如果前两个答不出,先读 3.1 节;第三个不熟不影响真值表部分,但第 4 段的代码需要它。</p>
+      </details>
+      <div class="table-wrap">
+        <table>
+          <tr><th>先修内容</th><th>需要到什么程度</th><th>去哪补</th></tr>
+          <tr><td>二进制与位权</td><td>会把 1011₂ 展开成 8+2+1;知道 n 位有 2<sup>n</sup> 种状态</td><td>本课 3.1;或任意数制入门</td></tr>
+          <tr><td>C 的位运算(选做)</td><td>认识 <code>&amp;</code> 与、<code>|</code> 或、<code>^</code> 异或、<code>&gt;&gt;</code> 右移</td><td><a href="/c/start/">C 与工程工具</a></td></tr>
+          <tr><td>欧姆定律(仅第二课需要)</td><td>会算 I=V/R、τ=RC</td><td><a href="/digital/sampling-debounce/">第二课</a>;旧版 <a href="/foundations/circuits/">数字电路入门</a></td></tr>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>符号 / 术语</th><th>含义与单位</th></tr>
+          <tr><td>A、B、C<sub>in</sub></td><td>逻辑输入,取 0 或 1(0 表示低电平,1 表示高电平)</td></tr>
+          <tr><td>⊕</td><td>异或 XOR:输入不同时为 1,相同时为 0</td></tr>
+          <tr><td>Q<sup>+</sup></td><td>触发器在下一个时钟沿之后的状态</td></tr>
+          <tr><td>t<sub>su</sub>、t<sub>h</sub>、t<sub>co</sub></td><td>建立时间、保持时间、时钟到输出延迟;单位 ns</td></tr>
+          <tr><td>f<sub>max</sub></td><td>由最慢的寄存器到寄存器路径决定的最高时钟频率;单位 MHz</td></tr>
+          <tr><td>CLK</td><td>时钟;本课默认上升沿有效</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ 3 原理与图示 ============ -->
+    <section class="section" id="principles">
+      <h2>3. 原理与图示:从 0/1 到计数器</h2>
+
+      <h3>3.1 现象:4 个 LED 数到 15 为什么回到 0?</h3>
+      <div class="phenomenon"><b>现象:</b>4 个 LED 按二进制从 0000 数到 1111,再加 1 时不是 10000,而是回到 0000。示波器上第 5 位并没有出现——因为只有 4 根线。</div>
+      <div class="example">
+        <b>算例(输入 → 过程 → 预期):</b>输入 <code>1011₂</code>。按位权展开:<br>
+        1×2<sup>3</sup> + 0×2<sup>2</sup> + 1×2<sup>1</sup> + 1×2<sup>0</sup> = 8 + 0 + 2 + 1 = <b>11</b>。<br>
+        4 位能表示的状态数是 2<sup>4</sup>=16,编号 0–15;再加 1 需要第 5 位,4 位寄存器装不下,所以回到 0000。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>十进制</th><th>4 位二进制</th><th>十六进制</th><th>备注</th></tr>
+          <tr><td>0</td><td>0000</td><td>0x0</td><td>全 0</td></tr>
+          <tr><td>1</td><td>0001</td><td>0x1</td><td>最低位为 1</td></tr>
+          <tr><td>7</td><td>0111</td><td>0x7</td><td>低 3 位全 1</td></tr>
+          <tr><td>9</td><td>1001</td><td>0x9</td><td>BCD 里 1001 就是 9</td></tr>
+          <tr><td>10</td><td>1010</td><td>0xA</td><td>BCD 里 1010 非法</td></tr>
+          <tr><td>15</td><td>1111</td><td>0xF</td><td>4 位全 1</td></tr>
+        </table>
+      </div>
+      <p><b>深入理解:</b>十六进制每 1 位对应 4 位二进制,所以 <code>0x2D</code> = 0010 1101₂ = 32+8+4+1 = 45。BCD 只用 0000–1001 表示 0–9,余下 6 个码不参与十进制计数。</p>
+      <details class="answer">
+        <summary>练习 3.1:把 0b1010、0x37、十进制 12 分别写成另外两种表示</summary>
+        <p>0b1010 = 10 = 0xA;0x37 = 0011 0111₂ = 55;12 = 1100₂ = 0xC。<br>
+        推理:每 4 位二进制合成 1 位十六进制;十进制转二进制按 8、4、2、1 的位权拆分。</p>
+      </details>
+
+      <h3>3.2 现象:走廊双控灯为什么用异或?</h3>
+      <div class="phenomenon"><b>现象:</b>走廊两头各一个开关,任意拨动一个,灯的状态都改变。两个开关都向上或都向下时灯灭,一上一下时灯亮——这不是“与”,也不是“或”,而是异或。</div>
+      <p>把开关位置记作 A、B(上=1,下=0),灯 F 的真值表就是 XOR:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>A</th><th>B</th><th>F=A⊕B</th><th>灯</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td><td>灭</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>亮</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>亮</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>灭</td></tr>
+        </table>
+      </div>
+      <p>再看一个三输入“多数表决”:三人中至少两人同意(F=1)才通过。8 行真值表如下:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>A</th><th>B</th><th>C</th><th>F</th><th>为什么</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0 票</td></tr>
+          <tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1 票</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1 票</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>1</td><td>2 票</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1 票</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>1</td><td>2 票</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>2 票</td></tr>
+          <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>3 票</td></tr>
+        </table>
+      </div>
+      <div class="example">
+        <b>算例(代入):</b>取 A=1、B=0、C=1。F = AB + AC + BC = 1·0 + 1·1 + 0·1 = 0 + 1 + 0 = <b>1</b>。<br>
+        对照真值表第 6 行(101),确实是 1。再看 A=B=C=0:F=0+0+0=0,符合第 1 行。
+      </div>
+      <p><b>深入理解(卡诺图):</b>把 8 个格子按格雷码排成 4×2,把 F=1 的格子圈成 2 的幂大小的组,可得到 <code>F=AB+AC+BC</code>。三个两两相邻的组各消去一个变量。这个式子比 4 个最小项相加更省门。</p>
+      <details class="answer">
+        <summary>练习 3.2:F(A,B,C)=Σm(1,3,5,7) 化简成什么?</summary>
+        <p>F=C。m1=001、m3=011、m5=101、m7=111 的共同点是 C=1,且覆盖了 C=1 的全部 4 种 A/B 组合。验证:A=0,B=1,C=1 → m3 → F=1;A=1,B=0,C=1 → m5 → F=1。故 F=C。</p>
+      </details>
+
+      <h3>3.3 现象:7+9 为什么显示 0?</h3>
+      <div class="phenomenon"><b>现象:</b>用 4 位拨码开关做加法,拨 7 和 9,LED 的和显示 0000,旁边“进位”灯亮。数字没有算错——是 4 位结果装不下 16。</div>
+      <p>先做 1 位全加器:输入 A、B、C<sub>in</sub>,输出和 S 与进位 C<sub>out</sub>。真值表 8 行:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>A</th><th>B</th><th>C<sub>in</sub></th><th>S</th><th>C<sub>out</sub></th></tr>
+          <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+          <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+        </table>
+      </div>
+      <div class="formula">
+        和:<em>S = A ⊕ B ⊕ C<sub>in</sub></em><br>
+        进位:<em>C<sub>out</sub> = A·B + C<sub>in</sub>·(A ⊕ B)</em><br>
+        <span class="dim">其中 · 表示与,⊕ 表示异或。C<sub>out</sub>=1 表示这一位向高位进位 1。</span>
+      </div>
+      <div class="example">
+        <b>算例(逐位算):</b>7+9 = 0111₂ + 1001₂。<br>
+        第 0 位:1+1=0,进位 1;第 1 位:1+0+1=0,进位 1;第 2 位:1+0+1=0,进位 1;第 3 位:0+1+1=0,进位 1。<br>
+        4 位和 = <b>0000</b>,总进位 = <b>1</b>,所以真实结果是 0000 并进位 1 = 16。换成 3+5=0011₂+0101₂,逐位得到 1000₂=8,进位 0。
+      </div>
+      <p><b>深入理解:</b>4 个全加器串起来叫行波进位加法器;最坏情况下进位要穿过 4 级,延迟约 4×t<sub>FA</sub>。位数多时可用超前进位(CLA)缩短关键路径。</p>
+      <details class="answer">
+        <summary>练习 3.3:12+5 的 4 位和与进位是多少?6+3 呢?</summary>
+        <p>12=1100₂,5=0101₂:第 0 位 0+1=1;第 1 位 0+0=0;第 2 位 1+1=0 进位 1;第 3 位 1+0+1=0 进位 1。和=0001₂=1,进位=1,真实结果 17。<br>
+        6+3=0110₂+0011₂=1001₂=9,进位 0。推理时每一位都要把低位的进位算进去。</p>
+      </details>
+
+      <h3>3.4 现象:数据在时钟沿前 1ns 才稳定,输出为什么可能错?</h3>
+      <div class="phenomenon"><b>现象:</b>同一个 D 触发器,数据有时在时钟上升沿前 5ns 变化(工作正常),有时在沿前 1ns 才变化(输出偶尔既不像 0 也不像 1),系统随机出错。这是建立时间/保持时间违例导致的亚稳态。</div>
+      <p>D 触发器只在时钟边沿采样。它的状态表很短:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>CLK</th><th>D</th><th>Q<sup>+</sup>(下一个状态)</th><th>说明</th></tr>
+          <tr><td>↑(上升沿)</td><td>0</td><td>0</td><td>采样到 0</td></tr>
+          <tr><td>↑(上升沿)</td><td>1</td><td>1</td><td>采样到 1</td></tr>
+          <tr><td>非边沿</td><td>0 或 1</td><td>Q(保持)</td><td>其他时刻不改变</td></tr>
+        </table>
+      </div>
+      <figure class="diagram">
+        <svg viewBox="0 0 720 250" role="img" aria-label="D 触发器建立时间和保持时间时序图,横轴单位 ns">
+          <line x1="70" y1="215" x2="690" y2="215" stroke="#3b4d61" stroke-width="1"/>
+          <line x1="70" y1="30" x2="70" y2="215" stroke="#3b4d61" stroke-width="1"/>
+          <!-- 网格与时间轴 -->
+          <g fill="#6f8296" font-size="10" font-family="monospace">
+            <text x="70" y="232">0 ns</text>
+            <text x="250" y="232">5 ns</text>
+            <text x="430" y="232">10 ns(时钟沿)</text>
+            <text x="600" y="232">20 ns</text>
+          </g>
+          <!-- CLK -->
+          <text x="16" y="62" fill="#e6edf3" font-size="12" font-family="monospace">CLK</text>
+          <path d="M70 70 H430 V40 H690" fill="none" stroke="#7dd3fc" stroke-width="2"/>
+          <line x1="430" y1="32" x2="430" y2="215" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 5"/>
+          <!-- 建立/保持窗口 -->
+          <rect x="394" y="34" width="46" height="178" fill="rgba(251,191,36,.10)" stroke="none"/>
+          <text x="394" y="26" fill="#fbbf24" font-size="10" font-family="monospace">t_su</text>
+          <text x="440" y="26" fill="#fb7185" font-size="10" font-family="monospace">t_h</text>
+          <!-- D -->
+          <text x="16" y="127" fill="#e6edf3" font-size="12" font-family="monospace">D</text>
+          <path d="M70 135 H394 V115 H690" fill="none" stroke="#8b9bb0" stroke-width="2"/>
+          <circle cx="394" cy="115" r="3" fill="#fbbf24"/>
+          <text x="404" y="108" fill="#fbbf24" font-size="10" font-family="monospace">数据在沿前 2ns 才稳定 → 违例</text>
+          <!-- Q -->
+          <text x="16" y="192" fill="#e6edf3" font-size="12" font-family="monospace">Q</text>
+          <path d="M70 200 H430" fill="none" stroke="#5eead4" stroke-width="2"/>
+          <path d="M430 200 H520" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M520 175 H690" fill="none" stroke="#5eead4" stroke-width="2"/>
+          <text x="447" y="193" fill="#fb7185" font-size="10" font-family="monospace">亚稳态/不确定</text>
+          <text x="525" y="168" fill="#5eead4" font-size="10" font-family="monospace">最终可能落到 0 或 1</text>
+          <text x="440" y="246" fill="#6f8296" font-size="10" font-family="monospace">灰色:时钟沿前后必须稳定的窗口</text>
+        </svg>
+        <figcaption>D 触发器时序:数据必须在时钟沿前 t<sub>su</sub> 稳定、沿后 t<sub>h</sub> 保持;窗口内变化可能产生亚稳态。示意图,时间轴单位 ns。</figcaption>
+      </figure>
+      <div class="formula">
+        寄存器到寄存器的最小周期:<em>T ≥ t<sub>co</sub> + t<sub>comb</sub> + t<sub>su</sub></em>(忽略时钟偏斜与抖动)<br>
+        最高频率:<em>f<sub>max</sub> ≈ 1 / (t<sub>co</sub> + t<sub>comb</sub> + t<sub>su</sub>)</em><br>
+        <span class="dim">t<sub>co</sub>:时钟到输出;t<sub>comb</sub>:两级寄存器之间的组合逻辑延迟;t<sub>su</sub>:建立时间。全部用 ns 时,f<sub>max</sub> 用 GHz,乘 1000 得 MHz。</span>
+      </div>
+      <div class="example">
+        <b>算例:</b>t<sub>co</sub>=4ns、t<sub>comb</sub>=6ns、t<sub>su</sub>=2ns。<br>
+        最小周期 = 4+6+2 = <b>12ns</b>,f<sub>max</sub> = 1/12ns ≈ <b>83.3MHz</b>。<br>
+        当时钟 100MHz(周期 10ns):slack = 10−12 = <b>−2ns</b>,违例;降到 50MHz(20ns):slack = 20−12 = <b>+8ns</b>,通过。
+      </div>
+      <p><b>深入理解:</b>保持时间约束独立于周期,检查的是“数据不能来得太快”;本课先固定 t<sub>h</sub>=1ns 并假设满足。跨时钟域信号不要直接进触发器,常用两级同步器降低亚稳态概率。</p>
+      <details class="answer">
+        <summary>练习 3.4:t<sub>co</sub>=3ns、t<sub>comb</sub>=7ns、t<sub>su</sub>=2ns,时钟 15ns 时 slack 多少?</summary>
+        <p>最小周期 = 3+7+2 = 12ns;15ns 周期下 slack = 15−12 = +3ns,通过;f<sub>max</sub> = 1/12ns ≈ 83.3MHz。若把时钟提到 100MHz(10ns),slack = −2ns,违例。</p>
+      </details>
+
+      <h3>3.5 现象:4 位计数器怎么变成“0–9”的秒表?</h3>
+      <div class="phenomenon"><b>现象:</b>直接拿 4 位二进制计数器做秒表个位,它数到 1111(15)才回 0,个位会出现 10、11 等不该有的数字。要做 0–9,必须在数到 9 后让它回 0。</div>
+      <p>模 10 计数器的状态表:当前状态 q → 下一个状态 q<sup>+</sup>:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>q(十进制)</th><th>q(二进制)</th><th>q<sup>+</sup></th><th>说明</th></tr>
+          <tr><td>0</td><td>0000</td><td>1</td><td>正常加 1</td></tr>
+          <tr><td>1</td><td>0001</td><td>2</td><td>正常加 1</td></tr>
+          <tr><td>8</td><td>1000</td><td>9</td><td>正常加 1</td></tr>
+          <tr><td>9</td><td>1001</td><td>0</td><td>回零</td></tr>
+          <tr><td>10–15</td><td>1010–1111</td><td>—</td><td>未使用状态</td></tr>
+        </table>
+      </div>
+      <p>用 4 个 D 触发器就能表示 0–9(3 个只能表示 0–7,不够)。未使用的 10–15 共 6 个状态;如果电路受到干扰进入这些状态,要有复位/自恢复设计,否则可能卡死。</p>
+      <div class="formula">
+        模 N 计数器需要的触发器数:<em>n = ⌈log<sub>2</sub>N⌉</em><br>
+        例:模 10 → n = ⌈log<sub>2</sub>10⌉ = 4;状态数 2<sup>4</sup>=16,未用 16−10=6 个。<br>
+        分频:<em>f<sub>out</sub> = f<sub>clk</sub> / N</em>(在终值回零时输出一个脉冲);10MHz 模 10 → 1MHz。
+      </div>
+      <div class="example">
+        <b>算例:</b>时钟 10MHz、模 10 计数器,输出脉冲频率 = 10MHz/10 = <b>1MHz</b>,周期 1µs。<br>
+        若要把 1MHz 再变成 500kHz 且占空比 50%,不能直接取模 10 计数器的某一位;应再用一个 T 触发器二分频(1MHz/2=500kHz)。
+      </div>
+      <p><b>深入理解:</b>异步复位(计数到 10 立即清 0)可能产生一个极窄的“10”状态毛刺;同步清零/同步置数(如 74HC160)在时钟沿动作,更干净。同步计数器所有触发器共用时钟,速度更快;行波计数器逐级翻转,延迟累积。</p>
+      <details class="answer">
+        <summary>练习 3.5:模 6 计数器需要几个触发器?序列是什么?</summary>
+        <p>3 个(2<sup>3</sup>=8≥6);序列 0→1→2→3→4→5→0,未使用状态 6、7 共 2 个。用 4 个触发器也能实现,但会浪费 1 个。</p>
+      </details>
+    </section>
+
+    <!-- ============ 4 实验 ============ -->
+    <section class="section" id="experiment">
+      <h2>4. 操作实验:把真值表跑起来</h2>
+      <p>下面 3 个实验不需要安装软件,打开页面就能做。每个实验都给出<b>正常输出</b>;如果你的结果不同,先回到对应小节核对输入。</p>
+
+      <div class="lab" id="lab-adder" data-lab-id="digital:full-adder-8row">
+        <div class="lab-head"><span class="lab-no">实验 1</span><h3>1 位全加器:8 行真值表自检</h3><span class="sim">simulated</span></div>
+        <p class="lab-goal">点击 A、B、C<sub>in</sub> 切换 0/1,观察 S 与 C<sub>out</sub>;再点“跑完 8 行自检”检查公式是否与全部 8 行一致。预期:自检显示 8/8 通过。</p>
+        <div class="lab-grid">
+          <div class="controls">
+            <div>
+              <div class="field-label"><span>输入位(点击切换)</span><span class="val">A B Cin</span></div>
+              <div class="bit-row">
+                <button type="button" class="bit" data-bit="a">A = 0</button>
+                <button type="button" class="bit" data-bit="b">B = 0</button>
+                <button type="button" class="bit" data-bit="cin">Cin = 0</button>
+              </div>
+            </div>
+            <div class="readouts">
+              <div class="ro"><div class="k">和 S</div><div class="v ok" id="faS">0</div></div>
+              <div class="ro"><div class="k">进位 Cout</div><div class="v" id="faCout">0</div></div>
+            </div>
+            <div class="status-line" id="faEq">S=0⊕0⊕0=0,Cout=0·0+0·(0⊕0)=0</div>
+            <div class="btn-row"><button type="button" class="btn primary" id="faCheck">跑完 8 行自检</button><button type="button" class="btn" id="faReset">清零</button></div>
+            <div class="status-line" id="faStatus">尚未自检。预期:8/8 行与公式一致。</div>
+          </div>
+          <div>
+            <div class="table-wrap">
+              <table class="truth-table" id="faTable">
+                <tr><th>A</th><th>B</th><th>Cin</th><th>S</th><th>Cout</th></tr>
+                <tr data-row="000"><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr data-row="001"><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                <tr data-row="010"><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+                <tr data-row="011"><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+                <tr data-row="100"><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                <tr data-row="101"><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+                <tr data-row="110"><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+                <tr data-row="111"><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+              </table>
+            </div>
+            <p class="run-note">正常输出:自检 8/8 通过;S 列从 000 到 111 依次为 0,1,1,0,1,0,0,1;Cout 列为 0,0,0,1,0,1,1,1。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab" id="lab-timing" data-lab-id="digital:dff-setup-hold">
+        <div class="lab-head"><span class="lab-no">实验 2</span><h3>D 触发器时序与 f<sub>max</sub> 预算</h3><span class="sim">simulated</span></div>
+        <p class="lab-goal">拖动“数据变化时刻”,观察 D 在时钟沿前 2ns 内变化时 Q 变成不确定。再用下方预算器算 100MHz / 50MHz 是否违例。预期:沿前 5ns 通过;沿前 1ns 违例;100MHz slack −2ns,50MHz slack +8ns。</p>
+        <div class="lab-grid">
+          <div class="controls">
+            <div>
+              <div class="field-label"><span>数据变化时刻(相对上升沿)</span><span class="val" id="dffOffsetVal">−5 ns</span></div>
+              <input type="range" id="dffOffset" min="-10" max="10" step="1" value="-5" aria-label="数据变化时刻,相对时钟上升沿,单位纳秒" />
+            </div>
+            <div class="btn-row"><button type="button" class="btn" data-offset="-5">安全:沿前 5ns</button><button type="button" class="btn" data-offset="-1">违例:沿前 1ns</button></div>
+            <div class="readouts">
+              <div class="ro"><div class="k">建立窗口</div><div class="v">−2 ns ~ 0</div></div>
+              <div class="ro"><div class="k">保持窗口</div><div class="v">0 ~ +1 ns</div></div>
+            </div>
+            <div class="status-line" id="dffStatus">通过:数据在沿前 5ns 稳定,Q 采样到 1。</div>
+            <div class="field-label" style="margin-top:6px"><span>时钟周期 T</span><span class="val" id="budgetPeriodVal">10 ns</span></div>
+            <input type="range" id="budgetPeriod" min="5" max="30" step="1" value="10" aria-label="时钟周期,单位纳秒" />
+            <div class="readouts">
+              <div class="ro"><div class="k">fmax(忽略偏斜)</div><div class="v" id="budgetFmax">83.3 MHz</div></div>
+              <div class="ro"><div class="k">slack = T − (tco+tcomb+tsu)</div><div class="v bad" id="budgetSlack">−2 ns</div></div>
+            </div>
+            <div class="status-line bad" id="budgetStatus">100MHz(10ns)下违例:需要至少 12ns 周期。</div>
+            <p class="run-note" style="margin:0">预算参数固定为 t<sub>co</sub>=4ns、t<sub>comb</sub>=6ns、t<sub>su</sub>=2ns;t<sub>h</sub>=1ns。</p>
+          </div>
+          <div>
+            <div class="canvas-card">
+              <canvas id="dffCanvas" role="img" aria-label="D 触发器时序波形,横轴纳秒"></canvas>
+              <div class="canvas-legend">
+                <span><i style="background:#7dd3fc"></i>CLK</span>
+                <span><i style="background:#8b9bb0"></i>D</span>
+                <span><i style="background:#5eead4"></i>Q</span>
+                <span><i style="background:#fbbf24"></i>时钟沿 / 建立-保持窗口</span>
+              </div>
+              <p class="run-note" style="margin:8px 0 0">横轴 0–20 ns;黄色虚线为上升沿,阴影为 t<sub>su</sub>=2ns 与 t<sub>h</sub>=1ns 窗口。波形为教学模型,不是示波器实测。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab" id="lab-counter" data-lab-id="digital:mod10-counter">
+        <div class="lab-head"><span class="lab-no">实验 3</span><h3>模 10 计数器:单步、回零与 12 拍序列</h3><span class="sim">simulated</span></div>
+        <p class="lab-goal">点“单步”模拟一个时钟上升沿,观察 4 位状态;点“跑 12 拍”得到固定序列。预期:0→1→…→9→0→1→2,状态 10–15 永不出现。</p>
+        <div class="lab-grid">
+          <div class="controls">
+            <div class="readouts">
+              <div class="ro"><div class="k">当前状态 q</div><div class="v ok" id="cntVal">0</div></div>
+              <div class="ro"><div class="k">4 位二进制</div><div class="v" id="cntBin">0000</div></div>
+              <div class="ro"><div class="k">下一状态 q+</div><div class="v" id="cntNext">1</div></div>
+              <div class="ro"><div class="k">已走时钟沿</div><div class="v" id="cntEdges">0</div></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="cntStep">单步(上升沿)</button>
+              <button type="button" class="btn" id="cntRun">跑 12 拍</button>
+              <button type="button" class="btn" id="cntReset">复位</button>
+            </div>
+            <div class="status-line" id="cntSeq">序列:0</div>
+            <p class="run-note" style="margin:0">正常输出(从 0 开始跑 12 个沿):0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 0 → 1 → 2。未使用状态:10–15(6 个)。</p>
+          </div>
+          <div>
+            <div class="table-wrap">
+              <table>
+                <tr><th>状态</th><th>二进制</th><th>说明</th></tr>
+                <tr><td>0–8</td><td>0000–1000</td><td>每个时钟沿加 1</td></tr>
+                <tr><td>9</td><td>1001</td><td>下一个沿回 0</td></tr>
+                <tr><td>10–15</td><td>1010–1111</td><td>未使用;需复位/自恢复设计</td></tr>
+              </table>
+            </div>
+            <p class="run-note">为什么是 4 个触发器:⌈log₂10⌉=4,4 位有 16 个状态,取其中 10 个;3 位只有 8 个状态,不够。</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 id="code">4.4 可复制代码与真实运行输出</h3>
+      <p>下面两段 Python 代码是上面实验的等价模型,拷到 <code>adder_counter.py</code> 后运行。输出是本页编写时用 Python 3.12.3 实际跑出的结果(非示意)。</p>
+      <pre class="code">def add4(a, b):
+    carry = 0
+    bits = []
     for i in range(4):
-        ai=(a&gt;&gt;i)&amp;1;bi=(b&gt;&gt;i)&amp;1
-        si=ai^bi^c;c=(ai&amp;bi)|(c&amp;(ai^bi))
-        out.append(si)
-    return sum(x&lt;&lt;i for i,x in enumerate(out)),c
-print(add4(7,9))  # (0,1) → 16 进位 1</pre></div><div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>真值表/化简</td><td>与卡诺图一致</td></tr><tr><td>加法器</td><td>7+9=16,进位 1</td></tr><tr><td>计数器</td><td>0..9 循环,复位有效</td></tr><tr><td>时序</td><td>tsu/th 计算与波形一致</td></tr><tr><td>竞争冒险</td><td>能定位并加冗余项</td></tr></table></div><div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>原因</th><th>处理</th></tr><tr><td>输出毛刺</td><td>竞争冒险</td><td>加冗余项/同步采样</td></tr><tr><td>计数器乱跳</td><td>复位/时钟抖动</td><td>检查复位与时钟</td></tr><tr><td>跨时钟域数据错</td><td>亚稳态</td><td>两级同步器</td></tr><tr><td>建立时间违例</td><td>时钟太快</td><td>降频/加流水</td></tr><tr><td>扇出不足</td><td>驱动能力</td><td>加缓冲</td></tr></table></div>
-<div class="section"><h2>7. 小测</h2><p class="muted">点选即时判分;答错标出正确项并给解析。</p><div id="quiz"></div></div>
-<div class="section"><h2>8. 下一步</h2><p><a href="/digital/sampling-debounce/">下一课:时序、去抖与接口实战</a> · <a href="/foundations/analog/">模拟电子技术</a> · <a href="/control/">控制理论</a></p><p class="muted" style="font-size:12.5px">证据边界:principle + 逻辑仿真(可复现代码);实物 FPGA/74 系列需 hardware-pending。</p></div>
-</main><script>(function(){var D=[["二进制 1011 等于十进制?", ["9", "11", "13", "15"], 1, "8+2+1=11。"], ["异或门的输出为 1 的条件?", ["全 0", "全 1", "输入不同", "输入相同"], 2, "不同为 1。"], ["全加器进位 Cout?", ["AB", "A⊕B", "AB+Cin(A⊕B)", "Cin"], 2, "标准全加器进位。"], ["D 触发器在?", ["电平期间透明", "时钟边沿采样", "任意时刻", "复位时"], 1, "边沿触发。"], ["模 10 计数器需要几个触发器?", ["3", "4", "5", "10"], 1, "4 位可表示 0..9。"], ["建立时间指?", ["时钟后数据保持", "时钟前数据必须稳定", "输出延迟", "复位时间"], 1, "采样前稳定时间。"], ["跨时钟域最常用?", ["直接连线", "两级同步器", "加大时钟", "加电容"], 1, "降低亚稳态。"], ["组合逻辑的特点是?", ["有记忆", "输出只由当前输入决定", "必须时钟", "只能时序"], 1, "无状态。"], ["格雷码相邻码?", ["差多位", "只差 1 位", "全反", "无规律"], 1, "相邻只变 1 位。"], ["fmax 主要受?", ["电源", "tco+tcomb+tsu", "封装", "温度"], 1, "时序路径决定。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q.q;b.appendChild(s);q.o.forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q.a;x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q.a].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q.e;b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+        ai = (a &gt;&gt; i) &amp; 1
+        bi = (b &gt;&gt; i) &amp; 1
+        si = ai ^ bi ^ carry
+        carry = (ai &amp; bi) | (carry &amp; (ai ^ bi))
+        bits.append(si)
+    s = sum(bit &lt;&lt; i for i, bit in enumerate(bits))
+    return s, carry
+
+for a, b in [(7, 9), (3, 5), (15, 1)]:
+    s, c = add4(a, b)
+    print(f"{a}+{b}: sum4={s:04b} carry={c} full={s + 16 * c}")
+
+def mod10(n):
+    q = 0
+    seq = [q]
+    for _ in range(n):
+        q = 0 if q == 9 else q + 1
+        seq.append(q)
+    return seq
+
+print("mod10 12 edges:", mod10(12))
+print("unused states:", [x for x in range(16) if x &gt; 9])</pre>
+      <pre class="output">$ python3 adder_counter.py
+7+9: sum4=0000 carry=1 full=16
+3+5: sum4=1000 carry=0 full=8
+15+1: sum4=0000 carry=1 full=16
+mod10 12 edges: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2]
+unused states: [10, 11, 12, 13, 14, 15]</pre>
+      <details class="steps">
+        <summary>跟做步骤与检查(点击展开)</summary>
+        <ol>
+          <li>把代码存为 <code>adder_counter.py</code>,在终端运行 <code>python3 adder_counter.py</code>;先看输出是否与上面 5 行一致。</li>
+          <li>把 <code>[(7,9),(3,5),(15,1)]</code> 改成 <code>[(12,5)]</code>,先手算:12+5=17 → sum4=0001、carry=1、full=17;再运行核对。</li>
+          <li>把 <code>mod10(12)</code> 改成 <code>mod10(5)</code>,预期序列 <code>[0,1,2,3,4,5,0]</code>;如果不同,检查 <code>q == 9</code> 的条件。</li>
+          <li>记录:加法器进位和计数器回零是两套不同逻辑;不要用一个“溢出位”同时当计数器清零信号,除非你确认时序。</li>
+        </ol>
+      </details>
+      <p class="run-note">代码只依赖 Python 标准库;没有调用任何后端或模型服务。页面内实验是 simulated,Python 输出是实际运行结果;面包板/74 系列结果需 hardware-pending。</p>
+    </section>
+
+    <!-- ============ 5 结果检查 ============ -->
+    <section class="section" id="check">
+      <h2>5. 结果检查:逐项对答案</h2>
+      <p>勾选前先能说出为什么。全部勾选后,你应该能不看页面复述下面每一项。</p>
+      <ul class="check-list" id="checkList">
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能写出 1 位全加器 8 行真值表,并说出 S 和 C<sub>out</sub> 的公式。<span class="crit">对照:8 行 S 依次 0,1,1,0,1,0,0,1;Cout 依次 0,0,0,1,0,1,1,1。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能算出 7+9=16 与 3+5=8,并解释为什么 4 位加法器要进位。<span class="crit">7+9:和 0、进位 1;3+5:和 8、进位 0。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能判断 D 触发器时序:沿前 5ns 稳定通过,沿前 1ns 违例。<span class="crit">建立窗口 −2ns~0、保持窗口 0~+1ns;窗口内变化可能亚稳态。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能用 tco=4ns、tcomb=6ns、tsu=2ns 算出 fmax≈83.3MHz,并判断 100MHz 违例、50MHz 通过。<span class="crit">最小周期 12ns;100MHz slack −2ns,50MHz slack +8ns。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能写出模 10 计数器的 0–9 序列,并说明需要 4 个触发器、10–15 是未用状态。<span class="crit">序列 0→1→…→9→0;未用 6 个状态;10MHz 输入 → 1MHz 输出脉冲。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我实际运行过 Python 样例,输出与页面一致。<span class="crit">运行命令:python3 adder_counter.py;应看到 5 行输出,包含 7+9、3+5、15+1 与 mod10 序列。</span></span></label></li>
+      </ul>
+      <p class="check-count" id="checkCount">已勾选 0 / 6</p>
+      <div class="status-line" id="checkStatus">还剩 6 项:回到对应小节补一遍。</div>
+    </section>
+
+    <!-- ============ 6 故障排查 ============ -->
+    <section class="section" id="troubleshoot">
+      <h2>6. 故障排查:先看哪里,再改什么</h2>
+      <p>数字电路排障的顺序很重要:先确认输入和时钟,再看组合结果,最后怀疑器件。下面每条都按「看哪里 → 预期 → 下一步」展开。</p>
+      <details class="fault">
+        <summary>加法器结果总差 1,或进位灯常亮</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">先核对两个输入的位序:拨码开关/LED 的 bit0 是否接最低位;再看进位链 C<sub>i</sub> 是否接到了下一个全加器,而不是分别接 0/1。用 7+9 做已知输入。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">7+9 的 4 位和 0000、进位 1;3+5 和 1000、进位 0。每一位用公式 S=A⊕B⊕C<sub>in</sub> 手算应一致。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">若个位就错,查输入接线与开关抖动;若逐位传递后错,查进位链断线/位序反接。可在实验 1 中逐行点开核对。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>模 10 计数器在 9 之后闪一下 10 才回 0</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">用示波器或逻辑分析仪同时看 q3..q0 和复位线;检查清零是异步还是同步。异步复位在计数到 10 的组合译码瞬间就可能动作,产生窄脉冲。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">下一个有效时钟沿后状态直接为 0000,不应出现稳定的 1010。若译码毛刺进入时钟/复位,示波器会看到窄尖峰。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">换成同步清零/同步置数(如 74HC160 的同步方案),或对复位译码加锁存/滤波;确认后把波形截图记入笔记。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>触发器偶尔输出既不是 0 也不是 1,系统随机复位</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">把时钟和 D 数据同时接示波器,看数据变化是否落在时钟沿前的 t<sub>su</sub> 或沿后的 t<sub>h</sub> 窗口内;查电源纹波与地弹;查跨时钟域信号是否直接进触发器。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">数据在窗口外稳定;时钟边沿干净;电源在器件允许范围。窗口内变化时 Q 可能长时间处于中间电平,这是物理现象,不是“代码偶发 bug”。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">降低时钟/加流水线让路径满足 12ns;跨时钟域加两级同步器;必要时用异步 FIFO。先在实验 2 计算 slack,再到实物上按 hardware-pending 清单验证。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>仿真真值表全对,焊到面包板就有毛刺</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">查未使用的门输入是否悬空(必须接固定电平,不能浮空);查电源去耦(每个 IC 电源脚附近 0.1µF);查长导线和地回流;用示波器看毛刺出现的节点。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">未用输入被拉到确定电平;电源脚电压稳定;毛刺只在组合逻辑的竞争路径上出现,且能被时钟同步采样滤掉。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">把未用输入接地/接 VCC;加 0.1µF 去耦;缩短跳线;对异步毛刺加同步器或冗余项。实物结果需要你按 hardware-pending 清单实测,课程没有替你测。</div></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ 7 小测 ============ -->
+    <section class="section" id="quiz">
+      <h2>7. 小测:7 题即时判分</h2>
+      <p>点选选项后立即判分并显示解析。答错先看解析,再回对应小节。</p>
+      <div id="quizRoot"></div>
+      <div class="quiz-bar"><button type="button" class="btn" id="quizReset">重置小测</button></div>
+      <div class="status-line" id="quizStatus">已答 0 / 7;满分后再进入下一步。</div>
+    </section>
+
+    <!-- ============ 8 下一步 ============ -->
+    <section class="section" id="next">
+      <h2>8. 下一步:把逻辑用到接口</h2>
+      <p>你已经能设计组合逻辑、判断触发器时序、做模 10 计数器。下一步处理真实世界的不理想信号:</p>
+      <ul>
+        <li><a href="/digital/sampling-debounce/">下一课:时序、去抖与接口实战</a> — 按键抖动、RC/软件去抖、ADC 采样与混叠。</li>
+        <li><a href="/foundations/analog/">模拟电子技术</a> — 从偏置、放大到截止/饱和、滤波与反馈,和数字接口衔接。</li>
+        <li><a href="/control/">控制理论</a> — 把计数器/采样放进闭环,理解采样周期对控制的影响。</li>
+        <li><a href="/projects/collect/">项目 M0 采集</a> — 用真实数据走一遍采样、量化与记录。</li>
+      </ul>
+      <p class="run-note">证据边界:本课页面内实验为 simulated;Python 输出为 Python 3.12.3 实际运行;FPGA/74 系列/面包板需 hardware-pending,课程未执行实物测量。</p>
+    </section>
+
+    <div class="footer">
+      数字电路 · 第一课 · 更新 2026-11-29 · <a href="/digital/">返回数字电路学科首页</a> · <a href="/knowledge/">知识库</a><br>
+      页面内交互全部为纯内联 JS,无外部库、无后端请求。旧版 <a href="/foundations/circuits/">数字电路入门</a> 继续可用。
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (s, r) { return (r || document).querySelector(s); };
+      var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+      /* ---------- 实验 1:8 行全加器 ---------- */
+      (function () {
+        var bits = { a: 0, b: 0, cin: 0 };
+        var buttons = $$('.bit[data-bit]');
+        var elS = $('#faS'), elCout = $('#faCout'), elEq = $('#faEq'), elTable = $('#faTable');
+        if (!elS || !elTable) return;
+        function calc(a, b, c) { return { s: a ^ b ^ c, cout: (a & b) | (c & (a ^ b)) }; }
+        function render() {
+          var r = calc(bits.a, bits.b, bits.cin);
+          elS.textContent = r.s; elCout.textContent = r.cout;
+          elEq.textContent = 'S=' + bits.a + '⊕' + bits.b + '⊕' + bits.cin + '=' + r.s +
+            ',Cout=' + bits.a + '·' + bits.b + '+' + bits.cin + '·(' + bits.a + '⊕' + bits.b + ')=' + r.cout;
+          buttons.forEach(function (b) {
+            var k = b.getAttribute('data-bit');
+            b.textContent = k.toUpperCase().replace('CIN', 'Cin') + ' = ' + bits[k];
+            b.classList.toggle('on', bits[k] === 1);
+          });
+          var key = '' + bits.a + bits.b + bits.cin;
+          $$('tr[data-row]', elTable).forEach(function (tr) {
+            tr.classList.toggle('active', tr.getAttribute('data-row') === key);
+          });
+        }
+        buttons.forEach(function (b) {
+          b.addEventListener('click', function () {
+            var k = b.getAttribute('data-bit');
+            bits[k] = bits[k] ? 0 : 1;
+            render();
+          });
+        });
+        var check = $('#faCheck'), reset = $('#faReset'), status = $('#faStatus');
+        if (check) check.addEventListener('click', function () {
+          var bad = 0;
+          for (var i = 0; i < 8; i++) {
+            var a = (i >> 2) & 1, b = (i >> 1) & 1, c = i & 1;
+            var r = calc(a, b, c);
+            var tr = $('tr[data-row="' + a + b + c + '"]', elTable);
+            var cells = tr ? tr.querySelectorAll('td') : [];
+            if (!tr || String(cells[3].textContent) !== String(r.s) || String(cells[4].textContent) !== String(r.cout)) bad++;
+          }
+          if (status) {
+            status.textContent = bad === 0
+              ? '自检通过:8/8 行与 S=A⊕B⊕Cin、Cout=AB+Cin(A⊕B) 一致。'
+              : '自检失败:' + bad + ' 行不一致,先核对真值表。';
+            status.className = 'status-line ' + (bad === 0 ? 'ok' : 'bad');
+          }
+        });
+        if (reset) reset.addEventListener('click', function () {
+          bits = { a: 0, b: 0, cin: 0 }; render();
+          if (status) { status.textContent = '已清零。点“跑完 8 行自检”重新检查。'; status.className = 'status-line'; }
+        });
+        render();
+      })();
+
+      /* ---------- 实验 2:DFF 时序 + 预算 ---------- */
+      (function () {
+        var TSU = 2, TH = 1, EDGE = 10, TCO = 4, TCOMB = 6;
+        var slider = $('#dffOffset'), offsetVal = $('#dffOffsetVal'), status = $('#dffStatus');
+        var canvas = $('#dffCanvas');
+        var period = $('#budgetPeriod'), periodVal = $('#budgetPeriodVal');
+        var fmaxEl = $('#budgetFmax'), slackEl = $('#budgetSlack'), budgetStatus = $('#budgetStatus');
+        if (!slider || !canvas) return;
+        var ctx = canvas.getContext('2d');
+
+        function violation(off) { return off > -TSU && off < TH; }
+        function draw() {
+          var cssW = canvas.clientWidth || 640, cssH = canvas.clientHeight || 248;
+          var dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cssW, cssH);
+          var pad = { l: 64, r: 16, t: 18, b: 28 };
+          var w = Math.max(10, cssW - pad.l - pad.r), h = Math.max(10, cssH - pad.t - pad.b);
+          var x = function (t) { return pad.l + (t / 20) * w; };
+          var y = function (row, high) { return pad.t + row * (h / 3) + (high ? 18 : 58); };
+          var off = parseFloat(slider.value);
+          var bad = violation(off);
+          var dChange = Math.max(1, Math.min(19, EDGE + off));
+          var sampled = (off <= 0) ? 1 : 0;
+          // 网格
+          ctx.strokeStyle = 'rgba(30,42,56,.9)'; ctx.lineWidth = 1;
+          for (var t = 0; t <= 20; t += 2) {
+            ctx.beginPath(); ctx.moveTo(x(t), pad.t); ctx.lineTo(x(t), pad.t + h); ctx.stroke();
+          }
+          // 建立/保持窗口
+          ctx.fillStyle = 'rgba(251,191,36,.12)';
+          ctx.fillRect(x(EDGE - TSU), pad.t, x(EDGE + TH) - x(EDGE - TSU), h);
+          ctx.beginPath(); ctx.moveTo(x(EDGE), pad.t); ctx.lineTo(x(EDGE), pad.t + h);
+          ctx.setLineDash([5, 5]); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+          // 行标签
+          ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.fillStyle = '#8b9bb0'; ctx.textAlign = 'right';
+          ctx.fillText('CLK', pad.l - 8, y(0, true) + 4);
+          ctx.fillText('D', pad.l - 8, y(1, true) + 4);
+          ctx.fillText('Q', pad.l - 8, y(2, true) + 4);
+          ctx.textAlign = 'center';
+          ctx.fillText('0ns', x(0), cssH - 8);
+          ctx.fillText('10ns 时钟沿', x(10), cssH - 8);
+          ctx.fillText('20ns', x(20), cssH - 8);
+          // CLK:0–10ns 低电平,10ns 上升沿,之后保持高
+          ctx.beginPath(); ctx.moveTo(x(0), y(0, false)); ctx.lineTo(x(EDGE), y(0, false));
+          ctx.lineTo(x(EDGE), y(0, true)); ctx.lineTo(x(20), y(0, true));
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.stroke();
+          // D
+          ctx.beginPath(); ctx.moveTo(x(0), y(1, false)); ctx.lineTo(x(dChange), y(1, false));
+          ctx.lineTo(x(dChange), y(1, true)); ctx.lineTo(x(20), y(1, true));
+          ctx.strokeStyle = '#8b9bb0'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.beginPath(); ctx.arc(x(dChange), y(1, false), 3, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+          // Q
+          ctx.beginPath(); ctx.moveTo(x(0), y(2, false)); ctx.lineTo(x(EDGE), y(2, false));
+          if (bad) {
+            ctx.strokeStyle = '#fb7185'; ctx.setLineDash([4, 4]);
+            ctx.lineTo(x(EDGE + 3), y(2, true)); ctx.lineTo(x(20), y(2, true));
+          } else {
+            ctx.strokeStyle = '#5eead4';
+            var qLevel = sampled ? y(2, true) : y(2, false);
+            ctx.lineTo(x(EDGE), qLevel); ctx.lineTo(x(20), qLevel);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+          // 标注
+          ctx.fillStyle = bad ? '#fb7185' : '#5eead4';
+          ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
+          ctx.fillText(bad ? '窗口内变化:Q 可能亚稳态' : 'Q 在沿后稳定为 ' + sampled, x(EDGE + 3), pad.t + 12);
+          ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'left';
+          ctx.fillText('tsu=2ns / th=1ns', pad.l + 4, pad.t + 12);
+        }
+        function render() {
+          var off = parseFloat(slider.value);
+          var bad = violation(off);
+          offsetVal.textContent = (off > 0 ? '+' : '') + off + ' ns';
+          if (status) {
+            status.textContent = bad
+              ? '违例:数据在沿前 ' + Math.abs(off) + 'ns 内变化,落在建立/保持窗口,可能亚稳态。'
+              : '通过:数据在沿前 ' + Math.abs(off) + 'ns 稳定,Q 采样到 ' + (off <= 0 ? '1' : '0') + '。';
+            status.className = 'status-line ' + (bad ? 'bad' : 'ok');
+          }
+          draw();
+        }
+        function renderBudget() {
+          var T = parseFloat(period.value);
+          var minT = TCO + TCOMB + TSU;
+          var fmax = 1000 / minT;
+          var slack = T - minT;
+          periodVal.textContent = T + ' ns';
+          fmaxEl.textContent = fmax.toFixed(1) + ' MHz';
+          slackEl.textContent = (slack > 0 ? '+' : '') + slack + ' ns';
+          slackEl.className = 'v ' + (slack >= 0 ? 'ok' : 'bad');
+          budgetStatus.textContent = slack >= 0
+            ? '通过:' + T + 'ns 周期下 slack=' + (slack > 0 ? '+' : '') + slack + 'ns;对应 ' + (1000 / T).toFixed(1) + 'MHz。'
+            : '违例:' + (1000 / T).toFixed(1) + 'MHz(' + T + 'ns)下 slack=' + slack + 'ns;至少需要 ' + minT + 'ns 周期。';
+          budgetStatus.className = 'status-line ' + (slack >= 0 ? 'ok' : 'bad');
+        }
+        slider.addEventListener('input', render);
+        $$('.btn[data-offset]').forEach(function (b) {
+          b.addEventListener('click', function () { slider.value = b.getAttribute('data-offset'); render(); });
+        });
+        if (period) period.addEventListener('input', renderBudget);
+        canvas.__redraw = render;
+        render(); renderBudget();
+      })();
+
+      /* ---------- 实验 3:模 10 计数器 ---------- */
+      (function () {
+        var q = 0, edges = 0, seq = [0];
+        var val = $('#cntVal'), bin = $('#cntBin'), next = $('#cntNext'), edgeEl = $('#cntEdges'), seqEl = $('#cntSeq');
+        if (!val) return;
+        function render() {
+          val.textContent = q;
+          bin.textContent = q.toString(2).padStart(4, '0');
+          next.textContent = q === 9 ? 0 : q + 1;
+          edgeEl.textContent = edges;
+          seqEl.textContent = '序列:' + seq.join(' → ');
+        }
+        function step() { q = q === 9 ? 0 : q + 1; edges++; seq.push(q); if (seq.length > 16) seq = seq.slice(-16); render(); }
+        $('#cntStep').addEventListener('click', step);
+        $('#cntRun').addEventListener('click', function () {
+          q = 0; edges = 0; seq = [0];
+          for (var i = 0; i < 12; i++) step();
+          seqEl.textContent = '12 拍序列:' + seq.join(' → ');
+        });
+        $('#cntReset').addEventListener('click', function () {
+          q = 0; edges = 0; seq = [0]; render();
+          seqEl.textContent = '已复位:0';
+        });
+        render();
+      })();
+
+      /* ---------- 结果检查 ---------- */
+      (function () {
+        var checks = $$('.js-check'), count = $('#checkCount'), status = $('#checkStatus');
+        if (!checks.length) return;
+        function update() {
+          var n = checks.filter(function (c) { return c.checked; }).length;
+          checks.forEach(function (c) { var item = c.closest('.check-item'); if (item) item.classList.toggle('done', c.checked); });
+          if (count) count.textContent = '已勾选 ' + n + ' / ' + checks.length;
+          if (status) {
+            status.textContent = n === checks.length ? '全部达成:可以进入小测或下一课。' : '还剩 ' + (checks.length - n) + ' 项:回到对应小节补一遍。';
+            status.className = 'status-line ' + (n === checks.length ? 'ok' : '');
+          }
+        }
+        checks.forEach(function (c) { c.addEventListener('change', update); });
+        update();
+      })();
+
+      /* ---------- 小测 ---------- */
+      (function () {
+        var DATA = [
+          { q: '二进制 1011 等于十进制多少?', o: ['9', '11', '13', '15'], a: 1, e: '8+2+1=11。位权从右往左是 1、2、4、8。' },
+          { q: '异或门输出 1 的条件是?', o: ['输入全 0', '输入全 1', '两个输入不同', '两个输入相同'], a: 2, e: 'XOR:不同为 1,相同为 0。' },
+          { q: '全加器的进位输出 Cout 等于?', o: ['A·B', 'A⊕B', 'A·B + Cin·(A⊕B)', 'A+B+Cin'], a: 2, e: '两个输入都为 1,或其中一个为 1 且进位输入为 1,都会产生进位。' },
+          { q: 'D 触发器在时钟上升沿做什么?', o: ['把 Q 清零', '把 D 的值送到 Q', '把 Q 取反', '保持任意值'], a: 1, e: '上升沿采样 D,Q+ = D;其他时刻保持。' },
+          { q: '要实现模 10 计数器,至少需要几个触发器?', o: ['3', '4', '5', '10'], a: 1, e: '2^3=8<10,2^4=16≥10,所以至少 4 个。' },
+          { q: 'tco=4ns、tcomb=6ns、tsu=2ns,最高时钟频率约?', o: ['41.7MHz', '83.3MHz', '100MHz', '166.7MHz'], a: 1, e: '最小周期=4+6+2=12ns,fmax=1/12ns≈83.3MHz。' },
+          { q: '计数器在 9 之后闪一下 10 才回 0,最可能的原因?', o: ['时钟太快', '异步清零译码产生窄脉冲', '触发器太多', '电源电压太高'], a: 1, e: '异步清零在组合译码瞬间动作,可能出现窄的 10 状态;同步清零/置数更干净。' }
+        ];
+        var root = $('#quizRoot'), status = $('#quizStatus'), reset = $('#quizReset');
+        var answered = 0;
+        function build() {
+          if (!root) return;
+          root.innerHTML = ''; answered = 0;
+          DATA.forEach(function (q, i) {
+            var box = document.createElement('div'); box.className = 'q';
+            var stem = document.createElement('p'); stem.className = 'stem';
+            stem.textContent = (i + 1) + '. ' + q.q; box.appendChild(stem);
+            q.o.forEach(function (opt, oi) {
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'opt';
+              b.textContent = String.fromCharCode(65 + oi) + '. ' + opt;
+              b.addEventListener('click', function () {
+                if (box.dataset.done) return;
+                box.dataset.done = '1'; answered++;
+                var ok = oi === q.a;
+                b.className += ok ? ' right' : ' wrong';
+                if (!ok) box.querySelectorAll('.opt')[q.a].className += ' right';
+                var ex = document.createElement('p'); ex.className = 'explain show'; ex.textContent = '解析:' + q.e;
+                box.appendChild(ex);
+                if (status) status.textContent = '已答 ' + answered + ' / ' + DATA.length + (answered === DATA.length ? ';查看错题解析,或重置再测。' : ';继续。');
+              });
+              box.appendChild(b);
+            });
+            root.appendChild(box);
+          });
+          if (status) { status.textContent = '已答 0 / ' + DATA.length + ';满分后再进入下一步。'; status.className = 'status-line'; }
+        }
+        if (reset) reset.addEventListener('click', build);
+        build();
+      })();
+
+      /* ---------- 窗口变化重绘 ---------- */
+      (function () {
+        var timer;
+        window.addEventListener('resize', function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            var c = $('#dffCanvas');
+            if (c && c.__redraw) c.__redraw();
+          }, 150);
+        });
+      })();
+    })();
+  </script>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

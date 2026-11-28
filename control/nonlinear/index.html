@@ -1,7 +1,81 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="平衡点、局部/全局、相平面;用倒立摆说明适用范围。" /><title>非线性与 Lyapunov · 控制理论 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="非线性与 Lyapunov:平衡点、V/V̇ 判据、局部与全局、倒立摆线性化;ẋ=−x−x³ 的收敛实测与阈值时刻。" />
+<title>非线性与 Lyapunov · 控制理论 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+/* 本页只补布局与图表样式;颜色变量由 /shared/site.css 与 /shared/platform-light.css 提供 */
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.lesson-meta .chip b{color:inherit;font-weight:600}
+html[data-theme="light"] .lesson-meta .chip{border-color:#d8ded6;color:#5c6a63}
+.section{scroll-margin-top:76px}
+.section h3{font-size:15.5px;margin:20px 0 8px}
+.section h4{font-size:14px;margin:16px 0 6px;color:#c7d3df}
+html[data-theme="light"] .section h4{color:#33404a}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box{border:1px solid #26323f;border-radius:12px;padding:14px 16px;background:rgba(15,21,29,.55);margin:12px 0}
+html[data-theme="light"] .box{background:#fff;border-color:#d8ded6}
+.box h4{margin:0 0 8px;font-size:14.5px;color:#5eead4}
+html[data-theme="light"] .box h4{color:#0f766e}
+.note{border-left:3px solid #5eead4;background:rgba(94,234,212,.06);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .note{border-left-color:#0f766e;background:#e7f4f0}
+.warnbox{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .warnbox{border-left-color:#a16207;background:#fdf6e3}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7;tab-size:2}
+html[data-theme="light"] pre.code{background:#f1f4ee;border-color:#d8ded6;color:#16211d}
+.code-cap{font-size:12px;color:#8b9bb0;margin:10px 0 4px;font-family:ui-monospace,Menlo,monospace}
+html[data-theme="light"] .code-cap{color:#5c6a63}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+html[data-theme="light"] .out{border-left-color:#0f766e;background:#eef8f5}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.section table th:first-child,.section table td:first-child{white-space:nowrap}
+.page p,.page li,.page td,.page th,.page dd{overflow-wrap:anywhere;word-break:break-word}
+.table-wrap{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
+@media (max-width:720px){.section table th:first-child,.section table td:first-child{white-space:normal}}
+.table-wrap table{margin:0}
+.fig{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+html[data-theme="light"] .fig{background:#fff;border-color:#d8ded6}
+.fig text{fill:currentColor;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif}
+.fig .axis{stroke:currentColor;stroke-opacity:.35;stroke-width:1}
+.fig .grid{stroke:currentColor;stroke-opacity:.14;stroke-width:1}
+.fig .curve{stroke:#5eead4;fill:none;stroke-width:2}
+.fig .curve2{stroke:#7dd3fc;fill:none;stroke-width:2}
+.fig .curve3{stroke:#fbbf24;fill:none;stroke-width:2;stroke-dasharray:5 4}
+.fig .curve4{stroke:#f87171;fill:none;stroke-width:2;stroke-dasharray:3 3}
+.fig .marker{stroke:#f87171;stroke-opacity:.6;stroke-width:1;stroke-dasharray:4 4}
+.fig .legend{font-size:10.5px}
+html[data-theme="light"] .fig .curve{stroke:#0f766e}
+html[data-theme="light"] .fig .curve2{stroke:#0369a1}
+html[data-theme="light"] .fig .curve3{stroke:#a16207}
+html[data-theme="light"] .fig .curve4{stroke:#b91c1c}
+details.qa{border:1px solid #26323f;border-radius:10px;padding:10px 14px;margin:10px 0;background:rgba(15,21,29,.35)}
+html[data-theme="light"] details.qa{background:#fff;border-color:#d8ded6}
+details.qa summary{cursor:pointer;color:#5eead4;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] details.qa summary{color:#0f766e}
+details.qa p,details.qa ul{margin:8px 0 2px;line-height:1.8;font-size:13.5px}
+.q{margin:0 0 16px}
+.q .stem{font-size:14px;margin:0 0 7px;line-height:1.8}
+.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer;line-height:1.6}
+html[data-theme="light"] .q .opt{background:#fff;color:#16211d;border-color:#d8ded6}
+.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}
+.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
+html[data-theme="light"] .q .opt.right{border-color:rgba(15,118,110,.5);background:#e7f4f0;color:#0b5c56}
+html[data-theme="light"] .q .opt.wrong{border-color:rgba(185,28,28,.4);background:#fdeceb;color:#b91c1c}
+.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.75}
+.q .explain.show{display:block}
+html[data-theme="light"] .q .explain{color:#5c6a63}
+.steps{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+.steps>li{position:relative;padding:0 0 0 34px;margin:12px 0;line-height:1.8}
+.steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid #5eead4;color:#5eead4;font-size:12px;display:flex;align-items:center;justify-content:center}
+html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
+@media (max-width:720px){.fig{max-width:100%}}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head>
 <body>
@@ -19,7 +93,102 @@
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
     <a class="navsearch" href="/search/">搜索 ⌕</a>
   </nav>
+<main class="page">
+<div class="kicker">CONTROL · 进阶 03</div>
+<h1>非线性与 Lyapunov</h1>
+<p class="lead">线性化只能回答“局部像不像”,Lyapunov 直接回答“会不会收敛”。本课用 ẋ=−x−x³ 与倒立摆,把 V、V̇ 和局部/全局结论算清。</p>
+<div class="lesson-meta"><span class="chip">难度:进阶</span><span class="chip">预计 45 分钟</span><span class="chip">证据:principle + computed(numpy 1.26.4)</span><span class="chip">配套:<a href="/control/labs/">倒立摆实验</a></span></div>
+<div class="section" id="sec-1"><h2>1. 目标与成果</h2><div class="table-wrap"><table class=""><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>为平衡点选 Lyapunov 函数并判断局部/全局稳定;用线性化判断局部稳定性;区分两者结论。</td></tr><tr><td>会做</td><td>对 ẋ=−x−x³ 取 V=½x²,验证 V̇<0 并说明全局渐近稳定;算出初值 1 时 1.96 s 进入 |x|<0.1。</td></tr><tr><td>可检查结果</td><td>复现 x(1)=0.2694、x(2)=0.0961、x(5)=0.0048;线性化 −x 的估计是 2.303 s。</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 推导 + <span class="pill ok">computed</span> 数值(Python 3.12.3 + numpy 1.26.4)</td></tr></table></div><div class="note">先看现象:两条曲线从同一个初值出发,一条是 ẋ=−x,另一条多了 −x³。线性化只能告诉你“局部像不像”,Lyapunov 才能给出全局结论。</div></div><div class="section" id="sec-2"><h2>2. 前置知识</h2><div class="table-wrap"><table class=""><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>导数/链式法则</td><td>V̇ 沿轨迹求导</td><td>本页 3.3</td></tr><tr><td>微分方程与平衡点</td><td>ẋ=f(x) 的平衡点含义</td><td><a href="/control/modeling/">数学建模</a></td></tr><tr><td>状态空间/线性化</td><td>A=∂f/∂x 的雅可比</td><td><a href="/control/state-space/">现代控制基础</a></td></tr></table></div><div class="note">前置课程:数学建模、现代控制基础。本课只需要一维例子 + 倒立摆线性化,不需要测度论或高级稳定性理论。</div></div><div class="section" id="sec-3"><h2>3. 原理与公式</h2>
+<h3>3.1 现象</h3>
+<p>系统 ẋ=−x−x³,初值 x(0)=1。与线性系统 ẋ=−x 相比,非线性项让误差在初期下降更快:1 s 时 x=0.2694(线性 e<sup>−1</sup>=0.3679),
+2 s 时 x=0.0961(线性 0.1353),进入 |x|<0.1 只需 1.96 s,而线性需要 2.30 s。</p>
+<figure style="margin:14px 0"><div><svg class="fig" viewBox="0 0 720 300" role="img" aria-label="图 1  同一初始误差 x(0)=1:非线性项让收敛更快(1.96 s vs 2.30 s 到 |x|&lt;0.1)"><text x="58" y="18" font-size="12" font-weight="600">图 1  同一初始误差 x(0)=1:非线性项让收敛更快(1.96 s vs 2.30 s 到 |x|&lt;0.1)</text><line class="grid" x1="58" y1="34.0" x2="700" y2="34.0"/><text x="50" y="38.0" text-anchor="end">1.08</text><line class="grid" x1="58" y1="89.0" x2="700" y2="89.0"/><text x="50" y="93.0" text-anchor="end">0.8</text><line class="grid" x1="58" y1="144.0" x2="700" y2="144.0"/><text x="50" y="148.0" text-anchor="end">0.52</text><line class="grid" x1="58" y1="199.0" x2="700" y2="199.0"/><text x="50" y="203.0" text-anchor="end">0.24</text><line class="grid" x1="58" y1="254.0" x2="700" y2="254.0"/><text x="50" y="258.0" text-anchor="end">-0.04</text><line class="grid" x1="58.0" y1="34" x2="58.0" y2="254"/><text x="58.0" y="270" text-anchor="middle">0</text><line class="grid" x1="218.5" y1="34" x2="218.5" y2="254"/><text x="218.5" y="270" text-anchor="middle">0.998</text><line class="grid" x1="379.0" y1="34" x2="379.0" y2="254"/><text x="379.0" y="270" text-anchor="middle">2</text><line class="grid" x1="539.5" y1="34" x2="539.5" y2="254"/><text x="539.5" y="270" text-anchor="middle">2.99</text><line class="grid" x1="700.0" y1="34" x2="700.0" y2="254"/><text x="700.0" y="270" text-anchor="middle">3.99</text><line class="axis" x1="58" y1="254" x2="700" y2="254"/><line class="axis" x1="58" y1="34" x2="58" y2="254"/><text x="379.0" y="292" text-anchor="middle">时间 t (s)</text><text x="14" y="144.0" text-anchor="middle" transform="rotate(-90 14 144.0)">x(t)</text><polyline class="curve2" points="58.0,49.7 59.6,53.6 61.2,57.3 62.8,60.8 64.4,64.3 66.0,67.6 67.7,70.8 69.3,73.9 70.9,76.9 72.5,79.8 74.1,82.6 75.7,85.3 77.3,88.0 78.9,90.6 80.5,93.0 82.1,95.5 83.7,97.8 85.4,100.1 87.0,102.4 88.6,104.6 90.2,106.7 91.8,108.7 93.4,110.8 95.0,112.7 96.6,114.7 98.2,116.5 99.8,118.4 101.4,120.2 103.1,121.9 104.7,123.7 106.3,125.3 107.9,127.0 109.5,128.6 111.1,130.2 112.7,131.7 114.3,133.3 115.9,134.7 117.5,136.2 119.1,137.6 120.8,139.0 122.4,140.4 124.0,141.8 125.6,143.1 127.2,144.4 128.8,145.7 130.4,146.9 132.0,148.2 133.6,149.4 135.2,150.6 136.8,151.7 138.5,152.9 140.1,154.0 141.7,155.1 143.3,156.2 144.9,157.3 146.5,158.4 148.1,159.4 149.7,160.4 151.3,161.5 152.9,162.5 154.5,163.4 156.2,164.4 157.8,165.4 159.4,166.3 161.0,167.2 162.6,168.1 164.2,169.0 165.8,169.9 167.4,170.8 169.0,171.6 170.6,172.5 172.2,173.3 173.8,174.1 175.5,174.9 177.1,175.7 178.7,176.5 180.3,177.3 181.9,178.1 183.5,178.8 185.1,179.6 186.7,180.3 188.3,181.0 189.9,181.8 191.5,182.5 193.2,183.2 194.8,183.9 196.4,184.5 198.0,185.2 199.6,185.9 201.2,186.5 202.8,187.2 204.4,187.8 206.0,188.5 207.6,189.1 209.2,189.7 210.9,190.3 212.5,190.9 214.1,191.5 215.7,192.1 217.3,192.7 218.9,193.2 220.5,193.8 222.1,194.3 223.7,194.9 225.3,195.4 226.9,196.0 228.6,196.5 230.2,197.0 231.8,197.6 233.4,198.1 235.0,198.6 236.6,199.1 238.2,199.6 239.8,200.1 241.4,200.5 243.0,201.0 244.6,201.5 246.3,202.0 247.9,202.4 249.5,202.9 251.1,203.3 252.7,203.8 254.3,204.2 255.9,204.6 257.5,205.1 259.1,205.5 260.7,205.9 262.3,206.3 264.0,206.8 265.6,207.2 267.2,207.6 268.8,208.0 270.4,208.4 272.0,208.7 273.6,209.1 275.2,209.5 276.8,209.9 278.4,210.3 280.0,210.6 281.7,211.0 283.3,211.4 284.9,211.7 286.5,212.1 288.1,212.4 289.7,212.8 291.3,213.1 292.9,213.4 294.5,213.8 296.1,214.1 297.7,214.4 299.4,214.8 301.0,215.1 302.6,215.4 304.2,215.7 305.8,216.0 307.4,216.3 309.0,216.6 310.6,216.9 312.2,217.2 313.8,217.5 315.4,217.8 317.1,218.1 318.7,218.4 320.3,218.7 321.9,218.9 323.5,219.2 325.1,219.5 326.7,219.8 328.3,220.0 329.9,220.3 331.5,220.6 333.1,220.8 334.8,221.1 336.4,221.3 338.0,221.6 339.6,221.8 341.2,222.1 342.8,222.3 344.4,222.6 346.0,222.8 347.6,223.0 349.2,223.3 350.8,223.5 352.5,223.7 354.1,223.9 355.7,224.2 357.3,224.4 358.9,224.6 360.5,224.8 362.1,225.0 363.7,225.3 365.3,225.5 366.9,225.7 368.5,225.9 370.2,226.1 371.8,226.3 373.4,226.5 375.0,226.7 376.6,226.9 378.2,227.1 379.8,227.3 381.4,227.4 383.0,227.6 384.6,227.8 386.2,228.0 387.8,228.2 389.5,228.4 391.1,228.5 392.7,228.7 394.3,228.9 395.9,229.1 397.5,229.2 399.1,229.4 400.7,229.6 402.3,229.7 403.9,229.9 405.5,230.1 407.2,230.2 408.8,230.4 410.4,230.5 412.0,230.7 413.6,230.9 415.2,231.0 416.8,231.2 418.4,231.3 420.0,231.5 421.6,231.6 423.2,231.8 424.9,231.9 426.5,232.0 428.1,232.2 429.7,232.3 431.3,232.5 432.9,232.6 434.5,232.7 436.1,232.9 437.7,233.0 439.3,233.1 440.9,233.3 442.6,233.4 444.2,233.5 445.8,233.6 447.4,233.8 449.0,233.9 450.6,234.0 452.2,234.1 453.8,234.3 455.4,234.4 457.0,234.5 458.6,234.6 460.3,234.7 461.9,234.8 463.5,234.9 465.1,235.1 466.7,235.2 468.3,235.3 469.9,235.4 471.5,235.5 473.1,235.6 474.7,235.7 476.3,235.8 478.0,235.9 479.6,236.0 481.2,236.1 482.8,236.2 484.4,236.3 486.0,236.4 487.6,236.5 489.2,236.6 490.8,236.7 492.4,236.8 494.0,236.9 495.7,237.0 497.3,237.1 498.9,237.2 500.5,237.3 502.1,237.3 503.7,237.4 505.3,237.5 506.9,237.6 508.5,237.7 510.1,237.8 511.7,237.9 513.4,237.9 515.0,238.0 516.6,238.1 518.2,238.2 519.8,238.3 521.4,238.3 523.0,238.4 524.6,238.5 526.2,238.6 527.8,238.6 529.4,238.7 531.1,238.8 532.7,238.9 534.3,238.9 535.9,239.0 537.5,239.1 539.1,239.2 540.7,239.2 542.3,239.3 543.9,239.4 545.5,239.4 547.1,239.5 548.8,239.6 550.4,239.6 552.0,239.7 553.6,239.8 555.2,239.8 556.8,239.9 558.4,239.9 560.0,240.0 561.6,240.1 563.2,240.1 564.8,240.2 566.5,240.2 568.1,240.3 569.7,240.4 571.3,240.4 572.9,240.5 574.5,240.5 576.1,240.6 577.7,240.6 579.3,240.7 580.9,240.8 582.5,240.8 584.2,240.9 585.8,240.9 587.4,241.0 589.0,241.0 590.6,241.1 592.2,241.1 593.8,241.2 595.4,241.2 597.0,241.3 598.6,241.3 600.2,241.4 601.8,241.4 603.5,241.5 605.1,241.5 606.7,241.6 608.3,241.6 609.9,241.6 611.5,241.7 613.1,241.7 614.7,241.8 616.3,241.8 617.9,241.9 619.5,241.9 621.2,241.9 622.8,242.0 624.4,242.0 626.0,242.1 627.6,242.1 629.2,242.2 630.8,242.2 632.4,242.2 634.0,242.3 635.6,242.3 637.2,242.3 638.9,242.4 640.5,242.4 642.1,242.5 643.7,242.5 645.3,242.5 646.9,242.6 648.5,242.6 650.1,242.6 651.7,242.7 653.3,242.7 654.9,242.7 656.6,242.8 658.2,242.8 659.8,242.8 661.4,242.9 663.0,242.9 664.6,242.9 666.2,243.0 667.8,243.0 669.4,243.0 671.0,243.1 672.6,243.1 674.3,243.1 675.9,243.2 677.5,243.2 679.1,243.2 680.7,243.2 682.3,243.3 683.9,243.3 685.5,243.3 687.1,243.4 688.7,243.4 690.3,243.4 692.0,243.4 693.6,243.5 695.2,243.5 696.8,243.5 698.4,243.5 700.0,243.6"/><polyline class="curve3" points="58.0,49.7 59.6,51.7 61.2,53.6 62.8,55.5 64.4,57.4 66.0,59.3 67.7,61.2 69.3,63.0 70.9,64.8 72.5,66.6 74.1,68.4 75.7,70.2 77.3,71.9 78.9,73.7 80.5,75.4 82.1,77.1 83.7,78.8 85.4,80.4 87.0,82.1 88.6,83.7 90.2,85.3 91.8,86.9 93.4,88.5 95.0,90.1 96.6,91.6 98.2,93.2 99.8,94.7 101.4,96.2 103.1,97.7 104.7,99.2 106.3,100.6 107.9,102.1 109.5,103.5 111.1,104.9 112.7,106.3 114.3,107.7 115.9,109.1 117.5,110.5 119.1,111.8 120.8,113.1 122.4,114.5 124.0,115.8 125.6,117.1 127.2,118.4 128.8,119.6 130.4,120.9 132.0,122.1 133.6,123.4 135.2,124.6 136.8,125.8 138.5,127.0 140.1,128.2 141.7,129.4 143.3,130.5 144.9,131.7 146.5,132.8 148.1,133.9 149.7,135.1 151.3,136.2 152.9,137.3 154.5,138.3 156.2,139.4 157.8,140.5 159.4,141.5 161.0,142.6 162.6,143.6 164.2,144.6 165.8,145.6 167.4,146.6 169.0,147.6 170.6,148.6 172.2,149.6 173.8,150.5 175.5,151.5 177.1,152.4 178.7,153.4 180.3,154.3 181.9,155.2 183.5,156.1 185.1,157.0 186.7,157.9 188.3,158.8 189.9,159.6 191.5,160.5 193.2,161.3 194.8,162.2 196.4,163.0 198.0,163.8 199.6,164.7 201.2,165.5 202.8,166.3 204.4,167.1 206.0,167.9 207.6,168.6 209.2,169.4 210.9,170.2 212.5,170.9 214.1,171.7 215.7,172.4 217.3,173.2 218.9,173.9 220.5,174.6 222.1,175.3 223.7,176.0 225.3,176.7 226.9,177.4 228.6,178.1 230.2,178.8 231.8,179.4 233.4,180.1 235.0,180.8 236.6,181.4 238.2,182.1 239.8,182.7 241.4,183.3 243.0,183.9 244.6,184.6 246.3,185.2 247.9,185.8 249.5,186.4 251.1,187.0 252.7,187.6 254.3,188.2 255.9,188.7 257.5,189.3 259.1,189.9 260.7,190.4 262.3,191.0 264.0,191.5 265.6,192.1 267.2,192.6 268.8,193.1 270.4,193.7 272.0,194.2 273.6,194.7 275.2,195.2 276.8,195.7 278.4,196.2 280.0,196.7 281.7,197.2 283.3,197.7 284.9,198.2 286.5,198.7 288.1,199.1 289.7,199.6 291.3,200.1 292.9,200.5 294.5,201.0 296.1,201.4 297.7,201.9 299.4,202.3 301.0,202.7 302.6,203.2 304.2,203.6 305.8,204.0 307.4,204.5 309.0,204.9 310.6,205.3 312.2,205.7 313.8,206.1 315.4,206.5 317.1,206.9 318.7,207.3 320.3,207.7 321.9,208.0 323.5,208.4 325.1,208.8 326.7,209.2 328.3,209.5 329.9,209.9 331.5,210.3 333.1,210.6 334.8,211.0 336.4,211.3 338.0,211.7 339.6,212.0 341.2,212.3 342.8,212.7 344.4,213.0 346.0,213.3 347.6,213.7 349.2,214.0 350.8,214.3 352.5,214.6 354.1,214.9 355.7,215.3 357.3,215.6 358.9,215.9 360.5,216.2 362.1,216.5 363.7,216.8 365.3,217.1 366.9,217.3 368.5,217.6 370.2,217.9 371.8,218.2 373.4,218.5 375.0,218.7 376.6,219.0 378.2,219.3 379.8,219.6 381.4,219.8 383.0,220.1 384.6,220.3 386.2,220.6 387.8,220.9 389.5,221.1 391.1,221.4 392.7,221.6 394.3,221.8 395.9,222.1 397.5,222.3 399.1,222.6 400.7,222.8 402.3,223.0 403.9,223.3 405.5,223.5 407.2,223.7 408.8,223.9 410.4,224.2 412.0,224.4 413.6,224.6 415.2,224.8 416.8,225.0 418.4,225.2 420.0,225.4 421.6,225.6 423.2,225.8 424.9,226.1 426.5,226.3 428.1,226.4 429.7,226.6 431.3,226.8 432.9,227.0 434.5,227.2 436.1,227.4 437.7,227.6 439.3,227.8 440.9,228.0 442.6,228.1 444.2,228.3 445.8,228.5 447.4,228.7 449.0,228.8 450.6,229.0 452.2,229.2 453.8,229.4 455.4,229.5 457.0,229.7 458.6,229.9 460.3,230.0 461.9,230.2 463.5,230.3 465.1,230.5 466.7,230.7 468.3,230.8 469.9,231.0 471.5,231.1 473.1,231.3 474.7,231.4 476.3,231.6 478.0,231.7 479.6,231.8 481.2,232.0 482.8,232.1 484.4,232.3 486.0,232.4 487.6,232.5 489.2,232.7 490.8,232.8 492.4,232.9 494.0,233.1 495.7,233.2 497.3,233.3 498.9,233.5 500.5,233.6 502.1,233.7 503.7,233.8 505.3,234.0 506.9,234.1 508.5,234.2 510.1,234.3 511.7,234.4 513.4,234.6 515.0,234.7 516.6,234.8 518.2,234.9 519.8,235.0 521.4,235.1 523.0,235.2 524.6,235.3 526.2,235.4 527.8,235.5 529.4,235.7 531.1,235.8 532.7,235.9 534.3,236.0 535.9,236.1 537.5,236.2 539.1,236.3 540.7,236.4 542.3,236.5 543.9,236.6 545.5,236.7 547.1,236.7 548.8,236.8 550.4,236.9 552.0,237.0 553.6,237.1 555.2,237.2 556.8,237.3 558.4,237.4 560.0,237.5 561.6,237.6 563.2,237.6 564.8,237.7 566.5,237.8 568.1,237.9 569.7,238.0 571.3,238.1 572.9,238.1 574.5,238.2 576.1,238.3 577.7,238.4 579.3,238.4 580.9,238.5 582.5,238.6 584.2,238.7 585.8,238.8 587.4,238.8 589.0,238.9 590.6,239.0 592.2,239.0 593.8,239.1 595.4,239.2 597.0,239.3 598.6,239.3 600.2,239.4 601.8,239.5 603.5,239.5 605.1,239.6 606.7,239.7 608.3,239.7 609.9,239.8 611.5,239.8 613.1,239.9 614.7,240.0 616.3,240.0 617.9,240.1 619.5,240.2 621.2,240.2 622.8,240.3 624.4,240.3 626.0,240.4 627.6,240.4 629.2,240.5 630.8,240.6 632.4,240.6 634.0,240.7 635.6,240.7 637.2,240.8 638.9,240.8 640.5,240.9 642.1,240.9 643.7,241.0 645.3,241.0 646.9,241.1 648.5,241.1 650.1,241.2 651.7,241.2 653.3,241.3 654.9,241.3 656.6,241.4 658.2,241.4 659.8,241.5 661.4,241.5 663.0,241.6 664.6,241.6 666.2,241.7 667.8,241.7 669.4,241.7 671.0,241.8 672.6,241.8 674.3,241.9 675.9,241.9 677.5,242.0 679.1,242.0 680.7,242.0 682.3,242.1 683.9,242.1 685.5,242.2 687.1,242.2 688.7,242.2 690.3,242.3 692.0,242.3 693.6,242.4 695.2,242.4 696.8,242.4 698.4,242.5 700.0,242.5"/><line class="curve2" x1="66" y1="48" x2="88" y2="48"/><text class="legend" x="94" y="52">非线性 dx/dt=-x-x^3</text><line class="curve3" x1="66" y1="64" x2="88" y2="64"/><text class="legend" x="94" y="68">线性化 dx/dt=-x</text></svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 1  非线性 ẋ=−x−x³ 与线性化 ẋ=−x 的收敛对比。两者都稳定,但速度不同。</figcaption></figure>
+<h3>3.2 符号与单位</h3>
+<div class="table-wrap"><table class=""><tr><th>符号</th><th>含义</th><th>单位</th><th>备注</th></tr><tr><td>x</td><td>状态/偏差</td><td>m(或 rad)</td><td>一维示例</td></tr><tr><td>f(x)</td><td>非线性向量场</td><td>1/s</td><td>ẋ=f(x)</td></tr><tr><td>V(x)</td><td>Lyapunov 函数</td><td>—</td><td>正定、径向无界</td></tr><tr><td>V̇</td><td>沿轨迹的时间导数</td><td>1/s</td><td>必须负定</td></tr><tr><td>A</td><td>线性化雅可比 ∂f/∂x</td><td>1/s</td><td>平衡点处</td></tr></table></div><h3>3.3 推导</h3><pre class="code">Lyapunov 直接法(渐近稳定):
+  在平衡点邻域,找 V(x) 满足
+    1) V(0)=0, x≠0 时 V(x)&gt;0        (正定)
+    2) V̇(x)=∇V·f(x) &lt; 0, x≠0        (负定)
+  则平衡点渐近稳定;若再满足 V(x)→∞(‖x‖→∞),则全局渐近稳定。
 
-<main class="page"><div class="kicker">CONTROL · 进阶</div><h1>非线性与 Lyapunov</h1><p class="lead">平衡点、局部/全局、相平面;用倒立摆说明适用范围。</p><div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>平衡点、局部/全局、相平面;用倒立摆说明适用范围。</td></tr><tr><td>可检查结果</td><td>给定预设复现一次结果并解释边界</td></tr><tr><td>证据</td><td>principle + browser-simulated</td></tr></table></div><div class="section"><h2>2. 前置知识</h2><table><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>控制核心 8 课</td><td>反馈/建模/状态空间</td><td><a href="/control/">控制首页</a></td></tr><tr><td>线性代数</td><td>矩阵/协方差</td><td>无</td></tr></table></div><div class="section"><h2>3. 原理</h2><p>V(x)>0 且 V̇<0 局部渐近稳定;倒立摆线性化仅小角度有效。</p></div><div class="section"><h2>4. 操作实验</h2><ol><li>使用 <a href="/control/labs/">labs</a> 或站内预设复现一次。</li><li>改变一个参数,记录结果变化与适用边界。</li><li>写下结论与未验证项。</li></ol></div><div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>可复现</td><td>同预设同结果</td></tr><tr><td>边界</td><td>能说明模型/线性化/噪声假设</td></tr></table></div><div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>检查步骤</th><th>预期结果</th><th>下一分支</th></tr><tr><td>结果不符</td><td>预设/初值/步长</td><td>逐项核对</td><td>回退到默认预设</td></tr><tr><td>发散</td><td>模型/增益超出范围</td><td>降增益/检查稳定性</td></tr></table></div><div class="section"><h2>7. 小测</h2><p class="muted">进阶简版:请对照原理与实验,自问三个问题——适用范围?代价?与 PID 的区别?</p></div><div class="section"><h2>8. 下一步</h2><p><a href="/control/">控制首页</a> · <a href="/control/labs/">labs</a> · <a href="/directions/">方向进阶</a></p></div></main>
+本页: ẋ=−x−x³, V=½x²
+  V̇ = x·ẋ = x(−x−x³) = −x² − x⁴ &lt; 0 (x≠0)
+  V 径向无界 → 全局渐近稳定
+
+线性化:
+  A = ∂f/∂x|₀ = −1 → 局部指数稳定
+  但线性化不能证明全局;−x³ 项在远离原点时提供额外阻尼
+
+倒立摆:
+  稳定平衡 θ=0: ẍ=−(g/l)θ → A=[[0,1],[−g/l,0]],特征值 ±j√(g/l)
+  不稳定平衡 θ=π: 令 δ=θ−π,δ̈=(g/l)δ → 特征值 ±√(g/l)</pre><div class="note">“局部稳定”只说明小扰动;大扰动可能离开吸引域。反过来,线性化特征值在虚轴上时(临界情况),线性化不能下结论,需要 Lyapunov 或中心流形。</div>
+<h3>3.4 算例:把每个数字算出来</h3>
+<div class="box"><h4>输入、过程与预期</h4>
+<ul>
+<li><b>输入/单位:</b>ẋ=−x−x³,x(0)=1,仿真 dt=0.0005 s(RK4)。</li>
+<li><b>V/V̇:</b>V=½x²;V̇=−x²−x⁴,在 x≠0 时严格为负。</li>
+<li><b>轨迹:</b>x(1)=0.2694,x(2)=0.0961,x(5)=0.0048;进入 |x|<0.1 的时刻 1.961 s。</li>
+<li><b>对照:</b>线性 ẋ=−x 的同样阈值需要 ln10=2.303 s。</li>
+<li><b>倒立摆:</b>l=0.5 m 时 √(g/l)=√19.62=4.429 rad/s;稳定平衡特征值 ±j4.429,不稳定平衡 ±4.429。</li>
+<li><b>预期判据:</b>脚本输出的 4 位小数与上面一致;若阈值时刻差异大,检查 dt 与 RK4 实现。</li>
+</ul></div><h3>3.6 适用边界</h3><div class="warnbox">Lyapunov 函数不唯一,找不到不等于不稳定;V̇≤0 只给稳定,要渐近需 LaSalle/Krasovskii 等工具。线性化只对双曲平衡点(特征值不在虚轴)给出明确结论。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+<p><b>工具:</b>Python 3.12.3 + numpy 1.26.4。保存为 <code>nonlinear.py</code>;用 RK4 积分并记录穿过 0.1 阈值的时刻。</p>
+<div class="code-cap">nonlinear.py</div><pre class="code">import numpy as np
+# dx/dt = -x - x^3
+def f(x): return -x-x**3
+dt=0.0005; x=1.0; hit=None; t=0.0
+for i in range(int(10/dt)):
+    k1=f(x); k2=f(x+dt/2*k1); k3=f(x+dt/2*k2); k4=f(x+dt*k3)
+    x += dt/6*(k1+2*k2+2*k3+k4); t += dt
+    if hit is None and abs(x)&lt;0.1: hit=t
+    if abs(t-1.0)&lt;dt/2: x1=x
+    if abs(t-2.0)&lt;dt/2: x2=x
+    if abs(t-5.0)&lt;dt/2: x5=x
+print(f"x(1)={x1:.4f}  x(2)={x2:.4f}  x(5)={x5:.4f}")
+print(f"|x|&lt;0.1 的时刻 t={hit:.3f}s; 线性化 -x 的估计 ln10={np.log(10):.3f}s")
+</pre><div class="code-cap">运行</div><pre class="code">$ python3 nonlinear.py</pre><div class="out"><div class="code-cap">实测输出(本机运行,可复现)</div><pre>x(1)=0.2694  x(2)=0.0961  x(5)=0.0048
+|x|&lt;0.1 的时刻 t=1.961s; 线性化 -x 的估计 ln10=2.303s
+</pre></div><div class="table-wrap"><table class=""><tr><th>检查项</th><th>正常输出</th><th>说明</th></tr><tr><td>x(1) / x(2)</td><td>0.2694 / 0.0961</td><td>与解析/数值解一致</td></tr><tr><td>|x|<0.1 时刻</td><td>1.961 s</td><td>非线性项加速收敛</td></tr><tr><td>线性对照</td><td>ln10=2.303 s</td><td>同一阈值下更慢</td></tr><tr><td>x(5)</td><td>0.0048</td><td>继续衰减到 0</td></tr></table></div></div><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能写出 V 与 V̇</td><td>V=½x²;V̇=−x²−x⁴</td><td>能说明负定</td></tr><tr><td>能区分局部/全局</td><td>线性化给局部;径向无界给全局</td><td>能指出 3.3 的条件 2</td></tr><tr><td>能手算倒立摆线性化</td><td>稳定 ±j4.429;不稳定 ±4.429</td><td>能写出 A 矩阵</td></tr><tr><td>能跑通实验</td><td>2 行输出</td><td>退出码 0</td></tr><tr><td>能说 Lyapunov 的局限</td><td>找不到 V 不代表不稳定</td><td>能举一个反例/说明</td></tr></table></div></div><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>V̇ 不恒为负</td><td>V 选错、符号/链式法则</td><td>换 V 或检查求导</td><td>尝试 V=x² 或含交叉项</td></tr><tr><td>仿真步长发散</td><td>dt 是否过大、RK4 实现</td><td>dt=5e-4 时稳定</td><td>减小 dt 或换积分器</td></tr><tr><td>线性化结论与仿真不符</td><td>平衡点是否双曲、扰动大小</td><td>小扰动一致;大扰动可能不同</td><td>改 Lyapunov/仿真验证</td></tr><tr><td>倒立摆符号反了</td><td>θ 从哪个方向量、A21 符号</td><td>稳定平衡 A21=−g/l</td><td>按 θ=0 竖直向上重推</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:对 ẋ=−x³,V=½x² 是否仍能证明全局渐近稳定?</summary><p>V̇=x(−x³)=−x⁴≤0,且在 x≠0 时严格负;V 径向无界,因此全局渐近稳定,但收敛是多项式速度,比 −x−x³ 慢。</p></details><details class="qa"><summary>练习 2:倒立摆 l=1 m 时,稳定平衡的线性化特征值是多少?</summary><p>√(9.81/1)=3.132 rad/s → ±j3.132;不稳定平衡 ±3.132。</p></details><details class="qa"><summary>练习 3:为什么“特征值在虚轴上”时线性化不能判定?</summary><p>临界情况下高阶非线性项决定稳定/不稳定;例如 ẋ=x³ 与 ẋ=−x³ 线性化都为 0,但稳定性相反。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
+<h3>8.1 深入:吸引域、LaSalle 与反馈线性化</h3>
+<p>Lyapunov 函数还能估计吸引域:选一个 c,若 {V≤c} 内 V̇<0,则这个集合在吸引域内。V̇≤0 但不满负定时,用 LaSalle 不变集原理
+证明渐近稳定。更强的设计方法包括反馈线性化、反步法、滑模;它们都要回到“模型是否可信、控制量是否受限”。</p>
+<div class="table-wrap"><table class=""><tr><th>方法</th><th>适用</th><th>风险</th></tr><tr><td>线性化 + 极点配置</td><td>小偏差、双曲平衡点</td><td>大扰动/临界失效</td></tr><tr><td>Lyapunov 直接法</td><td>能构造 V 的系统</td><td>V 难找;保守</td></tr><tr><td>LaSalle</td><td>V̇≤0</td><td>需要不变集分析</td></tr><tr><td>反馈线性化/滑模</td><td>已知非线性模型</td><td>模型误差、抖振</td></tr></table></div><div class="grid2" style="margin-top:14px"><a class="card" href="/control/robustness/"><div class="t">进阶:鲁棒与工程误差 →</div><div class="d">模型不确定、延迟、饱和下还能稳吗?</div><div class="tagline">进阶</div></a><a class="card" href="/control/cases/"><div class="t">综合案例 →</div><div class="d">倒立摆 LQR 与电机 PI 的完整仿真项目。</div><div class="tagline">案例</div></a></div></div>
+</main>
+<script>
+(function(){
+  var DATA = [{"q": "Lyapunov 渐近稳定的充分条件是?", "options": ["V>0 且 V̇<0(除原点)", "V<0 且 V̇>0", "只要 V>0", "只要轨迹有界"], "answer": 0, "explain": "V 正定、V̇ 负定是渐近稳定的充分条件;全局还需 V 径向无界。"}, {"q": "系统 ẋ=−x−x³ 在原点处线性化的特征值是?", "options": ["0", "−1", "+1", "±j"], "answer": 1, "explain": "∂f/∂x=−1−3x²,在 x=0 处为 −1。"}, {"q": "倒立摆竖直向上平衡点(θ=π)的线性化特征是?", "options": ["一对纯虚根", "一个正实根、一个负实根", "两个负实根", "零根"], "answer": 1, "explain": "δ=θ−π 后 δ̈=(g/l)δ,特征方程 s²−g/l=0,根 ±√(g/l),含正实根,不稳定。"}];
+  var root = document.getElementById("quiz");
+  if (!root || !Array.isArray(DATA)) return;
+  var label = "ABCDE";
+  DATA.forEach(function(q, qi){
+    var wrap = document.createElement("div"); wrap.className = "q";
+    var stem = document.createElement("p"); stem.className = "stem";
+    stem.innerHTML = "<b>Q" + (qi + 1) + ".</b> " + q.q;
+    wrap.appendChild(stem);
+    var answered = false;
+    var opts = [];
+    q.options.forEach(function(text, oi){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt";
+      b.textContent = label.charAt(oi) + ". " + text;
+      b.addEventListener("click", function(){
+        if (answered) return;
+        answered = true;
+        var ok = oi === q.answer;
+        opts.forEach(function(o){ o.disabled = true; });
+        b.className = "opt " + (ok ? "right" : "wrong");
+        if (!ok) opts[q.answer].className = "opt right";
+        var ex = wrap.querySelector(".explain");
+        ex.className = "explain show";
+        ex.textContent = (ok ? "\u2713 \u6b63\u786e\u3002" : "\u2717 \u7b54\u6848\u662f " + label.charAt(q.answer) + "\u3002") + q.explain;
+      });
+      opts.push(b); wrap.appendChild(b);
+    });
+    var ex = document.createElement("div"); ex.className = "explain"; wrap.appendChild(ex);
+    root.appendChild(wrap);
+  });
+})();
+</script>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+</body>
+</html>

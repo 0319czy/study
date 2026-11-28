@@ -3,24 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="控制理论交互实验:寻迹小车 PID 与倒立摆 LQR,可调参数、同步波形、暂停单步复位。" />
-  <title>控制实验:寻迹小车 PID / 倒立摆 LQR · 1kni4r.top</title>
+  <meta name="description" content="控制理论交互实验:寻迹小车 PID、倒立摆 LQR、电机转速与状态观测器。四组实验共用时钟、采样周期与时间轴,支持播放/暂停/单步/复位/基线对照,曲线含图例、单位、目标值与输入标注。" />
+  <title>控制实验:寻迹小车 PID / 倒立摆 LQR / 电机 / 观测器 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
   <style>
-    .lab-grid { display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap:16px; }
+    :root {
+      --lab-line: #1f2b38;
+      --lab-panel: #0d131a;
+      --lab-ink: #e6edf3;
+      --lab-muted: #8b9bb0;
+      --lab-accent: #5eead4;
+      --lab-warn: #f59e0b;
+      --lab-err: #f87171;
+    }
+    html[data-theme="light"] {
+      --lab-line: #d8ded6;
+      --lab-panel: #ffffff;
+      --lab-ink: #16211d;
+      --lab-muted: #5c6a63;
+      --lab-accent: #0f766e;
+      --lab-warn: #a16207;
+      --lab-err: #b91c1c;
+    }
+    .lab-shared, .lab-card { border: 1px solid var(--lab-line); background: var(--lab-panel); border-radius: 14px; padding: 14px 16px 16px; margin-top: 18px; }
+    .lab-shared { margin-top: 26px; }
+    .lab-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lab-head h2 { margin: 0; font-size: 19px; }
+    .lab-ctl { display: flex; flex-wrap: wrap; gap: 9px 15px; align-items: center; margin: 12px 0 4px; font-size: 13px; color: var(--lab-ink); }
+    .lab-ctl label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .lab-ctl input[type="range"] { width: 104px; accent-color: var(--lab-accent); }
+    .lab-ctl select { border: 1px solid var(--lab-line); background: var(--lab-panel); color: var(--lab-ink); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12.5px; max-width: 100%; }
+    .lab-ctl button { border: 1px solid var(--lab-line); background: var(--lab-panel); color: var(--lab-ink); border-radius: 8px; padding: 5px 11px; cursor: pointer; font: inherit; font-size: 12.5px; }
+    .lab-ctl button:hover { border-color: var(--lab-accent); }
+    .lab-ctl button.on { background: var(--lab-accent); color: #06231f; border-color: var(--lab-accent); }
+    .lab-num { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--lab-accent); }
+    .lab-note { color: var(--lab-muted); font-size: 12.5px; line-height: 1.8; margin: 8px 0 0; }
+    .lab-status { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--lab-muted); margin: 8px 0 0; line-height: 1.75; }
+    .lab-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; margin-top: 10px; }
     @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
-    .lab-canvas { width:100%; height:auto; background:#f1f4ee; border:1px solid #d8ded6; border-radius:10px; display:block; }
-    .wave { width:100%; height:auto; background:#f1f4ee; border:1px solid #d8ded6; border-radius:10px; display:block; }
-    .lab-ctl { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0; font-size:13px; }
-    .lab-ctl label { display:inline-flex; align-items:center; gap:6px; color:#c7d3df; }
-    .lab-ctl input[type="range"] { width:110px; }
-    .lab-ctl button { border:1px solid #26323f; background:#0e141b; color:#e6edf3; border-radius:8px; padding:6px 10px; cursor:pointer; font:inherit; font-size:12.5px; }
-    .lab-ctl button.on { background:#5eead4; color:#06231f; border-color:#5eead4; }
-    .lab-num { font-family: ui-monospace, Menlo, monospace; font-size:12.5px; color:#5eead4; }
-    .lab-note { color:#8b9bb0; font-size:12.5px; }
+    .lab-fig { margin: 0; min-width: 0; }
+    .lab-fig canvas { width: 100%; display: block; border-radius: 10px; border: 1px solid var(--lab-line); background: #f7f8f5; }
+    .lab-fig canvas.anim { aspect-ratio: 16 / 10; }
+    .lab-fig canvas.wave { aspect-ratio: 16 / 8; }
+    .lab-fig canvas.wave-tall { aspect-ratio: 16 / 12; }
+    .lab-fig figcaption { color: var(--lab-muted); font-size: 11.5px; line-height: 1.65; margin-top: 6px; }
+    .lab-pill { font-size: 11.5px; border: 1px solid var(--lab-line); color: var(--lab-muted); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+    .lab-pill.ok { color: var(--lab-accent); border-color: var(--lab-accent); }
+    .lab-pill.warn { color: var(--lab-warn); border-color: var(--lab-warn); }
+    .lab-pill.err { color: var(--lab-err); border-color: var(--lab-err); }
+    .lab-banner { margin-top: 10px; border: 1px solid var(--lab-err); background: rgba(185, 28, 28, 0.08); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--lab-ink); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .lab-banner[hidden] { display: none; }
+    .lab-banner button { border: 1px solid var(--lab-err); background: transparent; color: var(--lab-err); border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12.5px; }
+    .lab-details { margin-top: 10px; font-size: 12.5px; color: var(--lab-ink); }
+    .lab-details summary { cursor: pointer; color: var(--lab-accent); }
+    .lab-details p { color: var(--lab-muted); line-height: 1.8; margin: 8px 0 0; }
+    .lab-details code, .lab-note code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--lab-ink); background: rgba(94, 234, 212, 0.08); padding: 0 3px; border-radius: 4px; }
+    html[data-theme="light"] .lab-details code, html[data-theme="light"] .lab-note code { background: #eef1ea; }
+    .lab-shared .lab-num { display: inline-block; margin-left: 4px; }
   </style>
-<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head>
 <body>
   <nav class="topnav">
@@ -37,414 +79,947 @@
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
     <a class="navsearch" href="/search/">搜索 ⌕</a>
   </nav>
+
   <main class="page">
     <div class="kicker">CONTROL · LABS</div>
-    <h1>控制实验:改一次参数,看懂对象怎样动</h1>
-    <p class="lead">两个共用同一套仿真与显示代码的实验:寻迹小车(PID/数字控制)与小车倒立摆(LQR)。动画与波形来自同一份轨迹;支持播放、暂停、单步、复位与预设。浏览器模拟,非实物验证。</p>
+    <h1>控制实验:四组对象,一条时间轴</h1>
+    <p class="lead">寻迹小车(PID)、小车倒立摆(LQR)、电机转速(反馈/开环)与状态观测器(只测位置估计速度)共用同一套仿真时钟、控制器采样周期、时间窗与游标。动画和波形来自同一份轨迹;支持播放、暂停、单步、复位和基线对照。全部为确定性浏览器仿真,不是实物验证。</p>
 
-    <div class="section" id="car">
-      <h2>实验 1 · 寻迹小车(PID)</h2>
-      <div class="lab-ctl">
-        <label>Kp <input id="kp" type="range" min="0" max="4" step="0.05" value="2.0" /><span class="lab-num" id="kp-v">2.00</span></label>
-        <label>Ki <input id="ki" type="range" min="0" max="1.5" step="0.05" value="0.10" /><span class="lab-num" id="ki-v">0.10</span></label>
-        <label>Kd <input id="kd" type="range" min="0" max="1.5" step="0.05" value="0.35" /><span class="lab-num" id="kd-v">0.35</span></label>
-        <label>车速 <input id="speed" type="range" min="0.5" max="3" step="0.1" value="1.2" /><span class="lab-num" id="speed-v">1.20</span></label>
-        <button id="car-play" class="on" type="button">暂停</button>
-        <button id="car-step" type="button">单步</button>
-        <button id="car-reset" type="button">复位</button>
-        <button id="car-preset" type="button">预设:默认</button>
+    <section class="lab-shared" aria-label="共享实验控制台">
+      <div class="lab-head">
+        <h2>共享控制台</h2>
+        <span class="lab-pill ok" id="g-mode">运行中</span>
       </div>
-      <div class="lab-grid">
-        <canvas id="car-anim" class="lab-canvas" width="640" height="420" aria-label="闭环赛道寻迹小车动画"></canvas>
-        <canvas id="car-wave" class="wave" width="640" height="260" aria-label="横向误差与转向命令波形"></canvas>
-      </div>
-      <p class="lab-note" id="car-note">默认:闭环曲折赛道,车头沿行驶方向;试试高 Kp 或高车速,看弯道误差与饱和。</p>
-      <p class="lab-num" id="car-num">t=0.00s · e=0.000 · steer=0.000 · FPS=--</p>
-    </div>
-
-    <div class="section" id="pendulum">
-      <h2>实验 2 · 小车倒立摆(LQR)</h2>
       <div class="lab-ctl">
-        <label>Q/R 预设
-          <select id="qr" style="border:1px solid #d8ded6;border-radius:8px;padding:5px 8px;font:inherit">
-            <option value="0">平衡预设(Q 中/R 中)</option>
-            <option value="1">更看重角度(Q 大)</option>
-            <option value="2">更省控制(R 大)</option>
+        <button id="g-play" class="on" type="button" aria-pressed="true">暂停</button>
+        <button id="g-step" type="button" title="单步推进 50 ms 仿真时间">单步 50 ms</button>
+        <button id="g-reset" type="button">全部复位</button>
+        <button id="g-base" type="button">捕获基线</button>
+        <button id="g-base-toggle" class="on" type="button" aria-pressed="true">基线对照:开</button>
+        <label>采样周期 Ts
+          <select id="g-ts">
+            <option value="1/240">1/240 s(240 Hz)</option>
+            <option value="1/120" selected>1/120 s(120 Hz)</option>
+            <option value="1/60">1/60 s(60 Hz)</option>
+            <option value="1/30">1/30 s(30 Hz)</option>
+            <option value="1/10">1/10 s(10 Hz)</option>
           </select>
         </label>
-        <button id="pen-play" class="on" type="button">暂停</button>
-        <button id="pen-step" type="button">单步</button>
-        <button id="pen-reset" type="button">复位</button>
-        <button id="pen-kick" type="button">扰动</button>
+        <label>时间窗
+          <select id="g-window">
+            <option value="6">6 s</option>
+            <option value="12" selected>12 s</option>
+            <option value="20">20 s</option>
+          </select>
+        </label>
+        <span class="lab-num" id="g-clock">t=0.00 s · 固定步长 1/240 s</span>
+        <span class="lab-num" id="g-fps">页面自报 0.0 fps(仅参考)</span>
+      </div>
+      <p class="lab-note">四组实验共享同一个仿真时钟、控制器采样周期 Ts、曲线时间窗与游标:暂停/单步(50 ms)/复位同时作用于四组,曲线横轴都是同一段时间。基线对照:先点「捕获基线」记录当前这一轮的曲线与指标,再改参数或复位,曲线里的灰色虚线就是基线。<strong>发布验收的帧率以外部 headless Chrome 实测为准,页面自报数字只作调试参考。</strong></p>
+    </section>
+
+    <section class="lab-card" id="car">
+      <div class="lab-head"><h2>实验 1 · 寻迹小车(PID)</h2><span class="lab-pill ok" id="car-badge">正常</span></div>
+      <div class="lab-ctl">
+        <label>预设
+          <select id="car-preset">
+            <option value="0" selected>默认:2.0 / 0.10 / 0.35,v=1.2,e₀=0.25 m</option>
+            <option value="1">低增益偏离:0.25 / 0 / 0.05,v=1.2,e₀=0.45 m</option>
+            <option value="2">高增益饱和:4.0 / 1.5 / 1.5,v=1.2,e₀=0.25 m</option>
+            <option value="custom">自定义(手动拖滑块)</option>
+          </select>
+        </label>
+        <label>Kp <input id="car-kp" type="range" min="0" max="4" step="0.05" value="2" /><span class="lab-num" id="car-kp-v">2.00</span></label>
+        <label>Ki <input id="car-ki" type="range" min="0" max="1.5" step="0.05" value="0.1" /><span class="lab-num" id="car-ki-v">0.10</span></label>
+        <label>Kd <input id="car-kd" type="range" min="0" max="1.5" step="0.05" value="0.35" /><span class="lab-num" id="car-kd-v">0.35</span></label>
+        <label>车速 v <input id="car-speed" type="range" min="0.5" max="3" step="0.1" value="1.2" /><span class="lab-num" id="car-speed-v">1.20</span><span class="lab-note">m/s</span></label>
+        <label>初始偏置 e₀ <input id="car-e0" type="range" min="0" max="0.6" step="0.05" value="0.25" /><span class="lab-num" id="car-e0-v">0.25</span><span class="lab-note">m</span></label>
       </div>
       <div class="lab-grid">
-        <canvas id="pen-anim" class="lab-canvas" width="640" height="260" aria-label="小车倒立摆动画"></canvas>
-        <canvas id="pen-wave" class="wave" width="560" height="260" aria-label="摆角与小车位置波形"></canvas>
+        <figure class="lab-fig">
+          <canvas id="car-anim" class="anim" role="img" aria-label="寻迹小车动画:参考路线、实际轨迹、车头前进方向与丢线状态"></canvas>
+          <figcaption>动画:虚线 = 参考路线,绿线 = 实际轨迹,三角 = 车头前进方向。丢线判定 |e| &gt; 0.35 m(超出局部误差模型适用域);转向量到 ±0.7 rad 记为饱和。</figcaption>
+        </figure>
+        <figure class="lab-fig">
+          <canvas id="car-wave" class="wave" role="img" aria-label="横向误差 e 与转向量 steer 的同步曲线"></canvas>
+          <figcaption>曲线:横向误差 e(m,左带)与转向量 steer(rad,右带);虚线目标 e=0;琥珀虚线 = ±0.35 m 适用域与 ±0.7 rad 限幅;底部为共享时间轴(s)。</figcaption>
+        </figure>
       </div>
-      <p class="lab-note" id="pen-note">小角度线性化:默认小扰动回到误差带;角度过大时提示超出线性化范围。</p>
-      <p class="lab-num" id="pen-num">t=0.00s · θ=0.00° · x=0.000 · u=0.00 · FPS=--</p>
-    </div>
-    <div class="section" id="motor">
-      <h2>实验 3 · 电机转速(反馈/建模)</h2>
+      <p class="lab-note">模型:横向误差局部线性化 <code>ė = v·sin(ψ)</code>、<code>ψ̇ = steer·v / 0.9</code>(ψ 为车头相对路线的夹角),PID 输出限幅 ±0.7 rad。这是<strong>局部误差模型</strong>,不是传感器/图像模型,|e| &gt; 0.35 m 后结果只作定性参考。默认路线可以走完;「低增益偏离」会明显追不上线,「高增益饱和」会打满限幅并来回摆。</p>
+      <p class="lab-status" id="car-status">初始化…</p>
+    </section>
+
+    <section class="lab-card" id="pendulum">
+      <div class="lab-head"><h2>实验 2 · 小车倒立摆(LQR)</h2><span class="lab-pill ok" id="pen-badge">正常</span></div>
       <div class="lab-ctl">
-        <label>参考转速 <input id="m-ref" type="range" min="0" max="10" step="0.1" value="6" /><span class="lab-num" id="m-ref-v">6.0</span></label>
-        <label>Kp <input id="m-kp" type="range" min="0" max="20" step="0.5" value="8" /><span class="lab-num" id="m-kp-v">8.0</span></label>
-        <label>Ki <input id="m-ki" type="range" min="0" max="40" step="1" value="12" /><span class="lab-num" id="m-ki-v">12</span></label>
-        <button id="m-play" class="on" type="button">暂停</button>
-        <label>负载 <input id="m-load2" type="range" min="0" max="8" step="0.5" value="0" /><span class="lab-num" id="m-load-v">0.0</span></label>
-        <button id="m-load" type="button">负载阶跃</button>
-        <button id="m-reset" type="button">复位</button>
+        <label>Q/R 预设
+          <select id="pen-qr">
+            <option value="0" selected>平衡:Q=diag(1, 0.1, 100, 4),R=1</option>
+            <option value="1">角度优先:Q=diag(1, 0.1, 300, 10),R=1</option>
+            <option value="2">省控制:Q=diag(2, 0.2, 100, 4),R=5</option>
+          </select>
+        </label>
+        <label>初始角 θ₀ <input id="pen-th0" type="range" min="0" max="45" step="1" value="3" /><span class="lab-num" id="pen-th0-v">3°</span></label>
+        <label>控制限幅 |u| <input id="pen-umax" type="range" min="2" max="20" step="1" value="12" /><span class="lab-num" id="pen-umax-v">12 N</span></label>
+        <button id="pen-kick" type="button">扰动 +0.6 rad/s</button>
       </div>
-      <canvas id="m-anim" class="lab-canvas" width="640" height="200" aria-label="电机转子动画"></canvas>
-      <canvas id="m-wave" class="wave" width="560" height="200" aria-label="转速与参考波形"></canvas>
-      <p class="lab-num" id="m-num">t=0.00s · ω=0.00 · ref=0.00 · FPS=--</p>
-    </div>
-    <div class="section" id="observer">
-      <h2>实验 4 · 隐藏速度(观测器)</h2>
+      <div class="lab-grid">
+        <figure class="lab-fig">
+          <canvas id="pen-anim" class="anim" role="img" aria-label="小车倒立摆动画:小车、摆杆、轨道限位与扰动"></canvas>
+          <figcaption>动画:小车在 ±1.2 m 轨道内移动,摆杆角度向上为 0;小车越过限位或 |θ| &gt; 1.1 rad(约 63°)即判失败,保留越界瞬间的实际状态并提示复位。</figcaption>
+        </figure>
+        <figure class="lab-fig">
+          <canvas id="pen-wave" class="wave wave-tall" role="img" aria-label="摆角、小车位置与控制量曲线"></canvas>
+          <figcaption>曲线:摆角 θ(°,上)、小车位置 x(m,中)、控制量 u(N,下);虚线为目标 0,琥珀虚线为 ±63° 与 ±1.2 m 阈值;底部共享时间轴(s)。</figcaption>
+        </figure>
+      </div>
+      <div class="lab-banner" id="pen-banner" hidden><strong>越界失败</strong><span id="pen-banner-text"></span><button type="button" data-reset="1">复位重新开始</button></div>
+      <p class="lab-note">默认预设从 θ₀=3°、x=0 收敛到平衡点。把 θ₀ 调到 30° 以上(使用「省控制」或较大初始角)会撞到轨道限位,用来演示线性化控制器在大角度下失效;数值大小受 M、L、g 与限幅影响,换参数前先看展开里的模型与增益。</p>
+      <details class="lab-details">
+        <summary>状态顺序、符号、模型、增益来源与失败阈值(展开)</summary>
+        <p>状态顺序 <code>[x, ẋ, θ, θ̇]</code>,单位 m、m/s、rad、rad/s;平衡点全零。θ 以竖直向上为 0、顺时针(向右倒)为正。线性化模型:<code>ẍ = u/M</code>、<code>θ̈ = (g/L)·θ − u/(M·L²)</code>,取 M=1 kg、L=0.6 m、g=9.81 m/s²。</p>
+        <p>控制律 <code>u = k_x·x + k_ẋ·ẋ + k_θ·θ + k_θ̇·θ̇</code>,三组 K 由该模型按对应 Q/R 的连续 LQR 离线求解(状态权重 Q 顺序同上,输入权重 R 见预设名),再按限幅滑块截断。闭环极点:平衡 [1.00, 2.38, 22.23, 5.30] → −5.66±0.47j、−0.51±0.49j;角度优先 [1.00, 2.82, 28.92, 6.54] → −8.71、−5.84、−0.41±0.40j;省控制 [0.63, 1.56, 16.97, 4.15] → −4.47±0.74j、−0.51±0.49j,均位于左半平面。</p>
+        <p>失败阈值:小车位置 |x| &gt; 1.2 m 或摆角 |θ| &gt; 1.1 rad(约 63°)。越界后保留越界瞬间的真实状态(角度、位置、时间)并停止本组仿真,不再把状态改写成固定值;点「复位重新开始」清零。</p>
+      </details>
+      <p class="lab-status" id="pen-status">初始化…</p>
+    </section>
+
+    <section class="lab-card" id="motor">
+      <div class="lab-head"><h2>实验 3 · 电机转速(反馈 / 开环对照)</h2><span class="lab-pill ok" id="motor-badge">反馈</span></div>
       <div class="lab-ctl">
-        <label>观测器增益 L1 <input id="o-l" type="range" min="0.5" max="10" step="0.5" value="3" /><span class="lab-num" id="o-l-v">3.0</span></label>
-        <button id="o-play" class="on" type="button">暂停</button>
-        <label>测量噪声 <input id="o-noise" type="range" min="0" max="0.05" step="0.005" value="0" /><span class="lab-num" id="o-noise-v">0.000</span></label>
-        <button id="o-kick" type="button">扰动</button>
-        <button id="o-reset" type="button">复位</button>
+        <label>预设
+          <select id="motor-preset">
+            <option value="0" selected>反馈 PI:Kp=8,Ki=12</option>
+            <option value="1">开环 u=ref(无反馈)</option>
+            <option value="2">弱反馈比例:Kp=2,Ki=0</option>
+            <option value="custom">自定义(手动拖滑块)</option>
+          </select>
+        </label>
+        <label>参考转速 ref <input id="motor-ref" type="range" min="0" max="10" step="0.1" value="6" /><span class="lab-num" id="motor-ref-v">6.0</span></label>
+        <label>Kp <input id="motor-kp" type="range" min="0" max="20" step="0.5" value="8" /><span class="lab-num" id="motor-kp-v">8.0</span></label>
+        <label>Ki <input id="motor-ki" type="range" min="0" max="40" step="1" value="12" /><span class="lab-num" id="motor-ki-v">12</span></label>
+        <label>负载 <input id="motor-load" type="range" min="0" max="8" step="0.5" value="0" /><span class="lab-num" id="motor-load-v">0.0</span></label>
+        <button id="motor-kick" type="button">负载阶跃 +6</button>
       </div>
-      <canvas id="o-anim" class="lab-canvas" width="640" height="180" aria-label="真实与估计位置动画"></canvas>
-      <canvas id="o-wave" class="wave" width="560" height="180" aria-label="真实/估计位置与误差波形"></canvas>
-      <p class="lab-num" id="o-num">t=0.00s · 真实=0.000 · 估计=0.000 · 误差=0.000</p>
-    </div>
+      <div class="lab-grid">
+        <figure class="lab-fig">
+          <canvas id="motor-anim" class="anim" role="img" aria-label="电机转子动画:实际转速与参考转速"></canvas>
+          <figcaption>动画:转子按实际转速旋转;表盘虚线为参考转速,实线指针为实际转速;右下角显示负载。开环预设下负载增大后指针会明显掉下来。</figcaption>
+        </figure>
+        <figure class="lab-fig">
+          <canvas id="motor-wave" class="wave" role="img" aria-label="参考转速、实际转速与控制量波形"></canvas>
+          <figcaption>曲线:参考转速 ref(虚线)与实际转速 ω(上),控制量 u 与负载(下);单位均为示意单位(非 SI 铭牌值);底部共享时间轴(s)。</figcaption>
+        </figure>
+      </div>
+      <p class="lab-note">模型:<code>ω̇ = (u − load − ω)/τ</code>,τ = 0.2 s,控制量限幅 ±60;PI 输出 <code>u = Kp·e + Ki·∫e dt</code>,e = ref − ω。<strong>这些是示意参数,不是真实电机铭牌数据</strong>;真实电机还要考虑电压/电流限幅、电感、编码器量化与负载惯量。对比开环与反馈:同样加负载,开环稳态误差接近负载值,PI 反馈可以拉回参考值。</p>
+      <p class="lab-status" id="motor-status">初始化…</p>
+    </section>
+
+    <section class="lab-card" id="observer">
+      <div class="lab-head"><h2>实验 4 · 状态观测器(只测位置,估计速度)</h2><span class="lab-pill ok" id="obs-badge">无噪</span></div>
+      <div class="lab-ctl">
+        <label>预设
+          <select id="obs-preset">
+            <option value="0" selected>无噪:L₁=0.40,σ=0</option>
+            <option value="1">带噪:L₁=0.80,σ=0.05 m</option>
+            <option value="2">慢观测器:L₁=0.10,σ=0</option>
+            <option value="custom">自定义(手动拖滑块)</option>
+          </select>
+        </label>
+        <label>观测量增益 L₁ <input id="obs-l" type="range" min="0.1" max="0.8" step="0.05" value="0.4" /><span class="lab-num" id="obs-l-v">0.40</span></label>
+        <label>测量噪声 σ <input id="obs-noise" type="range" min="0" max="0.05" step="0.005" value="0" /><span class="lab-num" id="obs-noise-v">0.000</span><span class="lab-note">m</span></label>
+        <button id="obs-kick" type="button">真实位置 +0.10 m</button>
+      </div>
+      <div class="lab-grid">
+        <figure class="lab-fig">
+          <canvas id="obs-anim" class="anim" role="img" aria-label="状态观测器动画:真实位置、估计位置与测量点"></canvas>
+          <figcaption>动画:青色 = 真实位置,橙色环 = 观测器估计,灰色点 = 带噪测量;两者初始相差 0.3 m,用来观察收敛快慢。</figcaption>
+        </figure>
+        <figure class="lab-fig">
+          <canvas id="obs-wave" class="wave" role="img" aria-label="真实位置、估计位置、误差与速度估计曲线"></canvas>
+          <figcaption>曲线:位置 x 与估计 x̂、误差 e(m,上),速度 v 与估计 v̂(m/s,下);灰点是测量 y;虚线为误差带 ±0.02 m;底部共享时间轴(s)。</figcaption>
+        </figure>
+      </div>
+      <p class="lab-note">真实对象由已知加速度输入 <code>a(t)=0.1·sin(0.6t)</code> 驱动双积分器 <code>ẍ = a</code>,只测位置 <code>y = x + 噪声</code>。观测器:<code>ẋ̂ = v̂ + L₁(y − x̂)</code>、<code>v̂̇ = a + (L₁²/4)(y − x̂)</code>。噪声用固定种子 12345 的线性同余发生器,同一预设可以逐帧重放。无噪 L₁=0.4 的稳态误差约在 ±0.02 m 内;带噪预设会把噪声带进速度估计,曲线上能看到抖动——这就是「观测器越快,噪声越容易进来」的代价。</p>
+      <p class="lab-status" id="obs-status">初始化…</p>
+    </section>
+
+    <p class="lab-note" style="margin-top:22px">本页为确定性浏览器仿真,不是实物验证;页面自报帧率仅供参考,发布验收的帧率由外部 headless Chrome 实测(见交付记录)。</p>
   </main>
+
   <script>
     (function () {
+      'use strict';
+      var $ = function (id) { return document.getElementById(id); };
+      var FIXED_DT = 1 / 240;
       var G = 9.81, L = 0.6, M = 1.0;
-      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
-      function $(id) { return document.getElementById(id); }
-      function fmt(v, n) { return Number(v).toFixed(n); }
+      var SIM = { t: 0, running: true, Ts: 1 / 120, window: 12, acc: 0, ctrlAcc: 0, last: 0, waveAcc: 0, dirty: true, fps: 0 };
+      var BASE = { data: null, show: true, label: '' };
+      var COL = { bg: '#f7f8f5', grid: '#e2e7df', axis: '#c6cfc6', ink: '#16211d', muted: '#5c6a63', a: '#0f766e', b: '#c2410c', c: '#b91c1c', limit: '#a16207', base: '#8a978f', meas: '#94a3b8' };
 
-      // ---------- 小车(闭环赛道,横向误差模型) ----------
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+      function fmt(v, d) { return Number(v).toFixed(d); }
+      function pushHist(lab, rec) {
+        lab.hist.push(rec);
+        if (lab.hist.length > 12000) lab.hist.splice(0, lab.hist.length - 9000);
+      }
       function trackPoint(th) {
         var r = 2.0 * (1 + 0.22 * Math.sin(3 * th) + 0.10 * Math.cos(2 * th));
         return { x: r * Math.cos(th), y: r * Math.sin(th) };
       }
-      var TRACK = (function () { var a = [], N = 720; for (var i = 0; i < N; i++) a.push(trackPoint(i / N * Math.PI * 2)); return a; })();
+      var TRACK = (function () { var a = [], N = 480; for (var i = 0; i < N; i++) a.push(trackPoint(i / N * Math.PI * 2)); return a; })();
+
+      // ================= 实验 1:寻迹小车 PID =================
       var car = {
-        t: 0, theta: 0, e: 0.25, he: 0, eint: 0, speed: 1.2, kp: 1.2, ki: 0.10, kd: 0.4,
-        running: true, hist: [], x: 0, y: 0, yaw: 0, steer: 0
-      };
-      function carReset() {
-        car.t = 0; car.theta = 0; car.e = 0.25; car.he = 0; car.eint = 0; car.steer = 0;
-        car.hist = [];
-        var p = trackPoint(0), p2 = trackPoint(0.02);
-        car.x = p.x; car.y = p.y; car.yaw = Math.atan2(p2.y - p.y, p2.x - p.x);
-      }
-      function carStep(dt) {
-        var p = trackPoint(car.theta), p2 = trackPoint(car.theta + 0.02);
-        var tx = p2.x - p.x, ty = p2.y - p.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
-        tx /= tl; ty /= tl;
-        var nx = -ty, ny = tx;
-        var steer = -(car.kp * car.e + car.ki * car.eint + car.kd * car.he);
-        steer = clamp(steer, -0.7, 0.7);
-        car.he += steer * car.speed * dt / 0.9;
-        car.e += car.speed * Math.sin(car.he) * dt;
-        car.eint += car.e * dt;
-        car.theta += car.speed * dt / 2.2;
-        car.t += dt; car.steer = steer;
-        var q = trackPoint(car.theta);
-        car.x = q.x + nx * car.e;
-        car.y = q.y + ny * car.e;
-        car.yaw = Math.atan2(ty, tx) + car.he;
-        car.hist.push({ t: car.t, e: car.e, s: steer, x: car.x, y: car.y });
-        if (car.hist.length > 2000) car.hist.shift();
-      }
-      function carDraw() {
-        var c = $('car-anim'), g = c.getContext('2d'), W = c.width, H = c.height;
-        g.clearRect(0, 0, W, H);
-        var S = 80, ox = W / 2, oy = H / 2 + 4;
-        function X(x) { return ox + x * S; }
-        function Y(y) { return oy - y * S; }
-        g.lineCap = 'round'; g.lineJoin = 'round';
-        g.strokeStyle = '#dfe5dc'; g.lineWidth = 26; g.beginPath();
-        for (var i = 0; i < TRACK.length; i++) { var px = X(TRACK[i].x), py = Y(TRACK[i].y); i ? g.lineTo(px, py) : g.moveTo(px, py); }
-        g.closePath(); g.stroke();
-        g.strokeStyle = '#f7f8f5'; g.lineWidth = 20; g.stroke();
-        g.strokeStyle = '#9aa89f'; g.lineWidth = 1.4; g.setLineDash([6, 7]); g.beginPath();
-        for (var j = 0; j < TRACK.length; j++) { var qx = X(TRACK[j].x), qy = Y(TRACK[j].y); j ? g.lineTo(qx, qy) : g.moveTo(qx, qy); }
-        g.closePath(); g.stroke(); g.setLineDash([]);
-        if (car.hist.length > 1) {
-          g.strokeStyle = '#0f766e'; g.lineWidth = 2; g.beginPath();
-          for (var k = 0; k < car.hist.length; k++) { var h = car.hist[k]; k ? g.lineTo(X(h.x), Y(h.y)) : g.moveTo(X(h.x), Y(h.y)); }
-          g.stroke();
-        }
-        var cx = X(car.x), cy = Y(car.y);
-        g.save(); g.translate(cx, cy); g.rotate(-car.yaw);
-        g.fillStyle = '#16211d'; g.fillRect(-16, -9, 32, 18);
-        g.fillStyle = '#0b1117'; g.fillRect(-12, -12, 8, 4); g.fillRect(-12, 8, 8, 4);
-        g.fillStyle = '#0b1117'; g.fillRect(6, -12, 8, 4); g.fillRect(6, 8, 8, 4);
-        g.fillStyle = '#c2410c'; g.beginPath(); g.moveTo(16, -7); g.lineTo(25, 0); g.lineTo(16, 7); g.closePath(); g.fill();
-        g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(19, -3.5, 2.4, 0, Math.PI * 2); g.fill();
-        g.restore();
-        g.fillStyle = '#5c6a63'; g.font = '12px sans-serif';
-        g.fillText('闭环赛道 · 曲折路线 · 车头朝前', 12, 20);
-      }
-      function carWaveDraw() {
-        var c = $('car-wave'), g = c.getContext('2d'), W = c.width, H = c.height;
-        g.clearRect(0, 0, W, H);
-        // 图例(顶部)
-        g.font = '12px sans-serif';
-        g.fillStyle = '#0f766e'; g.fillRect(56, 10, 18, 3); g.fillText('横向误差 e', 80, 16);
-        g.fillStyle = '#c2410c'; g.fillRect(190, 10, 18, 3); g.fillText('转向命令 steer', 214, 16);
-        g.fillStyle = '#5c6a63'; g.font = '11px sans-serif';
-        g.fillText('时间窗 12 s', W - 88, 16);
-        // 网格
-        g.strokeStyle = '#e4e9e2'; g.lineWidth = 1;
-        for (var i = 0; i < 5; i++) { var gy = 46 + (H - 74) * i / 4; g.beginPath(); g.moveTo(50, gy); g.lineTo(W - 10, gy); g.stroke(); }
-        for (var j = 0; j <= 4; j++) { var gx = 50 + (W - 60) * j / 4; g.beginPath(); g.moveTo(gx, 46); g.lineTo(gx, H - 26); g.stroke(); }
-        // 零线
-        g.strokeStyle = '#b9c2b8'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(50, 46 + (H - 74) / 2); g.lineTo(W - 10, 46 + (H - 74) / 2); g.stroke();
-        if (!car.hist.length) return;
-        var t1 = car.t, t0 = 0, span = Math.max(1, t1); if (t1 > 12) { t0 = t1 - 12; span = 12; }
-        function X(t) { return 50 + (t - t0) / span * (W - 60); }
-        function Y(v) { return 46 + (H - 74) / 2 - v / 0.8 * ((H - 74) / 2); }
-        g.strokeStyle = '#0f766e'; g.lineWidth = 2.4; g.beginPath();
-        for (var k = 0; k < car.hist.length; k++) { var h = car.hist[k]; if (h.t < t0) continue; var px = X(h.t), py = Y(h.e); k ? g.lineTo(px, py) : g.moveTo(px, py); }
-        g.stroke();
-        g.strokeStyle = '#c2410c'; g.lineWidth = 2.4; g.beginPath();
-        for (var m = 0; m < car.hist.length; m++) { var h2 = car.hist[m]; if (h2.t < t0) continue; var px2 = X(h2.t), py2 = Y(h2.s); m ? g.lineTo(px2, py2) : g.moveTo(px2, py2); }
-        g.stroke();
-        // 当前值
-        g.fillStyle = '#16211d'; g.font = '11px sans-serif';
-        g.fillText('e=' + car.e.toFixed(3) + '  steer=' + car.steer.toFixed(3), 56, 34);
-        // 时间刻度
-        g.fillStyle = '#8b9bb0';
-        for (var q = 0; q <= 4; q++) { var tt = t0 + span * q / 4; g.fillText(tt.toFixed(1) + 's', 50 + (W - 60) * q / 4 - 10, H - 8); }
-      }
-      // ---------- 倒立摆 ----------
-      var pen = {
-        t: 0, th: 0.08, thd: 0, x: 0, xd: 0, qr: 0, running: true, hist: [], frame: 0
-      };
-      var GAINS = [
-        { th: 29.7, thd: 7.37, x: 1.0, xd: 2.25, name: '平衡(Q/R 中)' },
-        { th: 34.6, thd: 8.61, x: 2.24, xd: 3.51, name: '角度优先(Q 大)' },
-        { th: 25.0, thd: 6.0, x: 0.5, xd: 2.0, name: '省控制(R 大)' }
-      ];
-      function penReset() { pen.t = 0; pen.th = 0.06; pen.thd = 0; pen.x = 0; pen.xd = 0; pen.hist = []; pen.frame = 0; }
-      function penStep(dt) {
-        var k = GAINS[pen.qr];
-        // u = -Kx(K 来自 Riccati):u = kx*x + kxd*xd + kth*th + kthd*thd
-        var u = k.x * pen.x + k.xd * pen.xd + k.th * pen.th + k.thd * pen.thd;
-        u = clamp(u, -12, 12);
-        var thdd = (G / L) * Math.sin(pen.th) - u / (M * L * L) * Math.cos(pen.th);
-        pen.thd += thdd * dt; pen.th += pen.thd * dt;
-        var xdd = u / M;
-        pen.xd += xdd * dt; pen.x += pen.xd * dt;
-        pen.t += dt;
-        if (pen.x > 1.2 || pen.x < -1.2) { pen.x = clamp(pen.x, -1.2, 1.2); pen.xd = -pen.xd * 0.3; }
-        if (Math.abs(pen.th) > 1.1) { pen.th = 1.05; pen.thd = 0; }
-        pen.hist.push({ t: pen.t, th: pen.th, x: pen.x, u: u });
-        if (pen.hist.length > 900) pen.hist.shift();
-      }
-      function penDraw() {
-        var c = $('pen-anim'), g = c.getContext('2d'), W = c.width, H = c.height;
-        g.clearRect(0, 0, W, H);
-        g.strokeStyle = '#d8ded6'; g.beginPath(); g.moveTo(0, H - 40); g.lineTo(W, H - 40); g.stroke();
-        var cx = W / 2 + pen.x * 70, cy = H - 40;
-        g.fillStyle = '#16211d'; g.fillRect(cx - 26, cy - 16, 52, 16);
-        var len = 130 * (L / 0.6);
-        var tx = cx - Math.sin(pen.th) * len, ty = cy - Math.cos(pen.th) * len;
-        g.strokeStyle = '#0f766e'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(tx, ty); g.stroke();
-        g.fillStyle = '#c2410c'; g.beginPath(); g.arc(tx, ty, 7, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#5c6a63'; g.font = '12px sans-serif';
-        g.fillText('θ=' + (pen.th * 180 / Math.PI).toFixed(1) + '°', 12, 20);
-        g.fillText(pen.x > 1.1 ? '轨道限位' : '', W - 80, 20);
-      }
-      function penWaveDraw() {
-        var c = $('pen-wave'), g = c.getContext('2d'), W = c.width, H = c.height;
-        g.clearRect(0, 0, W, H);
-        g.strokeStyle = '#d8ded6'; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
-        if (!pen.hist.length) return;
-        var t0 = pen.hist[0].t, t1 = pen.hist[pen.hist.length - 1].t, span = Math.max(0.5, t1 - t0);
-        function draw(key, scale, color) {
-          g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
-          for (var i = 0; i < pen.hist.length; i++) {
-            var h = pen.hist[i];
-            var px = (h.t - t0) / span * (W - 20) + 10, py = H / 2 - h[key] * scale;
-            if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        id: 'car', kp: 2.0, ki: 0.1, kd: 0.35, speed: 1.2, e0: 0.25,
+        theta: 0, e: 0.25, he: 0, eint: 0, steer: 0, x: 0, y: 0, yaw: 0,
+        sat: false, drop: false, satEver: false, dropEver: false, hist: [], stats: { sum: 0, n: 0, max: 0 },
+        reset: function () {
+          this.theta = 0; this.e = this.e0; this.he = 0; this.eint = 0; this.steer = 0;
+          this.sat = false; this.drop = false; this.satEver = false; this.dropEver = false;
+          this.hist = []; this.stats = { sum: 0, n: 0, max: 0 };
+          var p = trackPoint(0), p2 = trackPoint(0.02);
+          this.x = p.x; this.y = p.y; this.yaw = Math.atan2(p2.y - p.y, p2.x - p.x);
+        },
+        step: function (dt, sample) {
+          var p = trackPoint(this.theta), p2 = trackPoint(this.theta + 0.02);
+          var tx = p2.x - p.x, ty = p2.y - p.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
+          tx /= tl; ty /= tl;
+          var nx = -ty, ny = tx;
+          if (sample) {
+            var raw = -(this.kp * this.e + this.ki * this.eint + this.kd * this.he);
+            this.steer = clamp(raw, -0.7, 0.7);
+            this.sat = Math.abs(raw) > 0.7001;
+            if (this.sat) this.satEver = true;
           }
-          g.stroke();
+          this.he += this.steer * this.speed * dt / 0.9;
+          this.e += this.speed * Math.sin(this.he) * dt;
+          this.eint += this.e * dt;
+          this.theta += this.speed * dt / 2.2;
+          this.x = p.x + nx * this.e;
+          this.y = p.y + ny * this.e;
+          this.yaw = Math.atan2(ty, tx) + this.he;
+          this.drop = Math.abs(this.e) > 0.35;
+          if (this.drop) this.dropEver = true;
+          var st = this.stats; st.sum += this.e * this.e; st.n++; if (Math.abs(this.e) > st.max) st.max = Math.abs(this.e);
+          pushHist(this, { t: SIM.t, e: this.e, s: this.steer, x: this.x, y: this.y, yaw: this.yaw });
         }
-        draw('th', 180, '#0f766e');
-        draw('x', 60, '#c2410c');
-        g.fillStyle = '#5c6a63'; g.font = '12px sans-serif';
-        g.fillText('摆角 θ', 10, 18); g.fillStyle = '#c2410c'; g.fillText('小车位置 x', 10, 36);
-      }
+      };
 
-
-      // ---------- 电机(一阶 + PI) ----------
-      var motor = { t: 0, w: 0, angle: 0, ref: 6, kp: 8, ki: 12, integ: 0, load: 0, running: true, hist: [], fps: 0 };
-      function motorReset() { motor.t = 0; motor.w = 0; motor.integ = 0; motor.hist = []; }
-      function motorStep(dt) {
-        var e = motor.ref - motor.w;
-        motor.integ += e * dt;
-        var u = motor.kp * e + motor.ki * motor.integ;
-        u = clamp(u, -60, 60);
-        var tau = 0.2;
-        motor.w += ((u - motor.load) - motor.w) / tau * dt;
-        motor.angle += motor.w * dt * 2;
-        motor.t += dt;
-        motor.hist.push({ t: motor.t, w: motor.w, ref: motor.ref, load: motor.load });
-        if (motor.hist.length > 2000) motor.hist.shift();
-      }
-      function drawMotor() {
-        var c = $('m-anim'), g = c.getContext('2d'), W = c.width, H = c.height;
-        g.clearRect(0, 0, W, H);
-        var cx = W / 2, cy = H / 2, r = 55;
-        g.strokeStyle = '#9aa89f'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-        var a = motor.angle;
-        g.strokeStyle = '#0f766e'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.stroke();
-        g.fillStyle = '#c2410c'; g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 7, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#5c6a63'; g.font = '12px sans-serif'; g.fillText('ω=' + motor.w.toFixed(2) + '  负载=' + motor.load.toFixed(1), 12, 20);
-      }
-      function drawMotorWave() {
-        var c = $('m-wave'), g = c.getContext('2d'), W = c.width, H = c.height;
-        g.clearRect(0, 0, W, H);
-        g.font = '12px sans-serif';
-        g.fillStyle = '#c2410c'; g.fillRect(56, 10, 18, 3); g.fillText('参考转速 ref', 80, 16);
-        g.fillStyle = '#0f766e'; g.fillRect(220, 10, 18, 3); g.fillText('实际转速 ω', 244, 16);
-        g.strokeStyle = '#e4e9e2'; g.lineWidth = 1;
-        for (var i = 0; i <= 4; i++) { var gy = 40 + (H - 64) * i / 4; g.beginPath(); g.moveTo(50, gy); g.lineTo(W - 10, gy); g.stroke(); }
-        if (!motor.hist.length) return;
-        var t1 = motor.t, t0 = 0, span = Math.max(1, t1); if (t1 > 12) { t0 = t1 - 12; span = 12; }
-        function X(t) { return 50 + (t - t0) / span * (W - 60); }
-        function Y(v) { return H - 24 - v / 10 * (H - 64); }
-        g.strokeStyle = '#c2410c'; g.lineWidth = 2; g.beginPath();
-        for (var a = 0; a < motor.hist.length; a++) { var h = motor.hist[a]; if (h.t < t0) continue; var px = X(h.t), py = Y(h.ref); a ? g.lineTo(px, py) : g.moveTo(px, py); }
+      function drawCarAnim() {
+        var c = ready('car-anim'); if (!c) return;
+        var d = fit(c), g = d.g, W = d.W, H = d.H;
+        g.clearRect(0, 0, W, H); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+        var S = Math.min(W / 6.6, H / 5.8);
+        var ox = W / 2, oy = H / 2 + 2;
+        var X = function (v) { return ox + v * S; }, Y = function (v) { return oy - v * S; };
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        g.strokeStyle = '#dfe5dc'; g.lineWidth = 17; g.beginPath();
+        for (var i = 0; i < TRACK.length; i++) { var px = X(TRACK[i].x), py = Y(TRACK[i].y); if (i) g.lineTo(px, py); else g.moveTo(px, py); }
+        g.closePath(); g.stroke();
+        g.strokeStyle = '#f7f8f5'; g.lineWidth = 13; g.stroke();
+        g.strokeStyle = COL.muted; g.lineWidth = 1.1; g.setLineDash([5, 6]); g.stroke(); g.setLineDash([]);
+        var t0 = Math.max(0, SIM.t - SIM.window);
+        g.strokeStyle = COL.a; g.lineWidth = 2; g.beginPath();
+        var started = false;
+        for (var k = 0; k < car.hist.length; k++) {
+          var h = car.hist[k]; if (h.t < t0) continue;
+          var qx = X(h.x), qy = Y(h.y);
+          if (!started) { g.moveTo(qx, qy); started = true; } else g.lineTo(qx, qy);
+        }
         g.stroke();
-        g.strokeStyle = '#0f766e'; g.lineWidth = 2.4; g.beginPath();
-        for (var b = 0; b < motor.hist.length; b++) { var h2 = motor.hist[b]; if (h2.t < t0) continue; var px2 = X(h2.t), py2 = Y(h2.w); b ? g.lineTo(px2, py2) : g.moveTo(px2, py2); }
-        g.stroke();
-        g.fillStyle = '#16211d'; g.font = '11px sans-serif';
-        g.fillText('ω=' + motor.w.toFixed(2) + '  ref=' + motor.ref.toFixed(1) + '  load=' + motor.load.toFixed(1), 56, 34);
+        var cxp = X(car.x), cyp = Y(car.y);
+        g.save(); g.translate(cxp, cyp); g.rotate(-car.yaw);
+        g.fillStyle = '#16211d'; g.fillRect(-14, -8, 28, 16);
+        g.fillStyle = '#0b1117'; g.fillRect(-10, -11, 7, 4); g.fillRect(-10, 7, 7, 4);
+        g.fillStyle = '#0b1117'; g.fillRect(5, -11, 7, 4); g.fillRect(5, 7, 7, 4);
+        g.fillStyle = COL.b; g.beginPath(); g.moveTo(14, -6); g.lineTo(22, 0); g.lineTo(14, 6); g.closePath(); g.fill();
+        g.strokeStyle = COL.b; g.lineWidth = 2; g.beginPath(); g.moveTo(22, 0); g.lineTo(30, 0); g.stroke();
+        g.restore();
+        g.font = '11px sans-serif'; g.fillStyle = COL.ink;
+        g.fillText('参考路线(虚线)', 8, 16);
+        g.fillStyle = COL.a; g.fillText('实际轨迹(绿线)', 8, 31);
+        g.fillStyle = COL.b; g.fillText('三角 = 前进方向', 8, 46);
+        g.fillStyle = COL.muted;
+        g.fillText('e=' + fmt(car.e, 3) + ' m  steer=' + fmt(car.steer, 3) + ' rad', 8, H - 10);
+        var stateText = car.drop ? '丢线:|e| > 0.35 m' : (car.sat ? '转向饱和:±0.7 rad' : '线上行驶');
+        g.fillStyle = car.drop || car.sat ? COL.limit : COL.a;
+        g.fillText(stateText, W - Math.min(150, W * 0.42), 16);
       }
 
-      // ---------- 观测器(双积分,只测位置) ----------
-      var obs = { t: 0, x: 0, v: 0, xh: 0, vh: 0, l: 3, noise: 0, running: true, hist: [] };
-      function obsReset() { obs.t = 0; obs.x = 0; obs.v = 0; obs.xh = 0; obs.vh = 0; obs.hist = []; }
-      function obsStep(dt) {
-        obs.t += dt;
-        obs.x = 0.2 * Math.sin(0.8 * obs.t);
-        obs.v = 0.16 * Math.cos(0.8 * obs.t);
-        var m = obs.x + (Math.random() - 0.5) * 2 * obs.noise;
-        var e = m - obs.xh;
-        obs.xh += obs.vh * dt + obs.l * e * dt;
-        obs.vh += (obs.l * obs.l * 0.25) * e * dt;
-        obs.hist.push({ t: obs.t, x: obs.x, xh: obs.xh, e: obs.x - obs.xh });
-        if (obs.hist.length > 2000) obs.hist.shift();
-      }
-      function drawObs() {
-        var c = $('o-anim'), g = c.getContext('2d'), W = c.width, H = c.height;
-        g.clearRect(0, 0, W, H);
-        g.strokeStyle = '#d8ded6'; g.beginPath(); g.moveTo(0, H - 30); g.lineTo(W, H - 30); g.stroke();
-        var y = H - 30;
-        function dot(x, color, label) { var px = W / 2 + x * 200; g.fillStyle = color; g.beginPath(); g.arc(px, y - 8, 9, 0, Math.PI * 2); g.fill(); g.font = '12px sans-serif'; g.fillText(label, px - 18, y - 26); }
-        dot(obs.x, '#0f766e', '真实'); dot(obs.xh, '#c2410c', '估计');
-        g.fillStyle = '#5c6a63'; g.font = '12px sans-serif'; g.fillText('真实状态按正弦运动;只测位置,观测器估计', 12, 20);
-      }
-      function drawObsWave() {
-        var c = $('o-wave'), g = c.getContext('2d'), W = c.width, H = c.height;
-        g.clearRect(0, 0, W, H);
-        g.font = '12px sans-serif';
-        g.fillStyle = '#0f766e'; g.fillRect(56, 10, 18, 3); g.fillText('真实 x', 80, 16);
-        g.fillStyle = '#c2410c'; g.fillRect(170, 10, 18, 3); g.fillText('估计 x̂', 194, 16);
-        g.fillStyle = '#b91c1c'; g.fillRect(280, 10, 18, 3); g.fillText('误差 e', 304, 16);
-        g.strokeStyle = '#e4e9e2'; g.lineWidth = 1;
-        for (var i = 0; i <= 4; i++) { var gy = 40 + (H - 64) * i / 4; g.beginPath(); g.moveTo(50, gy); g.lineTo(W - 10, gy); g.stroke(); }
-        if (!obs.hist.length) return;
-        var t1 = obs.t, t0 = 0, span = Math.max(1, t1); if (t1 > 12) { t0 = t1 - 12; span = 12; }
-        function X(t) { return 50 + (t - t0) / span * (W - 60); }
-        function Y(v) { return H - 24 - (v + 0.3) / 0.6 * (H - 64); }
-        function line(key, color) { g.strokeStyle = color; g.lineWidth = 2; g.beginPath(); for (var k = 0; k < obs.hist.length; k++) { var h = obs.hist[k]; if (h.t < t0) continue; var px = X(h.t), py = Y(h[key]); k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }
-        line('x', '#0f766e'); line('xh', '#c2410c'); line('e', '#b91c1c');
-        g.fillStyle = '#16211d'; g.font = '11px sans-serif';
-        g.fillText('x=' + obs.x.toFixed(3) + '  x̂=' + obs.xh.toFixed(3) + '  e=' + (obs.x - obs.xh).toFixed(3) + '  noise=' + obs.noise.toFixed(3), 56, 34);
-      }
-      // ---------- 共用主循环 ----------
-      var last = performance.now(), fpsAcc = [], fpsLast = last;
-      function loop(now) {
-        var dtReal = Math.min(0.05, (now - last) / 1000); last = now;
-        var sub = 4, dt = dtReal / sub;
-        if (car.running) { for (var i = 0; i < sub; i++) carStep(dt); }
-        if (pen.running) { for (var j = 0; j < sub; j++) penStep(dt); }
-        if (motor.running) { for (var k = 0; k < sub; k++) motorStep(dt); }
-        if (obs.running) { for (var q = 0; q < sub; q++) obsStep(dt); }
-        carDraw(); carWaveDraw(); penDraw(); penWaveDraw(); drawMotor(); drawMotorWave(); drawObs(); drawObsWave();
-        // FPS(滚动平均)
-        fpsAcc.push(1 / Math.max(0.001, dtReal));
-        if (fpsAcc.length > 30) fpsAcc.shift();
-        var fps = fpsAcc.reduce(function (a, b) { return a + b; }, 0) / fpsAcc.length;
-        var e = car.hist.length ? car.hist[car.hist.length - 1].e : 0;
-        var steer = car.hist.length ? car.hist[car.hist.length - 1].s : 0;
-        $('car-num').textContent = 't=' + fmt(car.t, 2) + 's · e=' + fmt(e, 3) + ' · steer=' + fmt(steer, 3) + ' · Kp=' + fmt(car.kp, 2) + ' Ki=' + fmt(car.ki, 2) + ' Kd=' + fmt(car.kd, 2) + ' · FPS=' + fmt(fps, 1);
-        var u = pen.hist.length ? pen.hist[pen.hist.length - 1].u : 0;
-        $('pen-num').textContent = 't=' + fmt(pen.t, 2) + 's · θ=' + fmt(pen.th * 180 / Math.PI, 2) + '° · x=' + fmt(pen.x, 3) + ' · u=' + fmt(u, 2) + ' · FPS=' + fmt(fps, 1);
-        $('m-num').textContent = 't=' + fmt(motor.t, 2) + 's · ω=' + fmt(motor.w, 2) + ' · ref=' + fmt(motor.ref, 1) + ' · load=' + fmt(motor.load, 1) + ' · FPS=' + fmt(fps, 1);
-        $('o-num').textContent = 't=' + fmt(obs.t, 2) + 's · 真实=' + fmt(obs.x, 3) + ' · 估计=' + fmt(obs.xh, 3) + ' · 误差=' + fmt(obs.x - obs.xh, 3) + ' · L=' + fmt(obs.l, 1) + ' noise=' + fmt(obs.noise, 3);
-        requestAnimationFrame(loop);
+      function carWaveCfg() {
+        return {
+          id: 'car', canvas: 'car-wave', hist: car.hist,
+          bands: [
+            { label: '横向误差 e', unit: 'm', min: -0.5, max: 0.5, digits: 2, target: 0, limits: 0.35,
+              series: [{ key: 'e', color: COL.a, width: 2 }], baselineKey: 'e' },
+            { label: '转向量 steer(输入)', unit: 'rad', min: -0.8, max: 0.8, digits: 2, target: 0, limits: 0.7,
+              series: [{ key: 's', color: COL.b, width: 2 }], baselineKey: 's' }
+          ],
+          legend: [
+            { color: COL.a, label: 'e (m)' }, { color: COL.b, label: 'steer (rad)' },
+            { color: COL.limit, label: '适用域/限幅' }, { color: COL.base, label: '基线(虚线)' }
+          ]
+        };
       }
 
-      // ---------- 控件 ----------
-      function bindRange(id, obj, key, outId) {
+      // ================= 实验 2:倒立摆 LQR =================
+      var PEN_GAINS = [
+        { x: 1.00, xd: 2.38, th: 22.23, thd: 5.30 },
+        { x: 1.00, xd: 2.82, th: 28.92, thd: 6.54 },
+        { x: 0.63, xd: 1.56, th: 16.97, thd: 4.15 }
+      ];
+      var pen = {
+        id: 'pen', qr: 0, th0: 3, umax: 12,
+        th: 0.05, thd: 0, x: 0, xd: 0, u: 0, failed: false, failAt: 0, failTh: 0, failX: 0, kickAt: -1, kicks: [],
+        hist: [], stats: { sum: 0, n: 0, max: 0 },
+        reset: function () {
+          this.th = this.th0 * Math.PI / 180; this.thd = 0; this.x = 0; this.xd = 0; this.u = 0;
+          this.failed = false; this.failAt = 0; this.failTh = 0; this.failX = 0;
+          this.hist = []; this.stats = { sum: 0, n: 0, max: 0 }; this.kickAt = -1; this.kicks = [];
+          hideBanner('pen');
+        },
+        step: function (dt, sample) {
+          if (this.failed) return;
+          if (sample) {
+            var k = PEN_GAINS[this.qr];
+            var u = k.x * this.x + k.xd * this.xd + k.th * this.th + k.thd * this.thd;
+            this.u = clamp(u, -this.umax, this.umax);
+          }
+          var thdd = (G / L) * Math.sin(this.th) - this.u / (M * L * L) * Math.cos(this.th);
+          this.thd += thdd * dt; this.th += this.thd * dt;
+          this.xd += (this.u / M) * dt; this.x += this.xd * dt;
+          var st = this.stats; st.sum += this.th * this.th; st.n++; if (Math.abs(this.th) > st.max) st.max = Math.abs(this.th);
+          pushHist(this, { t: SIM.t, th: this.th, x: this.x, u: this.u });
+          if (Math.abs(this.x) > 1.2 || Math.abs(this.th) > 1.1) {
+            this.failed = true; this.failAt = SIM.t; this.failTh = this.th; this.failX = this.x;
+            showBanner('pen', 't=' + fmt(SIM.t, 2) + ' s 时 θ=' + fmt(this.th * 180 / Math.PI, 1) + '°,x=' + fmt(this.x, 3) + ' m,已超出线性化控制器的有效范围。');
+          }
+        }
+      };
+      function penWaveCfg() {
+        return {
+          id: 'pen', canvas: 'pen-wave', hist: pen.hist,
+          bands: [
+            { label: '摆角 θ', unit: '°', min: -70, max: 70, digits: 0, target: 0, limits: 63, factor: 180 / Math.PI,
+              series: [{ key: 'th', color: COL.a, width: 2 }], baselineKey: 'th' },
+            { label: '小车位置 x', unit: 'm', min: -1.4, max: 1.4, digits: 2, target: 0, limits: 1.2,
+              series: [{ key: 'x', color: COL.b, width: 2 }], baselineKey: 'x' },
+            { label: '控制量 u(输入)', unit: 'N', min: -22, max: 22, digits: 1, target: 0, limits: pen.umax,
+              series: [{ key: 'u', color: COL.c, width: 1.6 }], baselineKey: 'u' }
+          ],
+          markers: pen.kicks,
+          legend: [
+            { color: COL.a, label: 'θ (°)' }, { color: COL.b, label: 'x (m)' }, { color: COL.c, label: 'u (N)' },
+            { color: COL.limit, label: '阈值/限幅' }, { color: COL.base, label: '基线' }
+          ]
+        };
+      }
+
+      // ================= 实验 3:电机转速 =================
+      var motor = {
+        id: 'motor', ref: 6, kp: 8, ki: 12, baseLoad: 0, openLoop: false,
+        w: 0, integ: 0, u: 0, angle: 0, loadUntil: -1, stepLoad: 0,
+        hist: [], stats: { sum: 0, n: 0 }, kicks: [],
+        currentLoad: function () { return SIM.t < this.loadUntil ? this.stepLoad : this.baseLoad; },
+        reset: function () {
+          this.w = 0; this.integ = 0; this.u = 0; this.angle = 0; this.loadUntil = -1; this.kicks = [];
+          this.hist = []; this.stats = { sum: 0, n: 0 };
+        },
+        step: function (dt, sample) {
+          var load = this.currentLoad();
+          if (sample) {
+            var e = this.ref - this.w;
+            this.integ += e * SIM.Ts;
+            var u = this.openLoop ? this.ref : this.kp * e + this.ki * this.integ;
+            this.u = clamp(u, -60, 60);
+          }
+          this.w += ((this.u - load) - this.w) / 0.2 * dt;
+          this.angle += this.w * dt * 2;
+          pushHist(this, { t: SIM.t, w: this.w, ref: this.ref, load: load, u: this.u });
+        }
+      };
+      function motorWaveCfg() {
+        return {
+          id: 'motor', canvas: 'motor-wave', hist: motor.hist,
+          bands: [
+            { label: '参考转速 ref 与实际转速 ω', unit: '示意单位', min: -1, max: 11, digits: 1, target: motor.ref,
+              series: [{ key: 'w', color: COL.a, width: 2 }, { key: 'ref', color: COL.b, width: 1.5, dash: [5, 4] }], baselineKey: 'w' },
+            { label: '控制量 u(输入)与负载', unit: '示意单位', min: -70, max: 70, digits: 0,
+              series: [{ key: 'u', color: COL.c, width: 1.4 }, { key: 'load', color: COL.limit, width: 1.4, dash: [3, 3] }], baselineKey: 'u' }
+          ],
+          markers: motor.kicks,
+          legend: [
+            { color: COL.b, label: 'ref(虚线)' }, { color: COL.a, label: 'ω' }, { color: COL.c, label: 'u' },
+            { color: COL.limit, label: 'load 阶跃' }, { color: COL.base, label: '基线' }
+          ]
+        };
+      }
+
+      // ================= 实验 4:状态观测器 =================
+      var obs = {
+        id: 'obs', L1: 0.4, noise: 0, seed: 12345,
+        x: 0.3, v: 0, xh: 0, vh: 0, y: 0, a: 0,
+        hist: [], stats: { sum: 0, n: 0, max: 0 }, kicks: [],
+        rand: function () { this.seed = (this.seed * 1664525 + 1013904223) >>> 0; return this.seed / 4294967296; },
+        reset: function () {
+          this.x = 0.3; this.v = 0; this.xh = 0; this.vh = 0; this.y = 0.3; this.a = 0;
+          this.seed = 12345; this.hist = []; this.stats = { sum: 0, n: 0, max: 0 }; this.kicks = [];
+        },
+        step: function (dt, sample) {
+          this.a = 0.1 * Math.sin(0.6 * SIM.t);
+          this.v += this.a * dt;
+          this.x += this.v * dt;
+          var L2 = this.L1 * this.L1 / 4;
+          if (sample) {
+            this.y = this.x + (this.rand() - 0.5) * 2 * this.noise;
+            var e = this.y - this.xh;
+            this.xh += this.vh * dt + this.L1 * e;
+            this.vh += this.a * dt + L2 * e;
+          } else {
+            this.xh += this.vh * dt;
+            this.vh += this.a * dt;
+          }
+          var ex = this.x - this.xh;
+          var st = this.stats; st.sum += ex * ex; st.n++; if (Math.abs(ex) > st.max) st.max = Math.abs(ex);
+          pushHist(this, { t: SIM.t, x: this.x, xh: this.xh, e: ex, y: this.y, v: this.v, vh: this.vh });
+        }
+      };
+      function obsWaveCfg() {
+        return {
+          id: 'obs', canvas: 'obs-wave', hist: obs.hist,
+          bands: [
+            { label: '位置 x 与估计 x̂、误差 e', unit: 'm', min: -0.7, max: 0.7, digits: 2, target: 0, limits: 0.02,
+              series: [{ key: 'x', color: COL.a, width: 2 }, { key: 'xh', color: COL.b, width: 2 }, { key: 'e', color: COL.c, width: 1.4 }, { key: 'y', color: COL.meas, width: 0, dots: true }], baselineKey: 'x' },
+            { label: '速度 v 与估计 v̂', unit: 'm/s', min: -0.3, max: 0.3, digits: 2, target: 0,
+              series: [{ key: 'v', color: COL.a, width: 2 }, { key: 'vh', color: COL.b, width: 2, dash: [4, 3] }], baselineKey: 'v' }
+          ],
+          markers: obs.kicks,
+          legend: [
+            { color: COL.a, label: 'x (m)' }, { color: COL.b, label: 'x̂ (m)' }, { color: COL.c, label: 'e (m)' },
+            { color: COL.meas, label: '测量 y' }, { color: COL.base, label: '基线' }
+          ]
+        };
+      }
+
+      // ================= 绘图工具 =================
+      var FORCE = false;
+      function ready(id) {
+        var c = $(id); if (!c) return null;
+        if (!FORCE && c._vis === false) return null;
+        var r = c.getBoundingClientRect();
+        if (r.width < 80 || r.height < 60) return null;
+        return c;
+      }
+      function fit(c) {
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var r = c.getBoundingClientRect();
+        var w = Math.max(160, Math.round(r.width * dpr));
+        var h = Math.max(80, Math.round(r.height * dpr));
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+        var g = c.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { g: g, W: r.width, H: r.height, dpr: dpr };
+      }
+      function timeAxis(g, x0, x1, y, t0, span) {
+        g.fillStyle = COL.muted; g.font = '10px sans-serif';
+        for (var i = 0; i <= 4; i++) {
+          var x = x0 + (x1 - x0) * i / 4;
+          g.fillText(fmt(t0 + span * i / 4, 1) + 's', x - (i === 4 ? 16 : 6), y);
+        }
+      }
+      function drawWave(cfg) {
+        var c = ready(cfg.canvas || cfg.id); if (!c) return;
+        var d = fit(c), g = d.g, W = d.W, H = d.H;
+        g.clearRect(0, 0, W, H); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+        var left = 44, right = 8, top = 22, bottom = 26;
+        var x0 = left, x1 = W - right, y0 = top, y1 = H - bottom;
+        var span = SIM.window, t0 = Math.max(0, SIM.t - span);
+        var n = cfg.bands.length, bandH = (y1 - y0) / n;
+        var X = function (t) { return x0 + (t - t0) / span * (x1 - x0); };
+        g.font = '10px sans-serif';
+        var lx = x0;
+        for (var li = 0; li < cfg.legend.length; li += 1) {
+          var it = cfg.legend[li];
+          g.fillStyle = it.color; g.fillRect(lx, 6, 9, 3);
+          g.fillStyle = COL.ink;
+          var tw = g.measureText(it.label).width;
+          g.fillText(it.label, lx + 12, 10);
+          lx += 12 + tw + 10;
+        }
+        var baseHist = BASE.show && BASE.data && BASE.data[cfg.id] ? BASE.data[cfg.id].hist : null;
+        for (var bi = 0; bi < n; bi += 1) {
+          var b = cfg.bands[bi];
+          var by0 = y0 + bandH * bi, by1 = by0 + bandH;
+          var mid = (by0 + by1) / 2, half = Math.max(6, bandH / 2 - 11);
+          var Y = function (v) { return mid - (v - (b.min + b.max) / 2) / ((b.max - b.min) / 2) * half; };
+          g.strokeStyle = COL.grid; g.lineWidth = 1;
+          g.beginPath(); g.moveTo(x0, by1); g.lineTo(x1, by1); g.stroke();
+          if (b.target !== undefined) {
+            g.strokeStyle = COL.axis; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x0, Y(b.target)); g.lineTo(x1, Y(b.target)); g.stroke(); g.setLineDash([]);
+          }
+          if (b.limits) {
+            g.strokeStyle = COL.limit; g.setLineDash([2, 4]); g.lineWidth = 1;
+            for (var sgn = -1; sgn <= 1; sgn += 2) { g.beginPath(); g.moveTo(x0, Y(sgn * b.limits)); g.lineTo(x1, Y(sgn * b.limits)); g.stroke(); }
+            g.setLineDash([]);
+          }
+          for (var si = 0; si < b.series.length; si += 1) {
+            var ser = b.series[si];
+            if (ser.dots) {
+              g.fillStyle = ser.color;
+              for (var di = 0; di < cfg.hist.length; di += 1) {
+                var hd = cfg.hist[di]; if (hd.t < t0) continue;
+                var pxd = X(hd.t), pyd = Y(hd[ser.key] * (b.factor || 1));
+                if (pxd < x0 || pxd > x1) continue;
+                g.fillRect(pxd - 1, pyd - 1, 2, 2);
+              }
+              continue;
+            }
+            g.strokeStyle = ser.color; g.lineWidth = ser.width || 1.6;
+            g.setLineDash(ser.dash || []);
+            g.beginPath();
+            var started = false;
+            for (var hi = 0; hi < cfg.hist.length; hi += 1) {
+              var h = cfg.hist[hi]; if (h.t < t0) continue;
+              var px = X(h.t), py = Y(h[ser.key] * (b.factor || 1));
+              if (px < x0 || px > x1) continue;
+              if (!started) { g.moveTo(px, py); started = true; } else g.lineTo(px, py);
+            }
+            g.stroke(); g.setLineDash([]);
+          }
+          if (baseHist && b.baselineKey) {
+            g.strokeStyle = COL.base; g.lineWidth = 1.2; g.setLineDash([2, 3]); g.beginPath();
+            var bs = false;
+            for (var hh = 0; hh < baseHist.length; hh += 1) {
+              var bh = baseHist[hh]; if (bh.t < t0) continue;
+              var bx = X(bh.t), byy = Y(bh[b.baselineKey] * (b.factor || 1));
+              if (bx < x0 || bx > x1) continue;
+              if (!bs) { g.moveTo(bx, byy); bs = true; } else g.lineTo(bx, byy);
+            }
+            g.stroke(); g.setLineDash([]);
+          }
+          g.fillStyle = COL.ink; g.font = '10.5px sans-serif';
+          g.fillText(b.label + '(' + b.unit + ')', x0 + 2, by0 + 12);
+          g.fillStyle = COL.muted; g.font = '9px sans-serif'; g.textAlign = 'right';
+          g.fillText(fmt(b.max, b.digits), x0 - 5, by0 + 11);
+          g.fillText(fmt(b.min, b.digits), x0 - 5, by1 - 3);
+          g.textAlign = 'left';
+        }
+        if (cfg.markers) {
+          for (var mi = 0; mi < cfg.markers.length; mi += 1) {
+            var mt = cfg.markers[mi]; if (mt < t0 || mt > t0 + span) continue;
+            var mx = X(mt);
+            g.strokeStyle = COL.limit; g.lineWidth = 1; g.setLineDash([4, 3]);
+            g.beginPath(); g.moveTo(mx, y0); g.lineTo(mx, y1); g.stroke(); g.setLineDash([]);
+            g.fillStyle = COL.limit; g.font = '9px sans-serif';
+            g.fillText('扰动', mx + 2, y1 - 4);
+          }
+        }
+        timeAxis(g, x0, x1, H - 14, t0, span);
+        var cx = X(clamp(SIM.t, t0, t0 + span));
+        g.strokeStyle = COL.c; g.lineWidth = 1; g.setLineDash([2, 3]);
+        g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx, y1); g.stroke(); g.setLineDash([]);
+        g.fillStyle = COL.c; g.font = '10px sans-serif';
+        var labelX = clamp(cx + 4, x0, x1 - 52);
+        g.fillText('t=' + fmt(SIM.t, 2) + 's', labelX, H - 3);
+      }
+
+      function drawPenAnim() {
+        var c = ready('pen-anim'); if (!c) return;
+        var d = fit(c), g = d.g, W = d.W, H = d.H;
+        g.clearRect(0, 0, W, H); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+        var margin = 24, railY = H - 46;
+        var S = (W - margin * 2) / 2.6;
+        var cx0 = W / 2;
+        var X = function (v) { return cx0 + v * S; };
+        g.strokeStyle = COL.axis; g.lineWidth = 2; g.beginPath(); g.moveTo(margin, railY); g.lineTo(W - margin, railY); g.stroke();
+        g.strokeStyle = COL.limit; g.setLineDash([4, 4]); g.lineWidth = 1;
+        g.beginPath(); g.moveTo(X(-1.2), railY - 22); g.lineTo(X(-1.2), railY + 8); g.stroke();
+        g.beginPath(); g.moveTo(X(1.2), railY - 22); g.lineTo(X(1.2), railY + 8); g.stroke(); g.setLineDash([]);
+        g.fillStyle = COL.muted; g.font = '10px sans-serif';
+        g.fillText('−1.2 m', X(-1.2) - 16, railY + 22); g.fillText('+1.2 m', X(1.2) - 16, railY + 22);
+        var cx = X(pen.x);
+        var len = Math.min(H * 0.42, 170);
+        var tx = cx - Math.sin(pen.th) * len, ty = railY - 14 - Math.cos(pen.th) * len;
+        g.strokeStyle = COL.limit; g.lineWidth = 1; g.setLineDash([3, 4]);
+        g.beginPath(); g.moveTo(X(0), railY - 26); g.lineTo(X(0), railY + 10); g.stroke(); g.setLineDash([]);
+        g.fillStyle = COL.muted; g.font = '9px sans-serif'; g.fillText('目标 x=0', X(0) - 20, railY + 30);
+        g.strokeStyle = '#d8ded6'; g.lineWidth = 10; g.beginPath(); g.moveTo(cx, railY - 6); g.lineTo(tx, ty); g.stroke();
+        g.strokeStyle = COL.a; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, railY - 6); g.lineTo(tx, ty); g.stroke();
+        g.fillStyle = COL.b; g.beginPath(); g.arc(tx, ty, 9, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#16211d'; g.fillRect(cx - 26, railY - 20, 52, 16);
+        g.fillStyle = COL.ink; g.font = '11px sans-serif';
+        g.fillText('θ = ' + fmt(pen.th * 180 / Math.PI, 1) + '°', 8, 16);
+        g.fillStyle = COL.muted;
+        g.fillText('x = ' + fmt(pen.x, 3) + ' m   u = ' + fmt(pen.u, 1) + ' N', 8, 31);
+        if (pen.kickAt >= 0 && SIM.t - pen.kickAt < 1.5) {
+          g.fillStyle = COL.c; g.font = 'bold 10px sans-serif';
+          g.fillText('扰动', tx + 12, ty + 4);
+          g.strokeStyle = COL.c; g.lineWidth = 1.5; g.setLineDash([2, 3]);
+          g.beginPath(); g.moveTo(tx + 10, ty); g.lineTo(tx + 34, ty + 10); g.stroke(); g.setLineDash([]);
+        }
+        if (pen.failed) {
+          g.fillStyle = 'rgba(185,28,28,0.10)'; g.fillRect(0, 0, W, H);
+          g.fillStyle = COL.c; g.font = 'bold 13px sans-serif';
+          g.fillText('越界失败 @ t=' + fmt(pen.failAt, 2) + 's', 10, H - 16);
+          g.fillRect(X(pen.failX) - 2, railY - 30, 4, 30);
+        } else {
+          g.fillStyle = COL.a; g.fillText('平衡点:θ=0, x=0', W - 128, 16);
+        }
+      }
+
+      function drawMotorAnim() {
+        var c = ready('motor-anim'); if (!c) return;
+        var d = fit(c), g = d.g, W = d.W, H = d.H;
+        g.clearRect(0, 0, W, H); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+        var cx = W * 0.36, cy = H * 0.52, r = Math.min(W, H) * 0.18;
+        g.strokeStyle = COL.axis; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = COL.a; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(motor.angle) * r, cy + Math.sin(motor.angle) * r); g.stroke();
+        g.fillStyle = COL.b; g.beginPath(); g.arc(cx + Math.cos(motor.angle) * r, cy + Math.sin(motor.angle) * r, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = COL.muted; g.font = '10px sans-serif'; g.fillText('转子', cx - 12, cy + r + 16);
+        var gx = W * 0.62, gy = H * 0.30, gw = W * 0.32, gh = H * 0.42;
+        g.strokeStyle = COL.grid; g.lineWidth = 1; g.strokeRect(gx, gy, gw, gh);
+        var f = function (v) { return gy + gh - clamp(v / 11, 0, 1) * gh; };
+        g.fillStyle = 'rgba(15,118,110,0.15)'; g.fillRect(gx, f(motor.w), gw, gy + gh - f(motor.w));
+        g.strokeStyle = COL.a; g.lineWidth = 2; g.beginPath(); g.moveTo(gx, f(motor.w)); g.lineTo(gx + gw, f(motor.w)); g.stroke();
+        g.strokeStyle = COL.b; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(gx, f(motor.ref)); g.lineTo(gx + gw, f(motor.ref)); g.stroke(); g.setLineDash([]);
+        g.fillStyle = COL.muted; g.font = '10px sans-serif';
+        g.fillText('0', gx - 10, gy + gh); g.fillText('11', gx - 14, gy + 8);
+        g.fillStyle = COL.ink; g.font = '11px sans-serif';
+        g.fillText('ω=' + fmt(motor.w, 2) + '  ref=' + fmt(motor.ref, 1), gx, gy - 8);
+        g.fillText('负载=' + fmt(motor.currentLoad(), 1) + (motor.openLoop ? '  开环 u=ref' : '  反馈 PI'), gx, gy + gh + 14);
+      }
+
+      function drawObsAnim() {
+        var c = ready('obs-anim'); if (!c) return;
+        var d = fit(c), g = d.g, W = d.W, H = d.H;
+        g.clearRect(0, 0, W, H); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+        var midY = H * 0.55, x0 = 24, x1 = W - 24;
+        var X = function (v) { return x0 + (clamp(v, -0.6, 0.6) + 0.6) / 1.2 * (x1 - x0); };
+        g.strokeStyle = COL.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, midY); g.lineTo(x1, midY); g.stroke();
+        g.fillStyle = COL.muted; g.font = '10px sans-serif';
+        g.fillText('−0.6 m', x0, midY + 16); g.fillText('+0.6 m', x1 - 34, midY + 16);
+        g.fillStyle = COL.meas; g.beginPath(); g.arc(X(obs.y), midY, 3, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = COL.b; g.lineWidth = 2; g.beginPath(); g.arc(X(obs.xh), midY, 9, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = COL.a; g.beginPath(); g.arc(X(obs.x), midY, 5, 0, Math.PI * 2); g.fill();
+        var err = obs.x - obs.xh;
+        g.strokeStyle = COL.c; g.lineWidth = 1; g.setLineDash([2, 2]);
+        g.beginPath(); g.moveTo(X(obs.x), midY - 14); g.lineTo(X(obs.xh), midY - 14); g.stroke(); g.setLineDash([]);
+        g.fillStyle = COL.ink; g.font = '11px sans-serif';
+        g.fillText('x=' + fmt(obs.x, 3) + ' m', x0, 16);
+        g.fillText('x̂=' + fmt(obs.xh, 3) + ' m', x0, 31);
+        g.fillText('e=' + fmt(err, 3) + ' m', x0, 46);
+        g.fillStyle = COL.muted;
+        g.fillText('v=' + fmt(obs.v, 3) + '  v̂=' + fmt(obs.vh, 3) + ' m/s', x0, H - 10);
+        g.fillStyle = COL.a; g.fillText('● 真实', W - 108, 16);
+        g.fillStyle = COL.b; g.fillText('○ 估计', W - 108, 31);
+        g.fillStyle = COL.meas; g.fillText('· 测量', W - 108, 46);
+      }
+
+      // ================= 主循环 =================
+      function simulate(dtReal) {
+        SIM.acc += dtReal;
+        var steps = 0;
+        while (SIM.acc >= FIXED_DT && steps < 12) {
+          SIM.t += FIXED_DT;
+          SIM.ctrlAcc += FIXED_DT;
+          var sample = SIM.ctrlAcc >= SIM.Ts - 1e-9;
+          if (sample) SIM.ctrlAcc = 0;
+          car.step(FIXED_DT, sample);
+          pen.step(FIXED_DT, sample);
+          motor.step(FIXED_DT, sample);
+          obs.step(FIXED_DT, sample);
+          SIM.acc -= FIXED_DT; steps += 1;
+        }
+        if (steps >= 12) SIM.acc = 0;
+      }
+      function stepOnce() {
+        setRunning(false);
+        var n = Math.max(1, Math.round(0.05 / FIXED_DT));
+        for (var i = 0; i < n; i += 1) {
+          SIM.t += FIXED_DT;
+          SIM.ctrlAcc += FIXED_DT;
+          var sample = SIM.ctrlAcc >= SIM.Ts - 1e-9;
+          if (sample) SIM.ctrlAcc = 0;
+          car.step(FIXED_DT, sample); pen.step(FIXED_DT, sample);
+          motor.step(FIXED_DT, sample); obs.step(FIXED_DT, sample);
+        }
+        redrawAll(); updateStatus(performance.now(), true);
+      }
+      function drawAnims() {
+        drawCarAnim(); drawPenAnim(); drawMotorAnim(); drawObsAnim();
+      }
+      function drawWaves() {
+        drawWave(carWaveCfg()); drawWave(penWaveCfg()); drawWave(motorWaveCfg()); drawWave(obsWaveCfg());
+      }
+      // 交互触发的重绘:连离屏画布也一起画,避免暂停/离屏时看不到更新(滚动到可见时由 IO 再补一次)
+      function redrawAll() { FORCE = true; drawAnims(); drawWaves(); FORCE = false; SIM.dirty = true; }
+      function updateStatus(now, force) {
+        if (!force && now - (updateStatus.last || 0) < 150) return;
+        updateStatus.last = now;
+        $('g-clock').textContent = 't=' + fmt(SIM.t, 2) + ' s · 固定步长 1/240 s';
+        $('g-fps').textContent = '页面自报 ' + fmt(SIM.fps, 1) + ' fps(仅参考)';
+        $('g-mode').textContent = SIM.running ? '运行中' : '已暂停';
+        $('g-mode').className = 'lab-pill ' + (SIM.running ? 'ok' : 'warn');
+        var carRms = car.stats.n ? Math.sqrt(car.stats.sum / car.stats.n) : 0;
+        var carBase = baselineRms('car');
+        $('car-status').textContent = 't=' + fmt(SIM.t, 2) + ' s · e=' + fmt(car.e, 3) + ' m · steer=' + fmt(car.steer, 3) + ' rad · Kp=' + fmt(car.kp, 2) + ' Ki=' + fmt(car.ki, 2) + ' Kd=' + fmt(car.kd, 2) + ' · 误差RMS=' + fmt(carRms, 3) + ' m' + (carBase !== null ? ' · 基线RMS=' + fmt(carBase, 3) + ' m' : '');
+        var carBadge = car.drop ? '丢线' : (car.dropEver ? '曾丢线' : (car.sat ? '转向饱和' : (car.satEver ? '饱和(曾发生)' : '正常')));
+        setBadge('car-badge', carBadge, car.drop ? 'err' : ((car.sat || car.satEver || car.dropEver) ? 'warn' : 'ok'));
+        var penRms = pen.stats.n ? Math.sqrt(pen.stats.sum / pen.stats.n) * 180 / Math.PI : 0;
+        var penBase = baselineRms('pen', true);
+        if (pen.kickAt >= 0 && SIM.t - pen.kickAt < 1.5) {
+          g.fillStyle = COL.c; g.font = 'bold 10px sans-serif';
+          g.fillText('扰动', tx + 12, ty + 4);
+          g.strokeStyle = COL.c; g.lineWidth = 1.5; g.setLineDash([2, 3]);
+          g.beginPath(); g.moveTo(tx + 10, ty); g.lineTo(tx + 34, ty + 10); g.stroke(); g.setLineDash([]);
+        }
+        if (pen.failed) {
+          $('pen-status').textContent = '已越界:t=' + fmt(pen.failAt, 2) + ' s · θ=' + fmt(pen.failTh * 180 / Math.PI, 1) + '° · x=' + fmt(pen.failX, 3) + ' m · 请复位重新开始';
+          setBadge('pen-badge', '越界失败', 'err');
+        } else {
+          $('pen-status').textContent = 't=' + fmt(SIM.t, 2) + ' s · θ=' + fmt(pen.th * 180 / Math.PI, 2) + '° · x=' + fmt(pen.x, 3) + ' m · u=' + fmt(pen.u, 1) + ' N · 峰值θ=' + fmt(pen.stats.max * 180 / Math.PI, 1) + '°' + (penBase !== null ? ' · 基线RMS=' + fmt(penBase, 1) + '°' : '');
+          setBadge('pen-badge', '正常', 'ok');
+        }
+        var errNow = motor.ref - motor.w;
+        var recent = 0, rn = 0;
+        for (var i = motor.hist.length - 1; i >= 0; i -= 1) {
+          if (motor.hist[i].t < SIM.t - 3) break;
+          var de = motor.ref - motor.hist[i].w; recent += de * de; rn += 1;
+        }
+        var motorErr = rn ? Math.sqrt(recent / rn) : Math.abs(errNow);
+        $('motor-status').textContent = 't=' + fmt(SIM.t, 2) + ' s · ω=' + fmt(motor.w, 2) + ' · ref=' + fmt(motor.ref, 1) + ' · u=' + fmt(motor.u, 1) + ' · 近 3 s 误差RMS=' + fmt(motorErr, 2) + ' · ' + (motor.openLoop ? '开环 u=ref' : '反馈 PI');
+        setBadge('motor-badge', Math.abs(motor.u) >= 59.9 ? '控制饱和' : (motor.openLoop ? '开环' : '反馈'), Math.abs(motor.u) >= 59.9 ? 'warn' : 'ok');
+        var obsRms = obs.stats.n ? Math.sqrt(obs.stats.sum / obs.stats.n) : 0;
+        $('obs-status').textContent = 't=' + fmt(SIM.t, 2) + ' s · x=' + fmt(obs.x, 3) + ' m · x̂=' + fmt(obs.xh, 3) + ' m · e=' + fmt(obs.x - obs.xh, 3) + ' m · v̂=' + fmt(obs.vh, 3) + ' m/s · 误差RMS=' + fmt(obsRms, 3) + ' m · 种子 12345';
+        setBadge('obs-badge', obs.noise > 0 ? '带噪' : '无噪', obs.noise > 0 ? 'warn' : 'ok');
+      }
+      function baselineRms(id, deg) {
+        if (!BASE.show || !BASE.data || !BASE.data[id]) return null;
+        var s = BASE.data[id].stats;
+        if (!s || !s.n) return null;
+        var v = Math.sqrt(s.sum / s.n);
+        return deg ? v * 180 / Math.PI : v;
+      }
+      function setBadge(id, text, kind) {
+        var el = $(id); if (!el) return;
+        el.textContent = text;
+        el.className = 'lab-pill ' + (kind || 'ok');
+      }
+      function showBanner(lab, text) {
+        var b = $(lab + '-banner'); if (!b) return;
+        var t = $(lab + '-banner-text'); if (t) t.textContent = text;
+        b.hidden = false;
+      }
+      function hideBanner(lab) {
+        var b = $(lab + '-banner'); if (b) b.hidden = true;
+      }
+      function setRunning(run) {
+        SIM.running = run;
+        var b = $('g-play');
+        b.classList.toggle('on', run);
+        b.textContent = run ? '暂停' : '播放';
+        b.setAttribute('aria-pressed', run ? 'true' : 'false');
+        if (run) SIM.last = performance.now();
+        SIM.dirty = true;
+      }
+      function resetAll() {
+        SIM.t = 0; SIM.acc = 0; SIM.ctrlAcc = 0;
+        car.reset(); pen.reset(); motor.reset(); obs.reset();
+        redrawAll(); updateStatus(performance.now(), true);
+      }
+      function captureBaseline() {
+        BASE.data = {};
+        var labs = [car, pen, motor, obs];
+        for (var i = 0; i < labs.length; i += 1) {
+          var lab = labs[i];
+          BASE.data[lab.id] = { hist: lab.hist.slice(-Math.round(SIM.window * 260) - 60), stats: { sum: lab.stats.sum, n: lab.stats.n, max: lab.stats.max } };
+        }
+        BASE.label = fmt(SIM.t, 1) + ' s';
+        BASE.show = true;
+        setBaseToggle(true);
+        redrawAll(); updateStatus(performance.now(), true);
+        $('g-base').textContent = '基线已记录 @' + BASE.label;
+        setTimeout(function () { var btn = $('g-base'); if (btn) btn.textContent = '捕获基线'; }, 1800);
+      }
+      function setBaseToggle(on) {
+        BASE.show = on;
+        var b = $('g-base-toggle');
+        b.classList.toggle('on', on);
+        b.textContent = on ? '基线对照:开' : '基线对照:关';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+
+      // ================= 控件绑定 =================
+      function bindRange(id, obj, key, outId, digits, onChange, suffix) {
         var el = $(id); if (!el) return;
         el.addEventListener('input', function () {
           obj[key] = parseFloat(el.value);
-          if (outId && $(outId)) $(outId).textContent = fmt(el.value, 2);
+          if (outId) $(outId).textContent = fmt(el.value, digits) + (suffix || '');
+          if (onChange) onChange();
+          SIM.dirty = true;
         });
       }
-      bindRange('kp', car, 'kp', 'kp-v'); bindRange('ki', car, 'ki', 'ki-v'); bindRange('kd', car, 'kd', 'kd-v');
-      bindRange('speed', car, 'speed', 'speed-v');
-      ['kp','ki','kd','speed'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.addEventListener('change', function () { carReset(); });
-      });
-      function toggleBtn(id, obj) {
-        var b = $(id); if (!b) return;
-        b.addEventListener('click', function () {
-          obj.running = !obj.running;
-          b.classList.toggle('on', obj.running);
-          b.textContent = obj.running ? '暂停' : '播放';
-        });
+      function setRange(id, value, digits, suffix) {
+        var el = $(id); if (!el) return;
+        el.value = value;
+        var out = $(id + '-v');
+        if (out) out.textContent = fmt(value, digits) + (suffix || '');
       }
-      toggleBtn('car-play', car); toggleBtn('pen-play', pen);
-      $('car-step').addEventListener('click', function () { car.running = false; $('car-play').classList.remove('on'); $('car-play').textContent = '播放'; carStep(0.004); });
-      $('car-reset').addEventListener('click', carReset);
-      $('car-preset').addEventListener('click', function () {
-        car.kp = 2.0; car.ki = 0.10; car.kd = 0.35; car.speed = 1.2;
-        $('kp').value = 2.0; $('ki').value = 0.10; $('kd').value = 0.35; $('speed').value = 1.2;
-        $('kp-v').textContent = '2.00'; $('ki-v').textContent = '0.10'; $('kd-v').textContent = '0.35'; $('speed-v').textContent = '1.20';
-        carReset();
+      function setSelect(id, value) { var el = $(id); if (el) el.value = value; }
+
+      bindRange('car-kp', car, 'kp', 'car-kp-v', 2, markCarCustom);
+      bindRange('car-ki', car, 'ki', 'car-ki-v', 2, markCarCustom);
+      bindRange('car-kd', car, 'kd', 'car-kd-v', 2, markCarCustom);
+      bindRange('car-speed', car, 'speed', 'car-speed-v', 2, markCarCustom);
+      bindRange('car-e0', car, 'e0', 'car-e0-v', 2, function () { markCarCustom(); resetAll(); });
+      function markCarCustom() { setSelect('car-preset', 'custom'); }
+      var CAR_PRESETS = [
+        { kp: 2.0, ki: 0.1, kd: 0.35, speed: 1.2, e0: 0.25 },
+        { kp: 0.25, ki: 0, kd: 0.05, speed: 1.2, e0: 0.45 },
+        { kp: 4.0, ki: 1.5, kd: 1.5, speed: 1.2, e0: 0.25 }
+      ];
+      $('car-preset').addEventListener('change', function () {
+        var idx = parseInt(this.value, 10);
+        if (isNaN(idx) || idx < 0) return;
+        var p = CAR_PRESETS[idx];
+        car.kp = p.kp; car.ki = p.ki; car.kd = p.kd; car.speed = p.speed; car.e0 = p.e0;
+        setRange('car-kp', p.kp, 2); setRange('car-ki', p.ki, 2); setRange('car-kd', p.kd, 2);
+        setRange('car-speed', p.speed, 2); setRange('car-e0', p.e0, 2);
+        resetAll();
       });
-      $('pen-step').addEventListener('click', function () { pen.running = false; $('pen-play').classList.remove('on'); $('pen-play').textContent = '播放'; penStep(0.004); });
-      $('pen-reset').addEventListener('click', penReset);
-      $('pen-kick').addEventListener('click', function () { pen.thd += 0.6; });
-      $('qr').addEventListener('change', function () { pen.qr = parseInt(this.value, 10) || 0; penReset(); });
-      // 电机/观测器控件
-      function bindRange2(id, obj, key, outId) { var el = $(id); if (!el) return; el.addEventListener('input', function () { obj[key] = parseFloat(el.value); if ($(outId)) $(outId).textContent = fmt(el.value, 2); }); }
-      bindRange2('m-ref', motor, 'ref', 'm-ref-v');
-      bindRange2('m-kp', motor, 'kp', 'm-kp-v');
-      bindRange2('m-ki', motor, 'ki', 'm-ki-v');
-      bindRange2('o-l', obs, 'l', 'o-l-v');
-      bindRange2('m-load2', motor, 'load', 'm-load-v');
-      ['m-ref','m-kp','m-ki','m-load2'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('change', function () { motorReset(); }); });
-      bindRange2('o-noise', obs, 'noise', 'o-noise-v');
-      ['o-l','o-noise'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('change', function () { obsReset(); }); });
-      toggleBtn('m-play', motor); toggleBtn('o-play', obs);
-      $('m-load').addEventListener('click', function () { motor.load = 6; setTimeout(function () { motor.load = 0; }, 2000); });
-      $('m-reset').addEventListener('click', motorReset);
-      $('o-kick').addEventListener('click', function () { obs.xh += 0.15; });
-      $('o-reset').addEventListener('click', obsReset);
-      motorReset(); obsReset();
-      carReset(); penReset();
-      requestAnimationFrame(loop);
+
+      bindRange('pen-th0', pen, 'th0', 'pen-th0-v', 0, function () { pen.reset(); redrawAll(); updateStatus(performance.now(), true); }, '°');
+      bindRange('pen-umax', pen, 'umax', 'pen-umax-v', 0, function () { SIM.dirty = true; }, ' N');
+      $('pen-qr').addEventListener('change', function () {
+        pen.qr = parseInt(this.value, 10) || 0;
+        pen.reset(); redrawAll(); updateStatus(performance.now(), true);
+      });
+      $('pen-kick').addEventListener('click', function () {
+        if (pen.kickAt >= 0 && SIM.t - pen.kickAt < 1.5) {
+          g.fillStyle = COL.c; g.font = 'bold 10px sans-serif';
+          g.fillText('扰动', tx + 12, ty + 4);
+          g.strokeStyle = COL.c; g.lineWidth = 1.5; g.setLineDash([2, 3]);
+          g.beginPath(); g.moveTo(tx + 10, ty); g.lineTo(tx + 34, ty + 10); g.stroke(); g.setLineDash([]);
+        }
+        if (pen.failed) { resetAll(); return; }
+        pen.thd += 0.6; pen.kickAt = SIM.t; pen.kicks.push(SIM.t);
+      });
+
+      function markMotorCustom() { setSelect('motor-preset', 'custom'); }
+      bindRange('motor-ref', motor, 'ref', 'motor-ref-v', 1, markMotorCustom);
+      bindRange('motor-kp', motor, 'kp', 'motor-kp-v', 1, markMotorCustom);
+      bindRange('motor-ki', motor, 'ki', 'motor-ki-v', 0, markMotorCustom);
+      bindRange('motor-load', motor, 'baseLoad', 'motor-load-v', 1, markMotorCustom);
+      var MOTOR_PRESETS = [
+        { kp: 8, ki: 12, openLoop: false },
+        { kp: 0, ki: 0, openLoop: true },
+        { kp: 2, ki: 0, openLoop: false }
+      ];
+      $('motor-preset').addEventListener('change', function () {
+        var idx = parseInt(this.value, 10);
+        if (isNaN(idx) || idx < 0) return;
+        var p = MOTOR_PRESETS[idx];
+        motor.kp = p.kp; motor.ki = p.ki; motor.openLoop = p.openLoop;
+        setRange('motor-kp', p.kp, 1); setRange('motor-ki', p.ki, 0);
+        resetAll();
+      });
+      $('motor-kick').addEventListener('click', function () {
+        motor.stepLoad = 6; motor.loadUntil = SIM.t + 2; motor.kicks.push(SIM.t);
+      });
+
+      function markObsCustom() { setSelect('obs-preset', 'custom'); }
+      bindRange('obs-l', obs, 'L1', 'obs-l-v', 2, markObsCustom);
+      bindRange('obs-noise', obs, 'noise', 'obs-noise-v', 3, markObsCustom);
+      var OBS_PRESETS = [
+        { L1: 0.4, noise: 0 },
+        { L1: 0.8, noise: 0.05 },
+        { L1: 0.1, noise: 0 }
+      ];
+      $('obs-preset').addEventListener('change', function () {
+        var idx = parseInt(this.value, 10);
+        if (isNaN(idx) || idx < 0) return;
+        var p = OBS_PRESETS[idx];
+        obs.L1 = p.L1; obs.noise = p.noise;
+        setRange('obs-l', p.L1, 2); setRange('obs-noise', p.noise, 3);
+        resetAll();
+      });
+      $('obs-kick').addEventListener('click', function () { obs.x += 0.1; obs.kicks.push(SIM.t); });
+
+      $('g-play').addEventListener('click', function () { setRunning(!SIM.running); });
+      $('g-step').addEventListener('click', stepOnce);
+      $('g-reset').addEventListener('click', resetAll);
+      $('g-base').addEventListener('click', captureBaseline);
+      $('g-base-toggle').addEventListener('click', function () {
+        setBaseToggle(!BASE.show);
+        redrawAll();
+      });
+      $('g-ts').addEventListener('change', function () {
+        var parts = String(this.value).split('/');
+        SIM.Ts = parts.length === 2 ? Number(parts[0]) / Number(parts[1]) : Number(this.value);
+        resetAll();
+      });
+      $('g-window').addEventListener('change', function () {
+        SIM.window = Number(this.value) || 12;
+        redrawAll();
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('button[data-reset]'), function (b) {
+        b.addEventListener('click', resetAll);
+      });
+
+      // 主题切换后重绘(画布颜色固定为浅底,边框/文字由 CSS 变量控制)
+      var themeObs = new MutationObserver(function () { redrawAll(); });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      // 画布可见性:离屏不绘制
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i += 1) { entries[i].target._vis = entries[i].isIntersecting; if (entries[i].isIntersecting) SIM.dirty = true; }
+      }, { rootMargin: '200px 0px' });
+      Array.prototype.forEach.call(document.querySelectorAll('canvas'), function (c) {
+        c._vis = true; io.observe(c);
+      });
+
+      var dirtyTimer = null;
+      window.addEventListener('resize', function () {
+        if (dirtyTimer) clearTimeout(dirtyTimer);
+        dirtyTimer = setTimeout(function () { redrawAll(); }, 120);
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) { SIM.last = performance.now(); SIM.dirty = true; }
+      });
+
+      function frame(now) {
+        requestAnimationFrame(frame);
+        if (document.hidden) { SIM.last = now; return; }
+        var dt = (now - SIM.last) / 1000;
+        SIM.last = now;
+        if (!(dt > 0)) dt = 0;
+        if (dt > 0.1) dt = 0.1;
+        if (SIM.running) simulate(dt);
+        SIM.waveAcc += dt;
+        var needWave = SIM.waveAcc >= 0.05;
+        if (needWave) SIM.waveAcc = 0;
+        if (SIM.running || SIM.dirty) drawAnims();
+        if ((needWave && SIM.running) || SIM.dirty) drawWaves();
+        updateStatus(now, false);
+        SIM.fps = SIM.fps * 0.9 + (1 / Math.max(0.001, dt)) * 0.1;
+        SIM.dirty = false;
+      }
+
+      // 调试钩子(仅 ?debug=1 时暴露,便于自动化验收读取内部状态)
+      if (location.search.indexOf('debug=1') >= 0) {
+        window.__LABS = { SIM: SIM, BASE: BASE, car: car, pen: pen, motor: motor, obs: obs };
+      }
+
+      // 初始化
+      car.reset(); pen.reset(); motor.reset(); obs.reset();
+      setRunning(true);
+      SIM.last = performance.now();
+      updateStatus(SIM.last, true);
+      redrawAll();
+      requestAnimationFrame(frame);
     })();
   </script>
-<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

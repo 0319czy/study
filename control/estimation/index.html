@@ -1,7 +1,81 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="过程/测量噪声、协方差、预测与更新;观测器在带噪测量下的效果;LQG 假设。" /><title>卡尔曼滤波与 LQG · 控制理论 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="卡尔曼滤波与 LQG:预测/更新、Q/R 与增益、协方差收敛;8 步标量滤波实测与 LQG 结构。" />
+<title>卡尔曼滤波与 LQG · 控制理论 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+/* 本页只补布局与图表样式;颜色变量由 /shared/site.css 与 /shared/platform-light.css 提供 */
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.lesson-meta .chip b{color:inherit;font-weight:600}
+html[data-theme="light"] .lesson-meta .chip{border-color:#d8ded6;color:#5c6a63}
+.section{scroll-margin-top:76px}
+.section h3{font-size:15.5px;margin:20px 0 8px}
+.section h4{font-size:14px;margin:16px 0 6px;color:#c7d3df}
+html[data-theme="light"] .section h4{color:#33404a}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box{border:1px solid #26323f;border-radius:12px;padding:14px 16px;background:rgba(15,21,29,.55);margin:12px 0}
+html[data-theme="light"] .box{background:#fff;border-color:#d8ded6}
+.box h4{margin:0 0 8px;font-size:14.5px;color:#5eead4}
+html[data-theme="light"] .box h4{color:#0f766e}
+.note{border-left:3px solid #5eead4;background:rgba(94,234,212,.06);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .note{border-left-color:#0f766e;background:#e7f4f0}
+.warnbox{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] .warnbox{border-left-color:#a16207;background:#fdf6e3}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7;tab-size:2}
+html[data-theme="light"] pre.code{background:#f1f4ee;border-color:#d8ded6;color:#16211d}
+.code-cap{font-size:12px;color:#8b9bb0;margin:10px 0 4px;font-family:ui-monospace,Menlo,monospace}
+html[data-theme="light"] .code-cap{color:#5c6a63}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+html[data-theme="light"] .out{border-left-color:#0f766e;background:#eef8f5}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.section table th:first-child,.section table td:first-child{white-space:nowrap}
+.page p,.page li,.page td,.page th,.page dd{overflow-wrap:anywhere;word-break:break-word}
+.table-wrap{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
+@media (max-width:720px){.section table th:first-child,.section table td:first-child{white-space:normal}}
+.table-wrap table{margin:0}
+.fig{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+html[data-theme="light"] .fig{background:#fff;border-color:#d8ded6}
+.fig text{fill:currentColor;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif}
+.fig .axis{stroke:currentColor;stroke-opacity:.35;stroke-width:1}
+.fig .grid{stroke:currentColor;stroke-opacity:.14;stroke-width:1}
+.fig .curve{stroke:#5eead4;fill:none;stroke-width:2}
+.fig .curve2{stroke:#7dd3fc;fill:none;stroke-width:2}
+.fig .curve3{stroke:#fbbf24;fill:none;stroke-width:2;stroke-dasharray:5 4}
+.fig .curve4{stroke:#f87171;fill:none;stroke-width:2;stroke-dasharray:3 3}
+.fig .marker{stroke:#f87171;stroke-opacity:.6;stroke-width:1;stroke-dasharray:4 4}
+.fig .legend{font-size:10.5px}
+html[data-theme="light"] .fig .curve{stroke:#0f766e}
+html[data-theme="light"] .fig .curve2{stroke:#0369a1}
+html[data-theme="light"] .fig .curve3{stroke:#a16207}
+html[data-theme="light"] .fig .curve4{stroke:#b91c1c}
+details.qa{border:1px solid #26323f;border-radius:10px;padding:10px 14px;margin:10px 0;background:rgba(15,21,29,.35)}
+html[data-theme="light"] details.qa{background:#fff;border-color:#d8ded6}
+details.qa summary{cursor:pointer;color:#5eead4;font-size:13.5px;line-height:1.8}
+html[data-theme="light"] details.qa summary{color:#0f766e}
+details.qa p,details.qa ul{margin:8px 0 2px;line-height:1.8;font-size:13.5px}
+.q{margin:0 0 16px}
+.q .stem{font-size:14px;margin:0 0 7px;line-height:1.8}
+.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer;line-height:1.6}
+html[data-theme="light"] .q .opt{background:#fff;color:#16211d;border-color:#d8ded6}
+.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}
+.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
+html[data-theme="light"] .q .opt.right{border-color:rgba(15,118,110,.5);background:#e7f4f0;color:#0b5c56}
+html[data-theme="light"] .q .opt.wrong{border-color:rgba(185,28,28,.4);background:#fdeceb;color:#b91c1c}
+.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.75}
+.q .explain.show{display:block}
+html[data-theme="light"] .q .explain{color:#5c6a63}
+.steps{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+.steps>li{position:relative;padding:0 0 0 34px;margin:12px 0;line-height:1.8}
+.steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid #5eead4;color:#5eead4;font-size:12px;display:flex;align-items:center;justify-content:center}
+html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
+@media (max-width:720px){.fig{max-width:100%}}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head>
 <body>
@@ -19,7 +93,112 @@
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
     <a class="navsearch" href="/search/">搜索 ⌕</a>
   </nav>
+<main class="page">
+<div class="kicker">CONTROL · 进阶 01</div>
+<h1>卡尔曼滤波与 LQG</h1>
+<p class="lead">传感器有噪声时,“直接相信测量”和“完全相信模型”都不对。卡尔曼滤波用方差比自动分配权重;本课从标量开始,把每一步 x̂ 与 P 算出来。</p>
+<div class="lesson-meta"><span class="chip">难度:进阶</span><span class="chip">预计 45 分钟</span><span class="chip">证据:principle + computed(Python 3.12.3)</span><span class="chip">配套:<a href="/control/labs/">观测器实验</a></span></div>
+<div class="section" id="sec-1"><h2>1. 目标与成果</h2><div class="table-wrap"><table class=""><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>写出标量卡尔曼滤波的预测/更新两步;解释 Q/R 如何改变增益;说清 LQG = 卡尔曼估计 + LQR 反馈。</td></tr><tr><td>会做</td><td>Q=0.01、R=0.04 时手算前两步的 K、x̂ 与 P;求稳态 K=0.3904、P=0.01562。</td></tr><tr><td>可检查结果</td><td>复现 8 步滤波输出:x̂(1)=+0.0576、x̂(2)=−0.0865;估计 RMSE≈0.0553,而原始测量 RMSE≈0.1662。</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 推导 + <span class="pill ok">computed</span> 数值(Python 3.12.3)</td></tr></table></div><div class="note">先看现象:传感器读数跳动很大,但真实位置变化缓慢。怎样在“信模型”和“信测量”之间自动分配权重?卡尔曼滤波给出的权重 K 就来自两者的方差比。</div></div><div class="section" id="sec-2"><h2>2. 前置知识</h2><div class="table-wrap"><table class=""><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>状态空间 A/B/C</td><td>模型预测 x̂⁻=Ax̂+Bu</td><td><a href="/control/state-space/">现代控制基础</a></td></tr><tr><td>LQR/Q/R</td><td>LQG 的反馈部分</td><td><a href="/control/lqr/">LQR</a></td></tr><tr><td>均值、方差、高斯分布</td><td>Q/R 与增益 K</td><td>概率论基础;本页会用到的公式在 3.3</td></tr></table></div><div class="note">前置课程:现代控制基础、状态反馈、LQR。本页从标量情况开始,避免一上来就陷入矩阵求逆;矩阵版本在 3.5 给出。</div></div><div class="section" id="sec-3"><h2>3. 原理与公式</h2>
+<h3>3.1 现象</h3>
+<p>一维随机游走:x<sub>k</sub>=x<sub>k−1</sub>+w,w~N(0,Q);测量 z<sub>k</sub>=x<sub>k</sub>+v,v~N(0,R)。取 Q=0.01、R=0.04,
+初始 P<sub>0</sub>=1、x̂<sub>0</sub>=0。测量序列波动 ±0.27,而滤波估计的波动明显更小,且 P 快速收敛到 0.0156。</p>
+<figure style="margin:14px 0"><div><svg class="fig" viewBox="0 0 720 300" role="img" aria-label="图 1  一维卡尔曼滤波:测量噪声被平滑,后 4 步估计误差明显小于原始测量"><text x="58" y="18" font-size="12" font-weight="600">图 1  一维卡尔曼滤波:测量噪声被平滑,后 4 步估计误差明显小于原始测量</text><line class="grid" x1="58" y1="34.0" x2="700" y2="34.0"/><text x="50" y="38.0" text-anchor="end">0.239</text><line class="grid" x1="58" y1="89.0" x2="700" y2="89.0"/><text x="50" y="93.0" text-anchor="end">0.107</text><line class="grid" x1="58" y1="144.0" x2="700" y2="144.0"/><text x="50" y="148.0" text-anchor="end">-0.0255</text><line class="grid" x1="58" y1="199.0" x2="700" y2="199.0"/><text x="50" y="203.0" text-anchor="end">-0.158</text><line class="grid" x1="58" y1="254.0" x2="700" y2="254.0"/><text x="50" y="258.0" text-anchor="end">-0.29</text><line class="grid" x1="58.0" y1="34" x2="58.0" y2="254"/><text x="58.0" y="270" text-anchor="middle">1</text><line class="grid" x1="218.5" y1="34" x2="218.5" y2="254"/><text x="218.5" y="270" text-anchor="middle">2.75</text><line class="grid" x1="379.0" y1="34" x2="379.0" y2="254"/><text x="379.0" y="270" text-anchor="middle">4.5</text><line class="grid" x1="539.5" y1="34" x2="539.5" y2="254"/><text x="539.5" y="270" text-anchor="middle">6.25</text><line class="grid" x1="700.0" y1="34" x2="700.0" y2="254"/><text x="700.0" y="270" text-anchor="middle">8</text><line class="axis" x1="58" y1="254" x2="700" y2="254"/><line class="axis" x1="58" y1="34" x2="58" y2="254"/><text x="379.0" y="292" text-anchor="middle">采样序号 k</text><text x="14" y="144.0" text-anchor="middle" transform="rotate(-90 14 144.0)">位置 (m)</text><polyline class="curve3" points="58.0,133.4 149.7,144.8 241.4,163.7 333.1,161.2 424.9,181.7 516.6,161.3 608.3,156.9 700.0,158.1"/><polyline class="curve4" points="58.0,108.5 149.7,218.8 241.4,246.1 333.1,49.7 424.9,233.3 516.6,131.6 608.3,234.3 700.0,100.3"/><polyline class="curve" points="58.0,109.5 149.7,169.4 241.4,203.4 333.1,140.5 424.9,177.3 516.6,159.4 608.3,188.7 700.0,154.1"/><line class="curve3" x1="66" y1="48" x2="88" y2="48"/><text class="legend" x="94" y="52">真实 x</text><line class="curve4" x1="66" y1="64" x2="88" y2="64"/><text class="legend" x="94" y="68">测量 z</text><line class="curve" x1="66" y1="80" x2="88" y2="80"/><text class="legend" x="94" y="84">估计 x-hat</text></svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 1  真实状态、带噪测量与卡尔曼估计。前几步估计滞后,随后稳定在真实值附近。</figcaption></figure>
+<h3>3.2 符号与单位</h3>
+<div class="table-wrap"><table class=""><tr><th>符号</th><th>含义</th><th>单位</th><th>备注</th></tr><tr><td>x, x̂</td><td>真实状态、估计</td><td>m(或无量纲)</td><td>标量示例</td></tr><tr><td>z</td><td>测量</td><td>m</td><td>带噪</td></tr><tr><td>Q</td><td>过程噪声方差</td><td>m²</td><td>模型/扰动不确定</td></tr><tr><td>R</td><td>测量噪声方差</td><td>m²</td><td>传感器噪声</td></tr><tr><td>P</td><td>估计误差协方差</td><td>m²</td><td>越小越确定</td></tr><tr><td>K</td><td>卡尔曼增益</td><td>无量纲</td><td>P⁻/(P⁻+R)</td></tr></table></div><h3>3.3 推导</h3><pre class="code">预测(priori):
+  x̂⁻_k = A x̂_{k−1} + B u_{k−1}
+  P⁻_k  = A P_{k−1} Aᵀ + Q
 
-<main class="page"><div class="kicker">CONTROL · 进阶</div><h1>卡尔曼滤波与 LQG</h1><p class="lead">过程/测量噪声、协方差、预测与更新;观测器在带噪测量下的效果;LQG 假设。</p><div class="section"><h2>1. 目标与成果</h2><table><tr><th>项</th><th>内容</th></tr><tr><td>能力</td><td>过程/测量噪声、协方差、预测与更新;观测器在带噪测量下的效果;LQG 假设。</td></tr><tr><td>可检查结果</td><td>给定预设复现一次结果并解释边界</td></tr><tr><td>证据</td><td>principle + browser-simulated</td></tr></table></div><div class="section"><h2>2. 前置知识</h2><table><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>控制核心 8 课</td><td>反馈/建模/状态空间</td><td><a href="/control/">控制首页</a></td></tr><tr><td>线性代数</td><td>矩阵/协方差</td><td>无</td></tr></table></div><div class="section"><h2>3. 原理</h2><p>K 增益随协方差更新;Q 大→信任测量,R 大→信任模型;LQG=卡尔曼估计+LQR 反馈。</p></div><div class="section"><h2>4. 操作实验</h2><ol><li>使用 <a href="/control/labs/">labs</a> 或站内预设复现一次。</li><li>改变一个参数,记录结果变化与适用边界。</li><li>写下结论与未验证项。</li></ol></div><div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>可复现</td><td>同预设同结果</td></tr><tr><td>边界</td><td>能说明模型/线性化/噪声假设</td></tr></table></div><div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>检查步骤</th><th>预期结果</th><th>下一分支</th></tr><tr><td>结果不符</td><td>预设/初值/步长</td><td>逐项核对</td><td>回退到默认预设</td></tr><tr><td>发散</td><td>模型/增益超出范围</td><td>降增益/检查稳定性</td></tr></table></div><div class="section"><h2>7. 小测</h2><p class="muted">进阶简版:请对照原理与实验,自问三个问题——适用范围?代价?与 PID 的区别?</p></div><div class="section"><h2>8. 下一步</h2><p><a href="/control/">控制首页</a> · <a href="/control/labs/">labs</a> · <a href="/directions/">方向进阶</a></p></div></main>
+更新(posteriori):
+  K_k   = P⁻_k Cᵀ (C P⁻_k Cᵀ + R)⁻¹
+  x̂_k   = x̂⁻_k + K_k (z_k − C x̂⁻_k)
+  P_k   = (I − K_k C) P⁻_k
+
+标量 C=1:
+  K_k = P⁻/(P⁻+R)
+  P_k = (1−K_k) P⁻
+
+稳态(P⁻=P+Q):
+  P⁻ = (Q + √(Q²+4QR))/2
+  K  = P⁻/(P⁻+R),  P = P⁻R/(P⁻+R)
+  Q=0.01,R=0.04 → P⁻=0.02562,K=0.3904,P=0.01562
+
+LQG:
+  卡尔曼滤波给出 x̂,再用 LQR 的 u=−Kx̂+Nr
+  分离原理:LTI 下估计与反馈可分别设计</pre><div class="note">K 的含义是“测量所占权重”:R 越大(测量越不可信),K 越小;Q 越大(模型越不可信),K 越大。P 是滤波器对自身误差的估计,不是真实误差。</div>
+<h3>3.4 算例:把前三步算出来</h3>
+<div class="box"><h4>输入、过程与预期</h4>
+<ul>
+<li><b>输入/单位:</b>Q=0.01,R=0.04,P<sub>0</sub>=1,x̂<sub>0</sub>=0;z<sub>1</sub>=+0.0599,z<sub>2</sub>=−0.2054,z<sub>3</sub>=−0.2711。</li>
+<li><b>第 1 步:</b>P⁻=1.01,K=1.01/1.05=0.9619,x̂=0+0.9619×0.0599=0.0576,P=0.03848。</li>
+<li><b>第 2 步:</b>P⁻=0.04848,K=0.04848/0.08848=0.5479,x̂=0.0576+0.5479×(−0.2054−0.0576)=−0.0865,P=0.02192。</li>
+<li><b>第 3 步:</b>P⁻=0.03192,K=0.4438,x̂=−0.1684,P=0.01775。</li>
+<li><b>稳态:</b>K=0.3904,P=0.01562;后 4 步 P 已基本不变。</li>
+<li><b>预期判据:</b>8 步输出与实验表一致;RMSE 估计 0.0553 &lt; 测量 0.1662。</li>
+</ul></div><h3>3.6 适用边界</h3><div class="warnbox">标准卡尔曼滤波假设线性模型、高斯噪声、Q/R 已知;模型错或噪声非高斯时,估计会有偏,可用 EKF/UKF/粒子滤波,但要承担更多假设。LQG 的最优性也依赖 Q/R 与噪声统计。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+<p><b>工具:</b>Python 3.12.3,标准库即可。保存为 <code>estimation.py</code>;输入是本页固定的 8 个测量值,便于复现。</p>
+<div class="code-cap">estimation.py</div><pre class="code">import math
+Q, R = 0.01, 0.04                    # 过程/测量噪声方差
+z = [0.0599,-0.2054,-0.2711,0.2013,-0.2401,0.0044,-0.2425,0.0797]
+xhat, P = 0.0, 1.0
+for k, zk in enumerate(z, 1):
+    Pm = P + Q
+    Kg = Pm/(Pm+R)
+    xhat = xhat + Kg*(zk-xhat)
+    P = (1-Kg)*Pm
+    print(f"k={k}: z={zk:+.4f}  xhat={xhat:+.4f}  P={P:.5f}  K={Kg:.4f}")
+Pm=(Q+math.sqrt(Q*Q+4*Q*R))/2
+print(f"稳态: K={Pm/(Pm+R):.4f}  P={Pm*R/(Pm+R):.5f}")
+</pre><div class="code-cap">运行</div><pre class="code">$ python3 estimation.py</pre><div class="out"><div class="code-cap">实测输出(本机运行,可复现)</div><pre>k=1: z=+0.0599  xhat=+0.0576  P=0.03848  K=0.9619
+k=2: z=-0.2054  xhat=-0.0865  P=0.02192  K=0.5479
+k=3: z=-0.2711  xhat=-0.1684  P=0.01775  K=0.4438
+k=4: z=+0.2013  xhat=-0.0170  P=0.01638  K=0.4096
+k=5: z=-0.2401  xhat=-0.1057  P=0.01590  K=0.3974
+k=6: z=+0.0044  xhat=-0.0624  P=0.01572  K=0.3930
+k=7: z=-0.2425  xhat=-0.1329  P=0.01565  K=0.3914
+k=8: z=+0.0797  xhat=-0.0498  P=0.01563  K=0.3907
+稳态: K=0.3904  P=0.01562
+</pre></div><div class="table-wrap"><table class=""><tr><th>检查项</th><th>正常输出</th><th>说明</th></tr><tr><td>前 3 步</td><td>x̂=+0.0576 / −0.0865 / −0.1684</td><td>与手算一致</td></tr><tr><td>协方差收敛</td><td>P 从 0.03848 降到 0.01563</td><td>后几步趋于 0.01562</td></tr><tr><td>稳态增益</td><td>K=0.3904</td><td>Q/R 决定,不随数据变</td></tr><tr><td>误差对比</td><td>估计 RMSE 0.0553 vs 测量 0.1662</td><td>滤波把噪声压到约 1/3</td></tr></table></div></div><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能写预测/更新公式</td><td>P⁻=P+Q;K=P⁻/(P⁻+R)</td><td>能指出 x̂ 与 P 各自怎么更新</td></tr><tr><td>能解释 Q/R 作用</td><td>Q↑ 信测量;R↑ 信模型</td><td>能说出 K 的变化方向</td></tr><tr><td>能手算前三步</td><td>0.0576/−0.0865/−0.1684</td><td>与脚本输出一致</td></tr><tr><td>能说明 LQG</td><td>KF 估计 + LQR 反馈</td><td>能指出分离原理</td></tr><tr><td>能跑通实验</td><td>9 行输出</td><td>退出码 0</td></tr></table></div></div><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>估计明显滞后/发散</td><td>模型 A 与 Q 是否过小、测量是否坏值</td><td>调大 Q 后跟随更快</td><td>检查传感器异常值与时间戳</td></tr><tr><td>估计抖动大</td><td>R 是否设得太小、测量噪声估计</td><td>调大 R 后平滑</td><td>用静止段数据估 R</td></tr><tr><td>P 不收敛</td><td>Q/R 是否非正、更新顺序</td><td>P 单调收敛到稳态</td><td>对照 3.3 公式逐行检查</td></tr><tr><td>LQG 闭环不稳</td><td>LQR K 与观测器/LQG 增益是否匹配对象</td><td>分离设计后闭环极点均为负</td><td>分别验证 A−BK 与 A−LC</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:R 变成 0.16(测量更差),稳态 K 与 P 如何变?</summary><p>P⁻=(0.01+√(0.0001+0.0064))/2=(0.01+0.0806)/2=0.0453;K=0.0453/0.2053=0.2207;P=0.0353。K 变小,更信模型。</p></details><details class="qa"><summary>练习 2:如果 Q=0(模型完全可信),滤波会怎样?</summary><p>K→0,估计完全按模型走,测量被忽略;模型一旦有偏就无法纠正。</p></details><details class="qa"><summary>练习 3:为什么 P 不能直接当“真实误差”用?</summary><p>P 是滤波器基于假设算出的误差方差;若 Q/R 或模型错了,真实误差可能远大于 P。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
+<h3>8.1 深入:从标量到矩阵、从 KF 到 EKF</h3>
+<p>矩阵版把 P 换成协方差矩阵,K 变成矩阵增益;数值上要注意 P 的对称正定与求逆稳定性(常用 Joseph 形式更新)。
+非线性系统用 EKF 在当前估计处线性化,或用 UKF/粒子滤波;但模型与噪声假设仍决定上限。</p>
+<div class="table-wrap"><table class=""><tr><th>方法</th><th>适用</th><th>代价</th></tr><tr><td>KF</td><td>线性、高斯</td><td>需要 Q/R</td></tr><tr><td>EKF</td><td>弱非线性</td><td>雅可比、线性化误差</td></tr><tr><td>UKF</td><td>中度非线性</td><td>sigma 点,计算量</td></tr><tr><td>LQG</td><td>线性+噪声+二次代价</td><td>依赖噪声模型</td></tr></table></div><div class="grid2" style="margin-top:14px"><a class="card" href="/control/mpc/"><div class="t">进阶:模型预测控制 →</div><div class="d">带约束的滚动优化,与 LQR 的关系。</div><div class="tagline">进阶</div></a><a class="card" href="/control/labs/"><div class="t">配套实验:隐藏速度(观测器) →</div><div class="d">只测位置,用状态模型估计速度,观察噪声与误差带。</div><div class="tagline">browser-simulated</div></a><a class="card" href="/control/cases/"><div class="t">综合案例 →</div><div class="d">把估计与反馈放进完整仿真项目。</div><div class="tagline">案例</div></a></div></div>
+</main>
+<script>
+(function(){
+  var DATA = [{"q": "标量卡尔曼滤波的增益 K 等于?", "options": ["P/(P+Q)", "P⁻/(P⁻+R)", "R/(P+R)", "Q/(Q+R)"], "answer": 1, "explain": "K=P⁻/(P⁻+R),P⁻ 是先验误差方差。"}, {"q": "测量噪声方差 R 增大,稳态卡尔曼增益 K 通常?", "options": ["增大", "减小", "不变", "变为负"], "answer": 1, "explain": "R 越大,测量越不可信,K 越小,更多依赖模型。"}, {"q": "LQG 由哪两部分组成?", "options": ["PID + 滤波器", "卡尔曼估计 + LQR 反馈", "MPC + 观测器", "Lyapunov + 极点配置"], "answer": 1, "explain": "LQG = Linear Quadratic Gaussian:卡尔曼滤波估计状态,LQR 做反馈。"}];
+  var root = document.getElementById("quiz");
+  if (!root || !Array.isArray(DATA)) return;
+  var label = "ABCDE";
+  DATA.forEach(function(q, qi){
+    var wrap = document.createElement("div"); wrap.className = "q";
+    var stem = document.createElement("p"); stem.className = "stem";
+    stem.innerHTML = "<b>Q" + (qi + 1) + ".</b> " + q.q;
+    wrap.appendChild(stem);
+    var answered = false;
+    var opts = [];
+    q.options.forEach(function(text, oi){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt";
+      b.textContent = label.charAt(oi) + ". " + text;
+      b.addEventListener("click", function(){
+        if (answered) return;
+        answered = true;
+        var ok = oi === q.answer;
+        opts.forEach(function(o){ o.disabled = true; });
+        b.className = "opt " + (ok ? "right" : "wrong");
+        if (!ok) opts[q.answer].className = "opt right";
+        var ex = wrap.querySelector(".explain");
+        ex.className = "explain show";
+        ex.textContent = (ok ? "\u2713 \u6b63\u786e\u3002" : "\u2717 \u7b54\u6848\u662f " + label.charAt(q.answer) + "\u3002") + q.explain;
+      });
+      opts.push(b); wrap.appendChild(b);
+    });
+    var ex = document.createElement("div"); ex.className = "explain"; wrap.appendChild(ex);
+    root.appendChild(wrap);
+  });
+})();
+</script>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
-</body></html>
+</body>
+</html>
