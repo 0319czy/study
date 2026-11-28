@@ -131,7 +131,18 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>延迟:</b>0.05 s 附加 4.36°;PM 允许约 0.410 s(K=20)、0.208 s(K=30)。</li>
 <li><b>判断:</b>0.05 s 延迟下 K=20 仍稳(PM 剩约 31°);若同时增益 +50%,余量明显变小。</li>
 <li><b>预期判据:</b>脚本输出的 GM/PM/ωc/Ms 与上面一致(±0.1%)。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">小增益/灵敏度判据是充分条件,可能保守;PM/ωc 的延迟估计假设相位随频率线性。饱和、速率限制、时变延迟、强非线性需要专门分析或实验。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">小增益/灵敏度判据是充分条件,可能保守;PM/ωc 的延迟估计假设相位随频率线性。饱和、速率限制、时变延迟、强非线性需要专门分析或实验。</div></div><div class="section" id="rb-demo">
+<h2>3.6 专属演示:参数偏差下的闭环</h2>
+<p>一阶对象 K=1、τ=0.5s,Kp=4,闭环 τc=τ/(1+KpK)。把 K 偏 ±20%,看 τc 变化;增益固定时鲁棒性来自裕度,不是运气。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="rb-n20">K −20%</button><button id="rb-0">标称 K</button><button id="rb-p20">K +20%</button><button id="rb-reset">复位</button></div>
+<div id="rb-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var dev=0;function draw(){var K=1*(1+dev),tc=0.5/(1+4*K);document.getElementById('rb-out').innerHTML='K='+K.toFixed(2)+'(偏差 '+(dev*100).toFixed(0)+'%) → τc='+tc.toFixed(4)+'s<br>τc 对 K 敏感;设计时留参数/延迟裕度,并用实测复核。';}
+document.getElementById('rb-n20').addEventListener('click',function(){dev=-0.2;draw();});
+document.getElementById('rb-0').addEventListener('click',function(){dev=0;draw();});
+document.getElementById('rb-p20').addEventListener('click',function(){dev=0.2;draw();});
+document.getElementById('rb-reset').addEventListener('click',function(){dev=0;draw();});draw();})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + scipy 1.11.4。保存为 <code>robustness.py</code>;计算 K=20 的 GM/PM/延迟容忍与 Ms。</p>
 <div class="code-cap">robustness.py</div><pre class="code">import numpy as np
 from scipy.optimize import brentq

@@ -130,7 +130,16 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>对照:</b>线性 ẋ=−x 的同样阈值需要 ln10=2.303 s。</li>
 <li><b>倒立摆:</b>l=0.5 m 时 √(g/l)=√19.62=4.429 rad/s;稳定平衡特征值 ±j4.429,不稳定平衡 ±4.429。</li>
 <li><b>预期判据:</b>脚本输出的 4 位小数与上面一致;若阈值时刻差异大,检查 dt 与 RK4 实现。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">Lyapunov 函数不唯一,找不到不等于不稳定;V̇≤0 只给稳定,要渐近需 LaSalle/Krasovskii 等工具。线性化只对双曲平衡点(特征值不在虚轴)给出明确结论。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">Lyapunov 函数不唯一,找不到不等于不稳定;V̇≤0 只给稳定,要渐近需 LaSalle/Krasovskii 等工具。线性化只对双曲平衡点(特征值不在虚轴)给出明确结论。</div></div><div class="section" id="nl-demo">
+<h2>3.6 专属演示:小信号线性 vs 大信号饱和</h2>
+<p>同一倒立摆模型,扰动小时线性化可用;角度/控制量超出范围后,饱和与非线性项让预测偏离。切换扰动看适用边界。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="nl-small">小扰动 2°</button><button id="nl-mid">中扰动 15°</button><button id="nl-big">大扰动 40°</button><button id="nl-reset">复位</button></div>
+<div id="nl-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var a=2;function draw(){var lin=a<=15;document.getElementById('nl-out').innerHTML='初始角 '+a+'° → '+(lin?'线性化近似可用(sinθ≈θ,cosθ≈1)':'超出小信号范围,sin/cos 非线性与限幅主导;线性结论失效')+'<br>先声明工作点与范围,再用线性模型;越界时停用或换非线性控制。';}
+[['nl-small',2],['nl-mid',15],['nl-big',40]].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){a=x[1];draw();});});
+document.getElementById('nl-reset').addEventListener('click',function(){a=2;draw();});draw();})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4。保存为 <code>nonlinear.py</code>;用 RK4 积分并记录穿过 0.1 阈值的时刻。</p>
 <div class="code-cap">nonlinear.py</div><pre class="code">import numpy as np
 # dx/dt = -x - x^3

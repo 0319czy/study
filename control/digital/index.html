@@ -131,7 +131,16 @@ K=5 时 y[20]=0.8339(目标 0.8333);K=12 时 y[20]=4.867,已经发散。</p>
 <li><b>K=5:</b>稳态 y=Kb/(1−a+Kb)=0.8333;y[10]=0.8301,y[20]=0.8339,峰值 1.0695(超调 6.95%)。</li>
 <li><b>K=12:</b>y[10]=1.2795,y[20]=4.8668——越过 10.508 后振荡幅度持续增大。</li>
 <li><b>预期判据:</b>脚本输出的 4 位有效数字与上面一致;若不一致,先检查延迟是否真的加了一拍。</li>
-</ul></div><h3>3.5 适用边界</h3><div class="warnbox">ZOH 公式假设对象线性、采样瞬时、保持理想;实际还有量化、PWM 更新时刻、传感器滤波与抖动。采样太快会增加计算与噪声敏感,太慢会丢动态;工程上常取 Ts 为对象主要时间常数的 1/10–1/20,并用频域/特征值复核。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.5 适用边界</h3><div class="warnbox">ZOH 公式假设对象线性、采样瞬时、保持理想;实际还有量化、PWM 更新时刻、传感器滤波与抖动。采样太快会增加计算与噪声敏感,太慢会丢动态;工程上常取 Ts 为对象主要时间常数的 1/10–1/20,并用频域/特征值复核。</div></div><div class="section" id="dig-demo">
+<h2>3.6 专属演示:采样周期与离散极点</h2>
+<p>一阶对象 τ=0.5s,离散化 a=e^(−Ts/τ)。切换 Ts,看 a 是否仍在单位圆内,并注意延迟 1 拍的相位代价。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="dg-005">Ts=0.05s</button><button id="dg-02">Ts=0.2s</button><button id="dg-05">Ts=0.5s</button><button id="dg-reset">复位</button></div>
+<div id="dg-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var tau=0.5,Ts=0.05;function draw(){var a=Math.exp(-Ts/tau);document.getElementById('dg-out').innerHTML='Ts='+Ts+'s → a=e^(−Ts/τ)='+a.toFixed(4)+' · |a|'+(Math.abs(a)<1?'<1 稳定':'≥1 不稳定')+'<br>Ts 越大,离散逼近越粗、延迟相位越大;控制周期要远小于对象时间常数。';}
+[['dg-005',0.05],['dg-02',0.2],['dg-05',0.5]].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){Ts=x[1];draw();});});
+document.getElementById('dg-reset').addEventListener('click',function(){Ts=0.05;draw();});draw();})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3,标准库即可。保存为 <code>digital.py</code>;比较“无延迟/一拍延迟”的临界增益与阶跃序列。</p>
 <div class="code-cap">digital.py</div><pre class="code">import math
 Ts, a = 0.1, math.exp(-0.1); b = 1-a     # G(s)=1/(s+1) 的 ZOH 离散化

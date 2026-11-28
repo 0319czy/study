@@ -138,7 +138,17 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>案例 B:</b>Q=diag(1,1,10,1)、R=0.5,scipy 解 CARE 得 K;θ(0)=0.2,仿真 6 s,步长 1 ms。</li>
 <li><b>预期 B:</b>K=[−1.414,−2.916,21.531,4.168];特征值 −9.87、−3.99、−0.982±0.484j;θ(6s)=0.0008。</li>
 <li><b>判断标准:</b>数值在 3 位有效数字内一致;若 K 与页面对不上,先检查 A/B 的符号与状态顺序,而不是调 Q/R。</li>
-</ul></div><h3>3.6 适用边界</h3><div class="warnbox">案例 A 忽略电感、摩擦非线性、死区;案例 B 是小角度线性化,θ=0.2 rad 已接近其边界。两者都是“教学模型 + 固定预设”,不能替代实物验证;实物需记录传感器噪声、延迟、限幅与安全边界。</div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div><h3>3.6 适用边界</h3><div class="warnbox">案例 A 忽略电感、摩擦非线性、死区;案例 B 是小角度线性化,θ=0.2 rad 已接近其边界。两者都是“教学模型 + 固定预设”,不能替代实物验证;实物需记录传感器噪声、延迟、限幅与安全边界。</div></div><div class="section" id="case-demo">
+<h2>3.6 专属演示:案例检查表</h2>
+<p>同一套流程:模型 → 目标 → 方案 → 验证 → 复盘。切换案例,看每一步该交什么。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="cs-motor">电机速度环</button><button id="cs-pen">倒立摆 LQR</button><button id="cs-reset">复位</button></div>
+<div id="cs-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.8;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){function draw(name){var t=name==='motor'?'电机速度环:对象 K/(τs+1) → 目标无静差 → PI + 抗饱和 → 阶跃/负载波形 → 峰值/稳态误差/恢复时间':'倒立摆 LQR:线性化 A/B → 原点调节 → Q/R 求 K → 同扰动两组曲线 → max θ/x、max|u|、越界记录';document.getElementById('cs-out').textContent=t;}
+document.getElementById('cs-motor').addEventListener('click',function(){draw('motor');});
+document.getElementById('cs-pen').addEventListener('click',function(){draw('pen');});
+document.getElementById('cs-reset').addEventListener('click',function(){draw('motor');});draw('motor');})();</script>
+</div>
+<div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4 + scipy 1.11.4。保存为 <code>cases.py</code>;两个案例在同一脚本里,输出可核对。</p>
 <div class="code-cap">cases.py</div><pre class="code">import numpy as np
 # A. 电机速度环: J=0.01, b=0.1, Kt=Ke=0.1, R=1; PI 限幅 ±2
