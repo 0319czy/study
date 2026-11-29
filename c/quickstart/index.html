@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="C 快速台阶:第一行程序、表达式、条件、循环数组、函数、static/const/sizeof/>>,10 分钟可跟做。" /><title>C 快速台阶:从保存文件到跑通程序 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8}summary:hover{color:#5eead4}</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head><body>
+  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+<div class="navlinks"><a href="/">学习工作台</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
+<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch" href="/search/">搜索 ⌕</a></nav>
+<main class="page"><div class="kicker">C 语言 · 快速台阶</div><h1>C 快速台阶:从保存文件到跑通程序</h1><p class="lead">给第一次写 C 的人:先跑通 hello,再逐步加变量、条件、循环、数组、函数;每个关键词都有最小例子和真实输出。预计 30–60 分钟。</p><div class="section"><h2>1. 拿得住的问题</h2><p>你刚装好编译器,想跑出第一行输出。目标:10 分钟内完成「保存文件→编译→运行→看懂一条报错」;之后每节只加一种新知识。</p><p class="muted">先修:会打开终端、会在当前目录建文件。不需要编程基础。</p></div>
+<div class="section"><h2>2. 第一行程序:保存、编译、运行</h2><p>新建 <code>hello.c</code>,逐字输入:</p><pre class="code">#include &lt;stdio.h&gt;
+int main(void) {
+    printf("hello\n");
+    return 0;
+}</pre><p>编译并运行:</p><pre class="code">gcc -std=c11 -Wall -Wextra hello.c -o hello
+./hello</pre><p><b>正常输出:</b></p><pre class="code">hello</pre><p>逐行:<code>#include</code> 把 printf 的声明带进来;<code>int main(void)</code> 是入口;<code>printf</code> 打印;<code>return 0</code> 表示正常结束。分号是语句结束,花括号包住函数体。</p><p><b>故意做错:</b>删掉 printf 行末的分号再编译,会看到 <code>error: expected ';' before 'return'</code>;读第一个 error 和行号,补回分号即可。</p></div>
+<div class="section"><h2>3. 表达式与变量</h2><p>变量先声明类型,再赋值;printf 的格式要与类型匹配。</p><pre class="code">int n = 3;
+printf("%d\n", n * 2 + 1);   /* 输出 7 */</pre><p><b>正常输出:</b> <code>7</code>。练习:把 n 改成 5,预测输出再运行(答案:11)。</p></div>
+<div class="section"><h2>4. 条件、循环与数组</h2><p>先写条件,再让循环遍历 3 个读数:</p><pre class="code">int a[3] = {1, 2, 3};
+int sum = 0;
+for (int i = 0; i &lt; 3; i++) {
+    sum += a[i];
+    printf("a[%d]=%d sum=%d\n", i, a[i], sum);
+}</pre><p><b>正常输出:</b></p><pre class="code">a[0]=1 sum=1
+a[1]=2 sum=3
+a[2]=3 sum=6</pre><p><code>for(初始化; 继续条件; 每轮变化)</code> 三部分缺一不可;数组下标从 0 开始,越界是未定义行为。</p></div>
+<div class="section"><h2>5. 函数:把逻辑拆出来</h2><pre class="code">int add(int a, int b) { return a + b; }
+printf("add(2,3)=%d\n", add(2, 3));</pre><p><b>正常输出:</b> <code>add(2,3)=5</code>。参数按值传递;要改外部变量需传指针。</p></div>
+<div class="section" id="static"><h2>6. static:同名对象的三种位置</h2><p>先看现象:调用同一个函数三次,计数器为什么继续增加?</p><pre class="code">static unsigned count_persistent(void) {
+    static unsigned count = 0;   /* 跨调用保留 */
+    return ++count;
+}
+static unsigned count_fresh(void) {
+    unsigned count = 0;          /* 每次重新建立 */
+    return ++count;
+}
+for (unsigned i = 0; i &lt; 3; ++i)
+    printf("%u %u\n", count_persistent(), count_fresh());</pre><p><b>正常输出(GCC 13.3.0 实测):</b></p><pre class="code">1 1
+2 1
+3 1</pre><p>函数内 <code>static</code> 的对象只初始化一次、跨调用保留,但名字仍只在函数体内可见;文件范围的 <code>static</code> 表示内部链接,别的 .c 看不到;函数前的 <code>static</code> 让函数只在本翻译单元内可用。<code>static</code> 不改变“存储期”这个说法只对对象成立,别套到函数上。</p></div>
+<div class="section" id="const"><h2>7. const 与指针:const 修饰哪一层</h2><p>从右往左读:const 修饰它左边最近的东西。</p><pre class="code">const int *p;        /* 不能通过 p 改被指值;p 可改指向 */
+int *const q = &amp;x;  /* q 指向固定;可通过 q 改值 */
+const int *const r = &amp;x; /* 两者都禁止 */</pre><p>写错会得到编译诊断;先读第一个 error,再看是“assignment of read-only”还是“read-only variable”。</p><details><summary>练习:const int *p 能否 p = &amp;y?</summary><p class="muted">能。const 修饰的是被指值,不是指针本身。</p></details></div>
+<div class="section" id="sizeof"><h2 id="shift">8. sizeof 与 &gt;&gt;</h2><pre class="code">int a[5];
+printf("%zu\n", sizeof a / sizeof a[0]);  /* 5 */
+printf("%d\n", 8 &gt;&gt; 1);                 /* 4 */</pre><p>数组名在定义处可用 sizeof 求总字节;作为函数参数会退化成指针,那时 sizeof 得到的是指针大小,必须另传长度。<code>&gt;&gt;</code> 是右移,低位被移出;移位位数不要超过类型位宽。</p></div>
+<div class="section"><h2>9. 检查与下一步</h2><table><tr><th>检查项</th><th>通过标准</th></tr><tr><td>能跑 hello</td><td>gcc 零警告、输出 hello</td></tr><tr><td>能改错</td><td>看到 expected ';' 能定位并修复</td></tr><tr><td>循环数组</td><td>输出 a[0..2] 与 sum 1/3/6</td></tr><tr><td>static</td><td>输出 1 1 / 2 1 / 3 1 并解释</td></tr><tr><td>const/sizeof/&gt;&gt;</td><td>能说出修饰层与数组长度前提</td></tr></table><p>下一步:<a href="/c/memory-debug/">指针与内存</a> · <a href="/c/start/">完整 C 入门</a> · <a href="/c/">C 子站</a></p></div></main>
+<script>(function(){document.querySelectorAll('.opt').forEach(function(b){b.addEventListener('click',function(){var p=b.parentElement;if(p.dataset.done)return;p.dataset.done='1';p.querySelectorAll('.opt').forEach(function(x){x.className+=' wrong';});});});})();</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body></html>

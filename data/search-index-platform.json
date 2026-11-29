@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-28T19:01:50.313Z",
+  "generatedAt": "2026-11-29T05:42:47.406Z",
   "site": "platform",
-  "count": 60,
+  "count": 64,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -542,6 +542,42 @@
       "type": "lab",
       "route": "/ds/#ring-demo",
       "keywords": "环形缓冲区:8 槽队列(可点) ds:ring-demo lab 平台层 · 基础课/项目/方向 platform 数据结构 环形缓冲区 队列 head tail 回绕"
+    },
+    {
+      "id": "platform:keyword:c:static",
+      "title": "static 在 C 里的位置(keyword)",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "keyword",
+      "route": "/c/quickstart/#static",
+      "keywords": "static 在 c 里的位置(keyword) c:static keyword 平台层 · 基础课/项目/方向 platform static 静态局部变量 内部链接 静态存储期"
+    },
+    {
+      "id": "platform:keyword:c:const",
+      "title": "const 与指针:const int *(keyword)",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "keyword",
+      "route": "/c/quickstart/#const",
+      "keywords": "const 与指针:const int *(keyword) c:const keyword 平台层 · 基础课/项目/方向 platform const const int * int *const 只读指针"
+    },
+    {
+      "id": "platform:keyword:c:sizeof",
+      "title": "sizeof 与数组长度(keyword)",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "keyword",
+      "route": "/c/quickstart/#sizeof",
+      "keywords": "sizeof 与数组长度(keyword) c:sizeof keyword 平台层 · 基础课/项目/方向 platform sizeof sizeof a/sizeof a[0] 数组长度"
+    },
+    {
+      "id": "platform:keyword:c:shift",
+      "title": ">> 右移运算符(keyword)",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "keyword",
+      "route": "/c/quickstart/#shift",
+      "keywords": ">> 右移运算符(keyword) c:shift keyword 平台层 · 基础课/项目/方向 platform >> 右移 移位"
     }
   ]
 }
