@@ -33,6 +33,21 @@ const NAV = `<nav id="platform-nav" aria-label="平台导航">
   <button type="button" id="theme-toggle" data-theme-toggle class="theme-toggle">深色</button>
 </nav>`;
 
+const SITE_SECONDARY = {
+  linux: [['本站首页','/linux/'],['学习路径','/linux/paths'],['概念地图','/linux/map'],['实验','/linux/labs'],['术语','/linux/glossary'],['测验','/linux/quiz']],
+  mcu: [['本站首页','/mcu/'],['学习路径','/mcu/paths'],['概念地图','/mcu/map'],['术语','/mcu/glossary'],['测验','/mcu/quiz']],
+  analog: [['本站首页','/analog/'],['学习路径','/analog/paths'],['概念地图','/analog/map'],['术语','/analog/glossary'],['测验','/analog/quiz']],
+  ml: [['本站首页','/ml/'],['学习路径','/ml/paths'],['概念地图','/ml/map'],['术语','/ml/glossary'],['测验','/ml/quiz']],
+  ros: [['本站首页','/ros/'],['学习路径','/ros/path'],['概念地图','/ros/map'],['术语','/ros/glossary'],['测验','/ros/quiz']],
+  rtos: [['本站首页','/rtos/'],['学习路径','/rtos/paths'],['术语','/rtos/glossary'],['测验','/rtos/quiz']],
+};
+function secondaryNav(file) {
+  const m = file.match(/(?:^|\/)(linux|mcu|analog|ml|ros|rtos)\//);
+  if (!m) return '';
+  const links = SITE_SECONDARY[m[1]].map(([t, h]) => '<a href="' + h + '">' + t + '</a>').join('');
+  return '<nav id="site-secondary-nav" aria-label="本站导航">' + links + '</nav>';
+}
+
 // 收集六站所有 index.html(含深链预渲染快照)
 async function walk(dir, out) {
   const { readdir } = await import('node:fs/promises');
@@ -61,6 +76,7 @@ for (const file of files) {
   // 移除旧块,保证幂等
   next = next.replace(/<link[^>]*data-platform-nav-style="1"[^>]*>\s*/gi, '');
   next = next.replace(/<link[^>]*data-six-tokens="1"[^>]*>\s*/gi, '');
+  next = next.replace(/<nav id="site-secondary-nav"[\s\S]*?<\/nav>\s*/gi, '');
   next = next.replace(/<nav id="platform-nav"[\s\S]*?<\/nav>\s*/gi, '');
   next = next.replace(/<script data-theme-script="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<style[^>]*data-dark-fix="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
@@ -68,7 +84,7 @@ for (const file of files) {
   // 令牌映射放在 </head> 前(晚于站点自身 CSS);导航在 <body> 后;主题脚本在 </body> 前
   next = next.replace(/<\/head>/i, TOKENS + '\n' + DARK_FIX + '\n' + (file.indexOf('/rtos/') >= 0 ? RTOS_FIX + '\n' : '') + LINK + '\n</head>');
   next = next.replace(/<script[^>]*data-ros-init="1"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
-  next = next.replace(/(<body[^>]*>)/i, '$1\n' + (file.indexOf('/ros/') >= 0 ? ROS_INIT + '\n' : '') + NAV + '\n');
+  next = next.replace(/(<body[^>]*>)/i, '$1\n' + (file.indexOf('/ros/') >= 0 ? ROS_INIT + '\n' : '') + NAV + secondaryNav(file) + '\n');
   next = next.replace(/<\/body>/i, '<script data-theme-script="1">(function(){var KEY=\'1kni4r-theme-v1\';function apply(t){var d=t===\'dark\';document.documentElement.classList.toggle(\'dark\',d);document.documentElement.dataset.theme=d?\'dark\':\'light\';if(location.pathname.indexOf(\'/ros\')===0){try{localStorage.setItem(\'ros-learn-theme\',d?\'dark\':\'light\');}catch(e){}}var b=document.getElementById(\'theme-toggle\');if(b){b.textContent=d?\'浅色\':\'深色\';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s===\'light\'?\'light\':\'dark\');var btn=document.getElementById(\'theme-toggle\');if(btn){btn.addEventListener(\'click\',function(){var cur=document.documentElement.dataset.theme===\'dark\'?\'dark\':\'light\';var n=cur===\'dark\'?\'light\':\'dark\';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>\n</body>');
   if (next !== html) {
     await writeFile(file, next, 'utf8');

@@ -99,3 +99,10 @@ html[data-theme='light'] body {
     padding-top: 18px;
   }
 }
+
+#site-secondary-nav{display:flex;gap:14px;align-items:center;padding:7px 24px;background:#0d141c;border-bottom:1px solid #1e2a38;font-size:12.5px;overflow-x:auto;white-space:nowrap}
+#site-secondary-nav a{color:#9fb3c8;text-decoration:none;padding:3px 2px}
+#site-secondary-nav a:hover{color:#5eead4}
+html[data-theme="light"] #site-secondary-nav{background:#eef2f7;border-bottom-color:#cbd5e1}
+html[data-theme="light"] #site-secondary-nav a{color:#475569}
+@media(max-width:600px){#site-secondary-nav{padding:6px 16px;gap:12px}}
