@@ -255,14 +255,14 @@
       <div class="phenomenon"><b>现象:</b>12 位 ADC、3.3V 参考,输入接 0.25V,读数却在 309、310、311 之间跳。是 ADC 坏了吗?先算 1 个 LSB 有多大。</div>
       <div class="formula">
         <em>LSB = V<sub>ref</sub> / 2<sup>n</sup></em>　　码值 <em>code = floor(V<sub>in</sub> / LSB)</em>　　回算 <em>V<sub>q</sub> = code × LSB</em><br>
-        <span class="dim">12 位、3.3V:LSB = 3.3/4096 = 0.8057mV;理想量化误差 ±0.5 LSB = ±0.4028mV。</span>
+        <span class="dim">12 位、3.3V(端点映射 0..4095):LSB = 3.3/4095 = 0.80586mV;理想量化误差 ±0.5 LSB = ±0.4029mV。</span>
       </div>
       <div class="example">
         <b>算例(输入 → 过程 → 预期):</b>V<sub>ref</sub>=3.3V、n=12、V<sub>in</sub>=0.250V。<br>
-        code = floor(0.250 / 0.0008057) = floor(310.3) = <b>310</b>;V<sub>q</sub>=310×0.8057mV=<b>249.76mV</b>;误差≈<b>+0.24mV</b>(约 0.30 LSB)。<br>
+        code = round(0.250 / 0.00080586) = round(310.23) = <b>310</b>;V<sub>q</sub>=310×0.80586mV=<b>249.82mV</b>;误差≈<b>+0.18mV</b>(约 0.23 LSB)。<br>
         如果传感器是 10mV/℃ 的示教模型(0℃→0V),0.1℃=1mV≈1.24 LSB,所以 12 位在<b>理想无噪声</b>时能区分 0.1℃;实际精度受参考噪声、地噪声和传感器误差限制。
       </div>
-      <p class="run-note">注意:12 位 3.3V 的“分辨率”是 0.806mV,不是 0.4mV;±0.5 LSB=0.403mV 才是理想量化误差。把这两个数混用,会高估一倍精度。</p>
+      <p class="run-note">注意:12 位 3.3V 的“分辨率”是 0.806mV,不是 0.4mV;±0.5 LSB≈0.403mV 才是理想量化误差。把这两个数混用,会高估一倍精度。</p>
       <details class="answer">
         <summary>练习:传感器 10mV/℃,要分辨 0.1℃(1mV),Vref=3.3V 时至少多少位?噪声为什么还可能让结果更差?</summary>
         <p>需要 LSB≤1mV,即 3.3/2<sup>n</sup>≤0.001 → 2<sup>n</sup>≥3300。2<sup>11</sup>=2048 不够,2<sup>12</sup>=4096 够,所以至少 <b>12 位</b>。12 位 LSB=0.806mV&lt;1mV,理想情况下 1mV 变化约 1.24 个码,可以分辨。但参考电压噪声、地噪声、传感器误差和采样保持误差都会叠加;若噪声峰峰值已有几个 LSB,实际有效分辨率会低于 12 位,需要滤波、平均或更好的参考。</p>
