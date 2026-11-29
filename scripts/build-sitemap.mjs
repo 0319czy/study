@@ -15,7 +15,7 @@ const PAGES = [
   '/projects/collect/', '/projects/m1/', '/projects/m2/', '/projects/m3/',
   '/projects/m4/', '/projects/m5/', '/tools/', '/search/', '/archive/',
   '/foundations/', '/foundations/analog/',
-  '/c/', '/c/quickstart/', '/c/start/', '/c/memory-debug/', '/python/', '/python/start/', '/python/scripting/', '/ds/', '/network/', '/robot-sensors/', '/electrotech/', '/cv/', '/deep-learning/', '/motion-control/', '/embodied-ai/', '/embedded/', '/c/struct-bit/', '/c/files-build/', '/c/embedded/',
+  '/c/', '/c/quickstart/', '/c/glossary/', '/c/start/', '/c/memory-debug/', '/python/', '/python/start/', '/python/scripting/', '/ds/', '/network/', '/robot-sensors/', '/electrotech/', '/cv/', '/deep-learning/', '/motion-control/', '/embodied-ai/', '/embedded/', '/c/struct-bit/', '/c/files-build/', '/c/embedded/',
   '/digital/', '/digital/start/', '/digital/sampling-debounce/',
   '/linux-user/', '/linux-user/start/', '/linux-user/serial-pty/',
   '/linux-build/', '/linux-build/start/', '/linux-build/buildroot/',

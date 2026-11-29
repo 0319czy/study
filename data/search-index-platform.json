@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T05:57:47.203Z",
+  "generatedAt": "2026-11-29T06:25:36.467Z",
   "site": "platform",
-  "count": 70,
+  "count": 71,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -632,6 +632,15 @@
       "type": "keyword",
       "route": "/linux-user/serial-pty/#errno",
       "keywords": "errno 与短读/错误 topic:errno keyword 平台层 · 基础课/项目/方向 platform errno 短读 eagain 串口"
+    },
+    {
+      "id": "platform:glossary:c:glossary",
+      "title": "C 关键词目录(static/const/sizeof/volatile/指针/内存)",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "glossary",
+      "route": "/c/glossary/",
+      "keywords": "c 关键词目录(static/const/sizeof/volatile/指针/内存) c:glossary glossary 平台层 · 基础课/项目/方向 platform c 关键词 static const sizeof volatile 指针 内存 结构体 makefile"
     }
   ]
 }

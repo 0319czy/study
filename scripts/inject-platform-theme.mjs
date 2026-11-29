@@ -23,7 +23,7 @@ const PAGES = [
   'foundations/c-advanced/index.html', 'foundations/circuits-practice/index.html',
   'directions/index.html', 'directions/linux-build/index.html', 'directions/linux-build-deep/index.html',
   'directions/ros/index.html', 'directions/pcb/index.html', 'directions/edge-ai/index.html',
-  'c/index.html', 'c/quickstart/index.html', 'c/start/index.html', 'c/memory-debug/index.html', 'python/index.html', 'python/start/index.html', 'python/scripting/index.html', 'c/struct-bit/index.html', 'c/files-build/index.html', 'c/embedded/index.html',
+  'c/index.html', 'c/quickstart/index.html', 'c/glossary/index.html', 'c/start/index.html', 'c/memory-debug/index.html', 'python/index.html', 'python/start/index.html', 'python/scripting/index.html', 'c/struct-bit/index.html', 'c/files-build/index.html', 'c/embedded/index.html',
   'digital/index.html', 'digital/start/index.html', 'digital/sampling-debounce/index.html',
   'linux-user/index.html', 'linux-user/start/index.html', 'linux-user/serial-pty/index.html',
   'linux-build/index.html', 'linux-build/start/index.html', 'linux-build/buildroot/index.html',
