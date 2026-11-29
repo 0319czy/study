@@ -21,7 +21,15 @@ for (const f of files) {
     if (ids.has(t.topicId)) { console.log('[ERR]', f, 'duplicate', t.topicId); errors++; }
     ids.add(t.topicId);
     for (const ref of t.sourceRefs || []) {
-      if (!existsSync(routeToFile(ref))) { console.log('[ERR]', f, t.topicId, 'sourceRef missing file:', ref); errors++; }
+      const file = routeToFile(ref);
+      if (!existsSync(file)) { console.log('[ERR]', f, t.topicId, 'sourceRef missing file:', ref); errors++; continue; }
+      const frag = ref.includes('#') ? ref.split('#')[1] : '';
+      if (frag) {
+        const html = await readFile(file, 'utf8');
+        if (!html.includes('id="' + frag + '"') && !html.includes("id='" + frag + "'")) {
+          console.log('[WARN]', f, t.topicId, 'fragment not found in file:', ref); warnings++;
+        }
+      }
     }
   }
   const byId = new Map((data.topics || []).map(t => [t.topicId, t]));
