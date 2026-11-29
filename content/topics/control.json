@@ -1,0 +1,137 @@
+{
+  "schema": "topic-v1",
+  "subject": "control",
+  "title": "控制关键量与折中",
+  "topics": [
+    {
+      "topicId": "ct.pole",
+      "title": "极点与稳定性",
+      "kind": "stability",
+      "summary": "左半平面稳定;实部决定衰减,虚部振荡;ζ 越大超调越小。",
+      "aliases": [
+        "极点",
+        "阻尼比"
+      ],
+      "appliesTo": [
+        "ct"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/control/stability/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ct.ess",
+      "title": "稳态误差",
+      "kind": "performance",
+      "summary": "一阶 P 控制 ess=1/(1+Kp);积分消差但受执行器上限。",
+      "aliases": [
+        "静差"
+      ],
+      "appliesTo": [
+        "ct"
+      ],
+      "prereq": [
+        "ct.pole"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/control/pid/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ct.sample",
+      "title": "采样周期",
+      "kind": "discrete",
+      "summary": "Ts 越小逼近越好;延迟相位随 Ts 增大。",
+      "aliases": [],
+      "appliesTo": [
+        "ct"
+      ],
+      "prereq": [
+        "ct.pole"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/control/digital/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ct.zoh",
+      "title": "零阶保持",
+      "kind": "discrete",
+      "summary": "离散控制输出在采样间保持;引入约半个采样周期延迟。",
+      "aliases": [
+        "ZOH"
+      ],
+      "appliesTo": [
+        "ct"
+      ],
+      "prereq": [
+        "ct.sample"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/control/digital/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ct.qr",
+      "title": "Q/R 折中",
+      "kind": "optimal",
+      "summary": "Q 大压状态更强/K 更大/饱和风险;R 大省控制/收敛慢。",
+      "aliases": [
+        "LQR",
+        "Q/R"
+      ],
+      "appliesTo": [
+        "ct"
+      ],
+      "prereq": [
+        "ct.pole"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/control/lqr/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ct.mpc",
+      "title": "滚动优化",
+      "kind": "optimal",
+      "summary": "有限时域、约束、只执行首步;每步用新状态重算。",
+      "aliases": [
+        "MPC"
+      ],
+      "appliesTo": [
+        "ct"
+      ],
+      "prereq": [
+        "ct.qr"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/control/mpc/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "topic-v1",
+  "subject": "python",
+  "title": "Python 数据小工具最小链",
+  "topics": [
+    {
+      "topicId": "py.csv",
+      "title": "CSV 读写",
+      "kind": "io",
+      "summary": "csv.DictReader 按表头读行;open 用 newline=\"\"。",
+      "aliases": [],
+      "appliesTo": [
+        "py"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/python/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "py.float",
+      "title": "float 解析",
+      "kind": "type",
+      "summary": "float(\"abc\") 抛 ValueError;空字符串同样失败。",
+      "aliases": [
+        "浮点",
+        "转换"
+      ],
+      "appliesTo": [
+        "py"
+      ],
+      "prereq": [
+        "py.csv"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/python/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "py.bad-row",
+      "title": "坏行与原因",
+      "kind": "validation",
+      "summary": "逐行校验,坏行单独记录原因,不中断整批。",
+      "aliases": [],
+      "appliesTo": [
+        "py"
+      ],
+      "prereq": [
+        "py.float"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/python/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "py.argparse",
+      "title": "命令行参数",
+      "kind": "cli",
+      "summary": "argparse 定义必填/可选参数;--json/--csv 指定输出。",
+      "aliases": [],
+      "appliesTo": [
+        "py"
+      ],
+      "prereq": [
+        "py.csv"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/python/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "py.stats",
+      "title": "均值与中位数",
+      "kind": "statistics",
+      "summary": "均值受极值影响;中位数取排序中间(偶数取平均)。",
+      "aliases": [
+        "mean",
+        "median"
+      ],
+      "appliesTo": [
+        "py"
+      ],
+      "prereq": [
+        "py.csv"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/python/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "py.json-out",
+      "title": "JSON/CSV 输出",
+      "kind": "io",
+      "summary": "json.dump 写结构化摘要;csv.writer 写表;输出可被下游读取。",
+      "aliases": [],
+      "appliesTo": [
+        "py"
+      ],
+      "prereq": [
+        "py.stats"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/python/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "py.scripting",
+      "title": "脚本化与 pytest",
+      "kind": "testing",
+      "summary": "把逻辑拆函数,用 pytest 断言边界;命令行可复现。",
+      "aliases": [
+        "测试"
+      ],
+      "appliesTo": [
+        "py"
+      ],
+      "prereq": [
+        "py.stats"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/python/scripting/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

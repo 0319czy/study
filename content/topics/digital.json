@@ -1,0 +1,114 @@
+{
+  "schema": "topic-v1",
+  "subject": "digital",
+  "title": "数字电路关键量",
+  "topics": [
+    {
+      "topicId": "dg.adc",
+      "title": "12位ADC码值",
+      "kind": "measurement",
+      "summary": "V/Vref×4095 取最近整数;0.75/3.3→930.68→931。",
+      "aliases": [
+        "ADC",
+        "4095",
+        "LSB"
+      ],
+      "appliesTo": [
+        "dg"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/digital/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "dg.setup-hold",
+      "title": "建立/保持时间",
+      "kind": "timing",
+      "summary": "沿前 tsu 内数据须稳定;沿后 th 内不得变;违反会亚稳态。",
+      "aliases": [
+        "setup",
+        "hold",
+        "亚稳态"
+      ],
+      "appliesTo": [
+        "dg"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/digital/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "dg.debounce",
+      "title": "RC 去抖",
+      "kind": "filter",
+      "summary": "τ=RC;τ 太小抹不平,τ 太大响应慢;门限穿越次数可观察。",
+      "aliases": [
+        "去抖",
+        "RC"
+      ],
+      "appliesTo": [
+        "dg"
+      ],
+      "prereq": [
+        "dg.setup-hold"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/digital/sampling-debounce/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "dg.quant",
+      "title": "量化误差",
+      "kind": "measurement",
+      "summary": "理想量化误差 ±0.5LSB;参考误差/噪声另算。",
+      "aliases": [],
+      "appliesTo": [
+        "dg"
+      ],
+      "prereq": [
+        "dg.adc"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/digital/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "dg.reset",
+      "title": "同步/异步复位",
+      "kind": "timing",
+      "summary": "异步复位立即生效但有释放风险;同步复位需时钟。",
+      "aliases": [],
+      "appliesTo": [
+        "dg"
+      ],
+      "prereq": [
+        "dg.setup-hold"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/digital/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}
