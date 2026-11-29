@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T06:44:32.610Z",
+  "generatedAt": "2026-11-29T06:49:12.859Z",
   "site": "platform",
   "count": 144,
   "items": [
@@ -792,7 +792,7 @@
       "site": "platform",
       "siteName": "平台学科",
       "type": "topic",
-      "route": "/control/digital/",
+      "route": "/control/digital/#zoh",
       "keywords": "零阶保持 zoh 离散控制输出在采样间保持;引入约半个采样周期延迟。 discrete control zoh"
     },
     {
