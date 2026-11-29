@@ -1,320 +1,614 @@
 {
-  "version": 1,
-  "generatedAt": "2026-11-27",
-  "groups": [
-    "工程基础",
-    "核心学科",
-    "方向专题"
+  "version": 2,
+  "siteName": "嵌入式学习工坊",
+  "generatedAt": "2026-11-29",
+  "summary": "从工程基础到嵌入式工程与方向专题:18 张主题卡、24 个学科模块。先做第一个任务,再按阶段路线系统学。",
+  "firstStop": {
+    "label": "终端命令行:PowerShell 列出文件并重定向输出",
+    "href": "/terminal/#powershell"
+  },
+  "tags": ["硬件", "嵌入式底层", "嵌入式软件", "具身智能"],
+  "phases": [
+    {
+      "id": "foundations",
+      "name": "工程基础",
+      "order": 1,
+      "goal": "建立设备全景、命令行、语言、电路与数据结构的底座;这一阶段不需要买板子。",
+      "note": "按 1→5 顺序学;已有 C 或电路基础可先跳到卡 3 或卡 4。"
+    },
+    {
+      "id": "engineering",
+      "name": "嵌入式工程",
+      "order": 2,
+      "goal": "直接和设备打交道:MCU、RTOS、Linux、网络、PCB 与控制运动。",
+      "note": "MCU 与 RTOS 承接 C 和数字电路;Linux 承接终端命令行;控制可在电工数学准备后独立进入。"
+    },
+    {
+      "id": "directions",
+      "name": "方向专题",
+      "order": 3,
+      "goal": "在底座之上选方向:机器人感知、ROS、视觉、机器学习、模型部署与具身智能。",
+      "note": "方向卡可独立进入;ROS 可从 Linux 用户态与数据通信进入,部署类需要 Python 与机器学习基础。"
+    }
   ],
-  "sites": [
+  "modules": [
+    {
+      "slug": "embedded",
+      "name": "嵌入式总览",
+      "href": "/embedded/",
+      "phase": "foundations",
+      "tags": ["嵌入式底层", "嵌入式软件"],
+      "summary": "从设备全景看 MCU、RTOS、Linux、通信与项目路线,先知道自己在学什么、为什么学。",
+      "audience": "想先看清嵌入式全貌再做选择的人",
+      "prerequisites": "会开机与浏览网页;C 基础更好",
+      "firstTask": {
+        "label": "M1 帧 XOR 校验",
+        "href": "/embedded/",
+        "note": "复算 931 与 0.868ms"
+      }
+    },
+    {
+      "slug": "terminal",
+      "name": "终端命令行",
+      "href": "/terminal/",
+      "phase": "foundations",
+      "tags": ["嵌入式软件"],
+      "summary": "Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:列目录、切目录、看文件、查找、重定向、管道、环境变量与退出码。",
+      "audience": "第一次接触命令行与终端的人",
+      "prerequisites": "无",
+      "firstTask": {
+        "label": "PowerShell 列出文件并重定向输出",
+        "href": "/terminal/#powershell",
+        "note": "把命令输出重定向到文件并核对内容"
+      }
+    },
     {
       "slug": "c",
       "name": "C 语言",
       "href": "/c/",
-      "group": "工程基础",
-      "summary": "语法、指针与内存、结构体/位运算、文件与构建、嵌入式 C——五门课,从入门到能写工程。",
-      "tags": [
-        "C",
-        "指针",
-        "嵌入式"
-      ],
-      "icon": "code"
+      "phase": "foundations",
+      "tags": ["嵌入式软件"],
+      "summary": "语法、指针与内存、结构体与位运算、文件与构建、嵌入式 C——五门课,从入门到能写工程。",
+      "audience": "零基础想系统学 C 的人",
+      "prerequisites": "无;会终端基础更好",
+      "firstTask": {
+        "label": "编译 Hello",
+        "href": "/c/quickstart/",
+        "note": "改一个变量并复算输出"
+      }
     },
     {
       "slug": "python",
       "name": "Python",
       "href": "/python/",
-      "group": "工程基础",
-      "summary": "入门教程 + 实用脚本:语法、文件、数据清洗、CLI、测试,面向嵌入式数据与工具。",
-      "tags": [
-        "Python",
-        "脚本",
-        "数据",
-        "pyserial"
-      ],
-      "icon": "code"
-    },
-    {
-      "slug": "digital",
-      "name": "数字电路",
-      "href": "/digital/",
-      "group": "工程基础",
-      "summary": "数制、逻辑门、布尔化简、组合/时序逻辑、触发器与计数器、时序分析。",
-      "tags": [
-        "逻辑门",
-        "时序",
-        "计数器"
-      ],
-      "icon": "wave-square"
-    },
-    {
-      "slug": "linux",
-      "name": "Linux 驱动实验室",
-      "href": "/linux/",
-      "group": "核心学科",
-      "summary": "内核模块、字符设备、设备树、中断、并发、DMA 与安全。",
-      "tags": [
-        "内核",
-        "驱动",
-        "设备树"
-      ],
-      "icon": "terminal"
-    },
-    {
-      "slug": "mcu",
-      "name": "MCU Playground",
-      "href": "/mcu/",
-      "group": "核心学科",
-      "summary": "单片机结构、GPIO/定时器/ADC/DMA、UART/I2C/SPI/CAN 协议与时序。",
-      "tags": [
-        "STM32",
-        "HAL",
-        "协议"
-      ],
-      "icon": "chip"
-    },
-    {
-      "slug": "analog",
-      "name": "模拟电子技术",
-      "href": "/analog/",
-      "group": "核心学科",
-      "summary": "半导体、二极管、BJT/MOSFET、放大、频响、反馈、运放、电源与振荡。",
-      "tags": [
-        "模电",
-        "运放",
-        "反馈"
-      ],
-      "icon": "sine"
-    },
-    {
-      "slug": "ml",
-      "name": "知机 · 机器学习",
-      "href": "/ml/",
-      "group": "核心学科",
-      "summary": "从线性回归到神经网络:概念、公式推导、交互实验与测验。",
-      "tags": [
-        "ML",
-        "实验",
-        "测验"
-      ],
-      "icon": "network"
-    },
-    {
-      "slug": "rtos",
-      "name": "RTOS Lab",
-      "href": "/rtos/",
-      "group": "核心学科",
-      "summary": "调度、同步、内存、低功耗与启动流程,任务时序可视化。",
-      "tags": [
-        "RTOS",
-        "调度",
-        "同步"
-      ],
-      "icon": "bars"
-    },
-    {
-      "slug": "ros",
-      "name": "ROS 学习实验室",
-      "href": "/ros/",
-      "group": "核心学科",
-      "summary": "ROS 2 节点、话题、服务、TF、SLAM、导航与调试。",
-      "tags": [
-        "ROS 2",
-        "TF",
-        "导航"
-      ],
-      "icon": "orbit"
-    },
-    {
-      "slug": "linux-user",
-      "name": "Linux 用户态",
-      "href": "/linux-user/",
-      "group": "方向专题",
-      "summary": "进程、文件、串口与 PTY;驱动之前先把应用写对。",
-      "tags": [
-        "Linux",
-        "串口",
-        "PTY"
-      ],
-      "icon": "window"
-    },
-    {
-      "slug": "linux-build",
-      "name": "Linux 系统构建",
-      "href": "/linux-build/",
-      "group": "方向专题",
-      "summary": "交叉编译、Buildroot、内核/DTB、rootfs 与启动排障。",
-      "tags": [
-        "Buildroot",
-        "内核",
-        "启动"
-      ],
-      "icon": "layers"
-    },
-    {
-      "slug": "control",
-      "name": "控制理论",
-      "href": "/control/",
-      "group": "方向专题",
-      "summary": "反馈、建模、稳定性、PID、数字控制、状态空间、观测器与 LQR,含 4 组交互实验。",
-      "tags": [
-        "控制",
-        "PID",
-        "LQR"
-      ],
-      "icon": "loop"
-    },
-    {
-      "slug": "pcb",
-      "name": "PCB 设计",
-      "href": "/pcb/",
-      "group": "方向专题",
-      "summary": "原理图、布局、载流/压降、ERC/DRC 与打样检查。",
-      "tags": [
-        "PCB",
-        "DRC",
-        "打样"
-      ],
-      "icon": "trace"
-    },
-    {
-      "slug": "edge-ai",
-      "name": "边缘 AI",
-      "href": "/edge-ai/",
-      "group": "方向专题",
-      "summary": "模型量化、内存/算力预算、延迟与精度边界。",
-      "tags": [
-        "量化",
-        "预算",
-        "部署"
-      ],
-      "icon": "brain"
-    },
-    {
-      "slug": "ds",
-      "name": "数据结构",
-      "href": "/ds/",
-      "group": "核心学科",
-      "summary": "数组、链表、栈队列、哈希表、树、排序与复杂度。",
-      "tags": [
-        "数据结构",
-        "复杂度",
-        "链表",
-        "树"
-      ],
-      "icon": "bars"
-    },
-    {
-      "slug": "network",
-      "name": "网络技术",
-      "href": "/network/",
-      "group": "核心学科",
-      "summary": "以太网、IP、TCP/UDP、WiFi、HTTP、MQTT、socket 与抓包。",
-      "tags": [
-        "网络",
-        "TCP",
-        "HTTP",
-        "MQTT"
-      ],
-      "icon": "network"
-    },
-    {
-      "slug": "robot-sensors",
-      "name": "机器人结构与传感器",
-      "href": "/robot-sensors/",
-      "group": "方向专题",
-      "summary": "连杆/关节/舵机、编码器、IMU、激光、相机与标定。",
-      "tags": [
-        "机器人",
-        "传感器",
-        "编码器",
-        "IMU"
-      ],
-      "icon": "chip"
+      "phase": "foundations",
+      "tags": ["嵌入式软件"],
+      "summary": "入门教程与实用脚本:语法、文件、数据清洗、CLI 与测试,面向嵌入式数据与工具。",
+      "audience": "要处理数据、写工具脚本的人",
+      "prerequisites": "无;会终端即可",
+      "firstTask": {
+        "label": "跑通 sensor.csv 统计",
+        "href": "/python/start/",
+        "note": "解释坏行与均值/中位数"
+      }
     },
     {
       "slug": "electrotech",
       "name": "电工电子",
       "href": "/electrotech/",
-      "group": "核心学科",
-      "summary": "直流/交流电路、KCL/KVL、功率因数、变压器/电机、安全用电。",
-      "tags": [
-        "电工",
-        "电路",
-        "交流",
-        "电机"
-      ],
-      "icon": "sine"
+      "phase": "foundations",
+      "tags": ["硬件"],
+      "summary": "直流/交流电路、KCL/KVL、功率因数、变压器与电机、安全用电。",
+      "audience": "想补电工与电路底子的人",
+      "prerequisites": "初中电学、三角函数",
+      "firstTask": {
+        "label": "分压带载计算",
+        "href": "/electrotech/",
+        "note": "核对 3.837V / 0.914V"
+      }
     },
     {
-      "slug": "cv",
-      "name": "机器视觉",
-      "href": "/cv/",
-      "group": "方向专题",
-      "summary": "像素/滤波/边缘/特征/相机模型/标定/检测。",
-      "tags": [
-        "OpenCV",
-        "图像处理",
-        "标定",
-        "检测"
-      ],
-      "icon": "window"
+      "slug": "digital",
+      "name": "数字电路",
+      "href": "/digital/",
+      "phase": "foundations",
+      "tags": ["硬件", "嵌入式底层"],
+      "summary": "数制、逻辑门、布尔化简、组合/时序逻辑、触发器、计数器与时序分析。",
+      "audience": "想搞懂逻辑门、触发器与时序的人",
+      "prerequisites": "无;会二进制更好",
+      "firstTask": {
+        "label": "全加器 8 行自检",
+        "href": "/digital/start/",
+        "note": "先猜再点,说出 S/Cout 与建立时间"
+      }
     },
     {
-      "slug": "deep-learning",
-      "name": "深度学习",
-      "href": "/deep-learning/",
-      "group": "方向专题",
-      "summary": "神经网络、反向传播、CNN/Transformer、训练与部署。",
-      "tags": [
-        "深度学习",
-        "CNN",
-        "Transformer",
-        "部署"
-      ],
-      "icon": "brain"
+      "slug": "analog",
+      "name": "模拟电子技术",
+      "href": "/analog/",
+      "phase": "foundations",
+      "tags": ["硬件", "嵌入式底层"],
+      "summary": "半导体、二极管、BJT/MOSFET、放大、频响、反馈、运放、电源与振荡。",
+      "audience": "想把模电从背公式变成看波形的人",
+      "prerequisites": "欧姆定律、KVL、三角函数",
+      "firstTask": {
+        "label": "二极管伏安曲线",
+        "href": "/analog/learn/diode/",
+        "note": "解释正向/反向与削顶"
+      }
+    },
+    {
+      "slug": "ds",
+      "name": "数据结构",
+      "href": "/ds/",
+      "phase": "foundations",
+      "tags": ["嵌入式软件"],
+      "summary": "数组、链表、栈与队列、哈希表、树、排序与复杂度,按教材章节配演示和习题。",
+      "audience": "想选对数据结构、算清复杂度的人",
+      "prerequisites": "C 或 Python 基础",
+      "firstTask": {
+        "label": "8 槽环形队列",
+        "href": "/ds/",
+        "note": "写出 head/tail/used 变化"
+      }
+    },
+    {
+      "slug": "mcu",
+      "name": "MCU",
+      "href": "/mcu/",
+      "phase": "engineering",
+      "tags": ["硬件", "嵌入式底层", "嵌入式软件"],
+      "summary": "单片机结构、GPIO/定时器/ADC/DMA、UART/I2C/SPI/CAN 协议与时序。",
+      "audience": "想搞懂 MCU 外设时序的人",
+      "prerequisites": "C 基本语法、高低电平",
+      "firstTask": {
+        "label": "GPIO 推挽单步",
+        "href": "/mcu/gpio/",
+        "note": "预测电平/寄存器变化"
+      }
+    },
+    {
+      "slug": "rtos",
+      "name": "RTOS",
+      "href": "/rtos/",
+      "phase": "engineering",
+      "tags": ["嵌入式底层", "嵌入式软件"],
+      "summary": "任务、同步、内存、低功耗与启动流程,任务时序可视化。",
+      "audience": "被调度/同步绕晕的嵌入式初学者",
+      "prerequisites": "C 指针、中断概念",
+      "firstTask": {
+        "label": "调度甘特图",
+        "href": "/rtos/learn/basics/",
+        "note": "说出抢占与阻塞"
+      }
+    },
+    {
+      "slug": "linux-user",
+      "name": "Linux 用户态",
+      "href": "/linux-user/",
+      "phase": "engineering",
+      "tags": ["嵌入式底层", "嵌入式软件"],
+      "summary": "进程、文件、串口与 PTY;驱动之前先把应用写对。",
+      "audience": "要在 Linux 上读数据、写工具的人",
+      "prerequisites": "C 基础、Linux 命令",
+      "firstTask": {
+        "label": "PTY 读数据",
+        "href": "/linux-user/serial-pty/",
+        "note": "处理短读与 errno"
+      }
+    },
+    {
+      "slug": "linux-build",
+      "name": "Linux 系统构建",
+      "href": "/linux-build/",
+      "phase": "engineering",
+      "tags": ["嵌入式底层", "嵌入式软件"],
+      "summary": "交叉编译、Buildroot、内核/DTB、rootfs 与启动排障。",
+      "audience": "想自己构建内核与 rootfs 的人",
+      "prerequisites": "Linux 用户态、交叉编译概念",
+      "firstTask": {
+        "label": "找内核/DTB/rootfs",
+        "href": "/linux-build/start/",
+        "note": "说明交叉编译链"
+      }
+    },
+    {
+      "slug": "linux",
+      "name": "Linux 驱动",
+      "href": "/linux/",
+      "phase": "engineering",
+      "tags": ["嵌入式底层", "嵌入式软件"],
+      "summary": "内核模块、字符设备、设备树、中断、并发、DMA 与安全。",
+      "audience": "想写 Linux 内核驱动的人",
+      "prerequisites": "C 指针/结构体、Linux 用户态",
+      "firstTask": {
+        "label": "读 compatible/reg",
+        "href": "/linux/learn/device-tree/",
+        "note": "说出驱动匹配与地址"
+      }
+    },
+    {
+      "slug": "network",
+      "name": "网络技术",
+      "href": "/network/",
+      "phase": "engineering",
+      "tags": ["嵌入式软件", "嵌入式底层"],
+      "summary": "以太网、IP、TCP/UDP、WiFi、HTTP、MQTT、socket 与抓包诊断。",
+      "audience": "想排查网络问题的人",
+      "prerequisites": "Linux 命令、基础编程",
+      "firstTask": {
+        "label": "读一次 HTTP 请求/响应",
+        "href": "/network/",
+        "note": "判断状态码与正文来源"
+      }
+    },
+    {
+      "slug": "pcb",
+      "name": "PCB 设计",
+      "href": "/pcb/",
+      "phase": "engineering",
+      "tags": ["硬件"],
+      "summary": "原理图、布局、载流/压降、ERC/DRC 与打样检查。",
+      "audience": "想把原理图变成可打样板的人",
+      "prerequisites": "电路基础、元件符号",
+      "firstTask": {
+        "label": "去耦/回流审查",
+        "href": "/pcb/",
+        "note": "指出一处跨分割风险"
+      }
+    },
+    {
+      "slug": "control",
+      "name": "控制理论",
+      "href": "/control/",
+      "phase": "engineering",
+      "tags": ["硬件", "嵌入式软件", "具身智能"],
+      "summary": "反馈、建模、稳定性、PID、数字控制、状态空间、观测器与 LQR,含交互实验。",
+      "audience": "想调 PID/LQR 并用波形解释的人",
+      "prerequisites": "高数基础、物理建模直觉;可在电子数学准备后独立进入",
+      "firstTask": {
+        "label": "Kp→误差演示",
+        "href": "/control/feedback/",
+        "note": "说出开环/闭环与扰动"
+      }
     },
     {
       "slug": "motion-control",
       "name": "机器人运动控制",
       "href": "/motion-control/",
-      "group": "方向专题",
+      "phase": "engineering",
+      "tags": ["硬件", "嵌入式软件", "具身智能"],
       "summary": "运动学、雅可比、轨迹规划、伺服/PID、前馈与阻抗控制。",
-      "tags": [
-        "运动学",
-        "轨迹",
-        "伺服",
-        "PID"
-      ],
-      "icon": "loop"
+      "audience": "想让机器人动得准的人",
+      "prerequisites": "控制理论、线性代数",
+      "firstTask": {
+        "label": "差速转向计算",
+        "href": "/motion-control/",
+        "note": "由 vL/vR 算 v/ω"
+      }
+    },
+    {
+      "slug": "robot-sensors",
+      "name": "机器人与传感器",
+      "href": "/robot-sensors/",
+      "phase": "directions",
+      "tags": ["硬件", "具身智能"],
+      "summary": "连杆/关节/舵机、编码器、IMU、激光、相机与标定。",
+      "audience": "想做机器人感知的人",
+      "prerequisites": "电工电子、三角函数",
+      "firstTask": {
+        "label": "编码器计数换算",
+        "href": "/robot-sensors/",
+        "note": "说出分辨率与累积误差"
+      }
+    },
+    {
+      "slug": "ros",
+      "name": "ROS",
+      "href": "/ros/",
+      "phase": "directions",
+      "tags": ["嵌入式软件", "具身智能"],
+      "summary": "ROS 2 节点、话题、服务、TF、SLAM、导航与调试。",
+      "audience": "想弄懂 ROS 2 节点/话题/TF 的人",
+      "prerequisites": "Linux 终端、Python 或 C++ 基础",
+      "firstTask": {
+        "label": "节点/话题计算图",
+        "href": "/ros/basics/",
+        "note": "说出消息流向"
+      }
+    },
+    {
+      "slug": "cv",
+      "name": "机器视觉",
+      "href": "/cv/",
+      "phase": "directions",
+      "tags": ["嵌入式软件", "具身智能"],
+      "summary": "像素、滤波、边缘、特征、相机模型、标定与检测。",
+      "audience": "想做图像处理/机器视觉的人",
+      "prerequisites": "Python、矩阵基础",
+      "firstTask": {
+        "label": "5×5 阈值分割",
+        "href": "/cv/",
+        "note": "逐像素数前景点"
+      }
+    },
+    {
+      "slug": "ml",
+      "name": "机器学习",
+      "href": "/ml/",
+      "phase": "directions",
+      "tags": ["嵌入式软件"],
+      "summary": "从线性回归到神经网络:概念、公式推导、交互实验与测验。",
+      "audience": "想把机器学习从名词变成会动手的人",
+      "prerequisites": "四则运算、看简单表格;会一点 Python 更好",
+      "firstTask": {
+        "label": "学习率梯度下降",
+        "href": "/ml/lab/",
+        "note": "解释站住/下山/冲过头"
+      }
+    },
+    {
+      "slug": "deep-learning",
+      "name": "深度学习",
+      "href": "/deep-learning/",
+      "phase": "directions",
+      "tags": ["嵌入式软件", "具身智能"],
+      "summary": "神经网络、反向传播、CNN/Transformer、训练与部署先修。",
+      "audience": "想训练小网络并部署的人",
+      "prerequisites": "Python、线代/概率基础",
+      "firstTask": {
+        "label": "单神经元前向/反向",
+        "href": "/deep-learning/",
+        "note": "手算一步梯度"
+      }
+    },
+    {
+      "slug": "edge-ai",
+      "name": "边缘模型部署",
+      "href": "/edge-ai/",
+      "phase": "directions",
+      "tags": ["嵌入式软件"],
+      "summary": "模型量化、内存/算力预算、延迟与精度边界。",
+      "audience": "想把模型放到设备上的人",
+      "prerequisites": "Python、机器学习基础",
+      "firstTask": {
+        "label": "静态张量内存",
+        "href": "/edge-ai/",
+        "note": "算峰值内存与 int8 收益"
+      }
     },
     {
       "slug": "embodied-ai",
-      "name": "具身智能感知融合",
+      "name": "具身智能",
       "href": "/embodied-ai/",
-      "group": "方向专题",
+      "phase": "directions",
+      "tags": ["嵌入式软件", "具身智能"],
       "summary": "贝叶斯/卡尔曼、时间同步、标定、SLAM 与多模态决策。",
-      "tags": [
-        "具身智能",
-        "融合",
-        "SLAM",
-        "卡尔曼"
-      ],
-      "icon": "orbit"
-    },
+      "audience": "想做多传感器融合与具身系统的人",
+      "prerequisites": "概率、ROS 基础",
+      "firstTask": {
+        "label": "一维卡尔曼融合",
+        "href": "/embodied-ai/",
+        "note": "手算 K 与后验方差"
+      }
+    }
+  ],
+  "cards": [
     {
-      "slug": "embedded",
+      "id": "embedded-overview",
+      "order": 1,
+      "phase": "foundations",
       "name": "嵌入式总览",
       "href": "/embedded/",
-      "group": "核心学科",
-      "summary": "MCU/RTOS/Linux/驱动/通信/低功耗/调试与项目路径。",
-      "tags": [
-        "嵌入式",
-        "MCU",
-        "RTOS",
-        "Linux"
-      ],
-      "icon": "chip"
+      "summary": "先看清一台设备从芯片到云端、从程序到系统的完整链路,再决定往哪个方向走。",
+      "tags": ["嵌入式底层", "嵌入式软件"],
+      "prerequisites": "无;会浏览与使用电脑即可",
+      "modules": ["embedded"],
+      "note": "第一张卡,先建立全景再选后面的学科。"
+    },
+    {
+      "id": "terminal",
+      "order": 2,
+      "phase": "foundations",
+      "name": "终端命令行",
+      "href": "/terminal/",
+      "summary": "Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:从列目录、管道到退出码。",
+      "tags": ["嵌入式软件"],
+      "prerequisites": "无",
+      "modules": ["terminal"],
+      "note": "后面所有语言、Linux 与工具课都从这里开始。"
+    },
+    {
+      "id": "languages",
+      "order": 3,
+      "phase": "foundations",
+      "name": "语言基础",
+      "href": "/languages/",
+      "summary": "C 与 Python:C 负责贴近硬件与内存,Python 负责数据与工具;两门都能写、能跑、能排错。",
+      "tags": ["嵌入式软件"],
+      "prerequisites": "终端命令行",
+      "modules": ["c", "python"],
+      "note": "先 C 后 Python 更顺;C 的指针与内存是嵌入式主线。"
+    },
+    {
+      "id": "electronics",
+      "order": 4,
+      "phase": "foundations",
+      "name": "电子电路",
+      "href": "/electronics/",
+      "summary": "电工电子、数字电路、模拟电子:先看懂电路与门,再看波形与器件。",
+      "tags": ["硬件", "嵌入式底层"],
+      "prerequisites": "初中电学、二进制更好",
+      "modules": ["electrotech", "digital", "analog"],
+      "note": "顺序:电工电子 → 数字电路 → 模拟电子;数字电路是 MCU 的直接先修。"
+    },
+    {
+      "id": "data-structures",
+      "order": 5,
+      "phase": "foundations",
+      "name": "数据结构",
+      "href": "/ds/",
+      "summary": "数组、链表、栈队列、哈希表、树与排序:选得对、写得对、复杂度算得清。",
+      "tags": ["嵌入式软件"],
+      "prerequisites": "C 或 Python 基础",
+      "modules": ["ds"],
+      "note": "放在语言基础之后,配合 MCU/RTOS 的缓冲与队列使用。"
+    },
+    {
+      "id": "mcu",
+      "order": 6,
+      "phase": "engineering",
+      "name": "MCU",
+      "href": "/mcu/",
+      "summary": "STM32 芯片、HAL、GPIO/定时器/ADC/DMA 与 UART/I2C/SPI/CAN 接口时序。",
+      "tags": ["硬件", "嵌入式底层", "嵌入式软件"],
+      "prerequisites": "C 基本语法、数字电路、高低电平",
+      "modules": ["mcu"],
+      "note": "嵌入式工程的第一站,先 GPIO 后通信协议。"
+    },
+    {
+      "id": "rtos",
+      "order": 7,
+      "phase": "engineering",
+      "name": "RTOS",
+      "href": "/rtos/",
+      "summary": "任务、同步、中断、调度与低功耗:把单线程采集做成稳定运行的多任务设备。",
+      "tags": ["嵌入式底层", "嵌入式软件"],
+      "prerequisites": "C 指针、中断概念、MCU 基础",
+      "modules": ["rtos"],
+      "note": "MCU 之后学,重点在任务划分与同步语义。"
+    },
+    {
+      "id": "linux-track",
+      "order": 8,
+      "phase": "engineering",
+      "name": "Linux",
+      "href": "/linux-track/",
+      "summary": "用户态应用、系统构建与内核驱动三条线:先会读数据写工具,再进内核与设备树。",
+      "tags": ["嵌入式底层", "嵌入式软件"],
+      "prerequisites": "C、终端命令行;驱动需用户态与指针",
+      "modules": ["linux-user", "linux-build", "linux"],
+      "note": "顺序:用户态 → 系统构建 → 驱动;三个子站保留原地址。"
+    },
+    {
+      "id": "network",
+      "order": 9,
+      "phase": "engineering",
+      "name": "网络技术",
+      "href": "/network/",
+      "summary": "分层、TCP/UDP、WiFi、HTTP/MQTT、socket 与抓包诊断。",
+      "tags": ["嵌入式软件", "嵌入式底层"],
+      "prerequisites": "Linux 命令、基础编程",
+      "modules": ["network"],
+      "note": "在 Linux 用户态之后,配合项目 M1/M3 的通信与网关。"
+    },
+    {
+      "id": "pcb",
+      "order": 10,
+      "phase": "engineering",
+      "name": "PCB",
+      "href": "/pcb/",
+      "summary": "读图、布局、载流与压降、ERC/DRC 与打样交付。",
+      "tags": ["硬件"],
+      "prerequisites": "电路基础、元件符号",
+      "modules": ["pcb"],
+      "note": "与电子电路并行或之后;先做去耦与回流审查。"
+    },
+    {
+      "id": "control-motion",
+      "order": 11,
+      "phase": "engineering",
+      "name": "控制与运动",
+      "href": "/control/",
+      "summary": "控制理论路线与机器人运动控制合并入口:反馈、PID/LQR、运动学与轨迹。",
+      "tags": ["硬件", "嵌入式软件", "具身智能"],
+      "prerequisites": "高数、物理建模;控制可在电子数学后独立进入",
+      "modules": ["control", "motion-control"],
+      "note": "先控制理论,再运动控制;两站均可直接打开。"
+    },
+    {
+      "id": "robot-sensors",
+      "order": 12,
+      "phase": "directions",
+      "name": "机器人与传感器",
+      "href": "/robot-sensors/",
+      "summary": "机械结构、连杆与关节、编码器、IMU、激光与相机:先会装,再会标定。",
+      "tags": ["硬件", "具身智能"],
+      "prerequisites": "电工电子、三角函数",
+      "modules": ["robot-sensors"],
+      "note": "方向专题第一站,给 ROS 与具身智能提供硬件与传感器基础。"
+    },
+    {
+      "id": "ros",
+      "order": 13,
+      "phase": "directions",
+      "name": "ROS",
+      "href": "/ros/",
+      "summary": "ROS 2 节点、话题、服务、TF、SLAM、导航与调试,搭出机器人软件骨架。",
+      "tags": ["嵌入式软件", "具身智能"],
+      "prerequisites": "Linux 终端、Python 或 C++ 基础",
+      "modules": ["ros"],
+      "note": "可从 Linux 用户态与数据通信进入。"
+    },
+    {
+      "id": "cv",
+      "order": 14,
+      "phase": "directions",
+      "name": "机器视觉",
+      "href": "/cv/",
+      "summary": "像素、滤波、边缘、特征、相机模型、标定与检测。",
+      "tags": ["嵌入式软件", "具身智能"],
+      "prerequisites": "Python、矩阵基础",
+      "modules": ["cv"],
+      "note": "与 ROS/具身智能配合,先做 5×5 阈值分割。"
+    },
+    {
+      "id": "ml",
+      "order": 15,
+      "phase": "directions",
+      "name": "机器学习",
+      "href": "/ml/",
+      "summary": "数据、模型与评估:线性回归到神经网络,概念、公式与交互实验。",
+      "tags": ["嵌入式软件"],
+      "prerequisites": "四则运算、看简单表格;会一点 Python 更好",
+      "modules": ["ml"],
+      "note": "深度学习与边缘部署的直接先修。"
+    },
+    {
+      "id": "deep-learning",
+      "order": 16,
+      "phase": "directions",
+      "name": "深度学习",
+      "href": "/deep-learning/",
+      "summary": "梯度、网络训练、CNN/Transformer 与部署先修。",
+      "tags": ["嵌入式软件", "具身智能"],
+      "prerequisites": "Python、线代/概率基础",
+      "modules": ["deep-learning"],
+      "note": "训练之后进入边缘部署。"
+    },
+    {
+      "id": "edge-ai",
+      "order": 17,
+      "phase": "directions",
+      "name": "边缘模型部署",
+      "href": "/edge-ai/",
+      "summary": "量化、算子、内存与算力预算、延迟与精度边界。",
+      "tags": ["嵌入式软件"],
+      "prerequisites": "Python、机器学习基础",
+      "modules": ["edge-ai"],
+      "note": "深度学习之后,把模型放进设备。"
+    },
+    {
+      "id": "embodied-ai",
+      "order": 18,
+      "phase": "directions",
+      "name": "具身智能",
+      "href": "/embodied-ai/",
+      "summary": "感知、时间同步、标定、融合与控制衔接,走向具身系统。",
+      "tags": ["具身智能", "嵌入式软件"],
+      "prerequisites": "概率、ROS 基础",
+      "modules": ["embodied-ai"],
+      "note": "方向专题收口:把机器人、感知、控制与部署连起来。"
     }
   ]
 }

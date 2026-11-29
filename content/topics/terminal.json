@@ -1,0 +1,46 @@
+{
+  "schema": "topic-v1",
+  "subject": "terminal",
+  "title": "终端命令行",
+  "topics": [
+    {
+      "topicId": "terminal.powershell",
+      "title": "PowerShell 与 Windows 终端",
+      "aliases": [
+        "PowerShell",
+        "powershell",
+        "Windows 终端",
+        "WSL",
+        "MSYS2",
+        "CMD",
+        "命令提示符"
+      ],
+      "kind": "environment",
+      "summary": "Windows 上打开 PowerShell/CMD/WSL,先用 Get-ChildItem、Set-Location、重定向与管道完成第一次命令行练习。",
+      "variants": [
+        "PowerShell",
+        "WSL Ubuntu",
+        "MSYS2 UCRT64"
+      ],
+      "wrongQueries": [
+        "PowerShell 怎么打开",
+        "Windows 终端用什么",
+        "PowerShell 和 cmd 区别",
+        "PowerShell 重定向怎么用"
+      ],
+      "appliesTo": [
+        "terminal"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/terminal/#powershell"
+      ],
+      "section": "PowerShell:先能列出、再能保存",
+      "verified": {
+        "level": "principle",
+        "note": "终端命令行第 1 节 #powershell;工具页也列出 WSL/MSYS2 入口"
+      }
+    }
+  ]
+}

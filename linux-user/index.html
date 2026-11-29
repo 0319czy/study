@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Linux 用户态学科子站:进程、文件、串口与 PTY;两门课从系统调用到读串口。" />
-  <title>Linux 用户态学科子站 · 1kni4r.top · 1kni4r.top</title>
+  <meta name="description" content="Linux 用户态:两门不重复的课——终端/进程/文件描述符 → 串口与 PTY;本地可复现。" />
+  <title>Linux 用户态 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -28,21 +28,21 @@
   <main class="page">
     <div class="kicker">SUBJECT · Linux 用户态</div>
     <h1>Linux 用户态:驱动之前先把应用写对</h1>
-    <p class="lead">驱动工程师也要能写用户态程序:读串口、管进程、处理超时与错误。这个子站从系统调用到 PTY 串口练习,两门课都能在本机复现。</p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">要在 Linux 上读数据/写工具的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">C 基础、Linux 命令</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">PTY 读一组数据并检查退出码</p></div></div>
+    <p class="lead">驱动工程师也要能写用户态程序:读串口、管进程、处理超时与错误。两门课按顺序学且不重复:第一课把终端、当前目录、进程与文件描述符、open/read/write/close 讲透;第二课再用两个终端做 pty 主/从串口实验。</p>
+<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">要在 Linux 上读数据/写工具的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">C 基础、Linux 命令</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">终端与 fd 小实验;第二课再做 PTY 两终端</p></div></div>
 <div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/linux-user/start/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="#topics" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
     <div class="section">
       <h2>两门课</h2>
       <div class="grid">
         <a class="card" href="/linux-user/start/">
-          <div class="t">Linux 用户态入门</div>
-          <div class="d">进程/线程、信号、文件 I/O、定时与日志;8 段结构。</div>
-          <div class="tagline">从零开始 →</div>
+          <div class="t">终端、进程与文件描述符</div>
+          <div class="d">当前目录、进程与 fd、open/read/write/close、短读/EOF/errno;不涉及串口。</div>
+          <div class="tagline">第一课 · 入门 →</div>
         </a>
         <a class="card" href="/linux-user/serial-pty/">
-          <div class="t">串口与 PTY 实践</div>
-          <div class="d">用 PTY 模拟串口,读文件描述符、错误处理、超时;接着进入 M3 网关。</div>
-          <div class="tagline">动手实践 →</div>
+          <div class="t">串口与 PTY</div>
+          <div class="d">两个终端、pty 主/从、3+7 字节夹具、短读/超时/EOF/退出顺序;标 simulated。</div>
+          <div class="tagline">第二课 · 动手 →</div>
         </a>
       </div>
     </div>
@@ -51,6 +51,7 @@
       <table>
         <tr><th>项</th><th>说明</th></tr>
         <tr><td>先修</td><td><a href="/c/start/">C 与工程工具</a>(会读代码)</td></tr>
+        <tr><td>课程顺序</td><td>先完成 <a href="/linux-user/start/">第一课</a>,再做 <a href="/linux-user/serial-pty/">第二课</a>;两课内容不重复</td></tr>
         <tr><td>旧地址</td><td><a href="/foundations/linux-user/">/foundations/linux-user/</a> 继续可用;主地址为本站两门课</td></tr>
         <tr><td>证据</td><td>compiled(gcc 本机可复现)/ simulated(PTY)</td></tr>
       </table>

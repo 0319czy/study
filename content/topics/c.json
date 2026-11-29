@@ -64,7 +64,13 @@
       "verified": {
         "level": "compiled",
         "note": "GCC 诊断 assignment of read-only"
-      }
+      },
+      "section": "速查 2:const 修饰哪一层",
+      "wrongQueries": [
+        "const int * 和 int *const 区别",
+        "const 指针怎么读",
+        "const 修饰指针还是值"
+      ]
     },
     {
       "topicId": "c.sizeof",
@@ -113,17 +119,25 @@
       ],
       "verified": {
         "level": "compiled"
-      }
+      },
+      "wrongQueries": [
+        ">> 和 << 区别",
+        "右移补什么",
+        "移位越界"
+      ]
     },
     {
       "topicId": "c.for",
       "title": "for 循环",
       "aliases": [
+        "for",
+        "for 循环",
         "循环",
+        "for(;;)",
         "初始条件步进"
       ],
       "kind": "control-flow",
-      "summary": "初始化、继续条件、每轮变化三部分;边界用 < 而不是 <= 防越界。",
+      "summary": "C 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。",
       "appliesTo": [
         "c"
       ],
@@ -137,7 +151,57 @@
         "/c/quickstart/#for"
       ],
       "verified": {
-        "level": "compiled"
+        "level": "compiled",
+        "note": "C quickstart 第 6 节;for_forms.c 与 GCC 行为"
+      },
+      "section": "6. for:推荐形式、合法省略与数组遍历",
+      "wrongQueries": [
+        "for 怎么写",
+        "for 后面三个部分",
+        "for 循环怎么用",
+        "for(;;) 合法吗"
+      ]
+    },
+    {
+      "topicId": "c.if",
+      "title": "if 条件判断",
+      "aliases": [
+        "if",
+        "if else",
+        "条件判断",
+        "条件语句",
+        "分支",
+        "else if"
+      ],
+      "kind": "control-flow",
+      "summary": "先判断再选择执行路径;条件为真执行 if 块,否则走 else;与循环同节讲解。",
+      "variants": [
+        "if (条件) { ... }",
+        "if / else",
+        "else if 链"
+      ],
+      "wrongQueries": [
+        "if 怎么写",
+        "条件判断怎么写",
+        "if else 怎么用",
+        "if 后面要不要分号"
+      ],
+      "appliesTo": [
+        "c"
+      ],
+      "prereq": [
+        "c.expression"
+      ],
+      "usedBy": [
+        "c.quickstart"
+      ],
+      "sourceRefs": [
+        "/c/quickstart/#if"
+      ],
+      "section": "4. if / else:让程序做选择",
+      "verified": {
+        "level": "principle",
+        "note": "C quickstart 第 4 节;页面含 if_else.c 完整程序"
       }
     },
     {

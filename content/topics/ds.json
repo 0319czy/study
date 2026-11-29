@@ -45,6 +45,40 @@
       "verified": {
         "level": "principle"
       }
+    },
+    {
+      "topicId": "ds.tree",
+      "title": "二叉树",
+      "aliases": [
+        "二叉树",
+        "二叉查找树",
+        "BST",
+        "平衡树",
+        "树遍历",
+        "binary tree"
+      ],
+      "kind": "structure",
+      "summary": "每个结点最多两个子结点;二叉查找树按大小分左右,平衡树防止退化成链表。",
+      "wrongQueries": [
+        "二叉树怎么遍历",
+        "二叉搜索树查找",
+        "二叉树和链表区别"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/"
+      ],
+      "section": "数据结构课程入口",
+      "verified": {
+        "level": "principle",
+        "note": "数据结构课程当前先交付环形缓冲;树章节待课程重写,搜索先直达课程入口"
+      }
     }
   ]
 }

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="电子电路入口:电工电子、数字电路、模拟电子的学习顺序、先修与第一个任务。" />
+  <title>电子电路 · 嵌入式学习工坊</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+  <style>
+    .page .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .page .card p { margin: 3px 0; }
+    .page .card .go { color: #5eead4; text-decoration: none; font-size: 13px; margin-top: 6px; }
+    .page .meta { color: #8b9bb0; font-size: 13px; margin-top: 10px; }
+    .page .meta b { color: #e6edf3; }
+    .page .order { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+    .page .order div { border: 1px solid #1e2a38; border-radius: 12px; padding: 12px 14px; background: rgba(19,27,37,.7); }
+    .page .order b { color: #5eead4; }
+    html[data-theme="light"] .page .meta b { color: #16211d !important; }
+    html[data-theme="light"] .page .card .go { color: #0f766e !important; }
+    html[data-theme="light"] .page .order div { background: #ffffff !important; border-color: #d8ded6 !important; }
+    html[data-theme="light"] .page .order b { color: #0f766e !important; }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a>
+      <a href="/start/">从零起点</a>
+      <a href="/route/">学习路线</a>
+      <a href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a>
+      <a href="/projects/">项目实战</a>
+      <a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
+
+  <main class="page">
+    <div class="kicker">工程基础 · 卡 04 / 18</div>
+    <h1>电子电路:电工 · 数电 · 模电</h1>
+    <p class="lead">硬件不是黑盒。看懂电压电流、门电路和放大电路,才能在 MCU 引脚接对电平、在 PCB 上少返工、在波形不对时知道先查哪里。三个子站各有自己的课程目录与实验,这张卡负责告诉你先学哪个。</p>
+    <p class="meta">先修:<b>初中电学、二进制更好</b> · 顺序:<b>电工电子 → 数字电路 → 模拟电子</b> · 第一个任务:<b>分压带载计算,核对 3.837V / 0.914V</b></p>
+
+    <div class="section">
+      <h2>三个模块</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>电工电子</h3>
+          <p>直流/交流电路、KCL/KVL、功率因数、变压器与电机、安全用电。</p>
+          <p>先修:初中电学、三角函数 · 第一个任务:<a href="/electrotech/">分压带载计算</a></p>
+          <a class="go" href="/electrotech/">进入电工电子 →</a>
+        </div>
+        <div class="card">
+          <h3>数字电路</h3>
+          <p>数制、逻辑门、布尔化简、组合/时序逻辑、触发器、计数器与时序分析。</p>
+          <p>先修:二进制更好 · 第一个任务:<a href="/digital/start/">全加器 8 行自检</a></p>
+          <a class="go" href="/digital/">进入数字电路 →</a>
+        </div>
+        <div class="card">
+          <h3>模拟电子技术</h3>
+          <p>半导体、二极管、BJT/MOSFET、放大、频响、反馈、运放、电源与振荡。</p>
+          <p>先修:欧姆定律、KVL、三角函数 · 第一个任务:<a href="/analog/learn/diode/">二极管伏安曲线</a></p>
+          <a class="go" href="/analog/">进入模拟电子 →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>推荐顺序与理由</h2>
+      <div class="order">
+        <div><b>1. 电工电子</b><br>先会算电压、电流、分压与功率,后面所有电路都靠这组公式。</div>
+        <div><b>2. 数字电路</b><br>再把 0/1 变成门、触发器和时序;MCU 的引脚与总线就建立在这上面。</div>
+        <div><b>3. 模拟电子</b><br>最后处理连续量:二极管、MOSFET、运放与电源,用来读传感器和驱动负载。</div>
+      </div>
+      <p class="muted" style="margin-top:10px">如果只是要接 MCU 做数字输入输出,可以只完成电工电子 + 数字电路;做传感器采集与电机驱动时再补模拟电子。</p>
+    </div>
+
+    <div class="section">
+      <h2>第一个任务:分压带载</h2>
+      <p class="lead">在电工电子子站里先手算分压,再把负载接上重算,核对 3.837V / 0.914V 这组结果。完成判据:能说出为什么带载后输出下降、电阻选多大算“够用”。</p>
+      <p><a href="/electrotech/">打开电工电子第一个任务 →</a></p>
+    </div>
+
+    <div class="section">
+      <h2>学完能做什么</h2>
+      <ul>
+        <li>看懂原理图与元件符号,分清电源、地、输入、输出。</li>
+        <li>能判断引脚电平是否安全,知道上拉/下拉和限流电阻作用。</li>
+        <li>用一个逻辑门搭出半加器,并解释真值表与时序。</li>
+      </ul>
+      <p style="margin-top:10px">下一步:<a href="/mcu/">MCU</a>(卡 06),或 <a href="/pcb/">PCB</a>(卡 10)。</p>
+    </div>
+  </main>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

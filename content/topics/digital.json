@@ -109,6 +109,48 @@
       "verified": {
         "level": "principle"
       }
+    },
+    {
+      "topicId": "dg.logic-gates",
+      "title": "逻辑门",
+      "aliases": [
+        "逻辑门",
+        "与门",
+        "或门",
+        "非门",
+        "异或",
+        "AND",
+        "OR",
+        "NOT",
+        "XOR",
+        "真值表"
+      ],
+      "kind": "logic",
+      "summary": "先在搭建台接一个与门并点亮输出,再补真值表、布尔代数与半加/全加器。",
+      "variants": [
+        "AND/OR/NOT",
+        "XOR 半加器",
+        "真值表"
+      ],
+      "wrongQueries": [
+        "逻辑门怎么搭",
+        "与门或门真值表",
+        "异或和或门区别",
+        "怎么用与门接半加器"
+      ],
+      "appliesTo": [
+        "digital"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/digital/start/#ch1-gate"
+      ],
+      "section": "第 1 章 接一个逻辑门:先点亮,再讲原理",
+      "verified": {
+        "level": "simulated",
+        "note": "数电首页第 1 章 gateLab 搭建台与真值表"
+      }
     }
   ]
 }

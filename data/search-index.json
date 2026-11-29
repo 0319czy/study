@@ -1,50 +1,187 @@
 {
-  "generatedAt": "2026-11-29T07:52:13.588Z",
-  "source": "docs/inventory.json",
-  "count": 1108,
+  "generatedAt": "2026-11-29T10:14:04.190Z",
+  "source": "docs/inventory.json + content/topics/*.json",
+  "count": 1099,
   "shards": true,
   "sites": [
     {
       "slug": "linux",
-      "name": "驱动实验室 · Linux 内核驱动",
-      "count": 139,
+      "name": "Linux 驱动",
+      "count": 134,
       "url": "/data/search-index-linux.json"
     },
     {
       "slug": "mcu",
-      "name": "MCU Playground · 单片机与外设通讯教学站",
+      "name": "MCU",
       "count": 187,
       "url": "/data/search-index-mcu.json"
     },
     {
       "slug": "analog",
-      "name": "知电 · 模拟电子技术交互实验手册",
+      "name": "模拟电子技术",
       "count": 187,
       "url": "/data/search-index-analog.json"
     },
     {
       "slug": "ml",
-      "name": "知机 · 机器学习实验手册",
+      "name": "机器学习",
       "count": 155,
       "url": "/data/search-index-ml.json"
     },
     {
       "slug": "ros",
-      "name": "ROS 学习实验室",
-      "count": 143,
+      "name": "ROS",
+      "count": 142,
       "url": "/data/search-index-ros.json"
     },
     {
       "slug": "rtos",
-      "name": "RTOS Lab · 看得见的实时操作系统",
+      "name": "RTOS",
       "count": 153,
       "url": "/data/search-index-rtos.json"
     },
     {
       "slug": "platform",
-      "name": "平台层 · 基础课/项目/方向",
-      "count": 144,
+      "name": "平台",
+      "count": 141,
       "url": "/data/search-index-platform.json"
+    }
+  ],
+  "subjects": [
+    {
+      "key": "foundations",
+      "name": "工程基础",
+      "count": 2
+    },
+    {
+      "key": "projects",
+      "name": "项目实战",
+      "count": 7
+    },
+    {
+      "key": "directions",
+      "name": "方向专题",
+      "count": 2
+    },
+    {
+      "key": "edge-ai",
+      "name": "边缘模型部署",
+      "count": 6
+    },
+    {
+      "key": "electrotech",
+      "name": "电工电子",
+      "count": 4
+    },
+    {
+      "key": "robot-sensors",
+      "name": "机器人与传感器",
+      "count": 4
+    },
+    {
+      "key": "motion-control",
+      "name": "机器人运动控制",
+      "count": 4
+    },
+    {
+      "key": "cv",
+      "name": "机器视觉",
+      "count": 4
+    },
+    {
+      "key": "ml",
+      "name": "机器学习",
+      "count": 155
+    },
+    {
+      "key": "embodied-ai",
+      "name": "具身智能",
+      "count": 4
+    },
+    {
+      "key": "control",
+      "name": "控制理论",
+      "count": 21
+    },
+    {
+      "key": "analog",
+      "name": "模拟电子技术",
+      "count": 187
+    },
+    {
+      "key": "embedded",
+      "name": "嵌入式总览",
+      "count": 9
+    },
+    {
+      "key": "deep-learning",
+      "name": "深度学习",
+      "count": 4
+    },
+    {
+      "key": "ds",
+      "name": "数据结构",
+      "count": 5
+    },
+    {
+      "key": "digital",
+      "name": "数字电路",
+      "count": 9
+    },
+    {
+      "key": "network",
+      "name": "网络技术",
+      "count": 3
+    },
+    {
+      "key": "terminal",
+      "name": "终端命令行",
+      "count": 1
+    },
+    {
+      "key": "c",
+      "name": "C 语言",
+      "count": 21
+    },
+    {
+      "key": "linux",
+      "name": "Linux 驱动",
+      "count": 134
+    },
+    {
+      "key": "linux-build",
+      "name": "Linux 系统构建",
+      "count": 6
+    },
+    {
+      "key": "linux-user",
+      "name": "Linux 用户态",
+      "count": 7
+    },
+    {
+      "key": "mcu",
+      "name": "MCU",
+      "count": 188
+    },
+    {
+      "key": "pcb",
+      "name": "PCB 设计",
+      "count": 6
+    },
+    {
+      "key": "python",
+      "name": "Python",
+      "count": 10
+    },
+    {
+      "key": "ros",
+      "name": "ROS",
+      "count": 143
+    },
+    {
+      "key": "rtos",
+      "name": "RTOS",
+      "count": 153
     }
   ]
 }

@@ -26,7 +26,14 @@
       "title": "设备树",
       "kind": "firmware",
       "summary": "compatible/reg/interrupts;驱动按 compatible 匹配。",
-      "aliases": [],
+      "aliases": [
+        "设备树",
+        "DTS",
+        "DTB",
+        "compatible",
+        "reg",
+        "device tree"
+      ],
       "appliesTo": [
         "linux"
       ],
@@ -39,7 +46,14 @@
       ],
       "verified": {
         "level": "principle"
-      }
+      },
+      "wrongQueries": [
+        "设备树怎么写",
+        "compatible 怎么匹配",
+        "DTS 和 DTB 区别",
+        "设备树节点不 probe"
+      ],
+      "section": "设备树"
     },
     {
       "topicId": "lx.concurrency",

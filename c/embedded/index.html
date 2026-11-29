@@ -80,7 +80,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 </head>
 <body>
   <nav class="topnav">
-    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
     <div class="navlinks">
       <a href="/">学习工作台</a>
       <a href="/route/">学习路线</a>
@@ -122,8 +122,77 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
   <text x="40" y="180">push: 写 buf[head],head=(head+1)%N;若 next==tail 判满,丢弃</text>
   <text x="40" y="200">pop:  读 buf[tail],tail=(tail+1)%N;若 head==tail 判空</text>
 </svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 1  单生产者/单消费者环形缓冲。head 只由生产者写,tail 只由消费者写;留一个空位区分满与空。</figcaption></figure>
-<h3>3.2 volatile 与 ISR 规则</h3>
-<div class="table-wrap"><table class=""><tr><th>规则</th><th>为什么</th><th>本页对应</th></tr><tr><td>ISR 与主循环共享的变量加 volatile</td><td>编译器不能假设它只被当前线程改</td><td>spin.c 的 stop_flag</td></tr><tr><td>共享索引用 volatile(或原子)</td><td>读写顺序/可见性</td><td>ringbuf.c 的 rb_head/rb_tail</td></tr><tr><td>ISR 里不做耗时/阻塞操作</td><td>中断要尽快返回</td><td>本页只做 push</td></tr><tr><td>ISR 里不 printf/malloc</td><td>非异步信号安全,可能死锁/重入</td><td>本页主循环才 printf</td></tr><tr><td>先判满再写,先判空再读</td><td>避免覆盖未读数据</td><td>isr_push/rb_pop</td></tr><tr><td>容量 N 实际可用 N−1</td><td>留空位区分满/空</td><td>N=8 → 最多 7</td></tr></table></div><h3>3.3 算例:输入、过程与预期</h3><div class="box"><h4>两个小实验的固定输入</h4>
+<h3>3.2 四个概念分开:可见性、原子性、顺序、临界区</h3>
+<p>“共享变量加 volatile 就安全”是常见误解。volatile 只保证编译器每次都去访存,不保证复合操作不可分割,也不保证编译器和 CPU 不重排。把四件事分开:</p>
+<div class="table-wrap"><table class=""><tr><th>概念</th><th>解决什么问题</th><th>volatile 够吗</th><th>本页/真实工程的做法</th></tr>
+<tr><td>可见性</td><td>编译器不能把读缓存到寄存器,异步事件改了值要能看到</td><td><b>是</b>(对“每次访问”有效)</td><td>ISR/信号共享标志用 <code>volatile</code></td></tr>
+<tr><td>原子性</td><td>读-改-写(如 <code>n++</code>)不能被中途打断或交错</td><td><b>否</b></td><td>C11 <code>atomic_*</code>、临界区、互斥量</td></tr>
+<tr><td>顺序</td><td>先写数据、再发布索引;不能让编译器/CPU 调换顺序</td><td><b>否</b></td><td>atomics 的 memory_order、内存屏障、临界区</td></tr>
+<tr><td>临界区</td><td>多步共享状态要么全做、要么不做;互斥/有界关中断</td><td><b>否</b></td><td>MCU 上有界关中断;主机用 mutex/atomic;RTOS 用互斥量/队列</td></tr></table></div>
+<p><b>普通共享变量的保证:</b>既不是 <code>volatile</code> 也不是原子类型时,编译器可以缓存读、可以重排;跨线程/中断的共享访问若没有同步,属于数据竞争(未定义行为)。<code>volatile</code> 只补“每次访问”,原子类型补原子性与部分顺序,临界区把多步操作变成互斥区间。三者不能互相冒充。</p><p><b>原子性不是“看起来一行”:</b>下面两条汇编来自本机 GCC 13.3.0,<code>-O2</code> 实测。普通 <code>volatile uint32_t</code> 的 <code>++</code> 被拆成 load/add/store 三条指令;C11 <code>atomic_fetch_add</code> 变成一条带 <code>lock</code> 前缀的指令(在 x86-64 上):</p>
+<pre class="code">plain_bump:
+    movl    plain_counter(%rip), %eax
+    addl    $1, %eax
+    movl    %eax, plain_counter(%rip)
+    ret
+
+atomic_bump:
+    lock addl    $1, atomic_counter(%rip)
+    ret</pre>
+<p class="muted">volatile 版本仍然是三条指令;多核/中断交错时可能丢更新。C11 原子操作还需要正确的 <code>memory_order</code>;本页不把“volatile + 顺序代码”当作跨平台保证。</p>
+
+<h3 id="sim-reg">3.3 用普通变量模拟寄存器(不 dereference 假地址)</h3>
+<p>真实寄存器地址来自芯片手册,由厂商头文件或 HAL 提供。学习 volatile 时不要写 <code>*(volatile unsigned *)0x40000000</code> 然后在主机上运行——那会访问非法地址。用普通变量模拟“设备会改的寄存器”,既能编译运行,又能观察编译器优化:</p>
+<pre class="code">#include &lt;signal.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+/* 用普通变量模拟“硬件寄存器”;不访问真实地址 */
+static volatile uint32_t sim_reg;
+
+static void on_device_event(int sig)
+{
+    (void)sig;
+    sim_reg |= (uint32_t)(1u &lt;&lt; 0);   /* 设备把 bit0 置 1 */
+}
+
+int main(void)
+{
+    signal(SIGALRM, on_device_event);
+    alarm(1);
+    while ((sim_reg &amp; 1u) == 0u) {
+        /* 等待设备就绪 */
+    }
+    printf("sim_reg=0x%08X, bit0=1\n", (unsigned)sim_reg);
+    return 0;
+}</pre>
+<p><b>实测:</b>带 volatile、<code>-O2</code> 编译 → 输出 <code>sim_reg=0x00000001, bit0=1</code>,退出码 0;把 volatile 去掉 → 在 <code>timeout 2</code> 下退出码 124(编译器把读提到循环外,永远等不到)。这证明的是<b>编译器可见性</b>,不是原子性和顺序。</p>
+
+<h3>3.4 平台边界:主机信号实验 ≠ MCU 中断</h3>
+<p>先记住 ISR 的通用约束:只做短小、可预测的搬运或置标志;不调用 <code>printf</code>/<code>malloc</code>/阻塞 API,不做长循环;共享标志用 <code>volatile</code>,多步共享状态用原子/临界区保护;重活交给主循环或 RTOS 任务。具体可调用的 API 与中断优先级必须查目标芯片/RTOS 手册,下面只是示意。</p>
+<div class="table-wrap"><table class=""><tr><th>场景</th><th>本页怎么做</th><th>能证明</th><th>不能证明</th></tr>
+<tr><td>主机 POSIX 信号</td><td><code>SIGALRM</code> 触发 handler,<code>-O2</code> 对照 volatile/非 volatile</td><td>编译器是否会缓存读;volatile 的可见性作用</td><td>MCU 中断优先级/嵌套、真实寄存器时序</td></tr>
+<tr><td>主机“模拟 ISR”</td><td>把 <code>isr_push()</code> 当普通函数依次调用</td><td>SPSC 环形缓冲的容量、满/空、回绕逻辑</td><td>真实中断延迟、并发交错的时序</td></tr>
+<tr><td>目标 MCU ISR</td><td>只给 HAL/中断示意,不编造运行输出</td><td>教学上的代码位置与边界</td><td>未在开发板上验证 → <span class="pill warn">hardware-pending</span></td></tr></table></div>
+<pre class="code">/* 目标 MCU 示意:需按芯片/RTOS 改写,未在本机运行,hardware-pending */
+static volatile uint32_t g_key_events;
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    if (GPIO_Pin == KEY_Pin) {
+        g_key_events |= 1u;      /* 单写者:ISR;主循环只读 */
+    }
+}
+
+/* 有界临界区:进入和退出必须成对,屏蔽时间越短越好 */
+uint32_t primask = __get_PRIMASK();
+__disable_irq();
+/* 多步共享状态在这里完成 */
+__set_PRIMASK(primask);</pre>
+<p><b>结论:</b>volatile 负责“每次真读”;原子性、顺序和临界区分别由原子操作、内存序/屏障和互斥/关中断解决。不要把四件事混成“加 volatile 就行”。</p>
+
+<h3>3.5 算例:输入、过程与预期</h3><div class="box"><h4>两个小实验的固定输入</h4>
 <ul>
 <li><b>输入:</b>spin_no.c/spin.c 设 1 s 闹钟;ringbuf.c 的 N=8,连续 push 20 个字节 0..19,再全部 pop。</li>
 <li><b>过程:</b>gcc -O2 编译;spin_no 用 timeout 2 运行;ringbuf 顺序执行。</li>
@@ -131,9 +200,10 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
   ringbuf 输出 pop[0..6],<code>pushed=7 popped=7 drops=13</code>,<code>empty_now=1</code>。</li>
 <li><b>size:</b>ringbuf 的 .text/.data/.bss 各段大小打印出来(bss 含 rb 数组与索引)。</li>
 <li><b>边界:</b>这些是 x86-64 上的模拟;真实 MCU 的中断优先级、原子性、内存屏障需按芯片手册处理。</li>
-</ul></div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
+</ul></div></div><details class="qa"><summary>练习 3:volatile 能保证 <code>counter++</code> 不丢更新吗?为什么?</summary><p>不能。<code>counter++</code> 是读-改-写三步(本页实测汇编为 movl/addl/movl),中间可能被中断或多核交错;volatile 只让每步都访问内存,不把三步合成原子操作。需要 C11 atomics 或临界区。</p></details><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>gcc 13.3.0(-O2),Linux x86_64。目录 <code>/tmp/c_course_lab/emb</code>;真实 MCU 未参与(hardware-pending)。</p>
-<h3>4.1 volatile:能退出 vs 死循环</h3><div class="code-cap">spin.c</div><pre class="code">#include &lt;signal.h&gt;
+<h3>4.1 volatile:能退出 vs 死循环(主机 POSIX 信号)</h3>
+<div class="note"><b>平台边界:</b>4.1 用 Linux 的 <code>SIGALRM</code> 模拟异步事件,只用于观察编译器是否缓存读;它不是 MCU 中断,不能用来证明中断优先级、嵌套或寄存器时序。真实 MCU 用法见 3.4 的示意与 <a href="/mcu/">MCU 外设课</a>。</div><div class="code-cap">spin.c</div><pre class="code">#include &lt;signal.h&gt;
 #include &lt;stdio.h&gt;
 #include &lt;unistd.h&gt;
 
@@ -236,12 +306,12 @@ pop[6]=6
 pushed=7 popped=7 drops=13
 empty_now=1
 [exit=0]</pre></div><div class="code-cap">终端</div><pre class="code">$ size build/ringbuf</pre><div class="out"><div class="code-cap">实际输出</div><pre>text	   data	    bss	    dec	    hex	filename
-   1804	    600	     32	   2436	    984	build/ringbuf</pre></div><div class="note">本页把 <code>isr_push</code> 当作“模拟中断服务函数”直接调用;真实 MCU 里由定时器/串口中断调用。volatile 实验用 SIGALRM 信号模拟异步事件,和真实中断的“随时发生”语义接近,但中断优先级/嵌套仍需硬件验证。</div></div><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能解释 volatile</td><td>每次访问都从内存读,不被优化掉</td><td>能说明 spin_no 为什么 124</td></tr><tr><td>能写 SPSC 环形缓冲</td><td>head 生产者写、tail 消费者写</td><td>push/pop 不覆盖未读数据</td></tr><tr><td>能算容量</td><td>N=8 → 最多 7</td><td>pushed=7/drops=13 与输出一致</td></tr><tr><td>能区分满/空</td><td>next==tail 为满;head==tail 为空</td><td>empty_now=1</td></tr><tr><td>能说出 ISR 禁忌</td><td>不 printf/malloc/长循环</td><td>至少 2 条</td></tr><tr><td>能指出硬件边界</td><td>未在 MCU 上验证</td><td>承认 hardware-pending</td></tr></table></div></div><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>加了 volatile 仍丢数据</td><td>生产者/消费者速率、缓冲容量、临界区</td><td>容量足够且索引原子时丢包下降</td><td>增大缓冲/降低中断频率/加原子或临界区</td></tr><tr><td>主循环偶尔读到半包</td><td>ISR 与主循环是否共享结构体且无保护</td><td>读到的数据完整或明确丢弃</td><td>用双缓冲/序号/关中断保护</td></tr><tr><td>优化后逻辑失效</td><td>共享变量是否漏 volatile/atomic</td><td>加 volatile 后恢复</td><td>检查所有跨上下文变量</td></tr><tr><td>ISR 里 printf 卡死</td><td>是否调用非异步信号安全函数</td><td>改为置标志/入队,主循环打印</td><td>缩短 ISR,只做搬运</td></tr><tr><td>ringbuf 索引回绕错</td><td>取模 N 是否一致;N 是否 2 的幂</td><td>head/tail 都在 [0,N) 内循环</td><td>统一用 % N 或掩码</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:如果把 ringbuf 的 N 改成 16,连续 push 20 个再 pop,结果是多少?</summary><p>最多存 15 个,丢 5 个:pushed=15,drops=5,pop 出 0..14,empty_now=1。</p></details><details class="qa"><summary>练习 2:为什么 ISR 里不推荐调用 malloc/free?</summary><p>它们可能阻塞、加锁、不可重入;ISR 上下文里调用会破坏实时性甚至死锁。应在主循环分配/释放,ISR 只做搬运动作。</p></details><details class="qa"><summary>练习 3:volatile 能替代原子操作吗?</summary><p>不能。volatile 只保证“每次都访问内存”,不保证复合操作(读-改-写)的原子性;计数器/多字节共享仍需 atomics 或临界区。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
+   1804	    600	     32	   2436	    984	build/ringbuf</pre></div><div class="note">本页把 <code>isr_push</code> 当作“模拟中断服务函数”直接调用;真实 MCU 里由定时器/串口中断调用。volatile 实验用 SIGALRM 信号模拟异步事件,和真实中断的“随时发生”语义接近,但中断优先级/嵌套仍需硬件验证。</div></div><details class="qa"><summary>练习 4:4.1 中 non-volatile 版本为什么在 <code>-O2</code> 下超时,加 <code>-O0</code> 却可能退出?</summary><p>-O0 不把读提到循环外,所以每次仍从内存读;这是优化行为差异,不是程序逻辑正确。-O2 下编译器发现循环里没有可见修改,按抽象机规则可以只读一次,于是永远等不到信号修改。用 volatile 表达“可能被外部修改”的意图。</p></details><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能解释 volatile</td><td>每次访问都从内存读,不被优化掉</td><td>能说明 spin_no 为什么 124</td></tr><tr><td>能写 SPSC 环形缓冲</td><td>head 生产者写、tail 消费者写</td><td>push/pop 不覆盖未读数据</td></tr><tr><td>能算容量</td><td>N=8 → 最多 7</td><td>pushed=7/drops=13 与输出一致</td></tr><tr><td>能区分满/空</td><td>next==tail 为满;head==tail 为空</td><td>empty_now=1</td></tr><tr><td>能说出 ISR 禁忌</td><td>不 printf/malloc/长循环</td><td>至少 2 条</td></tr><tr><td>能指出硬件边界</td><td>未在 MCU 上验证</td><td>承认 hardware-pending</td></tr></table></div></div><details class="qa"><summary>练习 5:环形缓冲 N=8 时最多存 7 个。若改用“计数 count”区分满/空,最多能存几个?两种约定各自换来了什么?</summary><p>用 count 可以存满 8 个,但每次 push/pop 都要同时维护 count(多一个共享状态,需要原子/临界区保护);留一个空位的方案少用一格,换来实现更简单、只靠 head/tail 判满空。选择取决于中断/实时约束与内存。</p></details><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>加了 volatile 仍丢数据</td><td>生产者/消费者速率、缓冲容量、临界区</td><td>容量足够且索引原子时丢包下降</td><td>增大缓冲/降低中断频率/加原子或临界区</td></tr><tr><td>主循环偶尔读到半包</td><td>ISR 与主循环是否共享结构体且无保护</td><td>读到的数据完整或明确丢弃</td><td>用双缓冲/序号/关中断保护</td></tr><tr><td>优化后逻辑失效</td><td>共享变量是否漏 volatile/atomic</td><td>加 volatile 后恢复</td><td>检查所有跨上下文变量</td></tr><tr><td>ISR 里 printf 卡死</td><td>是否调用非异步信号安全函数</td><td>改为置标志/入队,主循环打印</td><td>缩短 ISR,只做搬运</td></tr><tr><td>ringbuf 索引回绕错</td><td>取模 N 是否一致;N 是否 2 的幂</td><td>head/tail 都在 [0,N) 内循环</td><td>统一用 % N 或掩码</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:如果把 ringbuf 的 N 改成 16,连续 push 20 个再 pop,结果是多少?</summary><p>最多存 15 个,丢 5 个:pushed=15,drops=5,pop 出 0..14,empty_now=1。</p></details><details class="qa"><summary>练习 2:为什么 ISR 里不推荐调用 malloc/free?</summary><p>它们可能阻塞、加锁、不可重入;ISR 上下文里调用会破坏实时性甚至死锁。应在主循环分配/释放,ISR 只做搬运动作。</p></details><details class="qa"><summary>练习 3:volatile 能替代原子操作吗?</summary><p>不能。volatile 只保证“每次都访问内存”,不保证复合操作(读-改-写)的原子性;计数器/多字节共享仍需 atomics 或临界区。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
 <h3>8.1 深入:内存屏障、原子与真实中断</h3>
-<p>单核、单生产者/单消费者、索引为 8/16 位时,volatile + 顺序代码通常够用;但多核、DMA、编译器重排场景需要内存屏障或 C11 atomics。
+<p>单核、单生产者/单消费者、索引为单字节且有界时,volatile 常能让这个具体实现工作,但这不是 C 标准保证;多核、DMA、编译器/CPU 重排场景必须使用 C11 atomics、内存屏障或临界区。SPSC 的前提是“只有一个生产者、只有一个消费者”,违反前提就会出错。
 真实 MCU 还要处理中断优先级、嵌套、临界区与看门狗。下一步是把这些代码移植到具体芯片,用逻辑分析仪/示波器验证时序——这部分标 hardware-pending,
 不在本页伪造。</p>
-<div class="table-wrap"><table class=""><tr><th>机制</th><th>解决</th><th>本页是否覆盖</th></tr><tr><td>volatile</td><td>每次访问内存</td><td>是(模拟)</td></tr><tr><td>C11 atomics</td><td>复合操作原子性/可见性</td><td>提到,未实测</td></tr><tr><td>内存屏障</td><td>顺序与可见性</td><td>提到,未实测</td></tr><tr><td>硬件中断/优先级</td><td>真实时序</td><td>hardware-pending</td></tr></table></div><div class="grid2" style="margin-top:14px"><a class="card" href="/mcu/"><div class="t">MCU 与外设 →</div><div class="d">GPIO/定时器/串口中断的真实配置(需硬件)。</div><div class="tagline">方向</div></a><a class="card" href="/rtos/"><div class="t">RTOS →</div><div class="d">队列/信号量与中断协作。</div><div class="tagline">方向</div></a><a class="card" href="/projects/collect/"><div class="t">项目 M0 采集 →</div><div class="d">把环形缓冲用到采集链路。</div><div class="tagline">项目</div></a></div></div>
+<div class="table-wrap"><table class=""><tr><th>机制</th><th>解决</th><th>本页是否覆盖</th></tr><tr><td>volatile</td><td>每次访问内存</td><td>是(模拟)</td></tr><tr><td>C11 atomics</td><td>复合操作原子性/可见性</td><td>示例已实测(atomic_demo.c 的 lock addl)</td></tr><tr><td>内存屏障</td><td>顺序与可见性</td><td>提到,未在本页实测</td></tr><tr><td>硬件中断/优先级</td><td>真实时序</td><td>hardware-pending</td></tr></table></div><div class="grid2" style="margin-top:14px"><a class="card" href="/mcu/"><div class="t">MCU 与外设 →</div><div class="d">GPIO/定时器/串口中断的真实配置(需硬件)。</div><div class="tagline">方向</div></a><a class="card" href="/rtos/"><div class="t">RTOS →</div><div class="d">队列/信号量与中断协作。</div><div class="tagline">方向</div></a><a class="card" href="/projects/collect/"><div class="t">项目 M0 采集 →</div><div class="d">把环形缓冲用到采集链路。</div><div class="tagline">项目</div></a></div></div>
 </main>
 <script>
 (function(){

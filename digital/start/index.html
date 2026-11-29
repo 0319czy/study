@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="数字电路跟做课:二进制与真值表、布尔化简、全加器、D 触发器与 setup/hold 时序、模 10 计数器。含可复现算例、页面内仿真和真实运行的 Python 样例。" />
-  <title>数字电路:从逻辑门到时序系统 · 1kni4r.top</title>
+  <meta name="description" content="数字电路跟做课:第 1 章在空台接一个逻辑门,再学数制、布尔代数与卡诺图、门电平、组合逻辑、触发器时序与计数器。含可操作逻辑门搭建台、真值表自动求值、全加器/DFF/计数器实验与 Python 样例。" />
+  <title>数字电路:从接一个逻辑门到时序系统 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
   <link rel="icon" href="data:," />
   <style>
@@ -27,6 +27,11 @@
     .howto .split { display:flex; flex-wrap:wrap; gap:10px 24px; margin-top:6px; }
     .howto .split span { color:var(--muted); }
     .howto .split b { color:var(--accent-2); }
+    .toc { margin:14px 0 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px; }
+    .toc a { display:flex; gap:9px; align-items:baseline; text-decoration:none; border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:#0b1118; font-size:13px; color:#c7d3df; }
+    .toc a:hover { border-color:var(--accent); color:var(--accent); }
+    .toc a b { font-family:var(--mono); font-size:11px; color:var(--accent); flex:none; }
+    .toc a span { color:var(--muted); font-size:11.5px; }
     .phenomenon { border-left:3px solid var(--warn); background:rgba(251,191,36,.06); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
     .phenomenon b { color:#fff; }
     .example { border-left:3px solid var(--accent-2); background:rgba(125,211,252,.055); border-radius:0 10px 10px 0; padding:12px 14px; margin:14px 0; font-size:13.5px; line-height:1.8; color:#c7d3df; }
@@ -111,12 +116,13 @@
     html[data-theme="light"] .howto, html[data-theme="light"] .lab, html[data-theme="light"] .ro,
     html[data-theme="light"] .status-line, html[data-theme="light"] .steps, html[data-theme="light"] details.answer,
     html[data-theme="light"] .fault, html[data-theme="light"] .check-item, html[data-theme="light"] .q,
-    html[data-theme="light"] .code { background:#fff !important; border-color:#d8ded6 !important; color:#16211d !important; }
+    html[data-theme="light"] .code, html[data-theme="light"] .toc a, html[data-theme="light"] .gate-sig { background:#fff !important; border-color:#d8ded6 !important; color:#16211d !important; }
     html[data-theme="light"] .howto, html[data-theme="light"] .steps li, html[data-theme="light"] details.answer p,
     html[data-theme="light"] .fault-field .v, html[data-theme="light"] .check-item .txt, html[data-theme="light"] .q .stem,
-    html[data-theme="light"] .q .opt { color:#33404a !important; }
+    html[data-theme="light"] .q .opt, html[data-theme="light"] .toc a { color:#33404a !important; }
     html[data-theme="light"] .ro .v, html[data-theme="light"] .status-line { color:#16211d !important; }
-    html[data-theme="light"] .chip, html[data-theme="light"] .lab-goal, html[data-theme="light"] .run-note { color:#5c6a63 !important; }
+    html[data-theme="light"] .chip, html[data-theme="light"] .lab-goal, html[data-theme="light"] .run-note,
+    html[data-theme="light"] .toc a span, html[data-theme="light"] .muted { color:#5c6a63 !important; }
     html[data-theme="light"] .formula { background:#f1f4ee !important; color:#16211d !important; border-color:#d8ded6 !important; }
     html[data-theme="light"] .output { background:#f1f8f4 !important; color:#0b5c56 !important; border-color:#b9d8cd !important; }
     html[data-theme="light"] .phenomenon { background:#fff8e8 !important; color:#4b3b16 !important; }
@@ -125,7 +131,98 @@
     html[data-theme="light"] .example b { color:#16211d !important; }
     html[data-theme="light"] .bit { background:#fff !important; color:#33404a !important; border-color:#d8ded6 !important; }
     html[data-theme="light"] .bit.on { background:#0f766e !important; color:#fff !important; border-color:#0f766e !important; }
-    @media (max-width: 880px) { .lab-grid { grid-template-columns:1fr; } .fault-body { grid-template-columns:1fr; } }
+
+    /* ---- 逻辑门搭建台 ---- */
+    .gate-lab { margin:16px 0; }
+    .gate-palette, .gate-toolbar { display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin:9px 0; }
+    .gate-pal-label { font-size:12px; color:var(--muted); font-family:var(--mono); }
+    .gate-tool { font:inherit; font-size:12.5px; font-family:var(--mono); color:#c7d3df; background:#0b1118; border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; }
+    .gate-tool:hover { border-color:var(--line-2); }
+    .gate-tool.on { background:rgba(94,234,212,.14); border-color:var(--accent); color:var(--accent); font-weight:700; }
+    .gate-tool:focus-visible, .gate-btn:focus-visible, .btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .gate-stage { border:1px solid var(--line); border-radius:12px; background:#070c12; overflow:hidden; margin:10px 0; }
+    .gate-stage svg { display:block; width:100%; height:auto; touch-action:manipulation; user-select:none; }
+    .gate-cell { fill:#0a1119; stroke:#182534; stroke-width:1; }
+    .gate-cell.used { fill:#0b1320; stroke:#22354a; }
+    .gate-cell.placeable:hover { fill:#0d1a26; stroke:var(--line-2); cursor:copy; }
+    .gate-node { cursor:pointer; }
+    .gate-node .body { fill:#0d1620; stroke:#2c4257; stroke-width:1.4; }
+    .gate-node.selected .body { stroke:var(--accent); stroke-width:2.4; }
+    .gate-node .led-body { fill:#0d1620; stroke:#2c4257; }
+    .gate-node .led-body.on { fill:rgba(94,234,212,.18); stroke:var(--accent); }
+    .gate-node text { font-family:var(--mono); fill:#c7d3df; text-anchor:middle; pointer-events:none; }
+    .gate-node .nlabel { fill:#8b9bb0; font-size:11px; }
+    .gate-node .ntype { fill:#e6edf3; font-size:15px; font-weight:700; }
+    .gate-node .nval { font-size:15px; font-weight:700; }
+    .gate-node .nval.one { fill:var(--accent); }
+    .gate-node .nval.zero { fill:#7d8fa3; }
+    .gate-node .nval.x { fill:var(--danger); }
+    .gate-pin { fill:#7dd3fc; pointer-events:none; }
+    .gate-pin.in { fill:var(--warn); }
+    .pin-hit { fill:transparent; cursor:crosshair; }
+    .gate-wire { stroke-width:1.8; pointer-events:none; }
+    .gate-status { margin:9px 0; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#0b1118; font-size:12.5px; line-height:1.7; color:var(--muted); }
+    .gate-status.ok { border-color:rgba(94,234,212,.4); color:#9fe7d8; }
+    .gate-status.bad { border-color:rgba(251,113,133,.5); color:#fda4af; }
+    .gate-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin:12px 0; align-items:start; }
+    .gate-columns h4 { font-size:13px; margin:6px 0 8px; color:#c7d3df; }
+    .gate-signals { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:6px; }
+    .gate-sig { border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:#0b1118; font-family:var(--mono); font-size:11.5px; display:flex; justify-content:space-between; gap:6px; }
+    .gate-sig .k { color:var(--muted); }
+    .gate-sig b.one { color:var(--accent); }
+    .gate-sig b.zero { color:#7d8fa3; }
+    .gate-sig b.x { color:var(--danger); }
+    .gate-truth-wrap { max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:9px; }
+    .gate-truth-wrap table { min-width:0; margin:0; }
+    .gate-truth-wrap th, .gate-truth-wrap td { padding:6px 9px; font-family:var(--mono); text-align:center; }
+    .gate-truth-wrap tr[data-truth-row] { cursor:pointer; }
+    .gate-truth-wrap tr[data-truth-row]:hover td { background:rgba(94,234,212,.06); }
+    .gate-truth-wrap tr.active td { background:rgba(94,234,212,.12); color:#e6edf3; }
+    .gate-truth-wrap td.t1 { color:var(--accent); font-weight:700; }
+    .gate-truth-wrap td.tx { color:var(--danger); font-weight:700; }
+    .gate-tasks { margin:12px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0b1118; }
+    .gate-tasks .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .gate-result { margin-top:10px; font-size:13px; line-height:1.8; color:var(--muted); }
+    .gate-result.ok { color:var(--accent); }
+    .gate-result.bad { color:var(--danger); }
+    .gate-playbook { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:9px; margin:12px 0; }
+    .gate-playbook .ps { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#0b1118; font-size:12.5px; line-height:1.7; color:#c7d3df; }
+    .gate-playbook .ps b { color:var(--accent); font-family:var(--mono); }
+    .gsym { width:56px; height:34px; vertical-align:middle; }
+    .gsym path, .gsym line { fill:none; stroke:var(--accent); stroke-width:1.7; stroke-linecap:round; }
+    .gsym circle { fill:var(--accent); stroke:none; }
+    .km { border-collapse:separate !important; border-spacing:3px; width:auto !important; min-width:0 !important; }
+    .km th, .km td { text-align:center; font-family:var(--mono); padding:8px 12px !important; border:1px solid var(--line) !important; border-radius:6px; }
+    .km td.g1 { background:rgba(94,234,212,.16); }
+    .km td.g2 { background:rgba(125,211,252,.16); }
+    .km td.g3 { background:rgba(251,191,36,.16); }
+    .km td.g0 { background:#0a1119; }
+    .levels-table td, .levels-table th { font-family:var(--mono); }
+    html[data-theme="light"] .gate-stage, html[data-theme="light"] .gate-truth-wrap { background:#fff !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .gate-cell { fill:#f4f6f1 !important; stroke:#d8ded6 !important; }
+    html[data-theme="light"] .gate-cell.used { fill:#eef1ea !important; stroke:#c9d2c7 !important; }
+    html[data-theme="light"] .gate-node .body { fill:#fff !important; stroke:#8b9a92 !important; }
+    html[data-theme="light"] .gate-node text { fill:#16211d !important; }
+    html[data-theme="light"] .gate-node .nlabel { fill:#5c6a63 !important; }
+    html[data-theme="light"] .gate-node.selected .body { stroke:#0f766e !important; }
+    html[data-theme="light"] .gate-node .led-body.on { fill:#cdeee5 !important; stroke:#0f766e !important; }
+    html[data-theme="light"] .gsym path, html[data-theme="light"] .gsym line { stroke:#0f766e; }
+    html[data-theme="light"] .gsym circle { fill:#0f766e; }
+    html[data-theme="light"] .gate-tasks { background:#fff !important; border-color:#d8ded6 !important; }
+
+    .gate-empty { fill:#8b9bb0; font-family:var(--mono); font-size:15px; text-anchor:middle; }
+    .gate-empty2 { fill:#5f7183; font-family:var(--mono); font-size:12px; text-anchor:middle; }
+    html[data-theme="light"] .gate-tool { background:#fff !important; color:#33404a !important; border-color:#d8ded6 !important; }
+    html[data-theme="light"] .gate-tool.on { background:#e9f3ef !important; color:#0f766e !important; border-color:#0f766e !important; }
+    html[data-theme="light"] .gate-status { background:#f4f6f1 !important; border-color:#d8ded6 !important; color:#33404a !important; }
+    html[data-theme="light"] .gate-status.ok { color:#0f766e !important; border-color:#b9d8cd !important; }
+    html[data-theme="light"] .gate-status.bad { color:#b91c1c !important; border-color:#f3c2c2 !important; }
+    html[data-theme="light"] .gate-playbook .ps { background:#fff !important; border-color:#d8ded6 !important; color:#33404a !important; }
+    html[data-theme="light"] .gate-empty { fill:#5c6a63; }
+    html[data-theme="light"] .gate-empty2 { fill:#8b9a92; }
+    html[data-theme="light"] .gate-pal-label { color:#5c6a63 !important; }
+    html[data-theme="light"] .gate-truth-wrap th { background:#eef1ea !important; color:#16211d !important; }
+    @media (max-width: 880px) { .lab-grid { grid-template-columns:1fr; } .fault-body { grid-template-columns:1fr; } .gate-columns { grid-template-columns:1fr; } }
     @media (max-width: 720px) { .page { padding-left:16px; padding-right:16px; } .readouts { grid-template-columns:1fr 1fr; } .table-wrap table { min-width:0; } .table-wrap th, .table-wrap td { padding:8px 7px; } }
   </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
@@ -151,80 +248,155 @@
     <div class="breadcrumb">
       <a href="/knowledge/">知识库</a><span class="sep">/</span>
       <a href="/digital/">数字电路</a><span class="sep">/</span>
-      <span>从逻辑门到时序系统</span>
+      <span>从接一个逻辑门到时序系统</span>
     </div>
-    <div class="kicker">DIGITAL · 01 · LOGIC &amp; TIMING</div>
-    <h1>数字电路:从逻辑门到时序系统</h1>
+    <div class="kicker">DIGITAL · 01 · 从逻辑门到时序</div>
+    <h1>数字电路:从接一个逻辑门到时序系统</h1>
     <p class="lead">
-      一个 4 位加法器为什么会在 7+9 时显示 0?一个数据在时钟沿前 1ns 才稳定,触发器为什么可能输出错值?
-      这一课先把 0/1 写成真值表,再用触发器和计数器把“时间”装进电路。每节都先给现象,再用具体数字算清。
+      先别背公式:第一件事是在空台上接出你的第一个与门,点亮一个输出灯。然后才回到数制与布尔代数,
+      再把半加器、全加器、触发器和计数器一步步搭出来。每个结论都配一个可以自己动手验证的输入。
     </p>
     <div class="meta-row">
       <span class="chip">课程 <b>digital:logic-timing</b></span>
-      <span class="chip">预计 <b>90 分钟</b></span>
-      <span class="chip">先修 <b>二进制位权</b></span>
+      <span class="chip">预计 <b>120 分钟</b></span>
+      <span class="chip">先修 <b>二进制位权(可边学边补)</b></span>
       <span class="chip">证据 <b>principle + simulated</b></span>
-      <span class="chip">Python 样例 <b>已运行</b></span>
+      <span class="chip">页面内 <b>4 个实验</b></span>
     </div>
+
     <div class="howto">
-      <b>怎么读:</b>每节先看「现象」,再手算一个「算例」,然后到第 4 段做页面内仿真。最后用「排障」和折叠练习检查自己。
+      <b>怎么读:</b>第 1 章先在搭建台接一个门,拿到“我自己点亮了输出”的第一个证据;第 2–7 章按「数制 → 布尔 → 门电平 → 组合 → 时序 → 接口」补齐教材主线;每章末有练习和折叠答案。
       <div class="split">
-        <span><b>跟着做(必做):</b>现象、算例、3 个实验、排障、小测</span>
-        <span><b>深入理解(选做):</b>布尔化简、竞争冒险、同步/异步计数器对比</span>
+        <span><b>跟着做(必做):</b>第 1 章搭建台 3 个任务、全加器自检、DFF 时序、模 10 计数器、排障、小测</span>
+        <span><b>深入理解(选做):</b>卡诺图分组、CMOS/TTL 电平兼容、行波进位与超前进位、同步/异步复位</span>
       </div>
     </div>
 
-    <!-- ============ 1 目标 ============ -->
-    <section class="section" id="goal">
-      <details style="margin:12px 0"><summary style="cursor:pointer;color:#9fb3c8">先猜:全加器 A=1、B=1、C<sub>in</sub>=1 时,S 与 C<sub>out</sub> 各是多少?</summary><p class="muted">答案:S=1、C<sub>out</sub>=1(1+1+1=3,二进制 11)。点下面的自检核对 8 行。</p></details>
-<p style="margin:14px 0"><a href="#lab-adder" style="display:inline-block;background:#5eead4;color:#06231f;border-radius:8px;padding:8px 14px;font-weight:700;text-decoration:none">先做:点一次全加器自检 →</a> <span class="muted" style="margin-left:8px">做完再回来看目标和公式,会更有感觉。</span></p>
-<h2>1. 目标:做完能拿走什么</h2>
-      <p>完成本课后,你应该能独立完成下面这些可检查的动作:</p>
-      <ul>
-        <li><b>写与读真值表:</b>看到逻辑门或文字描述,能列出全部输入组合;能把多数表决写成 <code>F=AB+AC+BC</code>。</li>
-        <li><b>设计加法器:</b>写出 1 位全加器的 8 行真值表,解释 4 位行波进位,并算出 7+9=16、3+5=8。</li>
-        <li><b>分析触发器时序:</b>说出 D 触发器在时钟上升沿做什么;用 t<sub>co</sub>、t<sub>comb</sub>、t<sub>su</sub> 判断一条路径在 100MHz 下是否违例,并算 f<sub>max</sub>。</li>
-        <li><b>做计数器:</b>写出模 10 计数器的 0–9 序列,解释为什么需要 4 个触发器、10–15 这 6 个状态为什么不用。</li>
-        <li><b>定位典型故障:</b>遇到计数器乱跳、触发器偶发错误、仿真对但实物有毛刺时,知道先看哪里、预期是什么、下一步做什么。</li>
-      </ul>
-      <p class="run-note">材料:纸笔 + 浏览器即可完成实验;想跑代码需要 Python 3(本文样例在 3.12.3 运行)。面包板/74 系列可选,实物部分标 hardware-pending,本课没有替你实测。</p>
-    </section>
+    <div class="toc" aria-label="本课目录">
+      <a href="#ch1-gate"><b>01</b><span>接一个逻辑门(搭建台)</span></a>
+      <a href="#ch2-num"><b>02</b><span>数制与码制</span></a>
+      <a href="#ch3-bool"><b>03</b><span>布尔代数与卡诺图</span></a>
+      <a href="#ch4-levels"><b>04</b><span>逻辑门与电平</span></a>
+      <a href="#ch5-combo"><b>05</b><span>组合逻辑:加法器/译码/选择</span></a>
+      <a href="#ch6-seq"><b>06</b><span>存储与时序:触发器/计数器</span></a>
+      <a href="#ch7-pulse"><b>07</b><span>脉冲整形与接口</span></a>
+      <a href="#check"><b>08</b><span>结果检查与排障</span></a>
+      <a href="#quiz"><b>09</b><span>小测与下一步</span></a>
+    </div>
 
-    <!-- ============ 2 先修 ============ -->
-    <section class="section" id="prereq">
-      <h2>2. 先修:三个自测与一张符号表</h2>
-      <details class="answer">
+    <!-- ================= 第 1 章 ================= -->
+    <section class="section" id="ch1-gate">
+      <h2>第 1 章 接一个逻辑门:先点亮,再讲原理</h2>
+      <p>这一章不从全加器开始。先把「0/1、电平、门、真值表」四个词落到手上:从空台放两个开关、一个 AND 门和一个输出灯,接线后点开关,看灯怎么变。</p>
+
+      <div class="phenomenon"><b>现象:</b>一个报警器只有“门磁被打开”<b>并且</b>“主人不在家”两个条件同时成立才响。只装一个传感器不够:门开了但人在家不该响。两个条件必须同时为真——这就是与逻辑。你可以用本章的搭建台把它接出来,而不是先记公式。</div>
+
+      <h3>1.1 四个名词,先能用再求严谨</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>名词</th><th>直白解释</th><th>在本课里怎么看</th></tr>
+          <tr><td><b>逻辑电平</b></td><td>用两个电压区间表示 0 和 1。3.3V 系统里接近 0V 算 0,接近 3.3V 算 1;中间区间既不是 0 也不是 1(未知态)。</td><td>搭建台里开关只有 0/1;真实输入悬空时可能是未知态,本课用 X 表示。</td></tr>
+          <tr><td><b>逻辑门</b></td><td>把输入电平按规则变成输出电平的电路。AND 是“都 1 才 1”,OR 是“有 1 就 1”。</td><td>搭建台右侧调色板里的 AND / OR / NOT / XOR 等。</td></tr>
+          <tr><td><b>真值表</b></td><td>把输入的所有 0/1 组合列出来,逐行写输出。2 个输入有 4 行,3 个输入有 8 行。</td><td>搭建台下方会按你接的开关数量自动枚举,不写死答案。</td></tr>
+          <tr><td><b>引脚 / 悬空</b></td><td>门有输入引脚和输出引脚。输入不接线叫悬空;悬空的输入电平不确定,输出也就是未知 X。</td><td>搭建台会把悬空输入列成错误,并把相关输出标成 X。</td></tr>
+        </table>
+      </div>
+      <details class="answer" id="prereq">
         <summary>先做三个自测(答案折叠,先自己算)</summary>
-        <p>① 1011₂ 等于十进制多少?② 4 位二进制最大能表示多少?③ C 里 <code>5 &amp; 3</code>、<code>5 | 3</code>、<code>5 ^ 3</code> 分别是多少?<br>
-        答案:① 8+2+1=11;② 15(1111₂);③ 1、7、6。如果前两个答不出,先读 3.1 节;第三个不熟不影响真值表部分,但第 4 段的代码需要它。</p>
+        <p>① 1011₂ 等于十进制多少?② 4 位二进制最大能表示多少?③ 2 个输入共有几种 0/1 组合?<br>
+        答案:① 8+2+1=11;② 15(1111₂);③ 2²=4 种(00、01、10、11)。如果①不会,第 2 章会补位权;③是本章真值表行数的来源。</p>
       </details>
-      <div class="table-wrap">
-        <table>
-          <tr><th>先修内容</th><th>需要到什么程度</th><th>去哪补</th></tr>
-          <tr><td>二进制与位权</td><td>会把 1011₂ 展开成 8+2+1;知道 n 位有 2<sup>n</sup> 种状态</td><td>本课 3.1;或任意数制入门</td></tr>
-          <tr><td>C 的位运算(选做)</td><td>认识 <code>&amp;</code> 与、<code>|</code> 或、<code>^</code> 异或、<code>&gt;&gt;</code> 右移</td><td><a href="/c/start/">C 与工程工具</a></td></tr>
-          <tr><td>欧姆定律(仅第二课需要)</td><td>会算 I=V/R、τ=RC</td><td><a href="/digital/sampling-debounce/">第二课</a>;旧版 <a href="/foundations/circuits/">数字电路入门</a></td></tr>
-        </table>
+
+      <h3>1.2 搭建台:从空台接出你的第一个门</h3>
+      <p>操作只有三种:<b>选元件 → 点空格放置 → 点引脚接线</b>。不用拖拽。输入开关可以直接点;键盘用 Tab 聚焦按钮/引脚,回车或空格操作;触屏直接点。接错可撤销,也可以一键复位成空台重来。</p>
+
+      <span id="lab-gate"></span>
+      <div class="lab gate-lab" id="gateLab" data-lab-id="digital:logic-gate-builder">
+        <div class="lab-head"><span class="lab-no">实验 1</span><h3>逻辑门搭建台:AND → 半加器 → 全加器</h3><span class="sim">simulated</span></div>
+        <p class="lab-goal">目标:先在空台接出 AND,再用 XOR + AND 搭半加器,最后用两个半加器 + OR 搭全加器。真值表由接线实时求值,不是预置答案;悬空、回路和未知态都会明确报错。</p>
+
+        <div class="gate-palette" role="toolbar" aria-label="元件调色板">
+          <span class="gate-pal-label">元件:</span>
+          <button type="button" class="gate-tool on" data-tool="SWITCH">输入开关</button>
+          <button type="button" class="gate-tool" data-tool="LED">输出灯</button>
+          <button type="button" class="gate-tool" data-tool="BUF">BUF</button>
+          <button type="button" class="gate-tool" data-tool="NOT">NOT</button>
+          <button type="button" class="gate-tool" data-tool="AND">AND</button>
+          <button type="button" class="gate-tool" data-tool="OR">OR</button>
+          <button type="button" class="gate-tool" data-tool="NAND">NAND</button>
+          <button type="button" class="gate-tool" data-tool="NOR">NOR</button>
+          <button type="button" class="gate-tool" data-tool="XOR">XOR</button>
+          <button type="button" class="gate-tool" data-tool="XNOR">XNOR</button>
+        </div>
+
+        <div class="gate-toolbar">
+          <span class="gate-pal-label">预置:</span>
+          <button type="button" class="btn" data-preset="AND">AND</button>
+          <button type="button" class="btn" data-preset="OR">OR</button>
+          <button type="button" class="btn" data-preset="NOT">NOT</button>
+          <button type="button" class="btn" data-preset="XOR">XOR</button>
+          <button type="button" class="btn" data-preset="HALF">半加器</button>
+          <button type="button" class="btn" data-preset="FULL">全加器</button>
+          <span class="gate-sep"></span>
+          <button type="button" class="btn" id="gateUndo">撤销</button>
+          <button type="button" class="btn" id="gateCancel">取消接线</button>
+          <button type="button" class="btn" id="gateDelete">删除选中</button>
+          <button type="button" class="btn" id="gateReset">复位空台</button>
+        </div>
+
+        <div class="gate-status" id="gateStatus" role="status">空台:点「输入开关」,再点画布上的一个空格放置。</div>
+
+        <div class="gate-stage">
+          <svg id="gateSvg" viewBox="0 0 916 494" role="application" aria-label="逻辑门搭建台画布:选择元件后点空格放置,点引脚接线"></svg>
+        </div>
+
+        <div class="gate-columns">
+          <div>
+            <h4>当前信号(含中间量)</h4>
+            <div class="gate-signals" id="gateSignals"></div>
+          </div>
+          <div>
+            <h4>真值表(按开关数量自动枚举)</h4>
+            <div class="gate-truth-wrap"><table id="gateTruth"></table></div>
+            <p class="run-note" id="gateTruthNote"></p>
+          </div>
+        </div>
+
+        <div class="gate-tasks">
+          <b>三个梯度任务:</b>
+          <div class="row">
+            <button type="button" class="btn" data-task="and">任务 1:接一个 AND</button>
+            <button type="button" class="btn" data-task="half">任务 2:用 XOR+AND 搭半加器</button>
+            <button type="button" class="btn" data-task="full">任务 3:用两个半加器+OR 搭全加器</button>
+            <button type="button" class="btn primary" id="gateCheck">检查当前电路</button>
+          </div>
+          <div class="gate-result" id="gateTaskResult">任务 1:放 2 个输入开关、1 个 AND 门、1 个输出灯并接线,然后点「检查当前电路」。</div>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <tr><th>符号 / 术语</th><th>含义与单位</th></tr>
-          <tr><td>A、B、C<sub>in</sub></td><td>逻辑输入,取 0 或 1(0 表示低电平,1 表示高电平)</td></tr>
-          <tr><td>⊕</td><td>异或 XOR:输入不同时为 1,相同时为 0</td></tr>
-          <tr><td>Q<sup>+</sup></td><td>触发器在下一个时钟沿之后的状态</td></tr>
-          <tr><td>t<sub>su</sub>、t<sub>h</sub>、t<sub>co</sub></td><td>建立时间、保持时间、时钟到输出延迟;单位 ns</td></tr>
-          <tr><td>f<sub>max</sub></td><td>由最慢的寄存器到寄存器路径决定的最高时钟频率;单位 MHz</td></tr>
-          <tr><td>CLK</td><td>时钟;本课默认上升沿有效</td></tr>
-        </table>
+
+      <div class="gate-playbook">
+        <div class="ps"><b>任务 1 · AND</b><br>2 个开关 + 1 个 AND 门 + 1 个输出灯。先点开关的输出引脚,再点 AND 的输入引脚;两个输入都接好,再把 AND 输出接到灯。预期:00→0、01→0、10→0、11→1。</div>
+        <div class="ps"><b>任务 2 · 半加器</b><br>和 = A⊕B(XOR),进位 = A·B(AND)。两个门、两个输出灯;检查器会比较 4 行,并告诉你哪个灯对应和、哪个对应进位。</div>
+        <div class="ps"><b>任务 3 · 全加器</b><br>两个半加器 + 一个 OR:第一个半加器算 A、B;第二个半加器把它的和再与 C<sub>in</sub> 相加;两个进位用 OR 合成 C<sub>out</sub>。检查器枚举 8 行,8/8 一致才通过。</div>
       </div>
+
+      <details class="steps">
+        <summary>从空台开始的完整步骤(点开照着做)</summary>
+        <ol>
+          <li>点「复位空台」清空。点「输入开关」,在画布左列放两个:自动命名 A、B。点开关本体可在 0/1 之间切换。</li>
+          <li>点「AND」,在中间列放一个;点「输出灯」,在右列放一个(自动命名 Y1)。</li>
+          <li>点 A 右侧的蓝色输出引脚 → 再点 AND 的上面输入引脚;点 B 输出 → AND 下面输入;点 AND 输出 → 灯的输入。</li>
+          <li>看下方真值表:应是 4 行,组合 00/01/10/11 对应 0/0/0/1。点任意一行会把这一组输入套到开关上,同时更新中间信号。</li>
+          <li>故意不接 B:状态栏会报“悬空输入”,输出变 X;把某个门的输出接回自己的输入,会报“组合回路”。这就是真实电路里的悬空与反馈错误。</li>
+          <li>点「检查当前电路」→ 出现“通过:4/4 行一致”。再点「半加器」预置看两份输出,或自己用 XOR+AND 重搭,点任务 2 检查。</li>
+        </ol>
+      </details>
     </section>
 
-    <!-- ============ 3 原理与图示 ============ -->
-    <section class="section" id="principles">
-      <h2>3. 原理与图示:从 0/1 到计数器</h2>
-
-      <h3>3.1 现象:4 个 LED 数到 15 为什么回到 0?</h3>
-      <div class="phenomenon"><b>现象:</b>4 个 LED 按二进制从 0000 数到 1111,再加 1 时不是 10000,而是回到 0000。示波器上第 5 位并没有出现——因为只有 4 根线。</div>
+    <!-- ================= 第 2 章 ================= -->
+    <section class="section" id="ch2-num">
+      <h2>第 2 章 数制与码制:0/1 怎样表示数</h2>
+      <div class="phenomenon"><b>现象:</b>4 个 LED 按二进制从 0000 数到 1111,再加 1 时不是 10000,而是回到 0000。示波器上第 5 位并没有出现——因为只有 4 根线。位数决定能表示多少种状态。</div>
       <div class="example">
         <b>算例(输入 → 过程 → 预期):</b>输入 <code>1011₂</code>。按位权展开:<br>
         1×2<sup>3</sup> + 0×2<sup>2</sup> + 1×2<sup>1</sup> + 1×2<sup>0</sup> = 8 + 0 + 2 + 1 = <b>11</b>。<br>
@@ -241,14 +413,30 @@
           <tr><td>15</td><td>1111</td><td>0xF</td><td>4 位全 1</td></tr>
         </table>
       </div>
-      <p><b>深入理解:</b>十六进制每 1 位对应 4 位二进制,所以 <code>0x2D</code> = 0010 1101₂ = 32+8+4+1 = 45。BCD 只用 0000–1001 表示 0–9,余下 6 个码不参与十进制计数。</p>
+      <p><b>十六进制:</b>每 1 位十六进制恰好对应 4 位二进制,所以 <code>0x2D</code> = 0010 1101₂ = 32+8+4+1 = 45。写寄存器值和波形时十六进制比二进制短,对照时按 4 位一组展开即可。</p>
+      <p><b>BCD 码:</b>用 4 位二进制只表示十进制 0–9,即 0000–1001;1010–1111 这 6 个码不参与十进制计数。数码管、时钟芯片常用 BCD,因为它按十进制进位,显示时不用做除法。</p>
+      <h3>2.1 有符号数:补码为什么能直接相加</h3>
+      <p>4 位二进制当无符号数时表示 0–15;当有符号数(补码)时表示 −8～+7。正数最高位 0,负数最高位 1。求 −3 的 4 位补码:3 = 0011₂,按位取反 1100,再 +1 得 <b>1101</b>。验证:1101₂ 当无符号是 13,而 13 + 3 = 16 = 2⁴,所以 1101 表示 −3。</p>
+      <div class="formula">
+        补码定义(负数):<em>−x 的 n 位补码 = 2<sup>n</sup> − x</em><br>
+        4 位示例:−3 → 16−3 = 13 = 1101₂;−8 → 16−8 = 8 = 1000₂(唯一没有正数对应)<br>
+        <span class="dim">加法器不用区分正负:补码相加后丢掉最高位进位,结果仍是补码。</span>
+      </div>
+      <div class="example">
+        <b>算例:</b>4 位补码算 5 + (−3):0101 + 1101 = 1 0010₂,丢掉第 5 位,得 0010₂ = 2,正确。<br>
+        再算 −8 + 7:1000 + 0111 = 1111₂ = −1,正确。溢出要看符号位:两个正数相加得负、两个负数相加得正,才叫溢出。
+      </div>
       <details class="answer">
-        <summary>练习 3.1:把 0b1010、0x37、十进制 12 分别写成另外两种表示</summary>
+        <summary>练习 2:把 0b1010、0x37、十进制 12 分别写成另外两种表示;再求 6 位补码 −13。</summary>
         <p>0b1010 = 10 = 0xA;0x37 = 0011 0111₂ = 55;12 = 1100₂ = 0xC。<br>
-        推理:每 4 位二进制合成 1 位十六进制;十进制转二进制按 8、4、2、1 的位权拆分。</p>
+        6 位补码 −13:13 = 001101₂,取反 110010,再 +1 = <b>110011</b>。验证:6 位无符号 110011₂ = 51,51 + 13 = 64 = 2⁶,所以是 −13。</p>
       </details>
+      <p class="run-note">单位与边界:1 位 = 0 或 1;1 字节 = 8 位;n 位无符号范围 0～2<sup>n</sup>−1,n 位补码范围 −2<sup>n−1</sup>～2<sup>n−1</sup>−1。写波形、分配位数、做计数器上限时,先确认“这是无符号还是补码”。</p>
+    </section>
 
-      <h3>3.2 现象:走廊双控灯为什么用异或?</h3>
+    <!-- ================= 第 3 章 ================= -->
+    <section class="section" id="ch3-bool">
+      <h2>第 3 章 布尔代数与卡诺图:把真值表变成门</h2>
       <div class="phenomenon"><b>现象:</b>走廊两头各一个开关,任意拨动一个,灯的状态都改变。两个开关都向上或都向下时灯灭,一上一下时灯亮——这不是“与”,也不是“或”,而是异或。</div>
       <p>把开关位置记作 A、B(上=1,下=0),灯 F 的真值表就是 XOR:</p>
       <div class="table-wrap">
@@ -278,15 +466,113 @@
         <b>算例(代入):</b>取 A=1、B=0、C=1。F = AB + AC + BC = 1·0 + 1·1 + 0·1 = 0 + 1 + 0 = <b>1</b>。<br>
         对照真值表第 6 行(101),确实是 1。再看 A=B=C=0:F=0+0+0=0,符合第 1 行。
       </div>
-      <p><b>深入理解(卡诺图):</b>把 8 个格子按格雷码排成 4×2,把 F=1 的格子圈成 2 的幂大小的组,可得到 <code>F=AB+AC+BC</code>。三个两两相邻的组各消去一个变量。这个式子比 4 个最小项相加更省门。</p>
+      <h3>3.1 常用布尔恒等式(化简时的“公式表”)</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>定律</th><th>与形式</th><th>或形式</th></tr>
+          <tr><td>0/1 律</td><td>A·0 = 0;A·1 = A</td><td>A+0 = A;A+1 = 1</td></tr>
+          <tr><td>交换/结合</td><td>AB = BA;(AB)C = A(BC)</td><td>A+B = B+A;(A+B)+C = A+(B+C)</td></tr>
+          <tr><td>分配</td><td>A(B+C) = AB + AC</td><td>A+BC = (A+B)(A+C)</td></tr>
+          <tr><td>德摩根</td><td>¬(AB) = ¬A + ¬B</td><td>¬(A+B) = ¬A · ¬B</td></tr>
+          <tr><td>吸收</td><td>A + AB = A</td><td>A(A+B) = A</td></tr>
+          <tr><td>还原</td><td colspan="2">¬¬A = A</td></tr>
+        </table>
+      </div>
+      <p><b>德摩根怎么用:</b>NAND 门 = ¬(A·B) = ¬A + ¬B,所以“与后取反”等于“先把两个输入取反再或”。NOR 同理:¬(A+B) = ¬A·¬B。把这两条记住,看到 NAND/NOR 就能换算成 AND/OR + NOT,也解释了为什么 NAND 可以单独构成所有逻辑(通用门)。</p>
+      <h3>3.2 从真值表到表达式:最小项与卡诺图</h3>
+      <p>多数表决 F 的 8 行里,F=1 的行是 011、101、110、111。把每行写成一个“最小项”(为 1 的变量取原变量、为 0 的取反),得到:</p>
+      <div class="formula">
+        <em>F = ¬A·B·C + A·¬B·C + A·B·¬C + A·B·C = Σm(3,5,6,7)</em><br>
+        <span class="dim">m 的下标 = 把 ABC 当二进制读出的十进制值。</span>
+      </div>
+      <p>4 个最小项直接搭门要用 4 个三输入 AND + 1 个四输入 OR。卡诺图把相邻项圈成 2 的幂大小的组,每组消去一个变量:</p>
+      <div class="table-wrap">
+        <table class="km">
+          <tr><th>A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+          <tr><th>0</th><td class="g0">0</td><td class="g0">0</td><td class="g3">1</td><td class="g0">0</td></tr>
+          <tr><th>1</th><td class="g0">0</td><td class="g1">1</td><td class="g1">1</td><td class="g2">1</td></tr>
+        </table>
+      </div>
+      <p>三组各圈 2 格:绿色(A=1,BC=01/11)消去 C,得 AB;蓝色(A=1,BC=11/10)消去 B,得 AC;黄色(A=0/1,BC=11)消去 A,得 BC。合并得到 <b>F = AB + AC + BC</b>,从 4 个最小项降到 3 个二输入 AND 加一个三输入 OR。</p>
+      <p class="run-note">卡诺图列顺序必须是格雷码(00、01、11、10),相邻格只差 1 位,这样圈组才能消变量。圈组大小只能是 1、2、4、8…;组越大越省门。圈可以跨越边界,同一格可以被多组共用。</p>
       <details class="answer">
-        <summary>练习 3.2:F(A,B,C)=Σm(1,3,5,7) 化简成什么?</summary>
-        <p>F=C。m1=001、m3=011、m5=101、m7=111 的共同点是 C=1,且覆盖了 C=1 的全部 4 种 A/B 组合。验证:A=0,B=1,C=1 → m3 → F=1;A=1,B=0,C=1 → m5 → F=1。故 F=C。</p>
+        <summary>练习 3:F(A,B,C)=Σm(1,3,5,7) 化简成什么?F=Σm(0,1,2,3) 呢?</summary>
+        <p>F=C。m1=001、m3=011、m5=101、m7=111 的共同点是 C=1,且覆盖了 C=1 的全部 4 种 A/B 组合。验证:A=0,B=1,C=1 → m3 → F=1;A=1,B=0,C=1 → m5 → F=1。故 F=C。<br>
+        F=Σm(0,1,2,3):这 4 行都满足 A=0,所以 F=¬A。注意这不是“圈不了”,而是 A=0 的整行都是 1。</p>
       </details>
+    </section>
 
-      <h3>3.3 现象:7+9 为什么显示 0?</h3>
-      <div class="phenomenon"><b>现象:</b>用 4 位拨码开关做加法,拨 7 和 9,LED 的和显示 0000,旁边“进位”灯亮。数字没有算错——是 4 位结果装不下 16。</div>
-      <p>先做 1 位全加器:输入 A、B、C<sub>in</sub>,输出和 S 与进位 C<sub>out</sub>。真值表 8 行:</p>
+    <!-- ================= 第 4 章 ================= -->
+    <section class="section" id="ch4-levels">
+      <h2>第 4 章 逻辑门与电平:符号、真值表与真实电气条件</h2>
+      <p>第 1 章已经在搭建台用过门。这一章把 8 种门一次性对齐:符号、表达式、真值表、中英文名,以及“什么电压算 1”。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>门</th><th>符号</th><th>表达式</th><th>AB=00,01,10,11</th><th>中英文</th></tr>
+          <tr><td>BUF 缓冲</td><td><svg class="gsym" viewBox="0 0 56 34" aria-hidden="true"><path d="M10 5l26 12-26 12z"/><line x1="0" y1="17" x2="10" y2="17"/><line x1="36" y1="17" x2="50" y2="17"/></svg></td><td>F = A</td><td>0, –, 1, –</td><td>缓冲 / buffer</td></tr>
+          <tr><td>NOT 非</td><td><svg class="gsym" viewBox="0 0 56 34" aria-hidden="true"><path d="M10 5l24 12-24 12z"/><circle cx="38" cy="17" r="4"/><line x1="0" y1="17" x2="10" y2="17"/><line x1="42" y1="17" x2="50" y2="17"/></svg></td><td>F = ¬A</td><td>1, –, 0, –</td><td>非 / inverter</td></tr>
+          <tr><td>AND 与</td><td><svg class="gsym" viewBox="0 0 56 34" aria-hidden="true"><path d="M8 5h14a12 12 0 0 1 0 24H8z"/><line x1="0" y1="11" x2="8" y2="11"/><line x1="0" y1="23" x2="8" y2="23"/><line x1="34" y1="17" x2="50" y2="17"/></svg></td><td>F = A·B</td><td>0,0,0,1</td><td>与 / AND</td></tr>
+          <tr><td>OR 或</td><td><svg class="gsym" viewBox="0 0 56 34" aria-hidden="true"><path d="M8 5c10 0 18 4 25 12-7 8-15 12-25 12 5-8 5-16 0-24z"/><line x1="0" y1="11" x2="9" y2="11"/><line x1="0" y1="23" x2="9" y2="23"/><line x1="33" y1="17" x2="50" y2="17"/></svg></td><td>F = A+B</td><td>0,1,1,1</td><td>或 / OR</td></tr>
+          <tr><td>NAND 与非</td><td><svg class="gsym" viewBox="0 0 56 34" aria-hidden="true"><path d="M8 5h14a12 12 0 0 1 0 24H8z"/><circle cx="38" cy="17" r="4"/><line x1="0" y1="11" x2="8" y2="11"/><line x1="0" y1="23" x2="8" y2="23"/><line x1="42" y1="17" x2="50" y2="17"/></svg></td><td>F = ¬(A·B)</td><td>1,1,1,0</td><td>与非 / NAND</td></tr>
+          <tr><td>NOR 或非</td><td><svg class="gsym" viewBox="0 0 56 34" aria-hidden="true"><path d="M8 5c10 0 18 4 25 12-7 8-15 12-25 12 5-8 5-16 0-24z"/><circle cx="38" cy="17" r="4"/><line x1="0" y1="11" x2="9" y2="11"/><line x1="0" y1="23" x2="9" y2="23"/><line x1="42" y1="17" x2="50" y2="17"/></svg></td><td>F = ¬(A+B)</td><td>1,0,0,0</td><td>或非 / NOR</td></tr>
+          <tr><td>XOR 异或</td><td><svg class="gsym" viewBox="0 0 56 34" aria-hidden="true"><path d="M4 5c5 8 5 16 0 24"/><path d="M9 5c10 0 18 4 25 12-7 8-15 12-25 12 5-8 5-16 0-24z"/><line x1="0" y1="11" x2="7" y2="11"/><line x1="0" y1="23" x2="7" y2="23"/><line x1="34" y1="17" x2="50" y2="17"/></svg></td><td>F = A⊕B</td><td>0,1,1,0</td><td>异或 / XOR</td></tr>
+          <tr><td>XNOR 同或</td><td><svg class="gsym" viewBox="0 0 56 34" aria-hidden="true"><path d="M4 5c5 8 5 16 0 24"/><path d="M9 5c10 0 18 4 25 12-7 8-15 12-25 12 5-8 5-16 0-24z"/><circle cx="38" cy="17" r="4"/><line x1="0" y1="11" x2="7" y2="11"/><line x1="0" y1="23" x2="7" y2="23"/><line x1="42" y1="17" x2="50" y2="17"/></svg></td><td>F = ¬(A⊕B)</td><td>1,0,0,1</td><td>同或 / XNOR</td></tr>
+        </table>
+      </div>
+      <p class="run-note">表里 1 输入门只有 A=0、A=1 两行,2 输入门按 AB=00、01、10、11 四行。第 1 章的搭建台可以把每种门接起来,由真值表自动验证,不用背表。</p>
+
+      <h3>4.1 CMOS 反相器:门内部的开关</h3>
+      <p>CMOS 反相器由两个 MOS 管串联:上管 PMOS 接 V<sub>DD</sub>,下管 NMOS 接地,输出从两管中间取出。输入低电平(0):上管导通、下管截止,输出被拉到 V<sub>DD</sub>(1);输入高电平(1):上管截止、下管导通,输出被拉到地(0)。两管在稳态不会同时导通,所以静态几乎不耗电——这是 CMOS 功耗低的原因;真正的功耗主要发生在翻转时给负载电容充放电。</p>
+      <div class="formula">
+        门延迟:<em>t<sub>pd</sub> = (t<sub>pHL</sub> + t<sub>pLH</sub>) / 2</em>(输出由高到低、由低到高的传播延迟平均)<br>
+        动态功耗估算:<em>P ≈ α·C<sub>L</sub>·V<sub>DD</sub><sup>2</sup>·f</em>(α 为翻转活动因子,C<sub>L</sub> 为负载电容,f 为时钟频率)<br>
+        <span class="dim">题目里给 ns 时,先统一单位再和周期比较;t<sub>pd</sub> 与第 6 章的 t<sub>comb</sub> 是同一类量。</span>
+      </div>
+
+      <h3>4.2 电平标准:3.3V 能不能驱动 5V?</h3>
+      <div class="table-wrap">
+        <table class="levels-table">
+          <tr><th>标准</th><th>V<sub>OH</sub>(输出高)</th><th>V<sub>OL</sub>(输出低)</th><th>V<sub>IH</sub>(输入认高)</th><th>V<sub>IL</sub>(输入认低)</th></tr>
+          <tr><td>5V TTL(74LS 等)</td><td>≥2.4V</td><td>≤0.4V</td><td>≥2.0V</td><td>≤0.8V</td></tr>
+          <tr><td>5V CMOS(4000 系列)</td><td>≈4.9V</td><td>≈0.1V</td><td>≥3.5V(0.7×5V)</td><td>≤1.5V(0.3×5V)</td></tr>
+          <tr><td>3.3V CMOS(常见 MCU)</td><td>≈3.2V</td><td>≈0.1V</td><td>≥2.31V(0.7×3.3V)</td><td>≤0.99V(0.3×3.3V)</td></tr>
+        </table>
+      </div>
+      <div class="example">
+        <b>算例(能不能直接连):</b><br>
+        ① 3.3V CMOS 输出 → 5V TTL 输入:3.2V ≥ 2.0V(V<sub>IH</sub>),低电平 0.1V ≤ 0.8V,<b>可以</b>,而且 3.3V 高电平不会超过 TTL 的 5V 电源。<br>
+        ② 5V TTL 输出 → 3.3V CMOS 输入:高电平典型 4.2V,超过 3.3V 器件的 V<sub>DD</sub>;若该输入不耐 5V,会损坏或进入未知态,<b>不能直接连</b>,要用电平转换(分压/电平转换芯片/5V 容忍输入)。<br>
+        ③ 3.3V CMOS → 5V CMOS:3.2V &lt; 3.5V,不被认成高电平,<b>不能直接连</b>。<br>
+        ④ 某个 3.3V CMOS 输入拿到的电压是 2.0V:2.0V &lt; 2.31V,<b>不保证</b>被认成 1,属于未定义区。
+      </div>
+      <p><b>扇出与悬空:</b>CMOS 的直流扇出几乎不受限制(输入阻抗极高),真正限制是负载电容带来的延迟;TTL 典型扇出约 10。未使用的门输入必须接 V<sub>DD</sub> 或 GND,<b>不能悬空</b>:悬空输入可能被噪声拉到中间电平,输出乱跳、功耗上升。第 1 章搭建台把悬空标成错误,就是这个原因。</p>
+      <p><b>门延迟与竞争:</b>不同路径延迟不同,组合逻辑在输入变化的瞬间可能出现极窄的毛刺(竞争冒险)。同步设计用时钟沿采样、让毛刺落在下一个寄存器的建立窗口之外;异步逻辑则要加冗余项或滤波。毛刺在示波器上能看到,但在真值表上看不到。</p>
+      <details class="answer">
+        <summary>练习 4:某 3.3V CMOS 输入实测 2.0V,能保证读成 1 吗?把 3.3V 输出接 5V CMOS 呢?</summary>
+        <p>① 不能。3.3V CMOS 的 V<sub>IH</sub> 最小约 2.31V,2.0V 落在未定义区,芯片可能读 0 也可能读 1,还可能震荡。② 不能。5V CMOS 要求 V<sub>IH</sub>≥3.5V,3.3V 输出的 3.2V 不够,需要电平转换。</p>
+      </details>
+    </section>
+
+    <!-- ================= 第 5 章 ================= -->
+    <section class="section" id="ch5-combo">
+      <h2>第 5 章 组合逻辑:半加器、全加器、译码器与选择器</h2>
+      <p>组合逻辑是“输出只看当前输入”的电路:没有时钟、没有记忆。先用半加器把两个 1 位相加,再把进位输入接进来得到全加器;最后用译码器和选择器把“多路信号”变成可以按地址挑选的电路。</p>
+
+      <h3>5.1 半加器:两个输入,一个和、一个进位</h3>
+      <p>输入 A、B,输出和 S 与进位 C<sub>out</sub>。A、B 都为 1 时 1+1=2,二进制 10,所以 S=0、C<sub>out</sub>=1。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>A</th><th>B</th><th>S=A⊕B</th><th>C<sub>out</sub>=A·B</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+        </table>
+      </div>
+      <p><b>搭法:</b>XOR 出“和”,AND 出“进位”,两个门共享 A、B。第 1 章搭建台的任务 2 就是这件事:接好后点检查,4 行全对才算过。</p>
+
+      <h3>5.2 全加器:把低位的进位也加进来</h3>
+      <p>做多位加法时,每一位还要接收来自低位的进位 C<sub>in</sub>。1 位全加器输入 A、B、C<sub>in</sub>,输出 S 与 C<sub>out</sub>:</p>
       <div class="table-wrap">
         <table>
           <tr><th>A</th><th>B</th><th>C<sub>in</sub></th><th>S</th><th>C<sub>out</sub></th></tr>
@@ -310,112 +596,49 @@
         第 0 位:1+1=0,进位 1;第 1 位:1+0+1=0,进位 1;第 2 位:1+0+1=0,进位 1;第 3 位:0+1+1=0,进位 1。<br>
         4 位和 = <b>0000</b>,总进位 = <b>1</b>,所以真实结果是 0000 并进位 1 = 16。换成 3+5=0011₂+0101₂,逐位得到 1000₂=8,进位 0。
       </div>
-      <p><b>深入理解:</b>4 个全加器串起来叫行波进位加法器;最坏情况下进位要穿过 4 级,延迟约 4×t<sub>FA</sub>。位数多时可用超前进位(CLA)缩短关键路径。</p>
+      <p><b>全加器的搭法:</b>用两个半加器加一个 OR。第一个半加器把 A、B 相加得到 X1(和)与 C1(进位);第二个半加器把 X1 与 C<sub>in</sub> 相加得到 S 与 C2;最后 <b>C<sub>out</sub> = C1 + C2</b>。第 1 章搭建台的任务 3 用的就是这个结构,检查器会枚举全部 8 行。</p>
+      <p><b>深入理解:</b>4 个全加器串起来叫行波进位加法器;最坏情况下进位要穿过 4 级,延迟约 4×t<sub>FA</sub>。位数多时可用超前进位(CLA)缩短关键路径:用“产生 G=A·B”和“传播 P=A⊕B”提前算进位,C<sub>i+1</sub>=G<sub>i</sub>+P<sub>i</sub>·C<sub>i</sub> 可以展开成两级门,不逐级等待。</p>
       <details class="answer">
-        <summary>练习 3.3:12+5 的 4 位和与进位是多少?6+3 呢?</summary>
+        <summary>练习 5.1:12+5 的 4 位和与进位是多少?6+3 呢?</summary>
         <p>12=1100₂,5=0101₂:第 0 位 0+1=1;第 1 位 0+0=0;第 2 位 1+1=0 进位 1;第 3 位 1+0+1=0 进位 1。和=0001₂=1,进位=1,真实结果 17。<br>
         6+3=0110₂+0011₂=1001₂=9,进位 0。推理时每一位都要把低位的进位算进去。</p>
       </details>
 
-      <h3>3.4 现象:数据在时钟沿前 1ns 才稳定,输出为什么可能错?</h3>
-      <div class="phenomenon"><b>现象:</b>同一个 D 触发器,数据有时在时钟上升沿前 5ns 变化(工作正常),有时在沿前 1ns 才变化(输出偶尔既不像 0 也不像 1),系统随机出错。这是建立时间/保持时间违例导致的亚稳态。</div>
-      <p>D 触发器只在时钟边沿采样。它的状态表很短:</p>
+      <h3>5.3 译码器:把 n 位编码变成 2<sup>n</sup> 根线</h3>
+      <p>2-4 译码器有 2 个输入 A1、A0,4 个输出 Y3–Y0。输入是哪一组编码,对应那根输出就是 1(高有效),其余为 0。</p>
       <div class="table-wrap">
         <table>
-          <tr><th>CLK</th><th>D</th><th>Q<sup>+</sup>(下一个状态)</th><th>说明</th></tr>
-          <tr><td>↑(上升沿)</td><td>0</td><td>0</td><td>采样到 0</td></tr>
-          <tr><td>↑(上升沿)</td><td>1</td><td>1</td><td>采样到 1</td></tr>
-          <tr><td>非边沿</td><td>0 或 1</td><td>Q(保持)</td><td>其他时刻不改变</td></tr>
+          <tr><th>A1</th><th>A0</th><th>Y3</th><th>Y2</th><th>Y1</th><th>Y0</th><th>选中</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>Y0</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>Y1</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>Y2</td></tr>
+          <tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>Y3</td></tr>
         </table>
       </div>
-      <figure class="diagram">
-        <svg viewBox="0 0 720 250" role="img" aria-label="D 触发器建立时间和保持时间时序图,横轴单位 ns">
-          <line x1="70" y1="215" x2="690" y2="215" stroke="#3b4d61" stroke-width="1"/>
-          <line x1="70" y1="30" x2="70" y2="215" stroke="#3b4d61" stroke-width="1"/>
-          <!-- 网格与时间轴 -->
-          <g fill="#6f8296" font-size="10" font-family="monospace">
-            <text x="70" y="232">0 ns</text>
-            <text x="250" y="232">5 ns</text>
-            <text x="430" y="232">10 ns(时钟沿)</text>
-            <text x="600" y="232">20 ns</text>
-          </g>
-          <!-- CLK -->
-          <text x="16" y="62" fill="#e6edf3" font-size="12" font-family="monospace">CLK</text>
-          <path d="M70 70 H430 V40 H690" fill="none" stroke="#7dd3fc" stroke-width="2"/>
-          <line x1="430" y1="32" x2="430" y2="215" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 5"/>
-          <!-- 建立/保持窗口 -->
-          <rect x="394" y="34" width="46" height="178" fill="rgba(251,191,36,.10)" stroke="none"/>
-          <text x="394" y="26" fill="#fbbf24" font-size="10" font-family="monospace">t_su</text>
-          <text x="440" y="26" fill="#fb7185" font-size="10" font-family="monospace">t_h</text>
-          <!-- D -->
-          <text x="16" y="127" fill="#e6edf3" font-size="12" font-family="monospace">D</text>
-          <path d="M70 135 H394 V115 H690" fill="none" stroke="#8b9bb0" stroke-width="2"/>
-          <circle cx="394" cy="115" r="3" fill="#fbbf24"/>
-          <text x="404" y="108" fill="#fbbf24" font-size="10" font-family="monospace">数据在沿前 2ns 才稳定 → 违例</text>
-          <!-- Q -->
-          <text x="16" y="192" fill="#e6edf3" font-size="12" font-family="monospace">Q</text>
-          <path d="M70 200 H430" fill="none" stroke="#5eead4" stroke-width="2"/>
-          <path d="M430 200 H520" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 4"/>
-          <path d="M520 175 H690" fill="none" stroke="#5eead4" stroke-width="2"/>
-          <text x="447" y="193" fill="#fb7185" font-size="10" font-family="monospace">亚稳态/不确定</text>
-          <text x="525" y="168" fill="#5eead4" font-size="10" font-family="monospace">最终可能落到 0 或 1</text>
-          <text x="440" y="246" fill="#6f8296" font-size="10" font-family="monospace">灰色:时钟沿前后必须稳定的窗口</text>
-        </svg>
-        <figcaption>D 触发器时序:数据必须在时钟沿前 t<sub>su</sub> 稳定、沿后 t<sub>h</sub> 保持;窗口内变化可能产生亚稳态。示意图,时间轴单位 ns。</figcaption>
-      </figure>
       <div class="formula">
-        寄存器到寄存器的最小周期:<em>T ≥ t<sub>co</sub> + t<sub>comb</sub> + t<sub>su</sub></em>(忽略时钟偏斜与抖动)<br>
-        最高频率:<em>f<sub>max</sub> ≈ 1 / (t<sub>co</sub> + t<sub>comb</sub> + t<sub>su</sub>)</em><br>
-        <span class="dim">t<sub>co</sub>:时钟到输出;t<sub>comb</sub>:两级寄存器之间的组合逻辑延迟;t<sub>su</sub>:建立时间。全部用 ns 时,f<sub>max</sub> 用 GHz,乘 1000 得 MHz。</span>
+        Y0 = ¬A1·¬A0;Y1 = ¬A1·A0;Y2 = A1·¬A0;Y3 = A1·A0<br>
+        <span class="dim">实际芯片可能有低有效输出和使能端 EN;使能无效时所有输出固定成无效电平。</span>
+      </div>
+      <p><b>真实用途:</b>CPU 或 MCU 用高位地址经译码器产生片选信号(选中哪个外设);数码管用 3-8 译码器把 0–7 的编码变成 8 根驱动线。考试常问“输入 10 时哪根输出为 1?”——按 A1=1、A0=0 查表,是 Y2。</p>
+
+      <h3>5.4 数据选择器 MUX:4 选 1</h3>
+      <p>4 选 1 选择器有 4 路数据 D0–D3、2 位选择 S1S0,输出 F 等于被选中的那一路。</p>
+      <div class="formula">
+        <em>F = ¬S1·¬S0·D0 + ¬S1·S0·D1 + S1·¬S0·D2 + S1·S0·D3</em><br>
+        <span class="dim">S1S0=00 选 D0,01 选 D1,10 选 D2,11 选 D3。</span>
       </div>
       <div class="example">
-        <b>算例:</b>t<sub>co</sub>=4ns、t<sub>comb</sub>=6ns、t<sub>su</sub>=2ns。<br>
-        最小周期 = 4+6+2 = <b>12ns</b>,f<sub>max</sub> = 1/12ns ≈ <b>83.3MHz</b>。<br>
-        当时钟 100MHz(周期 10ns):slack = 10−12 = <b>−2ns</b>,违例;降到 50MHz(20ns):slack = 20−12 = <b>+8ns</b>,通过。
+        <b>算例:</b>D0=1、D1=0、D2=1、D3=0,S1S0=10,则 F=D2=1。若 S1S0=11,F=D3=0。<br>
+        用 2 选 1 MUX 和常量 0/1 还能实现任意逻辑:把输入当选择端,D0/D1 接常量,就得到“选择端为 0 取 D0、为 1 取 D1”的查找表,这也是 FPGA 查找表(LUT)的基本思想。
       </div>
-      <p><b>深入理解:</b>保持时间约束独立于周期,检查的是“数据不能来得太快”;本课先固定 t<sub>h</sub>=1ns 并假设满足。跨时钟域信号不要直接进触发器,常用两级同步器降低亚稳态概率。</p>
+      <p><b>用途:</b>多路传感器轮询(选哪一路进 ADC)、总线切换、时钟选择。注意选择信号变化时输出会经过一个门延迟才稳定,下游若是时钟要防毛刺。</p>
       <details class="answer">
-        <summary>练习 3.4:t<sub>co</sub>=3ns、t<sub>comb</sub>=7ns、t<sub>su</sub>=2ns,时钟 15ns 时 slack 多少?</summary>
-        <p>最小周期 = 3+7+2 = 12ns;15ns 周期下 slack = 15−12 = +3ns,通过;f<sub>max</sub> = 1/12ns ≈ 83.3MHz。若把时钟提到 100MHz(10ns),slack = −2ns,违例。</p>
+        <summary>练习 5.2:4 选 1 选择器的 S1S0 从 01 切到 10,输出一定立刻从 D1 变 D2 吗?</summary>
+        <p>不保证立刻稳定。S1、S0 两根选择线到各个与门/或门的延迟不同,切换瞬间可能出现短暂的错误输出(毛刺),要等门延迟过去才稳定。若输出接寄存器,在时钟沿前留够建立时间即可把毛刺滤掉;若直接当时钟用,必须谨慎。</p>
       </details>
-
-      <h3>3.5 现象:4 位计数器怎么变成“0–9”的秒表?</h3>
-      <div class="phenomenon"><b>现象:</b>直接拿 4 位二进制计数器做秒表个位,它数到 1111(15)才回 0,个位会出现 10、11 等不该有的数字。要做 0–9,必须在数到 9 后让它回 0。</div>
-      <p>模 10 计数器的状态表:当前状态 q → 下一个状态 q<sup>+</sup>:</p>
-      <div class="table-wrap">
-        <table>
-          <tr><th>q(十进制)</th><th>q(二进制)</th><th>q<sup>+</sup></th><th>说明</th></tr>
-          <tr><td>0</td><td>0000</td><td>1</td><td>正常加 1</td></tr>
-          <tr><td>1</td><td>0001</td><td>2</td><td>正常加 1</td></tr>
-          <tr><td>8</td><td>1000</td><td>9</td><td>正常加 1</td></tr>
-          <tr><td>9</td><td>1001</td><td>0</td><td>回零</td></tr>
-          <tr><td>10–15</td><td>1010–1111</td><td>—</td><td>未使用状态</td></tr>
-        </table>
-      </div>
-      <p>用 4 个 D 触发器就能表示 0–9(3 个只能表示 0–7,不够)。未使用的 10–15 共 6 个状态;如果电路受到干扰进入这些状态,要有复位/自恢复设计,否则可能卡死。</p>
-      <div class="formula">
-        模 N 计数器需要的触发器数:<em>n = ⌈log<sub>2</sub>N⌉</em><br>
-        例:模 10 → n = ⌈log<sub>2</sub>10⌉ = 4;状态数 2<sup>4</sup>=16,未用 16−10=6 个。<br>
-        分频:<em>f<sub>out</sub> = f<sub>clk</sub> / N</em>(在终值回零时输出一个脉冲);10MHz 模 10 → 1MHz。
-      </div>
-      <div class="example">
-        <b>算例:</b>时钟 10MHz、模 10 计数器,输出脉冲频率 = 10MHz/10 = <b>1MHz</b>,周期 1µs。<br>
-        若要把 1MHz 再变成 500kHz 且占空比 50%,不能直接取模 10 计数器的某一位;应再用一个 T 触发器二分频(1MHz/2=500kHz)。
-      </div>
-      <p><b>深入理解:</b>异步复位(计数到 10 立即清 0)可能产生一个极窄的“10”状态毛刺;同步清零/同步置数(如 74HC160)在时钟沿动作,更干净。同步计数器所有触发器共用时钟,速度更快;行波计数器逐级翻转,延迟累积。</p>
-      <details class="answer">
-        <summary>练习 3.5:模 6 计数器需要几个触发器?序列是什么?</summary>
-        <p>3 个(2<sup>3</sup>=8≥6);序列 0→1→2→3→4→5→0,未使用状态 6、7 共 2 个。用 4 个触发器也能实现,但会浪费 1 个。</p>
-      </details>
-    </section>
-
-    <!-- ============ 4 实验 ============ -->
-    <section class="section" id="experiment">
-      <h2>4. 操作实验:把真值表跑起来</h2>
-      <p>下面 3 个实验不需要安装软件,打开页面就能做。每个实验都给出<b>正常输出</b>;如果你的结果不同,先回到对应小节核对输入。</p>
 
       <div class="lab" id="lab-adder" data-lab-id="digital:full-adder-8row">
-        <div class="lab-head"><span class="lab-no">实验 1</span><h3>1 位全加器:8 行真值表自检</h3><span class="sim">simulated</span></div>
+        <div class="lab-head"><span class="lab-no">实验 2</span><h3>1 位全加器:8 行真值表自检</h3><span class="sim">simulated</span></div>
         <p class="lab-goal">点击 A、B、C<sub>in</sub> 切换 0/1,观察 S 与 C<sub>out</sub>;再点“跑完 8 行自检”检查公式是否与全部 8 行一致。预期:自检显示 8/8 通过。</p>
         <div class="lab-grid">
           <div class="controls">
@@ -449,14 +672,80 @@
                 <tr data-row="111"><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
               </table>
             </div>
-            <p class="run-note">正常输出:自检 8/8 通过;S 列从 000 到 111 依次为 0,1,1,0,1,0,0,1;Cout 列为 0,0,0,1,0,1,1,1。</p>
+            <p class="run-note">正常输出:自检 8/8 通过;S 列从 000 到 111 依次为 0,1,1,0,1,0,0,1;Cout 列为 0,0,0,1,0,1,1,1。第 1 章搭建台的任务 3 是从空台自己搭出同一个全加器,两边可以互相核对。</p>
           </div>
         </div>
       </div>
+      <details class="answer">
+        <summary>先猜:搭建台全加器预置里 A=1、B=1、C<sub>in</sub>=1 时 S 与 C<sub>out</sub> 各是多少?</summary>
+        <p>答案:S=1、C<sub>out</sub>=1(1+1+1=3,二进制 11)。到第 1 章搭建台点“全加器”预置,再点“检查当前电路”,会看到 8/8 行一致,并把两个输出灯对应到和、进位。</p>
+      </details>
+    </section>
 
-      <details style="margin:12px 0"><summary style="cursor:pointer;color:#9fb3c8">先猜:D 在 19 ns 变化、时钟上升沿 20 ns、t<sub>su</sub>=2 ns、t<sub>h</sub>=1 ns,够吗?</summary><p class="muted">答案:19 ns 距沿只有 1 ns < 2 ns,<b>违反建立时间</b>;20.5 ns 变化则违反保持(需保持到 21 ns);16 ns 满足。点实验 2 单步核对。</p></details>
-<div class="lab" id="lab-timing" data-lab-id="digital:dff-setup-hold">
-        <div class="lab-head"><span class="lab-no">实验 2</span><h3>D 触发器时序与 f<sub>max</sub> 预算</h3><span class="sim">simulated</span></div>
+    <!-- ================= 第 6 章 ================= -->
+    <section class="section" id="ch6-seq">
+      <h2>第 6 章 存储与时序:触发器、寄存器与计数器</h2>
+      <p>组合逻辑没有记忆,输入一变输出就跟着变。要让电路“记住”一个状态,需要触发器;要让它按节拍前进,需要时钟。本章用 D 触发器把“时间”装进电路。</p>
+
+      <h3>6.1 现象:数据在时钟沿前 1ns 才稳定,输出为什么可能错?</h3>
+      <div class="phenomenon"><b>现象:</b>同一个 D 触发器,数据有时在时钟上升沿前 5ns 变化(工作正常),有时在沿前 1ns 才变化(输出偶尔既不像 0 也不像 1),系统随机出错。这是建立时间/保持时间违例导致的亚稳态。</div>
+      <p>D 触发器只在时钟边沿采样。它的状态表很短:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>CLK</th><th>D</th><th>Q<sup>+</sup>(下一个状态)</th><th>说明</th></tr>
+          <tr><td>↑(上升沿)</td><td>0</td><td>0</td><td>采样到 0</td></tr>
+          <tr><td>↑(上升沿)</td><td>1</td><td>1</td><td>采样到 1</td></tr>
+          <tr><td>非边沿</td><td>0 或 1</td><td>Q(保持)</td><td>其他时刻不改变</td></tr>
+        </table>
+      </div>
+      <figure class="diagram">
+        <svg viewBox="0 0 720 250" role="img" aria-label="D 触发器建立时间和保持时间时序图,横轴单位 ns">
+          <line x1="70" y1="215" x2="690" y2="215" stroke="#3b4d61" stroke-width="1"/>
+          <line x1="70" y1="30" x2="70" y2="215" stroke="#3b4d61" stroke-width="1"/>
+          <g fill="#6f8296" font-size="10" font-family="monospace">
+            <text x="70" y="232">0 ns</text>
+            <text x="250" y="232">5 ns</text>
+            <text x="430" y="232">10 ns(时钟沿)</text>
+            <text x="600" y="232">20 ns</text>
+          </g>
+          <text x="16" y="62" fill="#e6edf3" font-size="12" font-family="monospace">CLK</text>
+          <path d="M70 70 H430 V40 H690" fill="none" stroke="#7dd3fc" stroke-width="2"/>
+          <line x1="430" y1="32" x2="430" y2="215" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 5"/>
+          <rect x="394" y="34" width="46" height="178" fill="rgba(251,191,36,.10)" stroke="none"/>
+          <text x="394" y="26" fill="#fbbf24" font-size="10" font-family="monospace">t_su</text>
+          <text x="440" y="26" fill="#fb7185" font-size="10" font-family="monospace">t_h</text>
+          <text x="16" y="127" fill="#e6edf3" font-size="12" font-family="monospace">D</text>
+          <path d="M70 135 H394 V115 H690" fill="none" stroke="#8b9bb0" stroke-width="2"/>
+          <circle cx="394" cy="115" r="3" fill="#fbbf24"/>
+          <text x="404" y="108" fill="#fbbf24" font-size="10" font-family="monospace">数据在沿前 2ns 才稳定 → 违例</text>
+          <text x="16" y="192" fill="#e6edf3" font-size="12" font-family="monospace">Q</text>
+          <path d="M70 200 H430" fill="none" stroke="#5eead4" stroke-width="2"/>
+          <path d="M430 200 H520" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M520 175 H690" fill="none" stroke="#5eead4" stroke-width="2"/>
+          <text x="447" y="193" fill="#fb7185" font-size="10" font-family="monospace">亚稳态/不确定</text>
+          <text x="525" y="168" fill="#5eead4" font-size="10" font-family="monospace">最终可能落到 0 或 1</text>
+          <text x="440" y="246" fill="#6f8296" font-size="10" font-family="monospace">灰色:时钟沿前后必须稳定的窗口</text>
+        </svg>
+        <figcaption>D 触发器时序:数据必须在时钟沿前 t<sub>su</sub> 稳定、沿后 t<sub>h</sub> 保持;窗口内变化可能产生亚稳态。示意图,时间轴单位 ns。</figcaption>
+      </figure>
+      <div class="formula">
+        寄存器到寄存器的最小周期:<em>T ≥ t<sub>co</sub> + t<sub>comb</sub> + t<sub>su</sub></em>(忽略时钟偏斜与抖动)<br>
+        最高频率:<em>f<sub>max</sub> ≈ 1 / (t<sub>co</sub> + t<sub>comb</sub> + t<sub>su</sub>)</em><br>
+        <span class="dim">t<sub>co</sub>:时钟到输出;t<sub>comb</sub>:两级寄存器之间的组合逻辑延迟;t<sub>su</sub>:建立时间。全部用 ns 时,f<sub>max</sub> 用 GHz,乘 1000 得 MHz。</span>
+      </div>
+      <div class="example">
+        <b>算例:</b>t<sub>co</sub>=4ns、t<sub>comb</sub>=6ns、t<sub>su</sub>=2ns。<br>
+        最小周期 = 4+6+2 = <b>12ns</b>,f<sub>max</sub> = 1/12ns ≈ <b>83.3MHz</b>。<br>
+        当时钟 100MHz(周期 10ns):slack = 10−12 = <b>−2ns</b>,违例;降到 50MHz(20ns):slack = 20−12 = <b>+8ns</b>,通过。
+      </div>
+      <p><b>深入理解:</b>保持时间约束独立于周期,检查的是“数据不能来得太快”;本课先固定 t<sub>h</sub>=1ns 并假设满足。跨时钟域信号不要直接进触发器,常用两级同步器降低亚稳态概率。</p>
+      <details class="answer">
+        <summary>练习 6.1:t<sub>co</sub>=3ns、t<sub>comb</sub>=7ns、t<sub>su</sub>=2ns,时钟 15ns 时 slack 多少?</summary>
+        <p>最小周期 = 3+7+2 = 12ns;15ns 周期下 slack = 15−12 = +3ns,通过;f<sub>max</sub> = 1/12ns ≈ 83.3MHz。若把时钟提到 100MHz(10ns),slack = −2ns,违例。</p>
+      </details>
+
+      <div class="lab" id="lab-timing" data-lab-id="digital:dff-setup-hold">
+        <div class="lab-head"><span class="lab-no">实验 3</span><h3>D 触发器时序与 f<sub>max</sub> 预算</h3><span class="sim">simulated</span></div>
         <p class="lab-goal">拖动“数据变化时刻”,观察 D 在时钟沿前 2ns 内变化时 Q 变成不确定。再用下方预算器算 100MHz / 50MHz 是否违例。预期:沿前 5ns 通过;沿前 1ns 违例;100MHz slack −2ns,50MHz slack +8ns。</p>
         <div class="lab-grid">
           <div class="controls">
@@ -494,8 +783,52 @@
         </div>
       </div>
 
+      <h3>6.2 寄存器、复位与分频</h3>
+      <p><b>寄存器:</b>把 n 个 D 触发器并排,共用同一个时钟,就得到 n 位寄存器;每个沿同时把 n 位输入搬到输出。需要“只在使能时更新”就加一个使能端:每个触发器的 D 输入前加 2 选 1 选择器(使能=1 取新数据,使能=0 取自己的 Q)。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>复位方式</th><th>动作时刻</th><th>优点</th><th>风险/代价</th></tr>
+          <tr><td>异步复位</td><td>复位信号一到立即清零,不等时钟</td><td>上电/故障时响应最快</td><td>释放沿若靠近时钟沿,可能亚稳态;需同步释放</td></tr>
+          <tr><td>同步复位</td><td>只在时钟沿检查复位信号</td><td>时序干净、易做时序分析</td><td>复位必须至少保持一个时钟周期</td></tr>
+        </table>
+      </div>
+      <div class="formula">
+        二分频:<em>f<sub>out</sub> = f<sub>clk</sub> / 2</em>(T 触发器每来一个时钟沿翻转一次)<br>
+        模 N 分频:<em>f<sub>out</sub> = f<sub>clk</sub> / N</em>(计数到 N−1 回零,终值输出一个脉冲)<br>
+        <span class="dim">注意:直接取二进制计数器某一位不一定得到 50% 占空比;要 50% 就再用 T 触发器二分频。</span>
+      </div>
+
+      <h3>6.3 计数器:4 位二进制与模 10</h3>
+      <div class="phenomenon"><b>现象:</b>直接拿 4 位二进制计数器做秒表个位,它数到 1111(15)才回 0,个位会出现 10、11 等不该有的数字。要做 0–9,必须在数到 9 后让它回 0。</div>
+      <p>模 10 计数器的状态表:当前状态 q → 下一个状态 q<sup>+</sup>:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>q(十进制)</th><th>q(二进制)</th><th>q<sup>+</sup></th><th>说明</th></tr>
+          <tr><td>0</td><td>0000</td><td>1</td><td>正常加 1</td></tr>
+          <tr><td>1</td><td>0001</td><td>2</td><td>正常加 1</td></tr>
+          <tr><td>8</td><td>1000</td><td>9</td><td>正常加 1</td></tr>
+          <tr><td>9</td><td>1001</td><td>0</td><td>回零</td></tr>
+          <tr><td>10–15</td><td>1010–1111</td><td>—</td><td>未使用状态</td></tr>
+        </table>
+      </div>
+      <p>用 4 个 D 触发器就能表示 0–9(3 个只能表示 0–7,不够)。未使用的 10–15 共 6 个状态;如果电路受到干扰进入这些状态,要有复位/自恢复设计,否则可能卡死。</p>
+      <div class="formula">
+        模 N 计数器需要的触发器数:<em>n = ⌈log<sub>2</sub>N⌉</em><br>
+        例:模 10 → n = ⌈log<sub>2</sub>10⌉ = 4;状态数 2<sup>4</sup>=16,未用 16−10=6 个。<br>
+        分频:<em>f<sub>out</sub> = f<sub>clk</sub> / N</em>(在终值回零时输出一个脉冲);10MHz 模 10 → 1MHz。
+      </div>
+      <div class="example">
+        <b>算例:</b>时钟 10MHz、模 10 计数器,输出脉冲频率 = 10MHz/10 = <b>1MHz</b>,周期 1µs。<br>
+        若要把 1MHz 再变成 500kHz 且占空比 50%,不能直接取模 10 计数器的某一位;应再用一个 T 触发器二分频(1MHz/2=500kHz)。
+      </div>
+      <p><b>深入理解:</b>异步复位(计数到 10 立即清 0)可能产生一个极窄的“10”状态毛刺;同步清零/同步置数(如 74HC160)在时钟沿动作,更干净。同步计数器所有触发器共用时钟,速度更快;行波计数器逐级翻转,延迟累积。</p>
+      <details class="answer">
+        <summary>练习 6.2:模 6 计数器需要几个触发器?序列是什么?</summary>
+        <p>3 个(2<sup>3</sup>=8≥6);序列 0→1→2→3→4→5→0,未使用状态 6、7 共 2 个。用 4 个触发器也能实现,但会浪费 1 个。</p>
+      </details>
+
       <div class="lab" id="lab-counter" data-lab-id="digital:mod10-counter">
-        <div class="lab-head"><span class="lab-no">实验 3</span><h3>模 10 计数器:单步、回零与 12 拍序列</h3><span class="sim">simulated</span></div>
+        <div class="lab-head"><span class="lab-no">实验 4</span><h3>模 10 计数器:单步、回零与 12 拍序列</h3><span class="sim">simulated</span></div>
         <p class="lab-goal">点“单步”模拟一个时钟上升沿,观察 4 位状态;点“跑 12 拍”得到固定序列。预期:0→1→…→9→0→1→2,状态 10–15 永不出现。</p>
         <div class="lab-grid">
           <div class="controls">
@@ -527,78 +860,123 @@
         </div>
       </div>
 
-      <h3 id="code">4.4 可复制代码与真实运行输出</h3>
-      <p>下面两段 Python 代码是上面实验的等价模型,拷到 <code>adder_counter.py</code> 后运行。输出是本页编写时用 Python 3.12.3 实际跑出的结果(非示意)。</p>
-      <pre class="code">def add4(a, b):
-    carry = 0
-    bits = []
-    for i in range(4):
-        ai = (a &gt;&gt; i) &amp; 1
-        bi = (b &gt;&gt; i) &amp; 1
-        si = ai ^ bi ^ carry
-        carry = (ai &amp; bi) | (carry &amp; (ai ^ bi))
-        bits.append(si)
-    s = sum(bit &lt;&lt; i for i, bit in enumerate(bits))
-    return s, carry
-
-for a, b in [(7, 9), (3, 5), (15, 1)]:
-    s, c = add4(a, b)
-    print(f"{a}+{b}: sum4={s:04b} carry={c} full={s + 16 * c}")
-
-def mod10(n):
-    q = 0
-    seq = [q]
-    for _ in range(n):
-        q = 0 if q == 9 else q + 1
-        seq.append(q)
-    return seq
-
-print("mod10 12 edges:", mod10(12))
-print("unused states:", [x for x in range(16) if x &gt; 9])</pre>
-      <pre class="output">$ python3 adder_counter.py
-7+9: sum4=0000 carry=1 full=16
-3+5: sum4=1000 carry=0 full=8
-15+1: sum4=0000 carry=1 full=16
-mod10 12 edges: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2]
-unused states: [10, 11, 12, 13, 14, 15]</pre>
-      <details class="steps">
-        <summary>跟做步骤与检查(点击展开)</summary>
-        <ol>
-          <li>把代码存为 <code>adder_counter.py</code>,在终端运行 <code>python3 adder_counter.py</code>;先看输出是否与上面 5 行一致。</li>
-          <li>把 <code>[(7,9),(3,5),(15,1)]</code> 改成 <code>[(12,5)]</code>,先手算:12+5=17 → sum4=0001、carry=1、full=17;再运行核对。</li>
-          <li>把 <code>mod10(12)</code> 改成 <code>mod10(5)</code>,预期序列 <code>[0,1,2,3,4,5,0]</code>;如果不同,检查 <code>q == 9</code> 的条件。</li>
-          <li>记录:加法器进位和计数器回零是两套不同逻辑;不要用一个“溢出位”同时当计数器清零信号,除非你确认时序。</li>
-        </ol>
-      </details>
-      <p class="run-note">代码只依赖 Python 标准库;没有调用任何后端或模型服务。页面内实验是 simulated,Python 输出是实际运行结果;面包板/74 系列结果需 hardware-pending。</p>
+      <h3>6.4 时钟、未知态与延迟:三个模型分开看</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>模型</th><th>在本课哪里</th><th>它模拟什么</th><th>不能说明什么</th></tr>
+          <tr><td>理想组合模型</td><td>第 1 章搭建台</td><td>门的逻辑关系、悬空输入(X)、组合回路(反馈)</td><td>传播延迟、毛刺、时钟约束</td></tr>
+          <tr><td>同步时序模型</td><td>实验 3、实验 4</td><td>时钟沿采样、建立/保持窗口、t<sub>co</sub>/t<sub>comb</sub>/t<sub>su</sub> 预算、计数器状态转移</td><td>器件内部延迟的精确分布、电源噪声</td></tr>
+          <tr><td>真实器件</td><td>hardware-pending</td><td>t<sub>pd</sub>、竞争毛刺、亚稳态概率、电平噪声容限</td><td>需要示波器/逻辑分析仪实测;课程未代替实测</td></tr>
+        </table>
+      </div>
+      <p>把三者混在一起最容易出错:搭建台里“回路”不是时钟反馈,组合逻辑不允许反馈;而真实时序电路允许“Q 接回 D”形成状态机,因为中间隔了时钟沿。看电路先问:这是组合逻辑还是时序逻辑?有没有时钟?输出在什么时刻被采样?</p>
     </section>
 
-    <!-- ============ 5 结果检查 ============ -->
+    <!-- ================= 第 7 章 ================= -->
+    <section class="section" id="ch7-pulse">
+      <h2>第 7 章 脉冲整形与接口:把不理想的信号变干净</h2>
+      <p>真实按键、传感器和导线不是理想 0/1:机械触点会抖、长线会耦合噪声、模拟量要先采样量化。本章讲清“为什么会抖、怎么算 RC、什么时候用软件去抖”,并把去抖实验留在它原本的位置。</p>
+
+      <h3>7.1 按键抖动:一次按下为什么会被数成好几次</h3>
+      <p>机械触点在闭合/断开瞬间会在几毫秒内反复通断,叫<b>抖动(bounce)</b>。常见轻触按键的教材典型值是 1–20ms,具体看器件。对 MCU 来说,每一次跳变都可能触发一次中断或计数:按一次“+1”键,计数器却加了 3。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>处理方式</th><th>做法</th><th>优点</th><th>局限</th></tr>
+          <tr><td>RC + 施密特触发器</td><td>按键并一个电容,RC 充电把抖动“抹平”;施密特门把缓慢变化的电压整形成干净边沿</td><td>纯硬件、无需写代码</td><td>RC 太大响应变慢;门限与噪声要算</td></tr>
+          <tr><td>软件去抖</td><td>定时 5–10ms 采样一次,连续 N 次读到相同电平才认;或用状态机等稳定</td><td>不增加硬件、参数可调</td><td>占用定时器/任务;抖动超过窗口仍可能漏</td></tr>
+          <tr><td>专用去抖芯片/中断+延时</td><td>硬件芯片或进中断后关中断等待再读</td><td>响应快、稳定</td><td>关中断会影响其它实时任务</td></tr>
+        </table>
+      </div>
+
+      <h3>7.2 RC 去抖:算准时间常数</h3>
+      <div class="formula">
+        时间常数:<em>τ = R·C</em>(单位:秒;R 用 Ω,C 用 F)<br>
+        工程近似:<em>5τ 后电压约达到终值的 99.3%</em>,可认为稳定<br>
+        <span class="dim">例:R=10kΩ、C=100nF → τ=10100? 不对,是 10⁴×10⁻⁷=10⁻³s=1ms;5τ=5ms。</span>
+      </div>
+      <div class="example">
+        <b>算例:</b>R=10kΩ、C=100nF,τ=10⁴×10⁻⁷=1ms,5τ=5ms。若按键抖动持续 8ms,5ms 还没完全稳定,应把 C 加到 220nF(τ=2.2ms,5τ=11ms)或改用软件去抖窗口 ≥8ms。<br>
+        反向核算:给定 τ=2ms、R=20kΩ,则 C=τ/R=2×10⁻³/2×10⁴=100nF。
+      </div>
+      <p><b>施密特触发器:</b>普通门对缓慢变化的输入会在门限附近来回翻转;施密特触发器有“上门限/下门限”两个不同阈值,输入必须越过足够大的电压才翻转,因此对噪声和缓慢边沿更稳。RC 负责“把时间拉慢”,施密特负责“把边沿变陡”,两者常一起用。</p>
+
+      <h3>7.3 软件去抖:定时采样 + 连续一致</h3>
+      <p>做法:每 5–10ms 读一次按键电平,保存上一次读数;连续 2–3 次相同才认为状态真的变了。对 8ms 抖动,10ms 采样间隔 + 连续 2 次一致,等效去抖窗口约 20ms;若要求更快的响应,可缩短采样间隔并增加次数,但必须在“抖动可能被漏掉”和“响应慢”之间取舍。</p>
+      <div class="code">// 教学用伪代码:10ms 定时任务里调用;click 只在稳定后触发一次
+static uint8_t last_raw = 1, stable = 1, same = 0;
+uint8_t raw = HAL_GPIO_ReadPin(KEY_GPIO_Port, KEY_Pin); // 上拉:按下为 0
+if (raw != last_raw) { last_raw = raw; same = 0; }
+else if (same &lt; 255) { same++; }
+if (same &gt;= 2 &amp;&amp; stable != raw) {      // 连续 2 次(约 20ms)一致
+    stable = raw;
+    if (stable == 0) click_count++;    // 只在下沿计一次
+}</div>
+      <p class="run-note">上面的代码是教学模型,不是某个芯片的完整工程。真实项目要按 HAL 版本、时钟与中断上下文核对;本课不提供未实测的下载包。</p>
+
+      <h3>7.4 模拟量接口:采样、量化与 ADC</h3>
+      <p>数字电路只能处理 0/1;传感器输出的是连续电压。ADC 把电压按参考电压分成 2<sup>n</sup> 份,取最近整数作为码值:</p>
+      <div class="formula">
+        码值:<em>code = round(V<sub>in</sub> / V<sub>ref</sub> × (2<sup>n</sup>−1))</em><br>
+        12 位、V<sub>ref</sub>=3.3V、V<sub>in</sub>=0.75V:<em>0.75/3.3×4095 = 930.68 → 931</em><br>
+        1 LSB:<em>3.3V / 4095 ≈ 0.806mV</em>;量化误差约 ±0.5 LSB<br>
+        <span class="dim">采样定理:要还原频率 f 的信号,采样率 f<sub>s</sub> 至少 2f;实际工程常取 5–10 倍。</span>
+      </div>
+      <div class="example">
+        <b>算例:</b>温度传感器 10mV/°C、0°C 对应 0.5V,25°C 时输出 0.5+0.25=0.75V,12 位 3.3V 基准读出 <b>931</b>。反算:T=(931/4095×3.3−0.5)/0.01≈25.03°C。<br>
+        若采样率只有 40Hz,而信号含 30Hz 分量:30Hz×2=60Hz&gt;40Hz,不满足奈奎斯特,会混叠成 10Hz 左右的假频率。
+      </div>
+      <p><b>去抖实验的位置:</b>RC/软件去抖的参数化仿真与 ADC 采样练习在第二课 <a href="/digital/sampling-debounce/">时序、去抖与接口实战</a>,<b>原样保留</b>;本课不复制该实验,只补概念与算例,避免两处参数不一致。采集项目的完整链路在 <a href="/projects/collect/">项目 M0 采集</a>。</p>
+      <details class="answer">
+        <summary>练习 7:τ=RC 取 R=4.7kΩ、C=220nF 是多少?5τ 多少?2.0V 在 12 位 3.3V 基准下码值多少?</summary>
+        <p>τ=4.7×10³×220×10⁻⁹≈1.034×10⁻³s≈1.03ms;5τ≈5.17ms。2.0/3.3×4095≈2481.8→<b>2482</b>。若按键抖动 8ms,5.17ms 不够,应加大 C 或改用软件窗口 ≥8ms。</p>
+      </details>
+    </section>
+
+    <!-- ================= 结果检查 ================= -->
     <section class="section" id="check">
-      <h2>5. 结果检查:逐项对答案</h2>
+      <h2>结果检查:逐项对答案</h2>
       <p>勾选前先能说出为什么。全部勾选后,你应该能不看页面复述下面每一项。</p>
       <ul class="check-list" id="checkList">
-        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能写出 1 位全加器 8 行真值表,并说出 S 和 C<sub>out</sub> 的公式。<span class="crit">对照:8 行 S 依次 0,1,1,0,1,0,0,1;Cout 依次 0,0,0,1,0,1,1,1。</span></span></label></li>
-        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能算出 7+9=16 与 3+5=8,并解释为什么 4 位加法器要进位。<span class="crit">7+9:和 0、进位 1;3+5:和 8、进位 0。</span></span></label></li>
-        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能判断 D 触发器时序:沿前 5ns 稳定通过,沿前 1ns 违例。<span class="crit">建立窗口 −2ns~0、保持窗口 0~+1ns;窗口内变化可能亚稳态。</span></span></label></li>
-        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能用 tco=4ns、tcomb=6ns、tsu=2ns 算出 fmax≈83.3MHz,并判断 100MHz 违例、50MHz 通过。<span class="crit">最小周期 12ns;100MHz slack −2ns,50MHz slack +8ns。</span></span></label></li>
-        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能写出模 10 计数器的 0–9 序列,并说明需要 4 个触发器、10–15 是未用状态。<span class="crit">序列 0→1→…→9→0;未用 6 个状态;10MHz 输入 → 1MHz 输出脉冲。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能从空台接出一个 AND:2 个开关 + AND + 灯,真值表 4/4 行一致。<span class="crit">00→0、01→0、10→0、11→1;搭建台任务 1 检查通过。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能用 XOR + AND 搭半加器、用两个半加器 + OR 搭全加器,并让检查器显示 8/8。<span class="crit">半加器:和=XOR、进位=AND;全加器:和=两半加器之和,进位=两个进位 OR。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我会数制互转,并能写出 4 位补码 −3=1101。<span class="crit">1011₂=11;0x2D=45;−3 的 4 位补码=1101;4 位补码范围 −8～+7。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能用布尔恒等式和卡诺图把多数表决化简成 F=AB+AC+BC。<span class="crit">Σm(3,5,6,7);卡诺图三组各 2 格,分别消去 C、B、A。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能判断 3.3V CMOS 与 5V TTL/CMOS 能否直连,并说出理由。<span class="crit">3.3V→5V TTL 可以(3.2V≥2.0V);5V TTL→3.3V CMOS 不行(5V 可能超压);3.3V→5V CMOS 不行(3.2V&lt;3.5V)。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能写 1 位全加器 8 行真值表,并算出 7+9=16、3+5=8。<span class="crit">8 行 S 依次 0,1,1,0,1,0,0,1;Cout 依次 0,0,0,1,0,1,1,1。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能判断 D 触发器时序:沿前 5ns 通过、沿前 1ns 违例,并用 tco=4/tcomb=6/tsu=2 算 fmax≈83.3MHz。<span class="crit">最小周期 12ns;100MHz slack −2ns,50MHz slack +8ns。</span></span></label></li>
+        <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我能写出模 10 计数器的 0–9 序列,说明需要 4 个触发器、10–15 是未用状态。<span class="crit">序列 0→1→…→9→0;未用 6 个;10MHz 输入 → 1MHz 输出脉冲。</span></span></label></li>
         <li><label class="check-item"><input type="checkbox" class="js-check" /><span class="txt">我实际运行过 Python 样例,输出与页面一致。<span class="crit">运行命令:python3 adder_counter.py;应看到 5 行输出,包含 7+9、3+5、15+1 与 mod10 序列。</span></span></label></li>
       </ul>
-      <p class="check-count" id="checkCount">已勾选 0 / 6</p>
-      <div class="status-line" id="checkStatus">还剩 6 项:回到对应小节补一遍。</div>
+      <p class="check-count" id="checkCount">已勾选 0 / 9</p>
+      <div class="status-line" id="checkStatus">还剩 9 项:回到对应小节补一遍。</div>
     </section>
 
-    <!-- ============ 6 故障排查 ============ -->
+    <!-- ================= 故障排查 ================= -->
     <section class="section" id="troubleshoot">
-      <h2>6. 故障排查:先看哪里,再改什么</h2>
+      <h2>故障排查:先看哪里,再改什么</h2>
       <p>数字电路排障的顺序很重要:先确认输入和时钟,再看组合结果,最后怀疑器件。下面每条都按「看哪里 → 预期 → 下一步」展开。</p>
+      <details class="fault">
+        <summary>搭建台显示“悬空输入”,输出变成 X</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">状态栏列出的“X 的输入 1/2”。逐个看那个门的输入引脚是否真的接了线;只有“放了门”但没有“接线”不算连接。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">每个门的输入、输出灯的输入都有唯一来源;状态栏出现“求值正常”,信号面板里没有 X。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">先点源输出引脚(开关或门),再点目标输入;接错可撤销。真实电路里未用输入必须接固定电平,不能悬空。</div></div>
+        </div>
+      </details>
+      <details class="fault">
+        <summary>搭建台报“组合回路”:输出接回了自己的输入</summary>
+        <div class="fault-body">
+          <div class="fault-field"><div class="k">看哪里</div><div class="v">状态栏列出的回路路径(如 G2 → G1 → G2);组合逻辑的连线必须构成有向无环图(DAG),不能有反馈。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">去掉回头的那根线后,回路消失,输出恢复 0/1。若确实需要“保持状态”,要引入触发器,而不是组合反馈。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">按「取消接线」重来;把反馈留到第 6 章的 D 触发器/计数器里做。检查器也会提示你先排除回路。</div></div>
+        </div>
+      </details>
       <details class="fault">
         <summary>加法器结果总差 1,或进位灯常亮</summary>
         <div class="fault-body">
           <div class="fault-field"><div class="k">看哪里</div><div class="v">先核对两个输入的位序:拨码开关/LED 的 bit0 是否接最低位;再看进位链 C<sub>i</sub> 是否接到了下一个全加器,而不是分别接 0/1。用 7+9 做已知输入。</div></div>
           <div class="fault-field"><div class="k">预期</div><div class="v">7+9 的 4 位和 0000、进位 1;3+5 和 1000、进位 0。每一位用公式 S=A⊕B⊕C<sub>in</sub> 手算应一致。</div></div>
-          <div class="fault-field"><div class="k">下一步</div><div class="v">若个位就错,查输入接线与开关抖动;若逐位传递后错,查进位链断线/位序反接。可在实验 1 中逐行点开核对。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">若个位就错,查输入接线与开关抖动;若逐位传递后错,查进位链断线/位序反接。可在实验 2 中逐行点开核对。</div></div>
         </div>
       </details>
       <details class="fault">
@@ -614,7 +992,7 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
         <div class="fault-body">
           <div class="fault-field"><div class="k">看哪里</div><div class="v">把时钟和 D 数据同时接示波器,看数据变化是否落在时钟沿前的 t<sub>su</sub> 或沿后的 t<sub>h</sub> 窗口内;查电源纹波与地弹;查跨时钟域信号是否直接进触发器。</div></div>
           <div class="fault-field"><div class="k">预期</div><div class="v">数据在窗口外稳定;时钟边沿干净;电源在器件允许范围。窗口内变化时 Q 可能长时间处于中间电平,这是物理现象,不是“代码偶发 bug”。</div></div>
-          <div class="fault-field"><div class="k">下一步</div><div class="v">降低时钟/加流水线让路径满足 12ns;跨时钟域加两级同步器;必要时用异步 FIFO。先在实验 2 计算 slack,再到实物上按 hardware-pending 清单验证。</div></div>
+          <div class="fault-field"><div class="k">下一步</div><div class="v">降低时钟/加流水线让路径满足 12ns;跨时钟域加两级同步器;必要时用异步 FIFO。先在实验 3 计算 slack,再到实物上按 hardware-pending 清单验证。</div></div>
         </div>
       </details>
       <details class="fault">
@@ -627,21 +1005,21 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
       </details>
     </section>
 
-    <!-- ============ 7 小测 ============ -->
+    <!-- ================= 小测 ================= -->
     <section class="section" id="quiz">
-      <h2>7. 小测:7 题即时判分</h2>
+      <h2>小测:12 题即时判分</h2>
       <p>点选选项后立即判分并显示解析。答错先看解析,再回对应小节。</p>
       <div id="quizRoot"></div>
       <div class="quiz-bar"><button type="button" class="btn" id="quizReset">重置小测</button></div>
-      <div class="status-line" id="quizStatus">已答 0 / 7;满分后再进入下一步。</div>
+      <div class="status-line" id="quizStatus">已答 0 / 12;满分后再进入下一步。</div>
     </section>
 
-    <!-- ============ 8 下一步 ============ -->
+    <!-- ================= 下一步 ================= -->
     <section class="section" id="next">
-      <h2>8. 下一步:把逻辑用到接口</h2>
-      <p>你已经能设计组合逻辑、判断触发器时序、做模 10 计数器。下一步处理真实世界的不理想信号:</p>
+      <h2>下一步:把逻辑用到接口</h2>
+      <p>你已经能接门、搭全加器、判断触发器时序、做模 10 计数器。下一步处理真实世界的不理想信号:</p>
       <ul>
-        <li><a href="/digital/sampling-debounce/">下一课:时序、去抖与接口实战</a> — 按键抖动、RC/软件去抖、ADC 采样与混叠。</li>
+        <li><a href="/digital/sampling-debounce/">下一课:时序、去抖与接口实战</a> — 按键抖动、RC/软件去抖、ADC 采样与混叠(去抖实验原样保留在那里)。</li>
         <li><a href="/foundations/analog/">模拟电子技术</a> — 从偏置、放大到截止/饱和、滤波与反馈,和数字接口衔接。</li>
         <li><a href="/control/">控制理论</a> — 把计数器/采样放进闭环,理解采样周期对控制的影响。</li>
         <li><a href="/projects/collect/">项目 M0 采集</a> — 用真实数据走一遍采样、量化与记录。</li>
@@ -651,7 +1029,7 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
 
     <div class="footer">
       数字电路 · 第一课 · 更新 2026-11-29 · <a href="/digital/">返回数字电路学科首页</a> · <a href="/knowledge/">知识库</a><br>
-      页面内交互全部为纯内联 JS,无外部库、无后端请求。旧版 <a href="/foundations/circuits/">数字电路入门</a> 继续可用。
+      页面内实验为纯前端交互:逻辑门搭建台使用同目录 <code>gate-lab.js</code>(原生 JS,无外部库、无后端请求),其余实验为页面内联 JS。去抖/ADC 实验在第二课原样保留。旧版 <a href="/foundations/circuits/">数字电路入门</a> 继续可用。
     </div>
   </main>
 
@@ -661,7 +1039,7 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
       var $ = function (s, r) { return (r || document).querySelector(s); };
       var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-      /* ---------- 实验 1:8 行全加器 ---------- */
+      /* ---------- 实验 2:8 行全加器 ---------- */
       (function () {
         var bits = { a: 0, b: 0, cin: 0 };
         var buttons = $$('.bit[data-bit]');
@@ -714,7 +1092,7 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
         render();
       })();
 
-      /* ---------- 实验 2:DFF 时序 + 预算 ---------- */
+      /* ---------- 实验 3:DFF 时序 + 预算 ---------- */
       (function () {
         var TSU = 2, TH = 1, EDGE = 10, TCO = 4, TCOMB = 6;
         var slider = $('#dffOffset'), offsetVal = $('#dffOffsetVal'), status = $('#dffStatus');
@@ -738,17 +1116,14 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
           var bad = violation(off);
           var dChange = Math.max(1, Math.min(19, EDGE + off));
           var sampled = (off <= 0) ? 1 : 0;
-          // 网格
           ctx.strokeStyle = 'rgba(30,42,56,.9)'; ctx.lineWidth = 1;
           for (var t = 0; t <= 20; t += 2) {
             ctx.beginPath(); ctx.moveTo(x(t), pad.t); ctx.lineTo(x(t), pad.t + h); ctx.stroke();
           }
-          // 建立/保持窗口
           ctx.fillStyle = 'rgba(251,191,36,.12)';
           ctx.fillRect(x(EDGE - TSU), pad.t, x(EDGE + TH) - x(EDGE - TSU), h);
           ctx.beginPath(); ctx.moveTo(x(EDGE), pad.t); ctx.lineTo(x(EDGE), pad.t + h);
           ctx.setLineDash([5, 5]); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
-          // 行标签
           ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.fillStyle = '#8b9bb0'; ctx.textAlign = 'right';
           ctx.fillText('CLK', pad.l - 8, y(0, true) + 4);
           ctx.fillText('D', pad.l - 8, y(1, true) + 4);
@@ -757,16 +1132,13 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
           ctx.fillText('0ns', x(0), cssH - 8);
           ctx.fillText('10ns 时钟沿', x(10), cssH - 8);
           ctx.fillText('20ns', x(20), cssH - 8);
-          // CLK:0–10ns 低电平,10ns 上升沿,之后保持高
           ctx.beginPath(); ctx.moveTo(x(0), y(0, false)); ctx.lineTo(x(EDGE), y(0, false));
           ctx.lineTo(x(EDGE), y(0, true)); ctx.lineTo(x(20), y(0, true));
           ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.stroke();
-          // D
           ctx.beginPath(); ctx.moveTo(x(0), y(1, false)); ctx.lineTo(x(dChange), y(1, false));
           ctx.lineTo(x(dChange), y(1, true)); ctx.lineTo(x(20), y(1, true));
           ctx.strokeStyle = '#8b9bb0'; ctx.lineWidth = 2; ctx.stroke();
           ctx.beginPath(); ctx.arc(x(dChange), y(1, false), 3, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
-          // Q
           ctx.beginPath(); ctx.moveTo(x(0), y(2, false)); ctx.lineTo(x(EDGE), y(2, false));
           if (bad) {
             ctx.strokeStyle = '#fb7185'; ctx.setLineDash([4, 4]);
@@ -777,7 +1149,6 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
             ctx.lineTo(x(EDGE), qLevel); ctx.lineTo(x(20), qLevel);
           }
           ctx.stroke(); ctx.setLineDash([]);
-          // 标注
           ctx.fillStyle = bad ? '#fb7185' : '#5eead4';
           ctx.font = '10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left';
           ctx.fillText(bad ? '窗口内变化:Q 可能亚稳态' : 'Q 在沿后稳定为 ' + sampled, x(EDGE + 3), pad.t + 12);
@@ -819,7 +1190,7 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
         render(); renderBudget();
       })();
 
-      /* ---------- 实验 3:模 10 计数器 ---------- */
+      /* ---------- 实验 4:模 10 计数器 ---------- */
       (function () {
         var q = 0, edges = 0, seq = [0];
         var val = $('#cntVal'), bin = $('#cntBin'), next = $('#cntNext'), edgeEl = $('#cntEdges'), seqEl = $('#cntSeq');
@@ -871,7 +1242,12 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
           { q: 'D 触发器在时钟上升沿做什么?', o: ['把 Q 清零', '把 D 的值送到 Q', '把 Q 取反', '保持任意值'], a: 1, e: '上升沿采样 D,Q+ = D;其他时刻保持。' },
           { q: '要实现模 10 计数器,至少需要几个触发器?', o: ['3', '4', '5', '10'], a: 1, e: '2^3=8<10,2^4=16≥10,所以至少 4 个。' },
           { q: 'tco=4ns、tcomb=6ns、tsu=2ns,最高时钟频率约?', o: ['41.7MHz', '83.3MHz', '100MHz', '166.7MHz'], a: 1, e: '最小周期=4+6+2=12ns,fmax=1/12ns≈83.3MHz。' },
-          { q: '计数器在 9 之后闪一下 10 才回 0,最可能的原因?', o: ['时钟太快', '异步清零译码产生窄脉冲', '触发器太多', '电源电压太高'], a: 1, e: '异步清零在组合译码瞬间动作,可能出现窄的 10 状态;同步清零/置数更干净。' }
+          { q: '计数器在 9 之后闪一下 10 才回 0,最可能的原因?', o: ['时钟太快', '异步清零译码产生窄脉冲', '触发器太多', '电源电压太高'], a: 1, e: '异步清零在组合译码瞬间动作,可能出现窄的 10 状态;同步清零/置数更干净。' },
+          { q: '4 位补码 1101 表示十进制多少?', o: ['−3', '13', '−5', '3'], a: 0, e: '1101 按无符号是 13,13+3=16=2⁴,所以补码表示 −3;最高位 1 为负。' },
+          { q: '3.3V CMOS 输出直接接 5V TTL 输入,最准确的判断是?', o: ['一定损坏 TTL', '可以:VOH≈3.2V ≥ VIH 2.0V,且不超压', '不可以:电平太低', '必须加限流电阻'], a: 1, e: '5V TTL 只要输入 ≥2.0V 就认高;3.3V 高电平 3.2V 满足,且不会超过 TTL 的 5V 电源。' },
+          { q: '卡诺图里能圈成一组的前提是?', o: ['最小项下标连续', '格里变量只差 1 位(格雷码相邻)', '必须成对对称', '只能在四角'], a: 1, e: '相邻格只差 1 个变量,圈组后该变量被消去;所以列顺序用格雷码。' },
+          { q: '2-4 译码器输入 A1A0=10 时,哪根输出为 1?', o: ['Y0', 'Y1', 'Y2', 'Y3'], a: 2, e: 'A1A0=10 是十进制 2,选 Y2;Y2=A1·¬A0。' },
+          { q: '搭建台里输出灯显示 X,最可能的原因是?', o: ['时钟太快', '输入悬空或存在组合回路', '门放得太多', '输出灯坏了'], a: 1, e: 'X 表示未知态:输入没接线(悬空)或组合回路导致无法确定逻辑值;状态栏会列具体原因。' }
         ];
         var root = $('#quizRoot'), status = $('#quizStatus'), reset = $('#quizReset');
         var answered = 0;
@@ -918,6 +1294,7 @@ unused states: [10, 11, 12, 13, 14, 15]</pre>
       })();
     })();
   </script>
+  <script src="/digital/start/gate-lab.js"></script>
   <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

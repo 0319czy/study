@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="1kni4r.top 学习实验室：23 个可看、可玩、可练的中文交互式教学站。" />
-  <title>1kni4r.top · 学习实验室</title>
+  <meta name="description" content="嵌入式学习工坊:从工程基础到嵌入式工程与方向专题的 18 张主题卡、24 个学科模块。" />
+  <title>嵌入式学习工坊 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f14'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%235eead4' font-family='monospace'%3E1%3C/text%3E%3C/svg%3E" />
   <style>
@@ -17,7 +17,6 @@
       --muted: #8b9bb0;
       --accent: #5eead4;
       --accent-2: #7dd3fc;
-      --warm: #fbbf24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -29,202 +28,143 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
+    [hidden] { display: none !important; }
     .glow {
       position: fixed;
       border-radius: 50%;
       filter: blur(110px);
-      opacity: 0.55;
+      opacity: .45;
       pointer-events: none;
       z-index: 0;
     }
-    .glow-a { width: 520px; height: 520px; top: -220px; left: -120px; background: radial-gradient(circle, rgba(94,234,212,.30), transparent 70%); }
-    .glow-b { width: 620px; height: 620px; top: 20%; right: -260px; background: radial-gradient(circle, rgba(125,211,252,.22), transparent 70%); }
-    .glow-c { width: 480px; height: 480px; bottom: -200px; left: 30%; background: radial-gradient(circle, rgba(251,191,36,.12), transparent 70%); }
-    .grid-bg {
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(139,155,176,.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(139,155,176,.05) 1px, transparent 1px);
-      background-size: 46px 46px;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
-      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-    header {
-      padding: 88px 0 56px;
-      text-align: center;
-    }
-    .domain {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(15,21,29,.6);
-      color: var(--muted);
-      font-size: 13px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: .04em;
-    }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    h1 {
-      margin: 26px 0 18px;
-      font-size: clamp(34px, 6vw, 58px);
-      line-height: 1.12;
-      letter-spacing: .01em;
-      font-weight: 800;
-    }
-    h1 .accent {
-      background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 55%, var(--warm) 95%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .sub {
-      max-width: 680px;
-      margin: 0 auto;
-      color: var(--muted);
-      font-size: 16px;
-      line-height: 1.8;
-    }
-    .sub b { color: var(--text); font-weight: 600; }
+    .glow-a { width: 480px; height: 480px; top: -220px; left: -120px; background: radial-gradient(circle, rgba(94,234,212,.24), transparent 70%); }
+    .glow-b { width: 560px; height: 560px; top: 16%; right: -260px; background: radial-gradient(circle, rgba(125,211,252,.16), transparent 70%); }
+    .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-    .hero-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:22px; }
-    .hero-actions a { text-decoration:none; font-size:14px; padding:10px 16px; border-radius:10px; font-weight:700; }
-    .hero-actions .hero-primary { background:#5eead4; color:#06231f; }
-    .hero-actions .hero-ghost { border:1px solid var(--line); color:var(--accent); }
-    .stats {
-      display: flex;
-      justify-content: center;
-      gap: 26px;
-      margin-top: 30px;
-      color: var(--muted);
-      font-size: 13px;
-      flex-wrap: wrap;
+    /* 首屏:只保留标题、一句范围、三个入口与第一个任务 */
+    header { padding: 40px 0 22px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(15,21,29,.6); color: var(--muted);
+      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em;
     }
-    .stats span { display: inline-flex; align-items: center; gap: 7px; }
-    .stats i { width: 4px; height: 4px; border-radius: 50%; background: var(--line); display: inline-block; }
-    main { padding-bottom: 40px; }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
-      margin-top: 48px;
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    h1 { margin: 16px 0 10px; font-size: clamp(28px, 4.4vw, 38px); line-height: 1.16; font-weight: 800; letter-spacing: .01em; }
+    .sub { max-width: 720px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.75; }
+    .sub b { color: var(--text); font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+    .hero-actions a { text-decoration: none; font-size: 13.5px; padding: 9px 15px; border-radius: 10px; font-weight: 700; }
+    .hero-actions .hero-primary { background: #5eead4; color: #06231f; }
+    .hero-actions .hero-ghost { border: 1px solid var(--line); color: var(--accent); }
+    .first-task { margin-top: 14px; color: var(--muted); font-size: 13px; }
+    .first-task a { color: var(--accent-2); text-decoration: none; }
+    .first-task a:hover { text-decoration: underline; }
+
+    main { padding-bottom: 20px; }
+    .panel {
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 18px;
+      background: linear-gradient(160deg, rgba(19,27,37,.9), rgba(12,17,24,.9)); text-align: left;
     }
-    a.card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 26px 26px 22px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: linear-gradient(160deg, rgba(19,27,37,.92), rgba(12,17,24,.92));
-      color: inherit;
-      text-decoration: none;
-      overflow: hidden;
-      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
-    }
-    a.card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 0%), rgba(94,234,212,.10), transparent 42%);
-      opacity: 0;
-      transition: opacity .3s ease;
-      pointer-events: none;
-    }
-    a.card:hover { transform: translateY(-4px); border-color: #2c4257; box-shadow: 0 24px 60px -30px rgba(0,0,0,.9); }
-    a.card:hover::before { opacity: 1; }
-    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-    .icon {
-      width: 46px; height: 46px;
-      display: grid; place-items: center;
-      border-radius: 13px;
-      background: rgba(94,234,212,.08);
-      border: 1px solid rgba(94,234,212,.18);
-      color: var(--accent);
-      flex: none;
-    }
-    .icon svg { width: 24px; height: 24px; }
-    .idx {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #93a4b8;
-      letter-spacing: .12em;
-    }
-    .card h2 { font-size: 19px; font-weight: 700; letter-spacing: .01em; }
-    .card p { color: var(--muted); font-size: 14px; line-height: 1.75; flex: 1; }
-    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
-    .tag {
-      font-size: 12px;
-      color: #9fb3c8;
-      padding: 3px 9px;
-      border: 1px solid #1d2a38;
-      border-radius: 6px;
-      background: rgba(13,19,26,.6);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .go {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 6px;
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .go svg { transition: transform .25s ease; }
-    a.card:hover .go svg { transform: translateX(4px); }
-    footer {
-      border-top: 1px solid rgba(30,42,56,.7);
-      margin-top: 56px;
-      padding: 30px 0 44px;
-      color: #8b9bb0;
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    footer code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #a9b6c6; }
-    @media (max-width: 640px) {
-      header { padding: 60px 0 36px; }
-      .cards { margin-top: 34px; grid-template-columns: 1fr; }
-      a.card { padding: 22px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
-    }
-    .panel { border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-top: 34px; background: linear-gradient(160deg, rgba(19,27,37,.9), rgba(12,17,24,.9)); text-align: left; }
     .panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .panel-head h2 { font-size: 16px; margin: 0; }
+    .panel-head h2 { font-size: 15px; margin: 0; }
     .panel .badge { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
     .panel .badge.active { color: var(--accent); border-color: rgba(94,234,212,.3); }
-    #progress-body { color: var(--muted); font-size: 14px; line-height: 1.75; margin-top: 10px; }
+    #progress-body { color: var(--muted); font-size: 13.5px; line-height: 1.7; margin-top: 6px; }
     #progress-body b { color: var(--text); }
     #progress-body a { color: var(--accent); }
-    .panel .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
-    .panel select, .panel button { background: #0f151d; color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; font-size: 13px; }
+    .panel .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .panel select, .panel button { background: #0f151d; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; font-size: 13px; }
     .panel button { background: var(--accent); color: #06231f; font-weight: 700; border-color: var(--accent); cursor: pointer; }
-    .panel a.btn2 { color: var(--accent); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; font-size: 13px; text-decoration: none; }
+    .panel #reset-progress { background: transparent; color: #f87171; border-color: rgba(248,113,113,.45); font-weight: 600; }
+    .panel .privacy { margin-top: 8px; font-size: 12px; color: #8b9bb0; }
+    .panel .privacy a { color: var(--accent); }
+
+    /* 标签筛选:多选,任一命中,默认全部 */
+    .filterbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      margin: 26px 0 4px; padding: 10px 0;
+      position: sticky; top: 58px; z-index: 20;
+      background: linear-gradient(180deg, rgba(8,11,16,.96) 70%, rgba(8,11,16,.75));
+      backdrop-filter: blur(8px);
+    }
+    .filter-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn {
+      border: 1px solid var(--line); background: transparent; color: #c7d3df;
+      border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .filter-btn:hover { border-color: #2c4257; }
+    .filter-btn.on { border-color: var(--accent); color: var(--accent); background: rgba(94,234,212,.08); }
+    .filter-count { margin-left: auto; color: var(--muted); font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .cat-group {
+      grid-column: 1/-1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin: 26px 0 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    }
+    .cat-group span { font-size: 15px; font-weight: 700; }
+    .cat-group em { font-style: normal; font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+    .card {
+      position: relative; display: flex; flex-direction: column; gap: 10px;
+      padding: 20px 20px 16px; border: 1px solid var(--line); border-radius: 16px;
+      background: linear-gradient(160deg, rgba(19,27,37,.92), rgba(12,17,24,.92));
+      transition: transform .22s ease, border-color .22s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: #2c4257; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .icon {
+      width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px;
+      background: rgba(94,234,212,.08); border: 1px solid rgba(94,234,212,.18); color: var(--accent); flex: none;
+    }
+    .icon svg { width: 21px; height: 21px; }
+    .idx { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #93a4b8; letter-spacing: .12em; }
+    .card h2 { font-size: 17.5px; font-weight: 700; line-height: 1.35; }
+    .card h2 a { color: inherit; text-decoration: none; }
+    .card h2 a:hover { color: var(--accent); }
+    .card p { color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+    .card-modules { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+    .card-modules li {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      border-top: 1px dashed rgba(30,42,56,.9); padding-top: 5px;
+    }
+    .card-modules li a { color: var(--accent-2); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .card-modules li a:hover { text-decoration: underline; }
+    .card-modules li span { color: var(--muted); font-size: 11.5px; text-align: right; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 11.5px; color: #9fb3c8; padding: 2px 8px; border: 1px solid #1d2a38;
+      border-radius: 6px; background: rgba(13,19,26,.6); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .prereq { color: var(--muted); font-size: 11.5px; }
+    .go { color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .go:hover { text-decoration: underline; }
+
+    footer {
+      border-top: 1px solid rgba(30,42,56,.7); margin-top: 44px; padding: 22px 0 34px;
+      color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    footer code { font-family: ui-monospace, Menlo, monospace; color: #a9b6c6; }
+    @media (max-width: 720px) {
+      header { padding: 28px 0 16px; }
+      .cards { grid-template-columns: 1fr; }
+      .filter-count { margin-left: 0; width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    html[data-theme="light"] .sub, html[data-theme="light"] .first-task, html[data-theme="light"] footer { color: #5c6a63 !important; }
+    html[data-theme="light"] .card p, html[data-theme="light"] .card-modules li span,
+    html[data-theme="light"] .prereq, html[data-theme="light"] .filter-count { color: #5c6a63 !important; }
+    html[data-theme="light"] .filterbar { background: linear-gradient(180deg, rgba(247,248,245,.97) 70%, rgba(247,248,245,.8)); }
+    html[data-theme="light"] .filter-btn { color: #33404a !important; border-color: #d8ded6 !important; }
+    html[data-theme="light"] .filter-btn.on { color: #0f766e !important; border-color: #0f766e !important; background: #e7f4f0 !important; }
+    html[data-theme="light"] .tag { background: #eef1ea; color: #33404a; border-color: #d8ded6; }
   </style>
-<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head>
 <body>
   <nav class="topnav">
-    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
     <div class="navlinks">
       <a class="active" href="/">学习工作台</a>
       <a href="/start/">从零起点</a>
@@ -240,364 +180,379 @@
   </nav>
   <div class="glow glow-a"></div>
   <div class="glow glow-b"></div>
-  <div class="glow glow-c"></div>
-  <div class="grid-bg"></div>
 
   <div class="wrap">
     <header>
-      <div class="domain"><span class="dot"></span>1kni4r.top</div>
-      <h1>学习实验室 <span class="accent">· 可看 · 可玩 · 可练</span></h1>
-      <p class="sub">23 个学科站,覆盖 C、数字电路、模拟电子、单片机、RTOS、Linux、控制、ROS、机器学习、PCB 与边缘 AI。按路线走,或直接挑一个开始。</p>
+      <div class="eyebrow"><span class="dot"></span>嵌入式学习工坊 · 1kni4r.top</div>
+      <h1>嵌入式学习工坊</h1>
+      <p class="sub">从工程基础到嵌入式工程与方向专题:<b>18 张主题卡、24 个学科模块</b>。先做第一个任务,再按阶段路线系统学。</p>
       <div class="hero-actions">
-        <a class="hero-primary" href="#progress-panel">继续上次</a>
-        <a class="hero-ghost" href="/foundations/">选入门课</a>
-        <a class="hero-ghost" href="#cards">全部学科</a><a class="hero-ghost" href="/labs/">动手和排障</a>
+        <a class="hero-primary" href="/start/">从零开始</a>
+        <a class="hero-ghost" href="/start/" id="continue-link">继续上次</a>
+        <a class="hero-ghost" href="#cards">全部课程</a>
       </div>
-      <div class="stats">
-        <span>23 个教学站</span><i></i>
-        <span>纯前端 · 无需登录</span><i></i>
-        <span>零后端依赖</span>
-      </div>
+      <p class="first-task">第一个任务:<a href="/terminal/#powershell">终端命令行:PowerShell 列出文件并重定向输出</a></p>
     </header>
 
-    <section class="panel" id="progress-panel" aria-label="学习工作台">
+    <section class="panel" id="progress-panel" aria-label="学习进度">
       <div class="panel-head">
-        <h2>学习工作台</h2>
+        <h2>我的进度</h2>
         <span class="badge" id="progress-badge">新用户</span>
       </div>
       <div id="progress-body"></div>
       <div class="row">
-        <select id="stage-select" aria-label="当前阶段"></select>
-        <select id="task-select" aria-label="当前任务"></select>
+        <label for="task-select" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">当前模块</label>
+        <select id="task-select" aria-label="当前模块">
+<!-- CATALOG:PROGRESS:BEGIN -->
+          <optgroup label="工程基础">
+            <option value="embedded" data-href="/embedded/">嵌入式总览</option>
+            <option value="terminal" data-href="/terminal/">终端命令行</option>
+            <option value="c" data-href="/c/">C 语言 · 语言基础</option>
+            <option value="python" data-href="/python/">Python · 语言基础</option>
+            <option value="electrotech" data-href="/electrotech/">电工电子 · 电子电路</option>
+            <option value="digital" data-href="/digital/">数字电路 · 电子电路</option>
+            <option value="analog" data-href="/analog/">模拟电子技术 · 电子电路</option>
+            <option value="ds" data-href="/ds/">数据结构</option>
+          </optgroup>
+          <optgroup label="嵌入式工程">
+            <option value="mcu" data-href="/mcu/">MCU</option>
+            <option value="rtos" data-href="/rtos/">RTOS</option>
+            <option value="linux-user" data-href="/linux-user/">Linux 用户态 · Linux</option>
+            <option value="linux-build" data-href="/linux-build/">Linux 系统构建 · Linux</option>
+            <option value="linux" data-href="/linux/">Linux 驱动 · Linux</option>
+            <option value="network" data-href="/network/">网络技术</option>
+            <option value="pcb" data-href="/pcb/">PCB 设计 · PCB</option>
+            <option value="control" data-href="/control/">控制理论 · 控制与运动</option>
+            <option value="motion-control" data-href="/motion-control/">机器人运动控制 · 控制与运动</option>
+          </optgroup>
+          <optgroup label="方向专题">
+            <option value="robot-sensors" data-href="/robot-sensors/">机器人与传感器</option>
+            <option value="ros" data-href="/ros/">ROS</option>
+            <option value="cv" data-href="/cv/">机器视觉</option>
+            <option value="ml" data-href="/ml/">机器学习</option>
+            <option value="deep-learning" data-href="/deep-learning/">深度学习</option>
+            <option value="edge-ai" data-href="/edge-ai/">边缘模型部署</option>
+            <option value="embodied-ai" data-href="/embodied-ai/">具身智能</option>
+          </optgroup>
+      <!-- CATALOG:PROGRESS:END -->
+        </select>
         <button id="save-progress" type="button">记录当前进度</button>
-        <button id="reset-progress" type="button" style="background:transparent;color:#f87171;border:1px solid rgba(248,113,113,.45);font-weight:600">重置学习进度</button>
+        <button id="reset-progress" type="button">重置进度</button>
       </div>
-      <p style="margin-top:10px;font-size:12px;color:#8b9bb0">继续位置只存在本机浏览器(localStorage),不上传、不需要登录;课程内的小测与实验结果另有记录。</p>
-      <p style="margin-top:8px"><a href="/archive/" style="font-size:13px;color:#5eead4">查看完整学习档案(进度 / 错题 / 笔记 / 迁移旧记录)→</a></p>
+      <p class="privacy">记录只保存在本机浏览器,不上传、不需要登录;完整档案见 <a href="/archive/">学习档案</a>。</p>
     </section>
 
     <main>
+      <section class="filterbar" aria-label="按标签筛选">
+        <div class="filter-tags" role="group" aria-label="标签,可多选">
+          <button type="button" class="filter-btn" data-filter-tag="硬件" aria-pressed="false">硬件</button>
+          <button type="button" class="filter-btn" data-filter-tag="嵌入式底层" aria-pressed="false">嵌入式底层</button>
+          <button type="button" class="filter-btn" data-filter-tag="嵌入式软件" aria-pressed="false">嵌入式软件</button>
+          <button type="button" class="filter-btn" data-filter-tag="具身智能" aria-pressed="false">具身智能</button>
+          <button type="button" class="filter-btn filter-all" id="filter-all" aria-pressed="true">全部</button>
+        </div>
+        <p class="filter-count" id="filter-count" aria-live="polite">18 / 18 张卡</p>
+      </section>
+
       <div class="cards" id="cards">
-        <div class="cat-group" style="grid-column:1/-1;font-size:12px;letter-spacing:.12em;color:#8b9bb0;text-transform:uppercase;margin:14px 0 2px">工程基础</div>
-        <a class="card" href="/c/">
+<!-- CATALOG:CARDS:BEGIN -->
+        <div class="cat-group" id="group-foundations"><span>工程基础</span><em>01 · 5 张卡 / 8 个模块</em></div>
+        <article class="card" data-card="embedded-overview" data-tags="嵌入式底层|嵌入式软件">
           <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/><path d="M13 5l-2 14"/></svg></div><span class="idx">01</span></div>
-          <h2>C 语言</h2>
-          <p>语法、指针与内存、结构体/位运算、文件与构建、嵌入式 C——五门课,从入门到能写工程。</p>
-          <div class="tags"><span class="tag">C</span><span class="tag">指针</span><span class="tag">嵌入式</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/python/">
+          <h2 id="card-embedded-overview"><a href="/embedded/">嵌入式总览</a></h2>
+          <p>先看清一台设备从芯片到云端、从程序到系统的完整链路,再决定往哪个方向走。</p>
+          <ul class="card-modules"><li><a href="/embedded/">嵌入式总览</a><span>M1 帧 XOR 校验</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式底层">嵌入式底层</span><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:无;会浏览与使用电脑即可</span><a class="go" href="/embedded/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="terminal" data-tags="嵌入式软件">
           <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/><path d="M13 5l-2 14"/></svg></div><span class="idx">02</span></div>
-          <h2>Python</h2>
-          <p>入门教程 + 实用脚本:语法、文件、数据清洗、CLI、测试,面向嵌入式数据与工具。</p>
-          <div class="tags"><span class="tag">Python</span><span class="tag">脚本</span><span class="tag">数据</span><span class="tag">pyserial</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/digital/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14V9h5v6h5V9h5v6h3"/></svg></div><span class="idx">03</span></div>
-          <h2>数字电路</h2>
-          <p>数制、逻辑门、布尔化简、组合/时序逻辑、触发器与计数器、时序分析。</p>
-          <div class="tags"><span class="tag">逻辑门</span><span class="tag">时序</span><span class="tag">计数器</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <div class="cat-group" style="grid-column:1/-1;font-size:12px;letter-spacing:.12em;color:#8b9bb0;text-transform:uppercase;margin:14px 0 2px">核心学科</div>
-        <a class="card" href="/linux/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2-3 2"/><path d="M13 14h4"/></svg></div><span class="idx">04</span></div>
-          <h2>Linux 驱动实验室</h2>
-          <p>内核模块、字符设备、设备树、中断、并发、DMA 与安全。</p>
-          <div class="tags"><span class="tag">内核</span><span class="tag">驱动</span><span class="tag">设备树</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/mcu/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">05</span></div>
-          <h2>MCU Playground</h2>
-          <p>单片机结构、GPIO/定时器/ADC/DMA、UART/I2C/SPI/CAN 协议与时序。</p>
-          <div class="tags"><span class="tag">STM32</span><span class="tag">HAL</span><span class="tag">协议</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/analog/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg></div><span class="idx">06</span></div>
-          <h2>模拟电子技术</h2>
-          <p>半导体、二极管、BJT/MOSFET、放大、频响、反馈、运放、电源与振荡。</p>
-          <div class="tags"><span class="tag">模电</span><span class="tag">运放</span><span class="tag">反馈</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/ml/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></svg></div><span class="idx">07</span></div>
-          <h2>知机 · 机器学习</h2>
-          <p>从线性回归到神经网络:概念、公式推导、交互实验与测验。</p>
-          <div class="tags"><span class="tag">ML</span><span class="tag">实验</span><span class="tag">测验</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/rtos/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h16M4 17h7"/></svg></div><span class="idx">08</span></div>
-          <h2>RTOS Lab</h2>
-          <p>调度、同步、内存、低功耗与启动流程,任务时序可视化。</p>
-          <div class="tags"><span class="tag">RTOS</span><span class="tag">调度</span><span class="tag">同步</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/ros/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">09</span></div>
-          <h2>ROS 学习实验室</h2>
-          <p>ROS 2 节点、话题、服务、TF、SLAM、导航与调试。</p>
-          <div class="tags"><span class="tag">ROS 2</span><span class="tag">TF</span><span class="tag">导航</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/ds/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h16M4 17h7"/></svg></div><span class="idx">10</span></div>
-          <h2>数据结构</h2>
-          <p>数组、链表、栈队列、哈希表、树、排序与复杂度。</p>
-          <div class="tags"><span class="tag">数据结构</span><span class="tag">复杂度</span><span class="tag">链表</span><span class="tag">树</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/network/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></svg></div><span class="idx">11</span></div>
-          <h2>网络技术</h2>
-          <p>以太网、IP、TCP/UDP、WiFi、HTTP、MQTT、socket 与抓包。</p>
-          <div class="tags"><span class="tag">网络</span><span class="tag">TCP</span><span class="tag">HTTP</span><span class="tag">MQTT</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/electrotech/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg></div><span class="idx">12</span></div>
-          <h2>电工电子</h2>
-          <p>直流/交流电路、KCL/KVL、功率因数、变压器/电机、安全用电。</p>
-          <div class="tags"><span class="tag">电工</span><span class="tag">电路</span><span class="tag">交流</span><span class="tag">电机</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/embedded/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">13</span></div>
-          <h2>嵌入式总览</h2>
-          <p>MCU/RTOS/Linux/驱动/通信/低功耗/调试与项目路径。</p>
-          <div class="tags"><span class="tag">嵌入式</span><span class="tag">MCU</span><span class="tag">RTOS</span><span class="tag">Linux</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <div class="cat-group" style="grid-column:1/-1;font-size:12px;letter-spacing:.12em;color:#8b9bb0;text-transform:uppercase;margin:14px 0 2px">方向专题</div>
-        <a class="card" href="/linux-user/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M7 13h4"/></svg></div><span class="idx">14</span></div>
-          <h2>Linux 用户态</h2>
-          <p>进程、文件、串口与 PTY;驱动之前先把应用写对。</p>
-          <div class="tags"><span class="tag">Linux</span><span class="tag">串口</span><span class="tag">PTY</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/linux-build/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></div><span class="idx">15</span></div>
-          <h2>Linux 系统构建</h2>
-          <p>交叉编译、Buildroot、内核/DTB、rootfs 与启动排障。</p>
-          <div class="tags"><span class="tag">Buildroot</span><span class="tag">内核</span><span class="tag">启动</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/control/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 5v3M19 12h-3M12 19v-3M5 12h3"/><path d="M9 9l6 6"/></svg></div><span class="idx">16</span></div>
-          <h2>控制理论</h2>
-          <p>反馈、建模、稳定性、PID、数字控制、状态空间、观测器与 LQR,含 4 组交互实验。</p>
-          <div class="tags"><span class="tag">控制</span><span class="tag">PID</span><span class="tag">LQR</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/pcb/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4l3-6 3 6h6"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="18" r="1.6"/></svg></div><span class="idx">17</span></div>
-          <h2>PCB 设计</h2>
-          <p>原理图、布局、载流/压降、ERC/DRC 与打样检查。</p>
-          <div class="tags"><span class="tag">PCB</span><span class="tag">DRC</span><span class="tag">打样</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/edge-ai/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 00-3 3v1a3 3 0 00-1 5.8V16a3 3 0 003 3h1"/><path d="M15 4a3 3 0 013 3v1a3 3 0 011 5.8V16a3 3 0 01-3 3h-1"/><path d="M12 5v14"/></svg></div><span class="idx">18</span></div>
-          <h2>边缘 AI</h2>
-          <p>模型量化、内存/算力预算、延迟与精度边界。</p>
-          <div class="tags"><span class="tag">量化</span><span class="tag">预算</span><span class="tag">部署</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/robot-sensors/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">19</span></div>
-          <h2>机器人结构与传感器</h2>
-          <p>连杆/关节/舵机、编码器、IMU、激光、相机与标定。</p>
-          <div class="tags"><span class="tag">机器人</span><span class="tag">传感器</span><span class="tag">编码器</span><span class="tag">IMU</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/cv/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/><path d="M7 13h4"/></svg></div><span class="idx">20</span></div>
-          <h2>机器视觉</h2>
-          <p>像素/滤波/边缘/特征/相机模型/标定/检测。</p>
-          <div class="tags"><span class="tag">OpenCV</span><span class="tag">图像处理</span><span class="tag">标定</span><span class="tag">检测</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/deep-learning/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 00-3 3v1a3 3 0 00-1 5.8V16a3 3 0 003 3h1"/><path d="M15 4a3 3 0 013 3v1a3 3 0 011 5.8V16a3 3 0 01-3 3h-1"/><path d="M12 5v14"/></svg></div><span class="idx">21</span></div>
-          <h2>深度学习</h2>
-          <p>神经网络、反向传播、CNN/Transformer、训练与部署。</p>
-          <div class="tags"><span class="tag">深度学习</span><span class="tag">CNN</span><span class="tag">Transformer</span><span class="tag">部署</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/motion-control/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 5v3M19 12h-3M12 19v-3M5 12h3"/><path d="M9 9l6 6"/></svg></div><span class="idx">22</span></div>
-          <h2>机器人运动控制</h2>
-          <p>运动学、雅可比、轨迹规划、伺服/PID、前馈与阻抗控制。</p>
-          <div class="tags"><span class="tag">运动学</span><span class="tag">轨迹</span><span class="tag">伺服</span><span class="tag">PID</span></div>
-          <span class="go">进入 →</span>
-        </a>
-        <a class="card" href="/embodied-ai/">
-          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">23</span></div>
-          <h2>具身智能感知融合</h2>
-          <p>贝叶斯/卡尔曼、时间同步、标定、SLAM 与多模态决策。</p>
-          <div class="tags"><span class="tag">具身智能</span><span class="tag">融合</span><span class="tag">SLAM</span><span class="tag">卡尔曼</span></div>
-          <span class="go">进入 →</span>
-        </a>
+          <h2 id="card-terminal"><a href="/terminal/">终端命令行</a></h2>
+          <p>Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:从列目录、管道到退出码。</p>
+          <ul class="card-modules"><li><a href="/terminal/">终端命令行</a><span>PowerShell 列出文件并重定向输出</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:无</span><a class="go" href="/terminal/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="languages" data-tags="嵌入式软件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/><path d="M13 5l-2 14"/></svg></div><span class="idx">03</span></div>
+          <h2 id="card-languages"><a href="/languages/">语言基础</a></h2>
+          <p>C 与 Python:C 负责贴近硬件与内存,Python 负责数据与工具;两门都能写、能跑、能排错。</p>
+          <ul class="card-modules"><li><a href="/c/">C 语言</a><span>编译 Hello</span></li><li><a href="/python/">Python</a><span>跑通 sensor.csv 统计</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:终端命令行</span><a class="go" href="/languages/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="electronics" data-tags="硬件|嵌入式底层">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/><path d="M13 5l-2 14"/></svg></div><span class="idx">04</span></div>
+          <h2 id="card-electronics"><a href="/electronics/">电子电路</a></h2>
+          <p>电工电子、数字电路、模拟电子:先看懂电路与门,再看波形与器件。</p>
+          <ul class="card-modules"><li><a href="/electrotech/">电工电子</a><span>分压带载计算</span></li><li><a href="/digital/">数字电路</a><span>全加器 8 行自检</span></li><li><a href="/analog/">模拟电子技术</a><span>二极管伏安曲线</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="硬件">硬件</span><span class="tag" data-tag="嵌入式底层">嵌入式底层</span></div>
+          <div class="card-foot"><span class="prereq">先修:初中电学、二进制更好</span><a class="go" href="/electronics/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="data-structures" data-tags="嵌入式软件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/><path d="M13 5l-2 14"/></svg></div><span class="idx">05</span></div>
+          <h2 id="card-data-structures"><a href="/ds/">数据结构</a></h2>
+          <p>数组、链表、栈队列、哈希表、树与排序:选得对、写得对、复杂度算得清。</p>
+          <ul class="card-modules"><li><a href="/ds/">数据结构</a><span>8 槽环形队列</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:C 或 Python 基础</span><a class="go" href="/ds/">进入 →</a></div>
+        </article>
+        <div class="cat-group" id="group-engineering"><span>嵌入式工程</span><em>02 · 6 张卡 / 9 个模块</em></div>
+        <article class="card" data-card="mcu" data-tags="硬件|嵌入式底层|嵌入式软件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">06</span></div>
+          <h2 id="card-mcu"><a href="/mcu/">MCU</a></h2>
+          <p>STM32 芯片、HAL、GPIO/定时器/ADC/DMA 与 UART/I2C/SPI/CAN 接口时序。</p>
+          <ul class="card-modules"><li><a href="/mcu/">MCU</a><span>GPIO 推挽单步</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="硬件">硬件</span><span class="tag" data-tag="嵌入式底层">嵌入式底层</span><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:C 基本语法、数字电路、高低电平</span><a class="go" href="/mcu/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="rtos" data-tags="嵌入式底层|嵌入式软件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">07</span></div>
+          <h2 id="card-rtos"><a href="/rtos/">RTOS</a></h2>
+          <p>任务、同步、中断、调度与低功耗:把单线程采集做成稳定运行的多任务设备。</p>
+          <ul class="card-modules"><li><a href="/rtos/">RTOS</a><span>调度甘特图</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式底层">嵌入式底层</span><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:C 指针、中断概念、MCU 基础</span><a class="go" href="/rtos/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="linux-track" data-tags="嵌入式底层|嵌入式软件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">08</span></div>
+          <h2 id="card-linux-track"><a href="/linux-track/">Linux</a></h2>
+          <p>用户态应用、系统构建与内核驱动三条线:先会读数据写工具,再进内核与设备树。</p>
+          <ul class="card-modules"><li><a href="/linux-user/">Linux 用户态</a><span>PTY 读数据</span></li><li><a href="/linux-build/">Linux 系统构建</a><span>找内核/DTB/rootfs</span></li><li><a href="/linux/">Linux 驱动</a><span>读 compatible/reg</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式底层">嵌入式底层</span><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:C、终端命令行;驱动需用户态与指针</span><a class="go" href="/linux-track/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="network" data-tags="嵌入式软件|嵌入式底层">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">09</span></div>
+          <h2 id="card-network"><a href="/network/">网络技术</a></h2>
+          <p>分层、TCP/UDP、WiFi、HTTP/MQTT、socket 与抓包诊断。</p>
+          <ul class="card-modules"><li><a href="/network/">网络技术</a><span>读一次 HTTP 请求/响应</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span><span class="tag" data-tag="嵌入式底层">嵌入式底层</span></div>
+          <div class="card-foot"><span class="prereq">先修:Linux 命令、基础编程</span><a class="go" href="/network/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="pcb" data-tags="硬件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">10</span></div>
+          <h2 id="card-pcb"><a href="/pcb/">PCB</a></h2>
+          <p>读图、布局、载流与压降、ERC/DRC 与打样交付。</p>
+          <ul class="card-modules"><li><a href="/pcb/">PCB 设计</a><span>去耦/回流审查</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="硬件">硬件</span></div>
+          <div class="card-foot"><span class="prereq">先修:电路基础、元件符号</span><a class="go" href="/pcb/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="control-motion" data-tags="硬件|嵌入式软件|具身智能">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div><span class="idx">11</span></div>
+          <h2 id="card-control-motion"><a href="/control/">控制与运动</a></h2>
+          <p>控制理论路线与机器人运动控制合并入口:反馈、PID/LQR、运动学与轨迹。</p>
+          <ul class="card-modules"><li><a href="/control/">控制理论</a><span>Kp→误差演示</span></li><li><a href="/motion-control/">机器人运动控制</a><span>差速转向计算</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="硬件">硬件</span><span class="tag" data-tag="嵌入式软件">嵌入式软件</span><span class="tag" data-tag="具身智能">具身智能</span></div>
+          <div class="card-foot"><span class="prereq">先修:高数、物理建模;控制可在电子数学后独立进入</span><a class="go" href="/control/">进入 →</a></div>
+        </article>
+        <div class="cat-group" id="group-directions"><span>方向专题</span><em>03 · 7 张卡 / 7 个模块</em></div>
+        <article class="card" data-card="robot-sensors" data-tags="硬件|具身智能">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">12</span></div>
+          <h2 id="card-robot-sensors"><a href="/robot-sensors/">机器人与传感器</a></h2>
+          <p>机械结构、连杆与关节、编码器、IMU、激光与相机:先会装,再会标定。</p>
+          <ul class="card-modules"><li><a href="/robot-sensors/">机器人与传感器</a><span>编码器计数换算</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="硬件">硬件</span><span class="tag" data-tag="具身智能">具身智能</span></div>
+          <div class="card-foot"><span class="prereq">先修:电工电子、三角函数</span><a class="go" href="/robot-sensors/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="ros" data-tags="嵌入式软件|具身智能">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">13</span></div>
+          <h2 id="card-ros"><a href="/ros/">ROS</a></h2>
+          <p>ROS 2 节点、话题、服务、TF、SLAM、导航与调试,搭出机器人软件骨架。</p>
+          <ul class="card-modules"><li><a href="/ros/">ROS</a><span>节点/话题计算图</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span><span class="tag" data-tag="具身智能">具身智能</span></div>
+          <div class="card-foot"><span class="prereq">先修:Linux 终端、Python 或 C++ 基础</span><a class="go" href="/ros/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="cv" data-tags="嵌入式软件|具身智能">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">14</span></div>
+          <h2 id="card-cv"><a href="/cv/">机器视觉</a></h2>
+          <p>像素、滤波、边缘、特征、相机模型、标定与检测。</p>
+          <ul class="card-modules"><li><a href="/cv/">机器视觉</a><span>5×5 阈值分割</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span><span class="tag" data-tag="具身智能">具身智能</span></div>
+          <div class="card-foot"><span class="prereq">先修:Python、矩阵基础</span><a class="go" href="/cv/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="ml" data-tags="嵌入式软件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">15</span></div>
+          <h2 id="card-ml"><a href="/ml/">机器学习</a></h2>
+          <p>数据、模型与评估:线性回归到神经网络,概念、公式与交互实验。</p>
+          <ul class="card-modules"><li><a href="/ml/">机器学习</a><span>学习率梯度下降</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:四则运算、看简单表格;会一点 Python 更好</span><a class="go" href="/ml/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="deep-learning" data-tags="嵌入式软件|具身智能">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">16</span></div>
+          <h2 id="card-deep-learning"><a href="/deep-learning/">深度学习</a></h2>
+          <p>梯度、网络训练、CNN/Transformer 与部署先修。</p>
+          <ul class="card-modules"><li><a href="/deep-learning/">深度学习</a><span>单神经元前向/反向</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span><span class="tag" data-tag="具身智能">具身智能</span></div>
+          <div class="card-foot"><span class="prereq">先修:Python、线代/概率基础</span><a class="go" href="/deep-learning/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="edge-ai" data-tags="嵌入式软件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">17</span></div>
+          <h2 id="card-edge-ai"><a href="/edge-ai/">边缘模型部署</a></h2>
+          <p>量化、算子、内存与算力预算、延迟与精度边界。</p>
+          <ul class="card-modules"><li><a href="/edge-ai/">边缘模型部署</a><span>静态张量内存</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:Python、机器学习基础</span><a class="go" href="/edge-ai/">进入 →</a></div>
+        </article>
+        <article class="card" data-card="embodied-ai" data-tags="具身智能|嵌入式软件">
+          <div class="card-top"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/></svg></div><span class="idx">18</span></div>
+          <h2 id="card-embodied-ai"><a href="/embodied-ai/">具身智能</a></h2>
+          <p>感知、时间同步、标定、融合与控制衔接,走向具身系统。</p>
+          <ul class="card-modules"><li><a href="/embodied-ai/">具身智能</a><span>一维卡尔曼融合</span></li></ul>
+          <div class="tags"><span class="tag" data-tag="具身智能">具身智能</span><span class="tag" data-tag="嵌入式软件">嵌入式软件</span></div>
+          <div class="card-foot"><span class="prereq">先修:概率、ROS 基础</span><a class="go" href="/embodied-ai/">进入 →</a></div>
+        </article>
+      <!-- CATALOG:CARDS:END -->
       </div>
     </main>
 
     <footer>
-      <span>© 2026 陈子煜 · <code>1kni4r.top</code></span>
-      <span>全部站点为纯前端静态页面 · 由 GitHub Pages 托管</span>
+      <span>© 2026 嵌入式学习工坊 · <code>1kni4r.top</code></span>
+      <span>学习记录保存在本机浏览器</span>
     </footer>
   </div>
 
   <script>
-    // 学习工作台:本地进度(localStorage),新用户/已开始两种状态
+    // 学习进度:记录当前模块(localStorage)
     (function () {
       var KEY = '1kni4r-progress-v1';
-      var STAGES = [
-        ['foundations', '01 工程基础'],
-        ['mcu', '02 MCU 与外设'],
-        ['rtos', '03 RTOS'],
-        ['embedded-linux', '04 嵌入式 Linux'],
-        ['driver', '05 驱动与硬件协同'],
-        ['connectivity', '06 联网与交付'],
-        ['advanced', '07 方向进阶'],
-        ['robotics', '08 机器人与具身']
-      ];
-      var TASKS = [
-        ['c', 'C 与工程工具(子站)', '/c/start/', 'foundations'],
-        ['c-advanced', 'C 进阶:指针/内存/调试', '/c/memory-debug/', 'foundations'],
-        ['circuits', '数字电路入门(子站)', '/digital/start/', 'foundations'],
-        ['digital-practice', '数字电路实战:采样/去抖', '/digital/sampling-debounce/', 'foundations'],
-        ['python', 'Python 入门(子站)', '/python/start/', 'foundations'],
-        ['electrotech', '电工电子', '/electrotech/', 'foundations'],
-        ['analog', '模拟电子技术', '/foundations/analog/', 'foundations'],
-        ['ds', '数据结构', '/ds/', 'foundations'],
-        ['analog-site', '模拟电子技术实验手册(子站)', '/analog/', 'foundations'],
-        ['ml', '机器学习(知机子站)', '/ml/', 'foundations'],
-        ['mcu-gpio', 'MCU GPIO 与寄存器', '/mcu/gpio', 'mcu'],
-        ['mcu-uart', 'MCU UART 与协议', '/mcu/uart', 'mcu'],
-        ['rtos-basics', 'RTOS 基础与任务', '/rtos/learn/basics', 'rtos'],
-        ['linux-user', 'Linux 用户态入门(子站)', '/linux-user/start/', 'embedded-linux'],
-        ['linux-serial', '串口与 PTY 实践', '/linux-user/serial-pty/', 'embedded-linux'],
-        ['linux-build', 'Linux 系统构建(子站)', '/linux-build/start/', 'embedded-linux'],
-        ['driver-dt', '设备树与平台驱动', '/linux/learn/device-tree', 'driver'],
-        ['network', '网络技术基础与应用', '/network/', 'connectivity'],
-        ['m0', 'M0 采集', '/projects/collect/', 'connectivity'],
-        ['m1', 'M1 通信', '/projects/m1/', 'connectivity'],
-        ['m2', 'M2 多任务', '/projects/m2/', 'connectivity'],
-        ['m3', 'M3 网关', '/projects/m3/', 'connectivity'],
-        ['m4', 'M4 展示', '/projects/m4/', 'connectivity'],
-        ['m5', 'M5 交付', '/projects/m5/', 'connectivity'],
-        ['control', '控制理论(子站)', '/control/', 'advanced'],
-        ['pcb', 'PCB 设计(子站)', '/pcb/', 'advanced'],
-        ['edge-ai', '边缘 AI(子站)', '/edge-ai/', 'advanced'],
-        ['embedded', '嵌入式总览', '/embedded/', 'advanced'],
-        ['robot-sensors', '机器人结构与传感器', '/robot-sensors/', 'robotics'],
-        ['cv', '数字图像处理与机器视觉', '/cv/', 'robotics'],
-        ['deep-learning', '深度学习方法与应用', '/deep-learning/', 'robotics'],
-        ['motion-control', '机器人运动控制基础', '/motion-control/', 'robotics'],
-        ['embodied-ai', '具身智能感知融合', '/embodied-ai/', 'robotics'],
-        ['ros', 'ROS 机器人开发(子站)', '/ros/', 'robotics']
-      ];
+      var sel = document.getElementById('task-select');
       var badge = document.getElementById('progress-badge');
       var body = document.getElementById('progress-body');
-      var stageSel = document.getElementById('stage-select');
-      var taskSel = document.getElementById('task-select');
-      var saveBtn = document.getElementById('save-progress');
-      if (!badge || !body || !stageSel || !taskSel || !saveBtn) return;
+      var save = document.getElementById('save-progress');
+      var reset = document.getElementById('reset-progress');
+      var cont = document.getElementById('continue-link');
+      if (!sel || !body) return;
 
-      function find(list, id) {
-        for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i];
-        return null;
-      }
-      function stageOf(taskId) { var t = find(TASKS, taskId); return t ? t[3] : null; }
-      function tasksOf(stageId) { return TASKS.filter(function (t) { return t[3] === stageId; }); }
-      function renderTaskOptions(stageId, selected) {
-        taskSel.innerHTML = '';
-        var list = tasksOf(stageId);
-        if (!list.length) list = TASKS;
-        list.forEach(function (t) {
-          var o = document.createElement('option');
-          o.value = t[0]; o.textContent = t[1];
-          taskSel.appendChild(o);
-        });
-        if (selected && find(list, selected)) taskSel.value = selected;
-        else if (list.length) taskSel.value = list[0][0];
-      }
       function load() {
         try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
       }
-      STAGES.forEach(function (s) {
-        var o = document.createElement('option');
-        o.value = s[0]; o.textContent = s[1];
-        stageSel.appendChild(o);
-      });
-      var saved = load();
-      var initStage = 'foundations';
-      if (saved && stageOf(saved.task)) initStage = stageOf(saved.task);
-      else if (saved && find(STAGES, saved.stage)) initStage = saved.stage;
-      stageSel.value = initStage;
-      renderTaskOptions(initStage, saved ? saved.task : null);
-      stageSel.addEventListener('change', function () {
-        renderTaskOptions(stageSel.value, null);
-      });
-      taskSel.addEventListener('change', function () {
-        var st = stageOf(taskSel.value);
-        if (st && st !== stageSel.value) {
-          stageSel.value = st;
-          renderTaskOptions(st, taskSel.value);
+      function optionFor(slug) {
+        if (!slug) return null;
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === slug) return sel.options[i];
         }
-      });
+        return null;
+      }
       function render() {
         var p = load();
-        if (!p) {
+        var opt = p ? optionFor(p.task) : null;
+        if (p && opt) {
+          badge.textContent = '已开始';
+          badge.className = 'badge active';
+          body.innerHTML = '继续位置:<b>' + opt.textContent.split(' · ')[0] + '</b> · 最近更新 ' +
+            new Date(p.updatedAt || Date.now()).toLocaleString('zh-CN') +
+            ' · <a href="' + opt.getAttribute('data-href') + '">打开模块 →</a>';
+          sel.value = p.task;
+          if (cont) { cont.textContent = '继续:' + opt.textContent.split(' · ')[0]; cont.href = opt.getAttribute('data-href'); }
+        } else {
           badge.textContent = '新用户';
-          badge.classList.remove('active');
-          if (typeof stageSel !== 'undefined' && stageSel) { stageSel.value = 'foundations'; renderTaskOptions('foundations', 'c'); }
-          body.innerHTML = '还没有学习记录。建议从 <a href="/c/start/">C 语言</a>、<a href="/python/start/">Python</a> 或 <a href="/electrotech/">电工电子</a> 开始;想先做机器人方向,可以从 <a href="/embedded/">嵌入式总览</a> 看路径。完成后在下面记录进度。';
-          return;
+          badge.className = 'badge';
+          body.innerHTML = '还没有记录。建议先做 <a href="/terminal/#powershell">终端命令行的第一个任务</a>,或从 <a href="/start/">从零起点</a> 选一张卡。';
         }
-        var t = find(TASKS, p.task) || TASKS[0];
-        var s = find(STAGES, p.stage) || find(STAGES, t[3]);
-        badge.textContent = '已开始学习';
-        badge.classList.add('active');
-        var done = (p.completed || []).length;
-        body.innerHTML = '继续学习位置:<b>' + t[1] + '</b>' + (s ? ' · 当前阶段 ' + s[1] : '') +
-          '<br>历史自标记 ' + done + ' 条(不代表验收通过;模拟交付验收在 M5 单独记录)' +
-          (p.updatedAt ? ' · 最近更新 ' + new Date(p.updatedAt).toLocaleString('zh-CN') : '') +
-          '<br><a href="' + t[2] + '">继续 →</a>';
       }
-      var resetBtn = document.getElementById('reset-progress');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function () {
-          if (!confirm('确定重置学习进度?仅清空本机继续位置,不影响学习档案/错题/笔记。')) { return; }
-          try { localStorage.removeItem(KEY); } catch (e) {}
-          render();
-        });
-      }
-      saveBtn.addEventListener('click', function () {
+      save.addEventListener('click', function () {
         var p = load() || { completed: [] };
-        p.stage = stageSel.value;
-        p.task = taskSel.value;
+        p.task = sel.value;
         p.updatedAt = Date.now();
-        if (!Array.isArray(p.completed)) { p.completed = []; }
+        if (!Array.isArray(p.completed)) p.completed = [];
         try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
         render();
       });
-      (function () {
-        var link = document.querySelector('.hero-primary');
-        if (!link) return;
-        var p = load();
-        var t = p && p.task ? find(TASKS, p.task) : null;
-        if (t) { link.href = t[2]; link.textContent = '继续:' + t[1]; }
-      })();
+      reset.addEventListener('click', function () {
+        if (!confirm('确定重置进度?只清空本机记录。')) return;
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        render();
+      });
       render();
     })();
 
-    // 卡片跟随鼠标的柔光效果(纯装饰,不影响可用性)
-    document.querySelectorAll('a.card').forEach(function (card) {
+    // 标签筛选:四标签多选,任一命中即显示,卡片去重;URL ?tags= 可分享并在返回时恢复
+    (function () {
+      var TAGS = ['硬件', '嵌入式底层', '嵌入式软件', '具身智能'];
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#cards [data-card]'));
+      var groups = Array.prototype.slice.call(document.querySelectorAll('#cards .cat-group'));
+      var btns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn[data-filter-tag]'));
+      var allBtn = document.getElementById('filter-all');
+      var countEl = document.getElementById('filter-count');
+      var active = {};
+      if (!cards.length || !countEl) return;
+
+      function readURL() {
+        active = {};
+        var q = new URLSearchParams(location.search);
+        var raw = (q.get('tags') || '').split(',');
+        for (var i = 0; i < raw.length; i++) {
+          if (TAGS.indexOf(raw[i]) >= 0) active[raw[i]] = true;
+        }
+      }
+      function writeURL(push) {
+        var list = Object.keys(active);
+        var url = location.pathname + location.hash;
+        if (list.length) url += '?tags=' + encodeURIComponent(list.join(','));
+        try {
+          if (push) history.pushState({ tags: list }, '', url);
+          else history.replaceState({ tags: list }, '', url);
+        } catch (e) {}
+      }
+      function apply() {
+        var on = Object.keys(active);
+        var visible = 0;
+        cards.forEach(function (card) {
+          var ts = (card.getAttribute('data-tags') || '').split('|');
+          var show = on.length === 0;
+          if (!show) {
+            for (var i = 0; i < ts.length; i++) { if (active[ts[i]]) { show = true; break; } }
+          }
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        groups.forEach(function (g) {
+          var next = g.nextElementSibling;
+          var any = false;
+          while (next && !next.classList.contains('cat-group')) {
+            if (next.hasAttribute('data-card') && !next.hidden) { any = true; break; }
+            next = next.nextElementSibling;
+          }
+          g.hidden = !any;
+        });
+        btns.forEach(function (b) {
+          var onTag = b.getAttribute('data-filter-tag');
+          var on_ = !!active[onTag];
+          b.setAttribute('aria-pressed', String(on_));
+          b.classList.toggle('on', on_);
+        });
+        if (allBtn) {
+          allBtn.setAttribute('aria-pressed', String(on.length === 0));
+          allBtn.classList.toggle('on', on.length === 0);
+        }
+        countEl.textContent = on.length
+          ? visible + ' / ' + cards.length + ' 张卡 · 已选 ' + on.join(' + ')
+          : cards.length + ' / ' + cards.length + ' 张卡';
+      }
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-filter-tag');
+          if (active[t]) delete active[t]; else active[t] = true;
+          writeURL(true);
+          apply();
+        });
+      });
+      if (allBtn) {
+        allBtn.addEventListener('click', function () {
+          active = {};
+          writeURL(true);
+          apply();
+        });
+      }
+      window.addEventListener('popstate', function () { readURL(); apply(); });
+      readURL();
+      apply();
+    })();
+
+    // 卡片柔光:纯装饰
+    document.querySelectorAll('#cards .card').forEach(function (card) {
       card.addEventListener('pointermove', function (e) {
         var r = card.getBoundingClientRect();
         card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
@@ -605,6 +560,6 @@
       });
     });
   </script>
-<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

@@ -3,41 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="1kni4r.top 学习路线:工程基础 → MCU 与外设 → RTOS → 嵌入式 Linux → 驱动与硬件协同 → 联网与交付 → 方向进阶。" />
-  <title>学习路线 · 1kni4r.top</title>
+  <meta name="description" content="嵌入式学习工坊学习路线:工程基础 → 嵌入式工程 → 方向专题,18 张卡与 24 个模块的依赖顺序。" />
+  <title>学习路线 · 嵌入式学习工坊</title>
   <link rel="stylesheet" href="/shared/site.css" />
   <style>
+    .stage-group { margin-top: 30px; }
+    .stage-title { display: flex; align-items: baseline; gap: 10px; font-size: 22px; margin: 0 0 6px; }
+    .stage-title .no { font-family: ui-monospace, Menlo, monospace; font-size: 18px; color: #5eead4; }
+    .stage-group > .goal { color: #8b9bb0; font-size: 13.5px; line-height: 1.75; margin: 0 0 4px; }
+    .stage-group > .note { color: #8b9bb0; font-size: 12.5px; line-height: 1.7; margin: 0 0 10px; }
     .stage {
-      display: grid;
-      grid-template-columns: 62px 1fr;
-      gap: 14px;
-      border: 1px solid #1e2a38;
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 12px;
-      background: linear-gradient(160deg, rgba(19, 27, 37, .9), rgba(12, 17, 24, .9));
+      display: grid; grid-template-columns: 56px 1fr; gap: 12px;
+      border: 1px solid #1e2a38; border-radius: 14px; padding: 16px; margin-bottom: 10px;
+      background: linear-gradient(160deg, rgba(19,27,37,.9), rgba(12,17,24,.9));
     }
-    .stage .no { font-family: ui-monospace, Menlo, monospace; font-size: 24px; font-weight: 700; color: #5eead4; line-height: 1.2; }
+    .stage .no { font-family: ui-monospace, Menlo, monospace; font-size: 21px; font-weight: 700; color: #5eead4; line-height: 1.2; }
     .stage h3 { margin: 0 0 6px; font-size: 16px; }
+    .stage h3 a { color: inherit; text-decoration: none; }
+    .stage h3 a:hover { color: #5eead4; }
     .stage .goal { color: #8b9bb0; font-size: 13.5px; line-height: 1.75; }
-    .stage .out { margin-top: 8px; font-size: 13px; color: #e6edf3; }
+    .stage .out { margin-top: 6px; font-size: 13px; color: #e6edf3; }
     .stage .out b { color: #5eead4; font-weight: 600; }
-    .stage .links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .stage .out a { color: #7dd3fc; }
+    .stage .links { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
     .stage .links a { font-size: 12.5px; color: #7dd3fc; text-decoration: none; border: 1px solid #1e2a38; border-radius: 7px; padding: 4px 9px; }
     .stage .links a:hover { border-color: #2c4257; }
-    .stage .links a.todo { color: #8b9bb0; border-style: dashed; }
-    @media (max-width: 640px) {
-      .stage { grid-template-columns: 1fr; }
-    }
+    .stage .note { margin-top: 8px; font-size: 12.5px; color: #8b9bb0; }
+    html[data-theme="light"] .stage { background: #ffffff !important; border-color: #d8ded6 !important; }
+    html[data-theme="light"] .stage .goal, html[data-theme="light"] .stage .note,
+    html[data-theme="light"] .stage-group > .goal, html[data-theme="light"] .stage-group > .note { color: #5c6a63 !important; }
+    html[data-theme="light"] .stage-title .no, html[data-theme="light"] .stage .no { color: #0f766e !important; }
+    html[data-theme="light"] .stage .links a { color: #0f766e !important; border-color: #d8ded6 !important; }
+    @media (max-width: 640px) { .stage { grid-template-columns: 1fr; } }
   </style>
-<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head>
 <body>
   <nav class="topnav">
-    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
     <div class="navlinks">
-      <a href="/">学习工作台</a><a href="/start/">从零起点</a>
+      <a href="/">学习工作台</a>
+      <a href="/start/">从零起点</a>
       <a class="active" href="/route/">学习路线</a>
       <a href="/knowledge/">知识库</a>
       <a href="/labs/">实验室</a>
@@ -51,144 +58,242 @@
 
   <main class="page">
     <div class="kicker">LEARNING PATH</div>
-    <h1>学习路线:从工程基础到设备交付</h1>
-    <p class="lead">
-      目标不是"看完课程",而是能独立完成一条设备系统:需求分析 → 电路与接口 → MCU 固件 → RTOS →
-      Linux 应用与驱动 → 通信联网 → 数据展示 → 调试与交付。七个阶段按依赖排序,每阶段都有必须产出的成果。
-    </p>
-
-    <div class="section">
-      <h2>七个阶段 <span class="muted" style="font-size:13px;font-weight:400">(课程入口均为真实页面;验证边界见各课证据标识)</span></h2>
-
-      <div class="stage" id="stage-1">
-        <div class="no">01</div>
-        <div>
-          <h3>工程基础 <span class="pill ok">已上线</span></h3>
-          <div class="goal">C 语言与指针、位操作、Git、编译链接、基本电路、仪器使用。这是后面所有阶段的底座。</div>
-          <div class="out"><b>成果:</b>能编译、调试并解释一个小工程</div>
-          <div class="links">
-            <a href="/c/start/">C 与工程工具(C 子站)</a>
-            <a href="/digital/start/">数字电路基础(数字电路子站)</a>
-            <a href="/foundations/">基础课总览</a>
+    <h1>学习路线:工程基础 → 嵌入式工程 → 方向专题</h1>
+<!-- CATALOG:ROUTE:BEGIN -->
+      <p class="lead">18 张卡按依赖排成三个阶段:先打工程基础,再做嵌入式工程,最后按项目需要选方向。每张卡都能看到它包含的模块、先修与第一个任务;可从其他入口进入的卡在备注里写明。</p>
+      <div class="stage-group" id="stage-foundations">
+        <h2 class="stage-title"><span class="no">01</span>工程基础</h2>
+        <p class="goal">建立设备全景、命令行、语言、电路与数据结构的底座;这一阶段不需要买板子。</p>
+        <p class="muted note">按 1→5 顺序学;已有 C 或电路基础可先跳到卡 3 或卡 4。</p>
+        <div class="stage" id="card-embedded-overview">
+          <div class="no">01</div>
+          <div>
+            <h3><a href="/embedded/">嵌入式总览</a> <span class="pill">嵌入式底层 / 嵌入式软件</span></h3>
+            <div class="goal">先看清一台设备从芯片到云端、从程序到系统的完整链路,再决定往哪个方向走。</div>
+            <div class="out"><b>先修:</b>无;会浏览与使用电脑即可</div>
+            <div class="out"><b>第一个任务:</b><a href="/embedded/">M1 帧 XOR 校验</a> — 复算 931 与 0.868ms</div>
+            <div class="links"><a href="/embedded/">嵌入式总览</a></div>
+            <div class="muted note">第一张卡,先建立全景再选后面的学科。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-terminal">
+          <div class="no">02</div>
+          <div>
+            <h3><a href="/terminal/">终端命令行</a> <span class="pill">嵌入式软件</span></h3>
+            <div class="goal">Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:从列目录、管道到退出码。</div>
+            <div class="out"><b>先修:</b>无</div>
+            <div class="out"><b>第一个任务:</b><a href="/terminal/#powershell">PowerShell 列出文件并重定向输出</a> — 把命令输出重定向到文件并核对内容</div>
+            <div class="links"><a href="/terminal/">终端命令行</a></div>
+            <div class="muted note">后面所有语言、Linux 与工具课都从这里开始。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-languages">
+          <div class="no">03</div>
+          <div>
+            <h3><a href="/languages/">语言基础</a> <span class="pill">嵌入式软件</span></h3>
+            <div class="goal">C 与 Python:C 负责贴近硬件与内存,Python 负责数据与工具;两门都能写、能跑、能排错。</div>
+            <div class="out"><b>先修:</b>终端命令行</div>
+            <div class="out"><b>第一个任务:</b><a href="/c/quickstart/">编译 Hello</a> — 改一个变量并复算输出</div>
+            <div class="links"><a href="/c/">C 语言</a><a href="/python/">Python</a></div>
+            <div class="muted note">先 C 后 Python 更顺;C 的指针与内存是嵌入式主线。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-electronics">
+          <div class="no">04</div>
+          <div>
+            <h3><a href="/electronics/">电子电路</a> <span class="pill">硬件 / 嵌入式底层</span></h3>
+            <div class="goal">电工电子、数字电路、模拟电子:先看懂电路与门,再看波形与器件。</div>
+            <div class="out"><b>先修:</b>初中电学、二进制更好</div>
+            <div class="out"><b>第一个任务:</b><a href="/electrotech/">分压带载计算</a> — 核对 3.837V / 0.914V</div>
+            <div class="links"><a href="/electrotech/">电工电子</a><a href="/digital/">数字电路</a><a href="/analog/">模拟电子技术</a></div>
+            <div class="muted note">顺序:电工电子 → 数字电路 → 模拟电子;数字电路是 MCU 的直接先修。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-data-structures">
+          <div class="no">05</div>
+          <div>
+            <h3><a href="/ds/">数据结构</a> <span class="pill">嵌入式软件</span></h3>
+            <div class="goal">数组、链表、栈队列、哈希表、树与排序:选得对、写得对、复杂度算得清。</div>
+            <div class="out"><b>先修:</b>C 或 Python 基础</div>
+            <div class="out"><b>第一个任务:</b><a href="/ds/">8 槽环形队列</a> — 写出 head/tail/used 变化</div>
+            <div class="links"><a href="/ds/">数据结构</a></div>
+            <div class="muted note">放在语言基础之后,配合 MCU/RTOS 的缓冲与队列使用。</div>
           </div>
         </div>
       </div>
-
-      <div class="stage" id="stage-2">
-        <div class="no">02</div>
-        <div>
-          <h3>MCU 与外设 <span class="pill ok">已有</span></h3>
-          <div class="goal">STM32 HAL、GPIO、定时器、ADC、DMA、UART / I2C / SPI / CAN 等通信协议与电气特性。</div>
-          <div class="out"><b>成果:</b>独立完成传感器采集与通信</div>
-          <div class="links">
-            <a href="/mcu/">MCU Playground</a>
-            <a href="/mcu/paths">学习路径</a>
-            <a href="/mcu/gpio">GPIO</a>
-            <a href="/mcu/uart">UART</a>
+      <div class="stage-group" id="stage-engineering">
+        <h2 class="stage-title"><span class="no">02</span>嵌入式工程</h2>
+        <p class="goal">直接和设备打交道:MCU、RTOS、Linux、网络、PCB 与控制运动。</p>
+        <p class="muted note">MCU 与 RTOS 承接 C 和数字电路;Linux 承接终端命令行;控制可在电工数学准备后独立进入。</p>
+        <div class="stage" id="card-mcu">
+          <div class="no">06</div>
+          <div>
+            <h3><a href="/mcu/">MCU</a> <span class="pill">硬件 / 嵌入式底层 / 嵌入式软件</span></h3>
+            <div class="goal">STM32 芯片、HAL、GPIO/定时器/ADC/DMA 与 UART/I2C/SPI/CAN 接口时序。</div>
+            <div class="out"><b>先修:</b>C 基本语法、数字电路、高低电平</div>
+            <div class="out"><b>第一个任务:</b><a href="/mcu/gpio/">GPIO 推挽单步</a> — 预测电平/寄存器变化</div>
+            <div class="links"><a href="/mcu/">MCU</a></div>
+            <div class="muted note">嵌入式工程的第一站,先 GPIO 后通信协议。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-rtos">
+          <div class="no">07</div>
+          <div>
+            <h3><a href="/rtos/">RTOS</a> <span class="pill">嵌入式底层 / 嵌入式软件</span></h3>
+            <div class="goal">任务、同步、中断、调度与低功耗:把单线程采集做成稳定运行的多任务设备。</div>
+            <div class="out"><b>先修:</b>C 指针、中断概念、MCU 基础</div>
+            <div class="out"><b>第一个任务:</b><a href="/rtos/learn/basics/">调度甘特图</a> — 说出抢占与阻塞</div>
+            <div class="links"><a href="/rtos/">RTOS</a></div>
+            <div class="muted note">MCU 之后学,重点在任务划分与同步语义。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-linux-track">
+          <div class="no">08</div>
+          <div>
+            <h3><a href="/linux-track/">Linux</a> <span class="pill">嵌入式底层 / 嵌入式软件</span></h3>
+            <div class="goal">用户态应用、系统构建与内核驱动三条线:先会读数据写工具,再进内核与设备树。</div>
+            <div class="out"><b>先修:</b>C、终端命令行;驱动需用户态与指针</div>
+            <div class="out"><b>第一个任务:</b><a href="/linux-user/serial-pty/">PTY 读数据</a> — 处理短读与 errno</div>
+            <div class="links"><a href="/linux-user/">Linux 用户态</a><a href="/linux-build/">Linux 系统构建</a><a href="/linux/">Linux 驱动</a></div>
+            <div class="muted note">顺序:用户态 → 系统构建 → 驱动;三个子站保留原地址。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-network">
+          <div class="no">09</div>
+          <div>
+            <h3><a href="/network/">网络技术</a> <span class="pill">嵌入式软件 / 嵌入式底层</span></h3>
+            <div class="goal">分层、TCP/UDP、WiFi、HTTP/MQTT、socket 与抓包诊断。</div>
+            <div class="out"><b>先修:</b>Linux 命令、基础编程</div>
+            <div class="out"><b>第一个任务:</b><a href="/network/">读一次 HTTP 请求/响应</a> — 判断状态码与正文来源</div>
+            <div class="links"><a href="/network/">网络技术</a></div>
+            <div class="muted note">在 Linux 用户态之后,配合项目 M1/M3 的通信与网关。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-pcb">
+          <div class="no">10</div>
+          <div>
+            <h3><a href="/pcb/">PCB</a> <span class="pill">硬件</span></h3>
+            <div class="goal">读图、布局、载流与压降、ERC/DRC 与打样交付。</div>
+            <div class="out"><b>先修:</b>电路基础、元件符号</div>
+            <div class="out"><b>第一个任务:</b><a href="/pcb/">去耦/回流审查</a> — 指出一处跨分割风险</div>
+            <div class="links"><a href="/pcb/">PCB 设计</a></div>
+            <div class="muted note">与电子电路并行或之后;先做去耦与回流审查。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-control-motion">
+          <div class="no">11</div>
+          <div>
+            <h3><a href="/control/">控制与运动</a> <span class="pill">硬件 / 嵌入式软件 / 具身智能</span></h3>
+            <div class="goal">控制理论路线与机器人运动控制合并入口:反馈、PID/LQR、运动学与轨迹。</div>
+            <div class="out"><b>先修:</b>高数、物理建模;控制可在电子数学后独立进入</div>
+            <div class="out"><b>第一个任务:</b><a href="/control/feedback/">Kp→误差演示</a> — 说出开环/闭环与扰动</div>
+            <div class="links"><a href="/control/">控制理论</a><a href="/motion-control/">机器人运动控制</a></div>
+            <div class="muted note">先控制理论,再运动控制;两站均可直接打开。</div>
           </div>
         </div>
       </div>
-
-      <div class="stage" id="stage-3">
-        <div class="no">03</div>
-        <div>
-          <h3>RTOS <span class="pill ok">已有</span></h3>
-          <div class="goal">任务、队列、同步、中断协作、内存、看门狗——把单线程采集做成稳定运行的多任务设备。</div>
-          <div class="out"><b>成果:</b>完成稳定运行的多任务设备</div>
-          <div class="links">
-            <a href="/rtos/">RTOS Lab</a>
-            <a href="/rtos/paths">学习路径</a>
+      <div class="stage-group" id="stage-directions">
+        <h2 class="stage-title"><span class="no">03</span>方向专题</h2>
+        <p class="goal">在底座之上选方向:机器人感知、ROS、视觉、机器学习、模型部署与具身智能。</p>
+        <p class="muted note">方向卡可独立进入;ROS 可从 Linux 用户态与数据通信进入,部署类需要 Python 与机器学习基础。</p>
+        <div class="stage" id="card-robot-sensors">
+          <div class="no">12</div>
+          <div>
+            <h3><a href="/robot-sensors/">机器人与传感器</a> <span class="pill">硬件 / 具身智能</span></h3>
+            <div class="goal">机械结构、连杆与关节、编码器、IMU、激光与相机:先会装,再会标定。</div>
+            <div class="out"><b>先修:</b>电工电子、三角函数</div>
+            <div class="out"><b>第一个任务:</b><a href="/robot-sensors/">编码器计数换算</a> — 说出分辨率与累积误差</div>
+            <div class="links"><a href="/robot-sensors/">机器人与传感器</a></div>
+            <div class="muted note">方向专题第一站,给 ROS 与具身智能提供硬件与传感器基础。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-ros">
+          <div class="no">13</div>
+          <div>
+            <h3><a href="/ros/">ROS</a> <span class="pill">嵌入式软件 / 具身智能</span></h3>
+            <div class="goal">ROS 2 节点、话题、服务、TF、SLAM、导航与调试,搭出机器人软件骨架。</div>
+            <div class="out"><b>先修:</b>Linux 终端、Python 或 C++ 基础</div>
+            <div class="out"><b>第一个任务:</b><a href="/ros/basics/">节点/话题计算图</a> — 说出消息流向</div>
+            <div class="links"><a href="/ros/">ROS</a></div>
+            <div class="muted note">可从 Linux 用户态与数据通信进入。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-cv">
+          <div class="no">14</div>
+          <div>
+            <h3><a href="/cv/">机器视觉</a> <span class="pill">嵌入式软件 / 具身智能</span></h3>
+            <div class="goal">像素、滤波、边缘、特征、相机模型、标定与检测。</div>
+            <div class="out"><b>先修:</b>Python、矩阵基础</div>
+            <div class="out"><b>第一个任务:</b><a href="/cv/">5×5 阈值分割</a> — 逐像素数前景点</div>
+            <div class="links"><a href="/cv/">机器视觉</a></div>
+            <div class="muted note">与 ROS/具身智能配合,先做 5×5 阈值分割。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-ml">
+          <div class="no">15</div>
+          <div>
+            <h3><a href="/ml/">机器学习</a> <span class="pill">嵌入式软件</span></h3>
+            <div class="goal">数据、模型与评估:线性回归到神经网络,概念、公式与交互实验。</div>
+            <div class="out"><b>先修:</b>四则运算、看简单表格;会一点 Python 更好</div>
+            <div class="out"><b>第一个任务:</b><a href="/ml/lab/">学习率梯度下降</a> — 解释站住/下山/冲过头</div>
+            <div class="links"><a href="/ml/">机器学习</a></div>
+            <div class="muted note">深度学习与边缘部署的直接先修。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-deep-learning">
+          <div class="no">16</div>
+          <div>
+            <h3><a href="/deep-learning/">深度学习</a> <span class="pill">嵌入式软件 / 具身智能</span></h3>
+            <div class="goal">梯度、网络训练、CNN/Transformer 与部署先修。</div>
+            <div class="out"><b>先修:</b>Python、线代/概率基础</div>
+            <div class="out"><b>第一个任务:</b><a href="/deep-learning/">单神经元前向/反向</a> — 手算一步梯度</div>
+            <div class="links"><a href="/deep-learning/">深度学习</a></div>
+            <div class="muted note">训练之后进入边缘部署。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-edge-ai">
+          <div class="no">17</div>
+          <div>
+            <h3><a href="/edge-ai/">边缘模型部署</a> <span class="pill">嵌入式软件</span></h3>
+            <div class="goal">量化、算子、内存与算力预算、延迟与精度边界。</div>
+            <div class="out"><b>先修:</b>Python、机器学习基础</div>
+            <div class="out"><b>第一个任务:</b><a href="/edge-ai/">静态张量内存</a> — 算峰值内存与 int8 收益</div>
+            <div class="links"><a href="/edge-ai/">边缘模型部署</a></div>
+            <div class="muted note">深度学习之后,把模型放进设备。</div>
+          </div>
+        </div>
+        <div class="stage" id="card-embodied-ai">
+          <div class="no">18</div>
+          <div>
+            <h3><a href="/embodied-ai/">具身智能</a> <span class="pill">具身智能 / 嵌入式软件</span></h3>
+            <div class="goal">感知、时间同步、标定、融合与控制衔接,走向具身系统。</div>
+            <div class="out"><b>先修:</b>概率、ROS 基础</div>
+            <div class="out"><b>第一个任务:</b><a href="/embodied-ai/">一维卡尔曼融合</a> — 手算 K 与后验方差</div>
+            <div class="links"><a href="/embodied-ai/">具身智能</a></div>
+            <div class="muted note">方向专题收口:把机器人、感知、控制与部署连起来。</div>
           </div>
         </div>
       </div>
-
-      <div class="stage" id="stage-4">
-        <div class="no">04</div>
-        <div>
-          <h3>嵌入式 Linux <span class="pill ok">部分上线</span></h3>
-          <div class="goal">Shell、交叉编译、进程与线程、文件与网络、启动流程。先学用户态应用,再进内核。</div>
-          <div class="out"><b>成果:</b>完成设备端应用与系统镜像</div>
-          <div class="links">
-            <a href="/linux-user/start/">Linux 用户态入门</a>
-            <a href="/linux-build/start/">交叉编译与系统镜像</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage" id="stage-5">
-        <div class="no">05</div>
-        <div>
-          <h3>驱动与硬件协同 <span class="pill ok">已有</span></h3>
-          <div class="goal">设备树、字符设备、总线驱动、并发与调试——把用户态应用和硬件连成一条数据通路。</div>
-          <div class="out"><b>成果:</b>完成应用到硬件的数据通路</div>
-          <div class="links">
-            <a href="/linux/">驱动实验室</a>
-            <a href="/linux/paths">学习路径</a>
-            <a href="/linux/labs">动画实验室</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage" id="stage-6">
-        <div class="no">06</div>
-        <div>
-          <h3>联网与交付 <span class="pill ok">已上线</span></h3>
-          <div class="goal">协议设计、网关、API、数据存储、可视化、升级与恢复——交付一套可部署、可维护的设备系统。</div>
-          <div class="out"><b>成果:</b>完成一套可部署、可维护的设备系统</div>
-          <div class="links">
-            <a href="/projects/collect/">M0 采集</a>
-            <a href="/projects/m1/">M1 通信</a>
-            <a href="/projects/m2/">M2 多任务</a>
-            <a href="/projects/m3/">M3 网关</a>
-            <a href="/projects/m4/">M4 展示</a>
-            <a href="/projects/m5/">M5 交付</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage" id="stage-7">
-        <div class="no">07</div>
-        <div>
-          <h3>方向进阶 <span class="pill ok">部分已有</span></h3>
-          <div class="goal">ROS 2、控制、电路与 PCB、边缘 AI——按项目需要选择方向,完成方向项目与作品说明。</div>
-          <div class="out"><b>成果:</b>完成方向项目与作品说明</div>
-          <div class="links">
-            <a href="/directions/">方向进阶总览</a>
-            <a href="/control/">控制理论</a>
-            <a href="/linux-build/start/">Linux 构建</a>
-            <a href="/directions/ros/">ROS 2</a>
-            <a href="/pcb/start/">PCB</a>
-            <a href="/edge-ai/quantize/">边缘 AI</a>
-            <a href="/ros/">ROS 实验室</a>
-            <a href="/ml/">知机 · 机器学习</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <h2>第一条完整路线:多传感器采集与监控系统</h2>
-      <p class="lead">
-        传感器 → STM32 HAL → FreeRTOS → 串口通信 → Linux 网关 → 数据存储 → 网页仪表盘。
-        分阶段增加能力,每一步都有可检查的结果(M0–M5)。
-      </p>
-      <p><a href="/projects/">查看项目阶段与验收 →</a></p>
-    </div>
+      <!-- CATALOG:ROUTE:END -->
 
     <div class="section">
       <h2>怎么用这条路线</h2>
       <table>
         <tr><th>你的情况</th><th>建议起点</th><th>下一步</th></tr>
-        <tr><td>零基础 / 刚学 C</td><td>阶段 01 工程基础:<a href="/c/start/">C</a> 与 <a href="/digital/start/">数字电路</a></td><td>阶段 02 的 GPIO 与 UART</td></tr>
-        <tr><td>会单片机,没做过 RTOS</td><td>阶段 03 RTOS</td><td>阶段 05 驱动,再做采集监控项目</td></tr>
-        <tr><td>做过驱动,L 想补全栈</td><td>阶段 04/06:<a href="/linux-user/start/">Linux 用户态</a>、<a href="/linux-build/start/">系统构建</a></td><td>项目实战 M0–M5</td></tr>
+        <tr><td>零基础 / 刚接触电脑</td><td>卡 2 <a href="/terminal/">终端命令行</a>,再卡 3 <a href="/languages/">语言基础</a></td><td>卡 4 <a href="/electronics/">电子电路</a> 与卡 6 <a href="/mcu/">MCU</a></td></tr>
+        <tr><td>会 C,没碰过硬件</td><td>卡 4 <a href="/electronics/">电子电路</a> 与卡 6 <a href="/mcu/">MCU</a></td><td>卡 7 <a href="/rtos/">RTOS</a>,再做采集链路</td></tr>
+        <tr><td>做过单片机,想上 Linux</td><td>卡 8 <a href="/linux-track/">Linux</a> 的用户态与系统构建</td><td>卡 8 的驱动,再卡 9 <a href="/network/">网络技术</a></td></tr>
+        <tr><td>想做机器人 / 具身智能</td><td>卡 12 <a href="/robot-sensors/">机器人与传感器</a> 与卡 13 <a href="/ros/">ROS</a></td><td>卡 14 <a href="/cv/">机器视觉</a>、卡 18 <a href="/embodied-ai/">具身智能</a></td></tr>
       </table>
+      <p class="muted" style="margin-top:10px">路线上的入口都是本仓库的真实页面;每张卡在“从零起点”页还有第一个任务与完成判据。</p>
     </div>
 
     <div class="section">
-      <p class="muted">路线上的课程入口都是真实页面;模拟/实物验证边界见各课证据标识。</p>
+      <h2>做完整项目:多传感器采集与监控</h2>
+      <p class="lead">传感器 → MCU HAL → FreeRTOS → 串口通信 → Linux 网关 → 数据存储 → 网页仪表盘。分阶段增加能力,每一步都有可检查的结果(M0–M5)。</p>
+      <p style="margin-top:8px"><a href="/projects/">查看项目阶段与验收 →</a></p>
     </div>
   </main>
-<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

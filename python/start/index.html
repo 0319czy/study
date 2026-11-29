@@ -79,7 +79,7 @@
 </head>
 <body>
   <nav class="topnav">
-    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
     <div class="navlinks">
       <a href="/">学习工作台</a><a href="/start/">从零起点</a><a href="/route/">学习路线</a><a class="active" href="/knowledge/">知识库</a>
       <a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a>
@@ -96,7 +96,7 @@
     <div class="kicker">PYTHON · 01 · BEGINNER PROJECT</div>
     <h1>Python 入门:从语法到传感器 CSV 小项目</h1>
     <p class="lead">
-      这一课不只讲语法。最后你会写出一个真正能运行的小项目:读 8 行传感器 CSV,跳过 4 行坏数据,
+      这一课不只讲语法。最后你会写出一个真正能运行的小项目:读 8 行数据(外加 1 行表头)的传感器 CSV,跳过 4 行坏数据,
       算出温度和湿度的平均值/中位数/极值,输出 <code>summary.json</code> 与 <code>summary.csv</code>。
       下面的输出都是 Python 3.12.3 实际运行得到的。
     </p>
@@ -125,7 +125,7 @@
       <div class="table-wrap">
         <table>
           <tr><th>交付物</th><th>验收标准</th></tr>
-          <tr><td><code>sensor.csv</code></td><td>8 行数据:4 行合法、4 行分别因非数字/超范围/空值/超范围被跳过</td></tr>
+          <tr><td><code>sensor.csv</code></td><td>8 行数据 + 1 行表头:4 行合法、4 行分别因非数字/超范围/空值/超范围被跳过</td></tr>
           <tr><td><code>analyze.py</code></td><td>能读取 CSV、校验、统计、写 JSON 与 CSV、解析命令行参数</td></tr>
           <tr><td><code>summary.json</code></td><td>temp_c 均值 23.375、中位数 23.25;hum_pct 均值 55.375、中位数 55.25</td></tr>
           <tr><td>运行输出</td><td>显示总行 8、有效 4、坏行 4、4 条坏行原因、两个输出文件路径</td></tr>
@@ -160,70 +160,110 @@ python3 --version</pre>
         </table>
       </div>
       <p style="margin:12px 0"><a href="/python/start/download/python-sensor-starter.zip" download style="display:inline-block;border:1px solid #26323f;border-radius:8px;padding:8px 12px;color:#5eead4;text-decoration:none">下载本课样例(.zip:analyze.py/sensor.csv/README)</a></p>
-<p class="run-note">项目文件布局:<code>sensor.csv</code>(输入)、<code>analyze.py</code>(代码)、<code>summary.json</code> / <code>summary.csv</code>(输出)。</p>
+<p class="run-note">项目文件布局:<code>sensor.csv</code>(输入)、<code>analyze.py</code>(代码)、<code>summary.json</code> / <code>summary.csv</code>(输出)。本页 CSV、程序和 README 与源文件同源:<a href="src/sensor.csv">src/sensor.csv</a> · <a href="src/analyze.py">src/analyze.py</a> · <a href="src/README.md">src/README.md</a>;下载包由同一组文件生成。</p>
     </section>
 
     <!-- 3 原理 -->
     <section class="section" id="principles">
-      <h2>3. 原理与跟做:四个最小知识块</h2>
+      <h2>3. 语法小步:先学读输入,再学条件、循环、函数、异常</h2>
+      <p>第 4 段会把它们串成一个项目。这里每一步只加一种语法,每步都给能直接运行的最小文件;行号约定从 3.7 开始贯穿全课。</p>
 
-      <h3>3.1 现象:代码看起来没错,却报 IndentationError</h3>
-      <div class="phenomenon"><b>现象:</b>抄了一段 <code>for</code> 循环,运行时提示 <code>IndentationError: expected an indented block</code>。Python 用缩进表示代码块,不是排版。</div>
-      <pre class="code">temps = [23.1, 24.5]
-for t in temps:
-print(t)</pre>
-      <pre class="output">  File "/tmp/python-course/start/indent_bad.py", line 3
-    print(t)
-    ^
-IndentationError: expected an indented block after 'for' statement on line 2</pre>
-      <p class="run-note">路径前缀随你的项目目录变化;错误类型与行号一致。</p>
-      <p>修正:<code>print(t)</code> 前面缩进 4 个空格。正确的最小代码与输出:</p>
+      <h3>3.1 两种运行方式:REPL 和 <code>.py</code> 文件</h3>
+      <p>REPL 适合当场验证一行;真正的程序存成 <code>.py</code> 再运行。先看 REPL:</p>
+      <pre class="code"><span class="cmd">$ python3</span>
+&gt;&gt;&gt; print(2 + 3)
+5
+&gt;&gt;&gt; exit()</pre>
+      <p>新建 <code>hello.py</code>,内容只有一行:</p>
+      <pre class="code"># hello.py
+print("hello python")</pre>
+      <pre class="code"><span class="cmd">$ python3 hello.py</span>
+hello python</pre>
+      <div class="example"><b>区别:</b>REPL 输入一行执行一行,退出即丢;文件可以保存、重复运行、交给别人。后文的项目都是文件形式。</div>
+      <details class="answer"><summary>练习 3.1:为什么 <code>python3 hello.py</code> 的当前目录要和 <code>hello.py</code> 一致?</summary><p>因为命令行里的文件名按“当前工作目录”解析;不一致时可以用相对/绝对路径,例如 <code>python3 ~/python-csv/hello.py</code>。</p></details>
+
+      <h3>3.2 输入、变量与类型:<code>input</code>/<code>print</code>/<code>float</code></h3>
+      <pre class="code">raw = input("temp_c: ")   # 从标准输入读一行,得到字符串
+temp = float(raw)          # 字符串 → 浮点数
+print(f"temp={temp:.1f}")  # f-string,保留 1 位小数</pre>
+      <pre class="output">temp_c: 23.4
+temp=23.4</pre>
+      <p>关键点:<code>input()</code> 永远返回字符串,即使输入的是数字;要参与算术必须先 <code>int()</code>/<code>float()</code> 转换。转换失败会抛 <code>ValueError</code>,3.6 用 <code>try/except</code> 处理。变量不需要预先声明类型,但运行时值仍有类型。</p>
+      <details class="answer"><summary>练习 3.2:输入 <code>23</code> 时 <code>temp</code> 是什么类型?为什么 <code>temp + 1</code> 的结果不是字符串拼接?</summary><p><code>float("23")</code> 得到 <code>23.0</code>,类型是 <code>float</code>(浮点数);所以 <code>temp + 1</code> 做数值加法。如果不转换,<code>"23" + 1</code> 会抛 <code>TypeError</code>。</p></details>
+
+      <h3>3.3 条件:<code>if</code> / <code>elif</code> / <code>else</code></h3>
+      <pre class="code">temp = 30
+
+if temp &gt;= 30:
+    print("hot")
+elif temp &gt;= 20:
+    print("warm")
+else:
+    print("cold")</pre>
+      <pre class="output">hot</pre>
+      <p>Python 用缩进表示代码块(通常 4 个空格);条件后必须有冒号。比较运算符有 <code>== != &lt; &lt;= &gt; &gt;=</code>,逻辑运算符是 <code>and/or/not</code>。按顺序判断,命中第一个分支后不再看后面的 <code>elif</code>。</p>
+      <details class="answer"><summary>练习 3.3:把 <code>temp</code> 改成 25 和 10,分别输出什么?把 <code>&gt;=</code> 误写成 <code>=</code> 会怎样?</summary><p>25 → <code>warm</code>;10 → <code>cold</code>。<code>=</code> 是赋值,<code>if temp = 30</code> 是语法错误(SyntaxError);比较要用 <code>==</code> 或 <code>&gt;=</code> 等。</p></details>
+
+      <h3>3.4 循环与列表:<code>for</code> / <code>range</code> / <code>enumerate</code></h3>
       <pre class="code">temps = [23.1, 24.5, 22.8]
-avg = sum(temps) / len(temps)
-print(f"n={len(temps)} avg={avg:.2f}")
-print(f"{temps[0]:.1f}°C")</pre>
-      <pre class="output">n=3 avg=23.47
-23.1°C</pre>
-      <div class="example"><b>算例:</b>3 个温度 23.1、24.5、22.8,平均值 = (23.1+24.5+22.8)/3 = <b>23.47°C</b>;代码用 <code>sum/len</code>,<code>:.2f</code> 只负责显示,不改变存储值。</div>
-      <details class="answer"><summary>练习 3.1:<code>len("sensor")</code> 和 <code>len([1,2,3])</code> 分别是?</summary><p>6 和 3。字符串按字符数、列表按元素个数;两者都从 1 开始计数长度,不是索引。</p></details>
 
-      <h3>3.2 现象:手工算平均值,漏掉一行就全错</h3>
-      <div class="phenomenon"><b>现象:</b>把 8 行温度抄到纸上算平均,漏掉一行,结果差了 0.3°C;再改一次又忘了单位。程序应该把“读入、求和、计数”一次做对。</div>
-      <p>列表保存一组值,函数封装计算,<code>statistics</code> 提供均值与中位数:</p>
-      <pre class="code">import statistics
+for i, t in enumerate(temps):
+    mark = "hot" if t &gt;= 24 else "ok"
+    print(i, t, mark)
 
-temps = [23.1, 23.4, 24.2, 22.8]
-print("mean=", statistics.mean(temps))
-print("median=", statistics.median(temps))</pre>
-      <pre class="output">mean= 23.375
-median= 23.25</pre>
-      <div class="example"><b>算例:</b>4 个合法温度 23.1、23.4、24.2、22.8。均值 = 93.5/4 = <b>23.375</b>;排序后 22.8、23.1、23.4、24.2,中位数 = (23.1+23.4)/2 = <b>23.25</b>。预期输出与上面一致。</div>
-      <details class="answer"><summary>练习 3.2:如果只有 3 个值,中位数是第几个?</summary><p>排序后第 2 个(下标 1)。偶数个才是中间两个的平均值;这一步由 <code>statistics.median</code> 处理。</p></details>
+print("n =", len(temps))</pre>
+      <pre class="output">0 23.1 ok
+1 24.5 hot
+2 22.8 ok
+n = 3</pre>
+      <p><code>range(3)</code> 产生 <code>0,1,2</code>,不含停止值;列表下标从 0 开始。<code>enumerate()</code> 同时给下标和元素,比手写计数器更少出错。项目里还会用 <code>for row in reader</code> 逐行读 CSV。</p>
+      <details class="answer"><summary>练习 3.4:<code>range(1, 5)</code> 产生哪些数?<code>range(0, 10, 3)</code> 呢?</summary><p><code>range(1, 5)</code> → 1,2,3,4(不含 5);<code>range(0, 10, 3)</code> → 0,3,6,9(步长 3,不含 10)。</p></details>
 
-      <h3>3.3 现象:CSV 里混着 <code>abc</code> 和空单元格</h3>
-      <div class="phenomenon"><b>现象:</b>Excel 导出的 CSV 中有空单元格、手误输入的 <code>abc</code>、还有 126°C 这种不合理值。直接 <code>float()</code> 会崩,整份数据处理不下去。</div>
-      <p>把“转换 + 范围检查”放进 <code>try/except</code>,坏行记录原因后跳过:</p>
-      <pre class="code">raw = "abc"
+      <h3>3.5 函数:参数、返回值、局部变量</h3>
+      <pre class="code">def average(values):
+    return sum(values) / len(values)
+
+temps = [23.1, 24.5, 22.8]
+print(round(average(temps), 2))</pre>
+      <pre class="output">23.47</pre>
+      <p><code>def</code> 定义函数,参数 <code>values</code> 只在函数体内可见;函数里的变量是局部变量,函数返回后不保留。<code>return</code> 把结果交给调用者;没有 <code>return</code> 的函数返回 <code>None</code>。项目里用函数把“一行校验”和“统计”拆开,方便单独测试。</p>
+      <details class="answer"><summary>练习 3.5:如果传入空列表 <code>average([])</code> 会怎样?应该怎么防御?</summary><p><code>len([])=0</code>,除以 0 抛 <code>ZeroDivisionError</code>。调用前判空,或让函数抛一个明确的异常/返回 <code>None</code>,并在项目里用“没有有效行”提示;不要静默返回 0 冒充平均值。</p></details>
+
+      <h3>3.6 文件、编码与异常</h3>
+      <pre class="code">from pathlib import Path
+
+path = Path("sensor.csv")
+if not path.exists():
+    raise SystemExit("输入文件不存在: sensor.csv")
+
+with path.open(newline="", encoding="utf-8-sig") as f:
+    print("文件已打开,编码 utf-8-sig")
+
 try:
-    temp = float(raw)
-except ValueError:
-    print(f"跳过坏行: temp_c={raw!r} 不是数字")</pre>
-      <pre class="output">跳过坏行: temp_c='abc' 不是数字</pre>
-      <div class="example"><b>算例:</b>原始值 <code>"abc"</code> → <code>float()</code> 抛 <code>ValueError</code> → 记录“temp_c 不是数字” → 不计入统计。预期有效行数从 8 降到 4,而不是程序崩溃。</div>
-      <details class="answer"><summary>练习 3.3:空字符串 <code>""</code> 和 <code>"abc"</code> 的失败原因一样吗?</summary><p>不一样。<code>""</code> 先被“必填字段为空”检查拦住;<code>"abc"</code> 是非空但 <code>float()</code> 转不了。分开报原因,排障时才知道是漏填还是填错。</p></details>
+    raw = "abc"
+    value = float(raw)
+except ValueError as exc:
+    print("坏值:", raw, "->", exc)</pre>
+      <pre class="output">文件已打开,编码 utf-8-sig
+坏值: abc -&gt; could not convert string to float: 'abc'</pre>
+      <p><code>with</code> 负责在代码块结束时关闭文件;CSV 常用 <code>utf-8-sig</code> 兼容 Excel 的 BOM。<code>FileNotFoundError</code>(文件不存在)和 <code>ValueError</code>(值转不了)是不同问题,要分别处理;不要在项目里写 <code>except: pass</code>,那会把坏数据静默吞掉。</p>
+      <details class="answer"><summary>练习 3.6:文件不存在时,程序应该输出什么?为什么不应直接让 traceback 打满屏幕?</summary><p>应输出类似“输入文件不存在: xxx”并给非 0 退出码,告诉用户下一步怎么改;traceback 对初学者不可读,也掩盖了真正的输入问题。但调试时保留 traceback 有价值,两者可以用清晰提示 + 可选调试开关结合。</p></details>
 
-      <h3>3.4 现象:文件明明在,程序却说找不到</h3>
-      <div class="phenomenon"><b>现象:</b>终端在项目根目录运行脚本没问题,换到上一层目录运行就报 <code>FileNotFoundError</code>。文件没丢,是“相对路径基于当前工作目录”变了。</div>
+      <h3>3.7 CSV 与行号:文件第几行(含表头) vs 数据行</h3>
+      <p>CSV 第 1 行是表头(列名),真正的数据从文件第 2 行开始。<code>csv.DictReader</code> 把每一行变成“列名 → 字符串值”的字典。<b>本课统一同时写两个编号:</b></p>
       <div class="table-wrap">
         <table>
-          <tr><th>检查</th><th>预期</th><th>处理</th></tr>
-          <tr><td>当前目录</td><td><code>pwd</code> 显示 <code>sensor.csv</code> 所在目录</td><td><code>cd</code> 到项目目录,或传绝对路径</td></tr>
-          <tr><td>文件编码</td><td>UTF-8(可带 BOM)</td><td>读取用 <code>encoding="utf-8-sig"</code></td></tr>
-          <tr><td>表头</td><td>timestamp,temp_c,hum_pct</td><td>先打印 <code>reader.fieldnames</code></td></tr>
-          <tr><td>输出目录</td><td><code>summary.json</code> 的父目录存在</td><td>先创建目录或换到可写路径</td></tr>
+          <tr><th>位置</th><th>文件第几行(含表头)</th><th>数据行号</th><th>内容示例</th></tr>
+          <tr><td>表头</td><td>1</td><td>—</td><td><code>timestamp,temp_c,hum_pct</code></td></tr>
+          <tr><td>第 1 条数据</td><td>2</td><td>1</td><td><code>2026-11-29T08:00:00,23.1,55.0</code></td></tr>
+          <tr><td>坏数据(非数字)</td><td><b>4</b></td><td><b>3</b></td><td><code>abc</code></td></tr>
+          <tr><td>坏数据(湿度超范围)</td><td><b>5</b></td><td><b>4</b></td><td><code>101.0</code></td></tr>
+          <tr><td>坏数据(温度空)</td><td><b>6</b></td><td><b>5</b></td><td>空单元格</td></tr>
+          <tr><td>坏数据(温度超范围)</td><td><b>7</b></td><td><b>6</b></td><td><code>126.0</code></td></tr>
         </table>
       </div>
-      <p class="run-note">这是本项目实际运行的错误输出(只保留错误行);exit code 为 1。不是 traceback,而是明确的用户提示。</p>
+      <p>程序里用 <code>enumerate(reader, start=2)</code> 得到的就是文件行号;<code>data_row = file_line - 1</code> 才是数据行号。教材、程序输出、README 都按这一张表写,修错时先看“文件第几行”,再核对数据行号。</p>
+      <details class="answer"><summary>练习 3.7:README 说坏数据在第 4–7 行,程序说文件第 4–7 行,指的是一回事吗?对应的数据行号是几?</summary><p>如果都写“文件第几行(含表头)”,是一回事;对应数据行号是 3–6。最容易混的是把“数据行 4”当成“文件第 4 行”:数据行 4 其实是文件第 5 行。本课一律同时标注,避免修错行。</p></details>
     </section>
 
     <!-- 4 项目 -->
@@ -231,7 +271,7 @@ except ValueError:
       <h2>4. 综合项目:传感器 CSV → 统计 → JSON/CSV</h2>
       <div class="phenomenon"><b>现象:</b>现在把前面几块拼起来。目标不是“能 print”,而是交给别人一个可以重复运行的文件工具:给定 CSV,它知道怎么跳过坏行、输出什么格式、参数怎么改。</div>
       <div class="flow"><span>sensor.csv</span><b>→</b><span>DictReader</span><b>→</b><span>逐行校验</span><b>→</b><span>有效行统计</span><b>→</b><span>summary.json / summary.csv</span><b>+</b><span>坏行原因</span></div>
-      <h3>4.1 输入:8 行传感器 CSV</h3>
+      <h3>4.1 输入:8 行数据 + 1 行表头(文件共 9 行)</h3>
       <pre class="code">timestamp,temp_c,hum_pct
 2026-11-29T08:00:00,23.1,55.0
 2026-11-29T08:01:00,23.4,55.5
@@ -241,7 +281,7 @@ except ValueError:
 2026-11-29T08:05:00,126.0,50.0
 2026-11-29T08:06:00,24.2,56.2
 2026-11-29T08:07:00,22.8,54.8</pre>
-      <p>坏行分别是:第 4 行 <code>abc</code>(非数字)、第 5 行湿度 101(超范围)、第 6 行温度空、第 7 行温度 126(超范围)。合法行 4 行,期望统计:</p>
+      <p>坏行分别位于<b>文件第 4 行(数据行 3)</b>:<code>abc</code> 非数字;<b>文件第 5 行(数据行 4)</b>:湿度 101 超范围;<b>文件第 6 行(数据行 5)</b>:温度空;<b>文件第 7 行(数据行 6)</b>:温度 126 超范围。合法行 4 行,期望统计:</p>
       <div class="table-wrap">
         <table>
           <tr><th>列</th><th>有效数</th><th>min</th><th>max</th><th>mean</th><th>median</th></tr>
@@ -249,10 +289,13 @@ except ValueError:
           <tr><td>hum_pct</td><td>4</td><td>54.8</td><td>56.2</td><td>55.375</td><td>55.25</td></tr>
         </table>
       </div>
-      <h3>4.2 完整代码 <code>analyze.py</code>(可复制)</h3>
+      <h3>4.2 完整代码 <code>analyze.py</code>(与 src/analyze.py 完全一致,可复制)</h3>
       <pre class="code">#!/usr/bin/env python3
 """读传感器 CSV,统计温湿度,输出 JSON 与 CSV 摘要。
-仅使用 Python 3.12 标准库,无第三方依赖。"""
+
+行号约定:文件第 1 行是表头;第 2 行开始是数据行 1。
+仅使用 Python 3.12 标准库,无第三方依赖。
+"""
 from __future__ import annotations
 
 import argparse
@@ -299,12 +342,14 @@ def load_rows(path: Path) -&gt; tuple[list[dict], list[dict]]:
         missing = [k for k in REQUIRED if k not in reader.fieldnames]
         if missing:
             raise SystemExit(f"缺少列: {missing};实际表头: {reader.fieldnames}")
-        for line_no, row in enumerate(reader, start=2):
+        for file_line, row in enumerate(reader, start=2):
+            data_row = file_line - 1
             try:
                 valid.append(parse_row(row))
             except BadRow as exc:
                 bad.append({
-                    "line": line_no,
+                    "file_line": file_line,
+                    "data_row": data_row,
                     "reason": str(exc),
                     "row": {k: row.get(k, "") for k in REQUIRED},
                 })
@@ -344,6 +389,7 @@ def main() -&gt; None:
 
     summary = {
         "input": str(args.input),
+        "header_line": 1,
         "total_rows": original_valid + len(bad),
         "valid_rows": len(valid),
         "invalid_rows": len(bad),
@@ -368,7 +414,7 @@ def main() -&gt; None:
     if bad:
         print("坏行:")
         for item in bad:
-            print(f"  第 {item['line']} 行: {item['reason']}")
+            print(f"  文件第 {item['file_line']} 行(数据行 {item['data_row']}): {item['reason']}")
     for key in ("temp_c", "hum_pct"):
         s = summary["stats"][key]
         print(f"{key}: n={s['count']} min={s['min']} max={s['max']} mean={s['mean']} median={s['median']}")
@@ -383,10 +429,10 @@ if __name__ == "__main__":
       <pre class="output">读取: sensor.csv
 总行: 8;有效: 4;坏行: 4;min-temp 过滤: 0
 坏行:
-  第 4 行: temp_c 不是数字: 'abc'
-  第 5 行: hum_pct 超出 0..100: 101.0
-  第 6 行: temp_c 为空
-  第 7 行: temp_c 超出 -40..125: 126.0
+  文件第 4 行(数据行 3): temp_c 不是数字: 'abc'
+  文件第 5 行(数据行 4): hum_pct 超出 0..100: 101.0
+  文件第 6 行(数据行 5): temp_c 为空
+  文件第 7 行(数据行 6): temp_c 超出 -40..125: 126.0
 temp_c: n=4 min=22.8 max=24.2 mean=23.375 median=23.25
 hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
 已写: summary.json
@@ -405,6 +451,7 @@ hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
       <pre class="code"><span class="cmd">$ cat summary.json</span>
 {
   "input": "sensor.csv",
+  "header_line": 1,
   "total_rows": 8,
   "valid_rows": 4,
   "invalid_rows": 4,
@@ -427,7 +474,8 @@ hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
   },
   "bad_rows": [
     {
-      "line": 4,
+      "file_line": 4,
+      "data_row": 3,
       "reason": "temp_c 不是数字: 'abc'",
       "row": {
         "timestamp": "2026-11-29T08:02:00",
@@ -436,7 +484,8 @@ hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
       }
     },
     {
-      "line": 5,
+      "file_line": 5,
+      "data_row": 4,
       "reason": "hum_pct 超出 0..100: 101.0",
       "row": {
         "timestamp": "2026-11-29T08:03:00",
@@ -445,7 +494,8 @@ hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
       }
     },
     {
-      "line": 6,
+      "file_line": 6,
+      "data_row": 5,
       "reason": "temp_c 为空",
       "row": {
         "timestamp": "2026-11-29T08:04:00",
@@ -454,7 +504,8 @@ hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
       }
     },
     {
-      "line": 7,
+      "file_line": 7,
+      "data_row": 6,
       "reason": "temp_c 超出 -40..125: 126.0",
       "row": {
         "timestamp": "2026-11-29T08:05:00",
@@ -468,6 +519,7 @@ hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
 metric,count,min,max,mean,median
 temp_c,4,22.8,24.2,23.375,23.25
 hum_pct,4,54.8,56.2,55.375,55.25</pre>
+      <p>JSON 的 <code>bad_rows</code> 同时保留 <code>file_line</code>(文件第几行,含表头)与 <code>data_row</code>(数据行号);CSV 适合表格软件,JSON 适合后续程序读取。</p>
       <h3>4.5 命令行参数与过滤</h3>
       <pre class="code"><span class="cmd">$ python3 analyze.py --help</span>
 usage: analyze.py [-h] [--json JSON] [--csv CSV] [--min-temp MIN_TEMP] input
@@ -486,10 +538,10 @@ options:
 读取: sensor.csv
 总行: 8;有效: 2;坏行: 4;min-temp 过滤: 2
 坏行:
-  第 4 行: temp_c 不是数字: 'abc'
-  第 5 行: hum_pct 超出 0..100: 101.0
-  第 6 行: temp_c 为空
-  第 7 行: temp_c 超出 -40..125: 126.0
+  文件第 4 行(数据行 3): temp_c 不是数字: 'abc'
+  文件第 5 行(数据行 4): hum_pct 超出 0..100: 101.0
+  文件第 6 行(数据行 5): temp_c 为空
+  文件第 7 行(数据行 6): temp_c 超出 -40..125: 126.0
 temp_c: n=2 min=23.4 max=24.2 mean=23.8 median=23.8
 hum_pct: n=2 min=55.5 max=56.2 mean=55.85 median=55.85
 已写: min.json
@@ -507,7 +559,7 @@ hum_pct: n=2 min=55.5 max=56.2 mean=55.85 median=55.85
           <li>打开 <code>summary.json</code>,核对 temp_c 的 mean=23.375、median=23.25;打开 <code>summary.csv</code>,核对两行。</li>
           <li>运行 <code>--min-temp 23.2</code>,确认有效 2、过滤 2;再运行 <code>--help</code>,确认四个选项都在。</li>
           <li>故意把输入文件名改错,确认得到“输入文件不存在”而不是 traceback。</li>
-          <li>把 CSV 中第 4 行改成 <code>23.5</code>,再跑一次;有效行应变成 5,坏行 3,均值会变化。先手算再核对。</li>
+          <li>把 CSV 中文件第 4 行(数据行 3)的 <code>abc</code> 改成 <code>23.5</code>,再跑一次;有效行应变成 5,坏行 3,均值会变化。先手算再核对。</li>
         </ol>
       </details>
       <div class="warnbox"><b>不要跳过坏行处理:</b>真实传感器数据一定会有空值/异常值。把坏行原因写进 JSON,后续才能统计“丢了多少、为什么丢”;直接 <code>dropna</code> 或 <code>except: pass</code> 会让问题消失但没人知道。</div>
@@ -560,7 +612,7 @@ hum_pct: n=2 min=55.5 max=56.2 mean=55.85 median=55.85
         <summary>结果里有效行数不对,或平均值偏了</summary>
         <div class="fault-body">
           <div class="fault-field"><div class="k">看哪里</div><div class="v">看坏行 JSON/输出里的行号与原因;核对 CSV 行数(是否多空行、少行);检查范围边界是否写反。</div></div>
-          <div class="fault-field"><div class="k">预期</div><div class="v">8 行中正好 4 行有效、4 行坏;temp_c mean=23.375。行号从 2 开始(第 1 行是表头)。</div></div>
+          <div class="fault-field"><div class="k">预期</div><div class="v">8 行数据中正好 4 行有效、4 行坏;temp_c mean=23.375。文件第 1 行是表头,数据从文件第 2 行开始;数据行号 = 文件行号 − 1。</div></div>
           <div class="fault-field"><div class="k">下一步</div><div class="v">先修输入数据或校验规则,再统计;不要为了“跑通”直接删掉坏行逻辑。</div></div>
         </div>
       </details>
@@ -576,11 +628,11 @@ hum_pct: n=2 min=55.5 max=56.2 mean=55.85 median=55.85
 
     <!-- 7 小测 -->
     <section class="section" id="quiz">
-      <h2>7. 小测:7 题即时判分</h2>
+      <h2>7. 小测:8 题即时判分</h2>
       <p>点选后立即判分并显示解析;答错回到对应小节。</p>
       <div id="quizRoot"></div>
       <div class="quiz-bar"><button type="button" class="btn" id="quizReset">重置小测</button></div>
-      <div class="status-line" id="quizStatus">已答 0 / 7;全部答完后再进入下一步。</div>
+      <div class="status-line" id="quizStatus">已答 0 / 8;全部答完后再进入下一步。</div>
     </section>
 
     <!-- 8 下一步 -->
@@ -628,7 +680,8 @@ hum_pct: n=2 min=55.5 max=56.2 mean=55.85 median=55.85
           { q: 'float("abc") 会怎样?', o: ['得到 0.0', '得到 NaN', '抛 ValueError', '跳过'], a: 2, e: '非数字字符串无法转换,抛 ValueError;应在边界捕获并记录坏行。' },
           { q: '本项目 8 行数据中,有效行与坏行分别是?', o: ['5 有效/3 坏', '4 有效/4 坏', '6 有效/2 坏', '7 有效/1 坏'], a: 1, e: '坏行为 abc、湿度 101、温度空、温度 126;其余 4 行有效。' },
           { q: '有效温度 23.1、23.4、24.2、22.8 的均值是?', o: ['23.25', '23.375', '23.5', '24.0'], a: 1, e: '总和 93.5,除以 4 得 23.375;23.25 是中位数。' },
-          { q: '文件不存在时,较友好的处理是?', o: ['让它抛 traceback', '先 Path.exists() 再报明确错误', '直接返回空统计', '用 try/except 全部吞掉'], a: 1, e: '先检查路径,给出“输入文件不存在”并 exit 1;不要静默返回空结果。' }
+          { q: '文件不存在时,较友好的处理是?', o: ['让它抛 traceback', '先 Path.exists() 再报明确错误', '直接返回空统计', '用 try/except 全部吞掉'], a: 1, e: '先检查路径,给出“输入文件不存在”并 exit 1;不要静默返回空结果。' },
+          { q: 'CSV 的坏数据在文件第 4 行(含表头),它对应数据行几?', o: ['3', '4', '5', '2'], a: 0, e: '文件第 1 行是表头,所以数据行号 = 文件行号 − 1 = 3。修错时先看文件第几行。' }
         ];
         var root = $('#quizRoot'), status = $('#quizStatus'), reset = $('#quizReset'), answered = 0;
         function build() {

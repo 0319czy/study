@@ -30,7 +30,7 @@ const NAV = `<nav id="platform-nav" aria-label="平台导航">
     <a href="/archive/">学习档案</a>
   </div>
   <a class="navsearch" href="/search/">搜索 ⌕</a>
-  <button type="button" id="theme-toggle" class="theme-toggle">深色</button>
+  <button type="button" id="theme-toggle" data-theme-toggle class="theme-toggle">深色</button>
 </nav>`;
 
 // 收集六站所有 index.html(含深链预渲染快照)
@@ -67,6 +67,7 @@ for (const file of files) {
   next = next.replace(/<style[^>]*data-rtos-fix="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
   // 令牌映射放在 </head> 前(晚于站点自身 CSS);导航在 <body> 后;主题脚本在 </body> 前
   next = next.replace(/<\/head>/i, TOKENS + '\n' + DARK_FIX + '\n' + (file.indexOf('/rtos/') >= 0 ? RTOS_FIX + '\n' : '') + LINK + '\n</head>');
+  next = next.replace(/<script[^>]*data-ros-init="1"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/(<body[^>]*>)/i, '$1\n' + (file.indexOf('/ros/') >= 0 ? ROS_INIT + '\n' : '') + NAV + '\n');
   next = next.replace(/<\/body>/i, '<script data-theme-script="1">(function(){var KEY=\'1kni4r-theme-v1\';function apply(t){var d=t===\'dark\';document.documentElement.classList.toggle(\'dark\',d);document.documentElement.dataset.theme=d?\'dark\':\'light\';if(location.pathname.indexOf(\'/ros\')===0){try{localStorage.setItem(\'ros-learn-theme\',d?\'dark\':\'light\');}catch(e){}}var b=document.getElementById(\'theme-toggle\');if(b){b.textContent=d?\'浅色\':\'深色\';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s===\'light\'?\'light\':\'dark\');var btn=document.getElementById(\'theme-toggle\');if(btn){btn.addEventListener(\'click\',function(){var cur=document.documentElement.dataset.theme===\'dark\'?\'dark\':\'light\';var n=cur===\'dark\'?\'light\':\'dark\';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>\n</body>');
   if (next !== html) {
