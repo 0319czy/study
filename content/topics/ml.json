@@ -1,0 +1,120 @@
+{
+  "schema": "topic-v1",
+  "subject": "ml",
+  "title": "机器学习最小概念源",
+  "topics": [
+    {
+      "topicId": "ml.data",
+      "title": "训练/验证/测试",
+      "kind": "data",
+      "summary": "训练调参、验证选模型、测试只报一次;泄漏会让分数虚高。",
+      "aliases": [
+        "数据集",
+        "划分"
+      ],
+      "appliesTo": [
+        "ml"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ml/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ml.overfit",
+      "title": "过拟合与正则",
+      "kind": "model",
+      "summary": "训练误差低但验证差;正则/早停/更多数据。",
+      "aliases": [
+        "过拟合",
+        "正则"
+      ],
+      "appliesTo": [
+        "ml"
+      ],
+      "prereq": [
+        "ml.data"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ml/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ml.gradient",
+      "title": "学习率与梯度下降",
+      "kind": "training",
+      "summary": "太小下山慢,太大冲过头;观察损失曲线。",
+      "aliases": [
+        "学习率",
+        "梯度"
+      ],
+      "appliesTo": [
+        "ml"
+      ],
+      "prereq": [
+        "ml.overfit"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ml/lab/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ml.metric",
+      "title": "指标与基线",
+      "kind": "evaluation",
+      "summary": "准确率/召回/F1 按任务选;先建立简单基线。",
+      "aliases": [
+        "准确率",
+        "召回",
+        "F1"
+      ],
+      "appliesTo": [
+        "ml"
+      ],
+      "prereq": [
+        "ml.data"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ml/metrics/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ml.generalize",
+      "title": "泛化与数据分布",
+      "kind": "evaluation",
+      "summary": "训练/线上分布不同会掉点;监控与重采样。",
+      "aliases": [
+        "泛化"
+      ],
+      "appliesTo": [
+        "ml"
+      ],
+      "prereq": [
+        "ml.overfit"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ml/algorithms/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

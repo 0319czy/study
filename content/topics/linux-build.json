@@ -1,0 +1,73 @@
+{
+  "schema": "topic-v1",
+  "subject": "linux-build",
+  "title": "linux-build 最小专题源",
+  "topics": [
+    {
+      "topicId": "lb.kernel",
+      "title": "内核/DTB/rootfs",
+      "kind": "build",
+      "summary": "配置/编译/产物位置;版本对应。",
+      "aliases": [
+        "内核",
+        "DTB",
+        "rootfs"
+      ],
+      "appliesTo": [
+        "linux-build"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux-build/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "lb.cross",
+      "title": "交叉编译",
+      "kind": "build",
+      "summary": "工具链前缀;sysroot;架构一致。",
+      "aliases": [
+        "交叉编译"
+      ],
+      "appliesTo": [
+        "linux-build"
+      ],
+      "prereq": [
+        "lb.kernel"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux-build/start/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "lb.flash",
+      "title": "烧录与启动",
+      "kind": "build",
+      "summary": "镜像/分区/启动参数;串口日志。",
+      "aliases": [
+        "烧录"
+      ],
+      "appliesTo": [
+        "linux-build"
+      ],
+      "prereq": [
+        "lb.kernel"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux-build/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

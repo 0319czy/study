@@ -1,0 +1,73 @@
+{
+  "schema": "topic-v1",
+  "subject": "edge-ai",
+  "title": "edge-ai 最小专题源",
+  "topics": [
+    {
+      "topicId": "ai.tensor",
+      "title": "静态张量内存",
+      "kind": "deploy",
+      "summary": "形状×dtype 字节;峰值内存与复用。",
+      "aliases": [
+        "张量",
+        "内存"
+      ],
+      "appliesTo": [
+        "edge-ai"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/edge-ai/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ai.quant",
+      "title": "量化",
+      "kind": "deploy",
+      "summary": "fp32/int8 范围与 scale/zero-point;精度代价。",
+      "aliases": [
+        "量化",
+        "int8"
+      ],
+      "appliesTo": [
+        "edge-ai"
+      ],
+      "prereq": [
+        "ai.tensor"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/edge-ai/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ai.latency",
+      "title": "延迟/吞吐",
+      "kind": "deploy",
+      "summary": "算子/内存带宽/批大小;实测而非估算。",
+      "aliases": [
+        "延迟"
+      ],
+      "appliesTo": [
+        "edge-ai"
+      ],
+      "prereq": [
+        "ai.quant"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/edge-ai/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

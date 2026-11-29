@@ -1,0 +1,71 @@
+{
+  "schema": "topic-v1",
+  "subject": "pcb",
+  "title": "pcb 最小专题源",
+  "topics": [
+    {
+      "topicId": "pcb.decouple",
+      "title": "去耦电容",
+      "kind": "layout",
+      "summary": "每个电源脚就近 0.1µF + 大电容;回流路径短。",
+      "aliases": [
+        "去耦",
+        "回流"
+      ],
+      "appliesTo": [
+        "pcb"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/pcb/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "pcb.return",
+      "title": "回流路径",
+      "kind": "layout",
+      "summary": "信号走线与地回流成环;跨分割是辐射/串扰来源。",
+      "aliases": [
+        "回流",
+        "跨分割"
+      ],
+      "appliesTo": [
+        "pcb"
+      ],
+      "prereq": [
+        "pcb.decouple"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/pcb/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "pcb.clearance",
+      "title": "安全间距",
+      "kind": "layout",
+      "summary": "按电压/工艺定线距;高压/爬电距离另算。",
+      "aliases": [],
+      "appliesTo": [
+        "pcb"
+      ],
+      "prereq": [
+        "pcb.return"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/pcb/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

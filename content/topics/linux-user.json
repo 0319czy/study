@@ -1,0 +1,74 @@
+{
+  "schema": "topic-v1",
+  "subject": "linux-user",
+  "title": "linux-user 最小专题源",
+  "topics": [
+    {
+      "topicId": "lu.pty",
+      "title": "串口/PTY 读写",
+      "kind": "io",
+      "summary": "open/read/write;短读;errno;退出码。",
+      "aliases": [
+        "PTY",
+        "串口",
+        "errno"
+      ],
+      "appliesTo": [
+        "linux-user"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux-user/serial-pty/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "lu.files",
+      "title": "文件/目录操作",
+      "kind": "io",
+      "summary": "open flags;缓冲区;错误处理。",
+      "aliases": [
+        "文件"
+      ],
+      "appliesTo": [
+        "linux-user"
+      ],
+      "prereq": [
+        "lu.pty"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux-user/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "lu.process",
+      "title": "进程/信号",
+      "kind": "process",
+      "summary": "fork/exec/wait;SIGTERM/SIGINT。",
+      "aliases": [
+        "进程",
+        "信号"
+      ],
+      "appliesTo": [
+        "linux-user"
+      ],
+      "prereq": [
+        "lu.pty"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux-user/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

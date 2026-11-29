@@ -1,0 +1,72 @@
+{
+  "schema": "topic-v1",
+  "subject": "cv",
+  "title": "cv 最小专题源",
+  "topics": [
+    {
+      "topicId": "cv.threshold",
+      "title": "阈值分割",
+      "kind": "image",
+      "summary": "灰度阈值;前景计数;光照影响。",
+      "aliases": [
+        "阈值",
+        "二值化"
+      ],
+      "appliesTo": [
+        "cv"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/cv/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "cv.mean",
+      "title": "均值滤波",
+      "kind": "image",
+      "summary": "邻域平均降噪;边缘变糊。",
+      "aliases": [
+        "滤波"
+      ],
+      "appliesTo": [
+        "cv"
+      ],
+      "prereq": [
+        "cv.threshold"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/cv/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "cv.hist",
+      "title": "直方图/对比度",
+      "kind": "image",
+      "summary": "分布与拉伸;过曝/欠曝判断。",
+      "aliases": [
+        "直方图"
+      ],
+      "appliesTo": [
+        "cv"
+      ],
+      "prereq": [
+        "cv.threshold"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/cv/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

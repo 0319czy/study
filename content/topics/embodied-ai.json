@@ -1,0 +1,73 @@
+{
+  "schema": "topic-v1",
+  "subject": "embodied-ai",
+  "title": "embodied-ai 最小专题源",
+  "topics": [
+    {
+      "topicId": "ea.kalman",
+      "title": "一维卡尔曼",
+      "kind": "fusion",
+      "summary": "预测 P+=Q;更新 K=P/(P+R);P=(1−K)P。",
+      "aliases": [
+        "卡尔曼",
+        "K",
+        "Q/R"
+      ],
+      "appliesTo": [
+        "embodied-ai"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/embodied-ai/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ea.measure",
+      "title": "测量噪声",
+      "kind": "fusion",
+      "summary": "R 越大越不信测量;Q 越大越信模型。",
+      "aliases": [
+        "噪声"
+      ],
+      "appliesTo": [
+        "embodied-ai"
+      ],
+      "prereq": [
+        "ea.kalman"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/embodied-ai/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ea.fuse",
+      "title": "多传感器融合",
+      "kind": "fusion",
+      "summary": "时间同步/坐标统一;失效检测。",
+      "aliases": [
+        "融合"
+      ],
+      "appliesTo": [
+        "embodied-ai"
+      ],
+      "prereq": [
+        "ea.kalman"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/embodied-ai/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

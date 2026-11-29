@@ -1,0 +1,72 @@
+{
+  "schema": "topic-v1",
+  "subject": "electrotech",
+  "title": "electrotech 最小专题源",
+  "topics": [
+    {
+      "topicId": "et.divider",
+      "title": "分压与负载",
+      "kind": "circuit",
+      "summary": "空载分压;带载后并联改变输出。",
+      "aliases": [
+        "分压",
+        "负载"
+      ],
+      "appliesTo": [
+        "electrotech"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/electrotech/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "et.kvl",
+      "title": "KVL/KCL",
+      "kind": "circuit",
+      "summary": "回路电压和为零;节点电流和为零。",
+      "aliases": [
+        "基尔霍夫"
+      ],
+      "appliesTo": [
+        "electrotech"
+      ],
+      "prereq": [
+        "et.divider"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/electrotech/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "et.power",
+      "title": "功率与发热",
+      "kind": "circuit",
+      "summary": "P=UI=I²R;降额与散热。",
+      "aliases": [
+        "功率"
+      ],
+      "appliesTo": [
+        "electrotech"
+      ],
+      "prereq": [
+        "et.kvl"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/electrotech/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

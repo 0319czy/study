@@ -1,0 +1,73 @@
+{
+  "schema": "topic-v1",
+  "subject": "robot-sensors",
+  "title": "robot-sensors 最小专题源",
+  "topics": [
+    {
+      "topicId": "rs.encoder",
+      "title": "编码器计数",
+      "kind": "sensor",
+      "summary": "AB 相/方向;计数→速度/位移;分辨率。",
+      "aliases": [
+        "编码器",
+        "AB相"
+      ],
+      "appliesTo": [
+        "robot-sensors"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/robot-sensors/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "rs.imu",
+      "title": "IMU 噪声/漂移",
+      "kind": "sensor",
+      "summary": "零偏/随机游走;积分漂移;标定。",
+      "aliases": [
+        "IMU",
+        "漂移"
+      ],
+      "appliesTo": [
+        "robot-sensors"
+      ],
+      "prereq": [
+        "rs.encoder"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/robot-sensors/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "rs.filter",
+      "title": "滤波与延迟",
+      "kind": "sensor",
+      "summary": "低通降噪但引入延迟;截止频率折中。",
+      "aliases": [
+        "滤波"
+      ],
+      "appliesTo": [
+        "robot-sensors"
+      ],
+      "prereq": [
+        "rs.imu"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/robot-sensors/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

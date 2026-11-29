@@ -1,0 +1,73 @@
+{
+  "schema": "topic-v1",
+  "subject": "motion-control",
+  "title": "motion-control 最小专题源",
+  "topics": [
+    {
+      "topicId": "mc.diff",
+      "title": "差速运动学",
+      "kind": "robot",
+      "summary": "v=(vL+vR)/2;ω=(vR−vL)/L。",
+      "aliases": [
+        "差速",
+        "角速度"
+      ],
+      "appliesTo": [
+        "motion-control"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/motion-control/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "mc.pid",
+      "title": "轨迹跟踪",
+      "kind": "control",
+      "summary": "前馈+反馈;限速/限加速度;横向误差。",
+      "aliases": [
+        "PID",
+        "跟踪"
+      ],
+      "appliesTo": [
+        "motion-control"
+      ],
+      "prereq": [
+        "mc.diff"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/motion-control/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "mc.odom",
+      "title": "里程计",
+      "kind": "robot",
+      "summary": "编码器计数→位移/角度;累积误差。",
+      "aliases": [
+        "里程计"
+      ],
+      "appliesTo": [
+        "motion-control"
+      ],
+      "prereq": [
+        "mc.diff"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/motion-control/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

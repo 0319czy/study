@@ -1,0 +1,73 @@
+{
+  "schema": "topic-v1",
+  "subject": "deep-learning",
+  "title": "deep-learning 最小专题源",
+  "topics": [
+    {
+      "topicId": "dl.forward",
+      "title": "单神经元前向",
+      "kind": "model",
+      "summary": "z=wx+b;a=σ(z);维度要对齐。",
+      "aliases": [
+        "前向",
+        "激活"
+      ],
+      "appliesTo": [
+        "deep-learning"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/deep-learning/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "dl.relu",
+      "title": "ReLU 与不可导点",
+      "kind": "model",
+      "summary": "x>0 导数1,x<0 为0,x=0 不可导;框架常约定 0。",
+      "aliases": [
+        "ReLU"
+      ],
+      "appliesTo": [
+        "deep-learning"
+      ],
+      "prereq": [
+        "dl.forward"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/deep-learning/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "dl.backprop",
+      "title": "反向传播",
+      "kind": "model",
+      "summary": "链式法则;梯度形状与参数一致;学习率影响。",
+      "aliases": [
+        "反向传播",
+        "梯度"
+      ],
+      "appliesTo": [
+        "deep-learning"
+      ],
+      "prereq": [
+        "dl.forward"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/deep-learning/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}
