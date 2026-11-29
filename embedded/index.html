@@ -14,7 +14,7 @@
 <p>学完这一页,你能:①把模拟电压换算成 ADC 计数与物理量;②说出 UART 帧的字节布局与 8N1 的位数;③用 Python 模拟 M0–M3 并核对 CRC/校验;④知道 M4/M5 该接什么、哪些证据必须标「硬件待验证」。</p>
 <table>
 <tr><th>项</th><th>完成标志</th></tr>
-<tr><td>会算</td><td>12 位 ADC、3.3 V 基准下,1.65 V→2048;25 °C→651</td></tr>
+<tr><td>会算</td><td>12 位 ADC、3.3 V 基准下,1.65 V→2048;25 °C→931</td></tr>
 <tr><td>会做</td><td>跑通 embedded_chain.py,帧 hex、解析值、CSV 与「正常输出」一致</td></tr>
 <tr><td>会排</td><td>帧错位、丢样本、时间戳漂移、大小端各能说出一个检查点</td></tr>
 <tr><td>材料</td><td>Python 3.10+;纸笔;约 30 分钟。真机部分标「hardware-pending」</td></tr>
@@ -29,7 +29,7 @@
 
 <div class="section" id="principle">
 <h2>3. 现象与原理</h2>
-<p><b>现象:</b>传感器明明输出 1.65 V,串口助手却显示 2048;换成温度后,25 °C 显示 651,不是 25。另一个常见现象:上位机偶尔把一帧数据整体错开一个字节,数值突然变成几万——这是帧头没有对齐,不是传感器坏了。</p>
+<p><b>现象:</b>传感器明明输出 1.65 V,串口助手却显示 2048;换成温度后,25 °C 显示 931,不是 25。另一个常见现象:上位机偶尔把一帧数据整体错开一个字节,数值突然变成几万——这是帧头没有对齐,不是传感器坏了。</p>
 <figure>
 <svg viewBox="0 0 640 250" width="100%" role="img" aria-label="M0 到 M5 数据链,以及 M1 的 M1 正式帧布局(AA 55 | LEN | SEQ | CMD | DATA | XOR)">
 <g font-family="ui-monospace,Menlo,monospace" font-size="12">
@@ -47,13 +47,13 @@
 <g>
 <rect x="10" y="120" width="50" height="38" fill="#0e141b" stroke="#5eead4"/><text x="20" y="144" fill="#5eead4">AA</text>
 <rect x="60" y="120" width="50" height="38" fill="#0e141b" stroke="#5eead4"/><text x="70" y="144" fill="#5eead4">55</text>
-<rect x="110" y="120" width="60" height="38" fill="#0e141b" stroke="#fbbf24"/><text x="120" y="144" fill="#fbbf24">00 08</text>
-<rect x="170" y="120" width="60" height="38" fill="#0e141b" stroke="#fbbf24"/><text x="180" y="144" fill="#fbbf24">00 04</text>
-<rect x="230" y="120" width="60" height="38" fill="#0e141b" stroke="#fbbf24"/><text x="240" y="144" fill="#fbbf24">00 02</text>
-<rect x="290" y="120" width="60" height="38" fill="#0e141b" stroke="#fbbf24"/><text x="300" y="144" fill="#fbbf24">00 0C</text>
-<rect x="350" y="120" width="50" height="38" fill="#0e141b" stroke="#5eead4"/><text x="360" y="144" fill="#5eead4">19</text>
+<rect x="110" y="120" width="60" height="38" fill="#0e141b" stroke="#fbbf24"/><text x="122" y="144" fill="#fbbf24">04</text>
+<rect x="170" y="120" width="60" height="38" fill="#0e141b" stroke="#fbbf24"/><text x="182" y="144" fill="#fbbf24">01</text>
+<rect x="230" y="120" width="60" height="38" fill="#0e141b" stroke="#fbbf24"/><text x="242" y="144" fill="#fbbf24">01</text>
+<rect x="290" y="120" width="80" height="38" fill="#0e141b" stroke="#fbbf24"/><text x="298" y="144" fill="#fbbf24">29 09 2E 16</text>
+<rect x="370" y="120" width="50" height="38" fill="#0e141b" stroke="#5eead4"/><text x="382" y="144" fill="#5eead4">E3</text>
 </g>
-<text x="10" y="185" fill="#c7d3df">采样 2048,1024,512,3072(小端 16 位);校验 = 前 10 字节和 &amp; 0xFF = 0x19</text>
+<text x="10" y="185" fill="#c7d3df">DATA=29 09 2E 16(温度 2345、湿度 5678,小端 16 位);XOR = 0xE3,总长 6+4=10 字节</text>
 <text x="10" y="207" fill="#8b9bb0">10 字节 × 10 bit / 115200 = 0.868 ms;100 Hz 时占带宽约 8.68%</text>
 <text x="10" y="229" fill="#fbbf24">真机未验证:本页为本地仿真,证据级别 = principle / hardware-pending</text>
 </g>
@@ -65,9 +65,10 @@
 
 <div class="section" id="example">
 <h2>4. 算例:ADC、温度与 UART 时间</h2>
-<p>固定输入:Vref=3.3 V,12 位 ADC;温度传感器 10 mV/°C、0 °C 对应 0.5 V,测 25 °C;4 个采样值 2048、1024、512、3072 打成 11 字节帧;波特率 115200,8N1。</p>
+<p>固定输入:Vref=3.3 V,12 位 ADC;温度传感器 10 mV/°C、0 °C 对应 0.5 V,测 25 °C;温度和湿度按小端 int16 放进 4 字节 DATA,按 M1 帧发送;波特率 115200,8N1。</p>
 <h3>主例:M1 正式帧(与项目一致)</h3>
 <p>温度 23.45 °C、湿度 56.78 %RH、SEQ=1、CMD=0x01。DATA 为两路小端 int16:23.45×100=2345=0x0929 → <code>29 09</code>;56.78×100=5678=0x162E → <code>2E 16</code>。帧长 = 6 + LEN = 10。</p>
+<p class="muted" style="font-size:12.5px">下面两张表分开看:ADC 表是 0–4095 的码值,不直接等于温度;M1 表是温度/湿度乘以 100 后的小端 int16 字段。</p>
 <table><tr><th>字段</th><th>字节</th><th>值</th></tr><tr><td>帧头</td><td>2</td><td>AA 55</td></tr><tr><td>LEN</td><td>1</td><td>04(只数 DATA)</td></tr><tr><td>SEQ</td><td>1</td><td>01</td></tr><tr><td>CMD</td><td>1</td><td>01 传感器帧</td></tr><tr><td>DATA</td><td>4</td><td>29 09 2E 16</td></tr><tr><td>XOR</td><td>1</td><td>E3(AA 到 DATA 末字节)</td></tr></table>
 <pre class="code">import struct
 def build(seq, cmd, temp_c, hum_pct):
@@ -89,13 +90,13 @@ uart_ms 0.868</pre>
 <tr><td>ADC 满量程</td><td>2¹²-1</td><td>4095</td></tr>
 <tr><td>1.65 V 对应计数</td><td>1.65/3.3×4095</td><td>2048(四舍五入)</td></tr>
 <tr><td>25 °C 对应电压</td><td>0.5 + 0.01×25</td><td>0.75 V</td></tr>
-<tr><td>25 °C 对应计数</td><td>0.75/3.3×4095</td><td>651</td></tr>
-<tr><td>帧长</td><td>2 + 4×2 + 1</td><td>11 B</td></tr>
+<tr><td>25 °C 对应计数</td><td>0.75/3.3×4095=930.68</td><td>931</td></tr>
+<tr><td>帧长</td><td>2+1+1+1+4+1</td><td>10 B</td></tr>
 <tr><td>每字节 bit 数</td><td>8N1 = 1+8+1</td><td>10 bit</td></tr>
-<tr><td>发送时间</td><td>110 bit ÷ 115200 bit/s</td><td>0.955 ms</td></tr>
-<tr><td>100 Hz 带宽占用</td><td>0.955 ms×100 / 10 ms</td><td>9.55%</td></tr>
+<tr><td>发送时间</td><td>100 bit ÷ 115200 bit/s</td><td>0.868 ms</td></tr>
+<tr><td>100 Hz 带宽占用</td><td>0.868 ms×100 / 10 ms</td><td>8.68%</td></tr>
 </table>
-<p><b>预期:</b>1.65 V→2048,25 °C→651,帧长 11 B,发送 0.955 ms。单位:计数无量纲;电压 V;时间 ms;波特率 bit/s。注意 651 不是 25——物理量换算要在接收端做:<code>T=(count/4095×3.3-0.5)/0.01</code>。</p>
+<p><b>预期:</b>1.65 V→2048,25 °C→931,帧长 10 B,发送 0.868 ms。单位:计数无量纲;电压 V;时间 ms;波特率 bit/s。注意 931 不是 25——物理量换算要在接收端做:<code>T=(count/4095×3.3-0.5)/0.01</code>。</p>
 </div>
 
 <div class="section" id="lab-m0-m5-pipeline" data-lab-data-lab-ref="lab-m0-m5-pipeline">
@@ -104,14 +105,14 @@ uart_ms 0.868</pre>
 <ol>
 <li>先手算 1.65 V 的 ADC 值、25 °C 的计数;再按上面的 M1 帧算一遍。</li>
 <li>运行主例脚本,对照「正常输出」;再运行下面的 11 字节反例,看 M1 解析器如何拒收。</li>
-<li>把最后一个采样 3072 改成 3073,重新运行:帧 hex 的哪两个字节变了?校验和是否失效?</li>
+<li>把 DATA 里的 2E 改成 2F,重新运行:帧 hex 的哪个字节变了?XOR 是否失效?</li>
 </ol>
 <h3>反例:老 11 字节求和帧(不符合 M1 协议)</h3>
 <p>下面这段保留作反例:它用固定长度 + 求和校验,LEN=0x00,按 M1 规则应报 <code>bad len (expect 6 got 11)</code>,不能送进 M3。</p>
 <pre class="code">Vref, bits = 3.3, 12
 maxc = 2 ** bits - 1
 print('max_count', maxc, 'adc_1v65', round(1.65 / Vref * maxc))
-print('temp_25c_raw', round((0.5 + 0.025) / Vref * maxc))
+print('temp_25c_raw', round((0.5 + 0.01 * 25) / Vref * maxc))
 import struct
 adc = [2048, 1024, 512, 3072]
 frame = b'\xAA\x55' + b''.join(struct.pack('&lt;H', v) for v in adc)
@@ -124,12 +125,12 @@ print('parsed', vals, 'checksum_ok', (sum(frame[:-1]) &amp; 0xFF) == frame[-1])
 print('csv', ','.join(str(v) for v in vals))</pre>
 <p><b>反例输出(Python 3.12.3 实际运行):</b></p>
 <pre class="code">max_count 4095 adc_1v65 2048
-temp_25c_raw 651
+temp_25c_raw 931
 frame_len 11 frame_hex aa 55 00 08 00 04 00 02 00 0c 19
 uart_ms 0.955 pct_at_100hz 9.55
 parsed [2048, 1024, 512, 3072] checksum_ok True
 csv 2048,1024,512,3072</pre>
-<p><b>检查:</b>①max_count=4095、adc=2048;②temp=651;③帧长 11、hex 以 <code>aa 55</code> 开头、以 <code>19</code> 结尾;④parsed 与输入一致、checksum_ok=True;⑤CSV 四个值按序。改 3072→3073 后,帧倒数第 3、4 字节应从 <code>00 0c</code> 变成 <code>01 0c</code>,校验和也会变。</p>
+<p><b>检查:</b>①max_count=4095、adc=2048;②temp=931;③帧长 11、hex 以 <code>aa 55</code> 开头、以 <code>19</code> 结尾;④parsed 与输入一致、checksum_ok=True;⑤CSV 四个值按序。把 DATA 的 2E 改 2F 后,XOR 必须重算;否则接收端应报 bad xor。</p>
 </div>
 
 <div class="section" id="check">
@@ -137,9 +138,9 @@ csv 2048,1024,512,3072</pre>
 <table>
 <tr><th>检查项</th><th>预期</th><th>不通过先看</th></tr>
 <tr><td>ADC</td><td>2048;满量程 4095</td><td>是否用 4096 而不是 4095;Vref 是否 3.3</td></tr>
-<tr><td>温度</td><td>651;反算回 25 °C</td><td>偏置 0.5 V 是否漏加;灵敏度 10 mV/°C</td></tr>
+<tr><td>温度</td><td>931;反算约 25.03 °C</td><td>偏置 0.5 V 是否漏加;灵敏度 10 mV/°C</td></tr>
 <tr><td>M1 帧</td><td>AA 55 04 01 01 29 09 2E 16 E3(10 B),XOR=E3</td><td>LEN 是否只数 DATA;XOR 是否覆盖 AA 到 DATA 末</td></tr><tr><td>老 11 B 帧</td><td>M1 解析器拒收(bad len)</td><td>这是不兼容反例,不要接 M3</td></tr>
-<tr><td>时间</td><td>0.955 ms;100 Hz 占 9.55%</td><td>8N1 是否按 10 bit;115200 是否 bit/s</td></tr>
+<tr><td>时间</td><td>0.868 ms;100 Hz 占 8.68%</td><td>8N1 是否按 10 bit;115200 是否 bit/s</td></tr>
 </table>
 </div>
 
@@ -147,7 +148,7 @@ csv 2048,1024,512,3072</pre>
 <h2>7. 故障排查</h2>
 <table>
 <tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr>
-<tr><td>数值随机跳变</td><td>帧头是否对齐、帧长是否固定</td><td>每帧都能在 AA 55 后取到完整 11 B</td><td>丢弃到帧头前的字节;加超时重同步;打印原始 hex</td></tr>
+<tr><td>数值随机跳变</td><td>帧头是否对齐、帧长是否固定</td><td>每帧都能在 AA 55 后按 LEN 取到完整帧</td><td>丢弃到帧头前的字节;加超时重同步;打印原始 hex</td></tr>
 <tr><td>偶尔丢样本</td><td>队列长度、消费速度、串口溢出标志</td><td>生产/消费速率匹配,不丢计数</td><td>加大队列;提高任务优先级;统计丢弃计数</td></tr>
 <tr><td>上位机时间戳漂移</td><td>MCU 时钟、波特率误差、上位机接收时间</td><td>100 Hz 下 10 s 漂移应 &lt;1 帧</td><td>用晶振校准;帧内带序号;上位机按序号对齐</td></tr>
 <tr><td>数值差 256 倍</td><td>字节序(小端/大端)、16 位拼接</td><td>解析出的值与发送端一致</td><td>统一端序;用 <code>struct.unpack('&lt;H')</code> 明确小端</td></tr>
@@ -201,7 +202,7 @@ csv 2048,1024,512,3072</pre>
 <div class="section" id="next">
 <h2>11. 下一步</h2>
 <p>接着学:<a href="/mcu/">MCU 站</a>(ADC/UART/DMA 真机)· <a href="/rtos/">RTOS 站</a>(队列与任务)· <a href="/linux/">Linux 驱动</a>(网关收数据)· <a href="/projects/collect/">M0 采集</a>(把链路接到项目)。</p>
-<p class="muted">完成标准:能手算 ADC 计数与 11 字节帧的发送时间,并能解释「帧错位」和「字节序错」为什么表现不同。 </p>
+<p class="muted">完成标准:能手算 ADC 计数与 10 字节 M1 帧的发送时间,并能解释「帧错位」和「字节序错」为什么表现不同。 </p>
 </div>
 </main>
 <script>(function(){var D=[["实时性要求高选?", ["MCU/RTOS", "Linux", "PC", "云"], 0, "MCU/RTOS。"], ["Linux 优势?", ["生态/网络/文件", "实时", "低功耗", "便宜"], 0, "生态。"], ["RTOS 核心?", ["任务/调度/同步", "文件", "网络", "GUI"], 0, "任务调度。"], ["驱动层?", ["设备树/字符设备", "应用", "网络", "GUI"], 0, "设备树/字符设备。"], ["看门狗?", ["防跑飞", "加速", "省电", "加密"], 0, "复位。"], ["逻辑分析仪?", ["看时序", "看代码", "看内存", "看网络"], 0, "时序。"], ["M3 网关作用?", ["协议转换/上传", "采集", "展示", "供电"], 0, "网关。"], ["低功耗?", ["休眠/降频", "超频", "加风扇", "加密"], 0, "休眠。"], ["启动链?", ["BootROM→bootloader→内核→rootfs", "应用→内核", "驱动→应用", "网络→内核"], 0, "标准链。"], ["调试优先?", ["串口日志", "猜", "重装系统", "换板"], 0, "日志。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q[0];b.appendChild(s);q[1].forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q[2];x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q[2]].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q[3];b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script></body></html>
