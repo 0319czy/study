@@ -64,7 +64,7 @@
       两门课都按「先看现象 → 算一组具体数字 → 动手跟做 → 排障」组织,不背结论。
     </p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想搞懂逻辑门/触发器/时序的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">无;会二进制更好</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">全加器 8 行自检:先猜再点</p></div></div>
-<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/digital/start/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="/knowledge/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
+<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/digital/start/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="#topics" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
     <div class="quick">
       <span>适合 <b>零基础 / 刚学 C</b></span>
       <span>先修 <b>二进制位权 + 基础 C</b></span>
@@ -164,7 +164,8 @@
       数字电路学科入口 · 更新 2026-11-29 · 两门课均为纯静态页面、页面内确定性仿真,不依赖后端。
       旧地址 <a href="/foundations/circuits/">/foundations/circuits/</a> 与 <a href="/foundations/circuits-practice/">/foundations/circuits-practice/</a> 继续可用。
     </div>
-  </main>
+  <div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/digital/start/">12位ADC码值</a></td><td>V/Vref×4095 取最近整数;0.75/3.3→930.68→931。</td></tr><tr><td><a href="/digital/start/">建立/保持时间</a></td><td>沿前 tsu 内数据须稳定;沿后 th 内不得变;违反会亚稳态。</td></tr><tr><td><a href="/digital/sampling-debounce/">RC 去抖</a></td><td>τ=RC;τ 太小抹不平,τ 太大响应慢;门限穿越次数可观察。</td></tr><tr><td><a href="/digital/start/">量化误差</a></td><td>理想量化误差 ±0.5LSB;参考误差/噪声另算。</td></tr><tr><td><a href="/digital/start/">同步/异步复位</a></td><td>异步复位立即生效但有释放风险;同步复位需时钟。</td></tr></table></div></div>
+</main>
   <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

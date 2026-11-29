@@ -99,7 +99,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <p class="lead">从“一个误差信号”出发,走到多状态、最优与带约束的控制。八门核心课每课都有可手算的算例、可运行的 Python 实验、真实排障与判分小测;
 五门进阶页补上估计、MPC、非线性、鲁棒与综合案例。全部内容为静态页面与本地脚本,不依赖后端。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想调 PID/LQR 并用波形解释的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">高数基础、物理建模直觉</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">小车 PID:先画基线,再改一个增益</p></div></div>
-<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/control/feedback/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="/knowledge/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
+<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/control/feedback/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="#topics" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
 
 <div class="lesson-meta">
   <span class="chip">8 门核心 + 5 门进阶</span>
@@ -142,6 +142,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
   </table>
 </div>
 
+<div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/control/stability/">极点与稳定性</a></td><td>左半平面稳定;实部决定衰减,虚部振荡;ζ 越大超调越小。</td></tr><tr><td><a href="/control/pid/">稳态误差</a></td><td>一阶 P 控制 ess=1/(1+Kp);积分消差但受执行器上限。</td></tr><tr><td><a href="/control/digital/">采样周期</a></td><td>Ts 越小逼近越好;延迟相位随 Ts 增大。</td></tr><tr><td><a href="/control/digital/#zoh">零阶保持</a></td><td>离散控制输出在采样间保持;引入约半个采样周期延迟。</td></tr><tr><td><a href="/control/lqr/">Q/R 折中</a></td><td>Q 大压状态更强/K 更大/饱和风险;R 大省控制/收敛慢。</td></tr><tr><td><a href="/control/mpc/">滚动优化</a></td><td>有限时域、约束、只执行首步;每步用新状态重算。</td></tr></table></div></div>
 </main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
