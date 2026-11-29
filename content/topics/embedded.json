@@ -94,6 +94,101 @@
       "verified": {
         "level": "calculated"
       }
+    },
+    {
+      "topicId": "emb.binary",
+      "title": "二进制/十六进制",
+      "kind": "number",
+      "summary": "字节、位、十六进制表示;小端序。",
+      "appliesTo": [
+        "embedded"
+      ],
+      "prereq": [],
+      "usedBy": [
+        "emb.overview"
+      ],
+      "sourceRefs": [
+        "/embedded/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "emb.voltage",
+      "title": "电压与基准",
+      "kind": "measurement",
+      "summary": "Vref、分压、ADC 输入范围;单位 V。",
+      "appliesTo": [
+        "embedded"
+      ],
+      "prereq": [],
+      "usedBy": [
+        "emb.overview"
+      ],
+      "sourceRefs": [
+        "/embedded/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "emb.bytes",
+      "title": "字节与字节序",
+      "kind": "number",
+      "summary": "大端/小端;int16 拆两字节。",
+      "appliesTo": [
+        "embedded"
+      ],
+      "prereq": [],
+      "usedBy": [
+        "emb.overview"
+      ],
+      "sourceRefs": [
+        "/embedded/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "emb.xor",
+      "title": "逐字节 XOR",
+      "kind": "checksum",
+      "summary": "覆盖范围明确;XOR 只能发现部分错误,强校验用 CRC。",
+      "appliesTo": [
+        "embedded"
+      ],
+      "prereq": [],
+      "usedBy": [
+        "emb.overview"
+      ],
+      "sourceRefs": [
+        "/embedded/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "emb.uart",
+      "title": "UART/8N1",
+      "kind": "protocol",
+      "summary": "起始+8数据+停止;波特率 bit/s。",
+      "appliesTo": [
+        "embedded"
+      ],
+      "prereq": [],
+      "usedBy": [
+        "emb.overview"
+      ],
+      "sourceRefs": [
+        "/embedded/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
     }
   ]
 }
