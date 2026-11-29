@@ -142,10 +142,11 @@
         "c"
       ],
       "prereq": [
-        "c.expression"
+        "c.expression",
+        "c.syntax"
       ],
       "usedBy": [
-        "c.quickstart"
+        "c.array"
       ],
       "sourceRefs": [
         "/c/quickstart/#for"
@@ -321,20 +322,23 @@
       "topicId": "c.array",
       "title": "数组",
       "kind": "array",
-      "summary": "连续同类型元素,下标 0 起;越界未定义。",
+      "summary": "连续同类型元素,下标 0 起;用 for 遍历时边界写 < 长度,越界是未定义行为。",
       "appliesTo": [
         "c"
       ],
-      "prereq": [],
+      "prereq": [
+        "c.for"
+      ],
       "usedBy": [
         "c.quickstart"
       ],
       "sourceRefs": [
-        "/c/quickstart/"
+        "/c/quickstart/#for"
       ],
       "verified": {
         "level": "principle"
-      }
+      },
+      "section": "6. for:推荐形式、合法省略与数组遍历"
     },
     {
       "topicId": "c.integer",
@@ -372,6 +376,47 @@
       ],
       "verified": {
         "level": "principle"
+      }
+    },
+    {
+      "topicId": "c.syntax",
+      "title": "C 语法:变量、条件与循环",
+      "aliases": [
+        "C 语法",
+        "C语法",
+        "基础语法",
+        "变量",
+        "条件",
+        "循环"
+      ],
+      "kind": "language-rule",
+      "summary": "先会声明变量、判断条件和写循环,再进入数组、函数与指针;C 快速台阶按可运行的小节组织。",
+      "variants": [
+        "变量与表达式",
+        "if/else",
+        "while/for"
+      ],
+      "wrongQueries": [
+        "C 语法怎么学",
+        "C 先学什么",
+        "C 条件循环"
+      ],
+      "appliesTo": [
+        "c"
+      ],
+      "prereq": [
+        "terminal.bash"
+      ],
+      "usedBy": [
+        "c.for"
+      ],
+      "sourceRefs": [
+        "/c/quickstart/"
+      ],
+      "section": "C 快速台阶:变量、条件与循环",
+      "verified": {
+        "level": "principle",
+        "note": "C 快速台阶第 3–6 节"
       }
     }
   ]

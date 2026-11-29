@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="知识图谱:从专题先修关系生成,24 个模块、可点击节点、三条验收链与移动端同源列表。" />
+  <title>知识图谱 · 嵌入式学习工坊</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <style>
+    :root {
+      --bg: #080b10; --panel: #0f151d; --panel2: #111a23; --line: #1e2a38;
+      --text: #e6edf3; --muted: #8b9bb0; --accent: #5eead4; --blue: #7dd3fc;
+      --amber: #fbbf24; --violet: #c084fc; --danger: #f87171;
+    }
+    html[data-theme="light"] {
+      --bg: #f7f8f5; --panel: #ffffff; --panel2: #f1f4ee; --line: #d8ded6;
+      --text: #16211d; --muted: #5c6a63; --accent: #0f766e; --blue: #0b6b8a;
+      --amber: #a16207; --violet: #7e22ce; --danger: #b91c1c;
+    }
+    html, body { background: var(--bg); color: var(--text); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .page { max-width: 1220px; margin: 0 auto; padding: 34px 22px 60px; }
+    .kicker { color: var(--accent); font-size: 12px; letter-spacing: .16em; font-weight: 700; }
+    h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.15; margin: 10px 0 12px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); line-height: 1.75; max-width: 850px; margin: 0 0 18px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
+    .stat { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 11px; color: var(--muted); font-size: 12.5px; }
+    .stat b { color: var(--text); }
+    .chains { display: grid; gap: 10px; margin: 16px 0 22px; }
+    .chain { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 11px 14px; }
+    .chain h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+    .chain .seq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .chain a { color: var(--accent); text-decoration: none; border-bottom: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
+    .chain a:hover, .chain a:focus-visible { color: var(--text); }
+    .chain .arrow { color: var(--muted); font-size: 12px; }
+    .chain small { color: var(--muted); display: block; margin-top: 4px; font-size: 11.5px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 18px 0 12px; }
+    .controls label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+    select, button { font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+    select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+    .graph-panel, .detail, .list-panel { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; }
+    .graph-panel { padding: 8px; overflow: auto; }
+    #module-graph { display: block; width: 100%; height: auto; min-height: 420px; }
+    #module-graph .edge { fill: none; stroke: var(--line); stroke-width: 1.4; opacity: .85; }
+    #module-graph .edge.hot { stroke: var(--accent); stroke-width: 2.2; opacity: 1; }
+    #module-graph .node rect { fill: var(--panel2); stroke: var(--line); stroke-width: 1; rx: 9; }
+    #module-graph .node text { fill: var(--text); font-size: 13px; font-weight: 650; }
+    #module-graph .node .cnt { fill: var(--muted); font-size: 11px; font-weight: 400; }
+    #module-graph .node:hover rect, #module-graph .node:focus rect { stroke: var(--accent); fill: var(--panel); }
+    #module-graph .node.dim { opacity: .28; }
+    .detail { padding: 14px; min-height: 160px; }
+    .detail h2 { font-size: 16px; margin: 0 0 6px; }
+    .detail p { color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+    .detail .topic { display: block; margin: 8px 0; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--text); font-size: 13px; }
+    .detail .topic:hover { border-color: var(--accent); }
+    .detail .topic small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+    .list-panel { margin-top: 16px; padding: 14px; }
+    .list-panel h2 { font-size: 17px; margin: 0 0 6px; }
+    .list-panel .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+    .module-block { border-top: 1px solid var(--line); padding: 9px 0; }
+    .module-block > summary { cursor: pointer; color: var(--text); font-weight: 650; font-size: 14px; }
+    .module-block > summary span { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+    .topic-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 9px 0 2px; padding: 0; list-style: none; }
+    .topic-list a { display: block; color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; font-size: 12.5px; }
+    .topic-list a:hover { border-color: var(--accent); }
+    .topic-list small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .tag { display: inline-block; font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+    .empty, .error { color: var(--muted); font-size: 13px; padding: 16px 0; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      #module-graph { display: none; }
+      .graph-panel { padding: 0; border: 0; background: transparent; }
+      .topic-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .page { padding: 24px 14px 44px; }
+      .controls { align-items: stretch; }
+      .controls label { flex: 1 1 45%; }
+      select, button { width: 100%; }
+    }
+  </style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+    <div class="navlinks">
+      <a href="/knowledge/">知识库</a>
+      <a href="/search/">跨站搜索</a>
+      <a href="/route/">学习路线</a>
+      <a href="/labs/">实验室</a>
+    </div>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+  </nav>
+
+  <main class="page">
+    <div class="kicker">KNOWLEDGE GRAPH · 24 MODULES</div>
+    <h1>知识图谱</h1>
+    <p class="lead">
+      从 <code>content/topics/*.json</code> 的 <code>prereq</code> 实时生成:节点直达课程或课内锚点,
+      先修不成环。默认看 24 个模块的关系;悬停/键盘聚焦模块可看本模块节点,手机上直接看同源列表。
+    </p>
+    <div class="stats" id="stats" role="status" aria-live="polite">正在加载图谱…</div>
+
+    <section class="chains" id="chains" aria-label="三条验收链"></section>
+
+    <div class="controls">
+      <label>模块
+        <select id="module-select"><option value="all">全部 24 个模块</option></select>
+      </label>
+      <label>类别
+        <select id="type-select"><option value="all">全部类别</option></select>
+      </label>
+      <button type="button" id="reset">重置</button>
+      <span class="stat" id="view-hint">点击模块进入课程;聚焦可看节点</span>
+    </div>
+
+    <div class="layout">
+      <section class="graph-panel" aria-label="模块关系图">
+        <svg id="module-graph" viewBox="0 0 1200 560" role="img" aria-labelledby="graph-title">
+          <title id="graph-title">24 个学习模块的先修关系图</title>
+        </svg>
+      </section>
+      <aside class="detail" id="detail" aria-live="polite">
+        <h2>选择一个模块</h2>
+        <p>悬停或聚焦左侧模块节点,查看本模块的专题节点;点击模块节点进入课程。</p>
+      </aside>
+    </div>
+
+    <section class="list-panel" id="node-list" aria-label="按模块查看全部节点">
+      <h2>按模块查看节点(同源列表)</h2>
+      <p class="hint">与图谱使用同一份 <code>graph.json</code>;手机端以本列表为主,节点直接进课程/锚点。</p>
+      <div id="node-list-body"><div class="empty">正在加载…</div></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var state = { graph: null, module: 'all', type: 'all', focusModule: null };
+      var statsEl = document.getElementById('stats');
+      var chainsEl = document.getElementById('chains');
+      var svg = document.getElementById('module-graph');
+      var detailEl = document.getElementById('detail');
+      var listEl = document.getElementById('node-list-body');
+      var moduleSelect = document.getElementById('module-select');
+      var typeSelect = document.getElementById('type-select');
+      var hintEl = document.getElementById('view-hint');
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function byId(id) {
+        if (!state.graph) return null;
+        return state.graph.nodes.filter(function (n) { return n.id === id; })[0] || null;
+      }
+      function nodeType(n) { return n.type || 'topic'; }
+      function nodeGroup(n) {
+        var k = n.type || 'topic';
+        if (['language-rule','operator','control-flow','pointer','array','integer','expression','scope','storage','qualifier'].indexOf(k) >= 0) return '语言语法';
+        if (['structure','operation'].indexOf(k) >= 0) return '数据结构';
+        if (['environment','cli'].indexOf(k) >= 0) return '终端/工具';
+        if (['measurement','protocol','physical','checksum','number'].indexOf(k) >= 0) return '嵌入式数据';
+        if (['timing','logic'].indexOf(k) >= 0) return '数字/时序';
+        if (['discrete','stability','performance','optimal','state-space'].indexOf(k) >= 0) return '控制';
+        if (k === 'project') return '项目';
+        return '其它';
+      }
+
+      function renderStats() {
+        var g = state.graph;
+        statsEl.innerHTML = '<span class="stat"><b>' + g.meta.nodeCount + '</b> 专题节点</span>' +
+          '<span class="stat"><b>' + g.meta.moduleCount + '</b> 个模块</span>' +
+          '<span class="stat"><b>' + g.meta.prerequisiteCount + '</b> 条先修边</span>' +
+          '<span class="stat"><b>' + g.meta.chainCount + '</b> 条验收链</span>';
+      }
+
+      function renderChains() {
+        chainsEl.innerHTML = state.graph.chains.map(function (c) {
+          return '<div class="chain"><h3>' + esc(c.title) + '</h3><div class="seq">' +
+            c.steps.map(function (s, i) {
+              return (i ? '<span class="arrow" aria-hidden="true">→</span>' : '') +
+                '<a href="' + esc(s.href) + '">' + esc(s.title) + '</a>';
+            }).join('') + '</div><small>' + c.steps.map(function (s) { return esc(s.section || ''); }).filter(Boolean).join(' · ') + '</small></div>';
+        }).join('');
+      }
+
+      function renderSelects() {
+        var g = state.graph;
+        moduleSelect.innerHTML = '<option value="all">全部 ' + g.meta.moduleCount + ' 个模块</option>' +
+          g.modules.map(function (m) { return '<option value="' + esc(m.slug) + '">' + esc(m.name) + ' (' + m.count + ')</option>'; }).join('');
+        var types = {};
+        g.nodes.forEach(function (n) { var gname = nodeGroup(n); types[gname] = (types[gname] || 0) + 1; });
+        var order = ['语言语法','数据结构','嵌入式数据','数字/时序','控制','终端/工具','项目','其它'];
+        typeSelect.innerHTML = '<option value="all">全部类别</option>' +
+          Object.keys(types).sort(function (a, b) {
+            var ia = order.indexOf(a), ib = order.indexOf(b);
+            return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+          }).map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + ' (' + types[t] + ')</option>'; }).join('');
+        moduleSelect.value = state.module;
+        typeSelect.value = state.type;
+      }
+
+      function moduleEdges() {
+        var map = new Map();
+        var nodes = new Map(state.graph.nodes.map(function (n) { return [n.id, n]; }));
+        state.graph.edges.forEach(function (e) {
+          if (e.type !== 'prerequisite') return;
+          var a = nodes.get(e.from), b = nodes.get(e.to);
+          if (!a || !b || a.module === b.module) return;
+          var key = a.module + '|' + b.module;
+          map.set(key, (map.get(key) || 0) + 1);
+        });
+        return Array.from(map.entries()).map(function (kv) { return { from: kv[0].split('|')[0], to: kv[0].split('|')[1], count: kv[1] }; });
+      }
+
+      function renderGraph() {
+        var g = state.graph;
+        var modules = g.modules.slice().sort(function (a, b) {
+          var phaseOrder = { foundations: 0, engineering: 1, directions: 2 };
+          var pa = phaseOrder[a.phase] == null ? 3 : phaseOrder[a.phase];
+          var pb = phaseOrder[b.phase] == null ? 3 : phaseOrder[b.phase];
+          return (pa - pb) || a.name.localeCompare(b.name, 'zh-CN');
+        });
+        var cols = 4, w = 250, h = 50, gapX = 290, gapY = 88, pad = 20;
+        var pos = {};
+        modules.forEach(function (m, i) {
+          pos[m.slug] = { x: pad + (i % cols) * gapX, y: pad + Math.floor(i / cols) * gapY };
+        });
+        var rows = Math.ceil(modules.length / cols);
+        svg.setAttribute('viewBox', '0 0 ' + (pad * 2 + (cols - 1) * gapX + w) + ' ' + (pad * 2 + (rows - 1) * gapY + h));
+        var ns = 'http://www.w3.org/2000/svg';
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var title = document.createElementNS(ns, 'title');
+        title.textContent = '24 个学习模块的先修关系图';
+        svg.appendChild(title);
+        var defs = document.createElementNS(ns, 'defs');
+        defs.innerHTML = '<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker>';
+        svg.appendChild(defs);
+        var edgeLayer = document.createElementNS(ns, 'g');
+        var nodeLayer = document.createElementNS(ns, 'g');
+        svg.appendChild(edgeLayer); svg.appendChild(nodeLayer);
+        var bySlug = new Map(modules.map(function (m) { return [m.slug, m]; }));
+        moduleEdges().forEach(function (e) {
+          var a = pos[e.from], b = pos[e.to];
+          if (!a || !b) return;
+          var x1 = a.x + w / 2, y1 = a.y + h / 2, x2 = b.x + w / 2, y2 = b.y + h / 2;
+          var mx = (x1 + x2) / 2;
+          var path = document.createElementNS(ns, 'path');
+          path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + mx + ' ' + y1 + ', ' + mx + ' ' + y2 + ', ' + x2 + ' ' + y2);
+          path.setAttribute('class', 'edge');
+          path.setAttribute('marker-end', 'url(#arrow)');
+          edgeLayer.appendChild(path);
+        });
+        modules.forEach(function (m) {
+          var p = pos[m.slug];
+          var a = document.createElementNS(ns, 'a');
+          a.setAttribute('href', m.href);
+          a.setAttribute('class', 'node');
+          a.setAttribute('data-module', m.slug);
+          a.setAttribute('tabindex', '0');
+          a.setAttribute('aria-label', m.name + ',' + m.count + ' 个节点');
+          var rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('x', p.x); rect.setAttribute('y', p.y); rect.setAttribute('width', w); rect.setAttribute('height', h);
+          var t = document.createElementNS(ns, 'text');
+          t.setAttribute('x', p.x + 12); t.setAttribute('y', p.y + 21);
+          t.textContent = m.name.length > 18 ? m.name.slice(0, 18) + '…' : m.name;
+          var c = document.createElementNS(ns, 'text');
+          c.setAttribute('x', p.x + 12); c.setAttribute('y', p.y + 39); c.setAttribute('class', 'cnt');
+          c.textContent = m.count + ' 个专题';
+          a.appendChild(rect); a.appendChild(t); a.appendChild(c);
+          a.addEventListener('mouseenter', function () { showModule(m.slug); });
+          a.addEventListener('focus', function () { showModule(m.slug); });
+          nodeLayer.appendChild(a);
+        });
+      }
+
+      function showAllDetail() {
+        hintEl.textContent = '悬停或聚焦模块节点查看专题';
+        detailEl.innerHTML = '<h2>全部模块</h2><p>先在左侧选择/悬停一个模块,或从上面的三条验收链直接进入课程。手机端可直接看下方同源列表。</p>';
+      }
+
+      function showModule(slug) {
+        state.focusModule = slug;
+        var m = state.modulesBySlug[slug];
+        if (!m) return;
+        var topics = state.graph.nodes.filter(function (n) { return n.module === slug; });
+        if (state.type !== 'all') topics = topics.filter(function (n) { return nodeGroup(n) === state.type; });
+        var titleById = {};
+        state.graph.nodes.forEach(function (n) { titleById[n.id] = n.title; });
+        hintEl.textContent = '当前:' + m.name;
+        detailEl.innerHTML = '<h2>' + esc(m.name) + '</h2>' +
+          '<p><a href="' + esc(m.href) + '">打开模块入口 →</a> · ' + topics.length + ' 个节点</p>' +
+          (topics.length ? topics.map(function (n) {
+            var pre = (n.prereq || []).map(function (id) { return titleById[id] || id; });
+            var next = (n.successors || []).map(function (id) { return titleById[id] || id; });
+            return '<a class="topic" href="' + esc(n.href) + '">' + esc(n.title) +
+              '<span class="tag">' + esc(nodeType(n)) + '</span><small>' + esc(n.section || '') + '</small>' +
+              '<small>先修:' + esc(pre.length ? pre.join('、') : '无') + ' · 后续:' + esc(next.length ? next.join('、') : '无') + '</small></a>';
+          }).join('') : '<p class="empty">当前类别筛选下本模块无节点。</p>');
+        Array.prototype.forEach.call(svg.querySelectorAll('.node'), function (a) {
+          a.classList.toggle('dim', state.module !== 'all' && a.getAttribute('data-module') !== state.module);
+        });
+      }
+
+      function renderList() {
+        var g = state.graph;
+        var nodes = g.nodes.filter(function (n) {
+          if (state.module !== 'all' && n.module !== state.module) return false;
+          if (state.type !== 'all' && nodeGroup(n) !== state.type) return false;
+          return true;
+        });
+        var groups = {};
+        nodes.forEach(function (n) { (groups[n.module] = groups[n.module] || []).push(n); });
+        var modules = g.modules.filter(function (m) { return groups[m.slug]; });
+        // 项目节点等不在 24 模块目录内的同源分组
+        Object.keys(groups).forEach(function (key) {
+          if (!modules.some(function (m) { return m.slug === key; })) {
+            modules.push({ slug: key, name: key === 'projects' ? '项目实战' : key, href: '', count: groups[key].length });
+          }
+        });
+        if (!modules.length) { listEl.innerHTML = '<div class="empty">当前筛选没有节点。<button type="button" id="list-reset">重置筛选</button></div>'; return; }
+        listEl.innerHTML = modules.map(function (m) {
+          return '<details class="module-block"' + (state.module === m.slug ? ' open' : '') + '><summary>' + esc(m.name) +
+            '<span>' + groups[m.slug].length + ' 个节点</span></summary><ul class="topic-list">' +
+            groups[m.slug].map(function (n) {
+              return '<li><a href="' + esc(n.href) + '">' + esc(n.title) + '<span class="tag">' + esc(nodeType(n)) + '</span><small>' + esc(n.section || '') + '</small></a></li>';
+            }).join('') + '</ul></details>';
+        }).join('');
+      }
+
+      function applyFilter() {
+        if (state.module !== 'all') showModule(state.module); else showAllDetail();
+        renderList();
+        renderGraph();
+        Array.prototype.forEach.call(svg.querySelectorAll('.node'), function (a) {
+          a.classList.toggle('dim', state.module !== 'all' && a.getAttribute('data-module') !== state.module);
+        });
+      }
+
+      function load() {
+        fetch('graph.json', { cache: 'no-cache' })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (g) {
+            state.graph = g;
+            state.modulesBySlug = {};
+            g.modules.forEach(function (m) { state.modulesBySlug[m.slug] = m; });
+            renderStats();
+            renderChains();
+            renderSelects();
+            renderGraph();
+            renderList();
+            showAllDetail();
+          })
+          .catch(function (e) {
+            statsEl.innerHTML = '<span class="stat">图谱加载失败:' + esc(e.message) + '</span>';
+            listEl.innerHTML = '<div class="error">请先运行 <code>node scripts/build-knowledge-graph.mjs</code> 生成 knowledge/graph/graph.json。</div>';
+          });
+      }
+
+      moduleSelect.addEventListener('change', function () {
+        state.module = moduleSelect.value;
+        applyFilter();
+      });
+      typeSelect.addEventListener('change', function () {
+        state.type = typeSelect.value;
+        applyFilter();
+      });
+      document.getElementById('reset').addEventListener('click', function () {
+        state.module = 'all'; state.type = 'all';
+        moduleSelect.value = 'all'; typeSelect.value = 'all';
+        showAllDetail();
+        applyFilter();
+      });
+      listEl.addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'list-reset') {
+          state.module = 'all'; state.type = 'all';
+          moduleSelect.value = 'all'; typeSelect.value = 'all';
+          showAllDetail();
+          applyFilter();
+        }
+      });
+
+      // 模块列表按阶段渲染;链与列表共用同一 graph.json。
+      if (location.protocol === 'file:') {
+        statsEl.innerHTML = '<span class="stat">请通过本地服务器打开(不能直接 file:// 读取 graph.json)</span>';
+      } else {
+        load();
+      }
+    })();
+  </script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

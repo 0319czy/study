@@ -82,7 +82,7 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
 </style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head><body>
-  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
 <div class="navlinks"><a href="/">学习工作台</a><a href="/start/">从零起点</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>
 <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
@@ -248,13 +248,14 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
 <!-- ================= 第 5 章 ================= -->
 <section class="section" id="ch5-string">
 <h2>第 5 章 字符串与 KMP:失配之后往哪移</h2>
-<p><b>原创例子:</b>在一段日志文本 <code>ABABABC</code> 里找命令 <code>ABABC</code>。朴素算法从文本每个位置起逐字比较,一旦失配就整体右移一位、从头再比;KMP 先对模式算一张 next 表,失配时只移动模式,不回退文本指针,因此比较次数更少。</p>
+<p><b>原创例子(固定夹具):</b>在日志文本 <code>ABABABC</code>(7 个字符)里找命令 <code>ABABC</code>(5 个字符),<b>逐字符比较、一次一计</b>。朴素算法从每个位置起逐字比较,失配立即停止;本夹具的朴素比较次数是 <b>5+1+5=11</b>,匹配下标 <b>2</b>。KMP 先对模式预处理 next/LPS 表,失配时只移动模式、不回退文本指针;本页固定实现的 KMP 比较 <b>8 次</b>,匹配下标也是 2。</p>
 <table>
 <tr><th>模式字符</th><th>A</th><th>B</th><th>A</th><th>B</th><th>C</th></tr>
 <tr><td>下标</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
-<tr><td>next(最长相等前后缀长度)</td><td>0</td><td>0</td><td>1</td><td>2</td><td>0</td></tr>
+<tr><td>next / LPS(最长相等前后缀长度)</td><td>0</td><td>0</td><td>1</td><td>2</td><td>0</td></tr>
 </table>
-<p><b>next 表怎么读:</b>看模式的前 j 个字符,最长的“既是前缀又是后缀”的长度就是 next[j]。例如 <code>ABA</code> 的前缀 A 与后缀 A 相等 → 1;<code>ABAB</code> 的前缀 AB 与后缀 AB 相等 → 2;<code>ABABC</code> 没有相等前后缀 → 0。失配时 <code>j = next[j-1]</code>,文本指针不动。</p>
+<p class="muted" style="font-size:12.5px">约定:本页的 next 是 <b>LPS/前缀函数</b>(长度,0 基),不是把下标写成 −1 的 nextval/部分匹配表;失配统一用 <code>j = next[j-1]</code>,文本指针不回退。换教材时先确认它用的是哪一种 next 定义。</p>
+<p><b>next/LPS 怎么读:</b>看模式的前 j+1 个字符,最长的“既是前缀又是后缀”的长度就是 next[j]。例如 <code>ABA</code> 的前缀 A 与后缀 A 相等 → 1;<code>ABAB</code> 的前缀 AB 与后缀 AB 相等 → 2;<code>ABABC</code> 没有相等前后缀 → 0。预处理与扫描分开:先一次算出整张表,再用它驱动扫描。</p>
 <p><b>操作步骤:</b>① 先读 next 表,确认每个下标的最长相等前后缀;② 点“朴素匹配”,不断点“下一步”直到匹配成功,记下比较次数;③ 点“KMP”重跑,记下比较次数;④ 比较两者:文本指针是否回退、为什么 KMP 更少。</p>
 <div class="demo" id="lab-string">
   <div class="demo-bar">
@@ -267,6 +268,7 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
   <p class="demo-status" id="strStatus"></p>
 </div>
 <pre class="code">def build_next(p):
+    """LPS/前缀函数:next[i] = p[:i+1] 的最长相等真前后缀长度(0 基)"""
     nxt = [0] * len(p)
     k = 0
     for i in range(1, len(p)):
@@ -277,19 +279,47 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
         nxt[i] = k
     return nxt
 
+def naive(text, pat):
+    """逐字符比较,失配立即停止;返回 (起始下标, 比较次数)"""
+    n, m = len(text), len(pat)
+    if m == 0:
+        return 0, 0
+    comps = 0
+    for s in range(n - m + 1):
+        for j in range(m):
+            comps += 1
+            if text[s + j] != pat[j]:
+                break
+        else:
+            return s, comps
+    return -1, comps
+
 def kmp(text, pat):
+    """与本页动画同一计数口径:每次字符比较记 1 次"""
+    if pat == '':
+        return 0, 0, []
+    if text == '':
+        return -1, 0, []
     nxt = build_next(pat)
-    j = 0
-    for i, ch in enumerate(text):
-        while j and ch != pat[j]:
-            j = nxt[j - 1]
-        if ch == pat[j]:
+    i = j = comps = 0
+    while i < len(text):
+        comps += 1
+        if text[i] == pat[j]:
+            i += 1
             j += 1
-        if j == len(pat):
-            return i - j + 1
-    return -1</pre>
-<details><summary>练习 5:文本 ABABABC、模式 ABABC,朴素与 KMP 各比较多少次?再看两个变式。</summary><p>按本章演示的记法:朴素在偏移 0、1 各比较 5 次后失败,偏移 2 比较 5 次成功,共 15 次(实际实现可能少比较边界字符);KMP 在偏移 2 成功,比较次数更少(演示状态栏实时给出)。变式①模式 <code>AAAA</code>、文本 <code>AAAAB</code>:重复前缀让 next 表变大,朴素会反复回退,KMP 优势明显;变式②模式 <code>XYZ</code>、文本 <code>ABABABC</code>:首字符就失配,KMP 和朴素都只比 1 次/位置,差距小。结论:KMP 赢在“模式有重复前后缀”的情况。</p></details>
-<p><b>边界:</b>模式为空、模式比文本长、中文/UTF-8 多字节(按字节还是按字符比较)都要提前约定;KMP 的 next 表按“字符”算,处理字节流时先明确编码。</p>
+            if j == len(pat):
+                return i - j, comps, nxt
+        elif j > 0:
+            j = nxt[j - 1]
+        else:
+            i += 1
+    return -1, comps, nxt
+
+print(naive('ABABABC', 'ABABC'))   # (2, 11)
+print(kmp('ABABABC', 'ABABC'))     # (2, 8, [0, 0, 1, 2, 0])
+print(build_next('ABABC'))         # [0, 0, 1, 2, 0]</pre>
+<details><summary>练习 5:文本 ABABABC、模式 ABABC,朴素与 KMP 各比较多少次?再看两个变式。</summary><p>固定夹具、逐字符一次一计:<b>偏移 0</b> 比较 5 次(A=A、B=B、A=A、B=B、A≠C);<b>偏移 1</b> 比较 1 次(B≠A)即停止;<b>偏移 2</b> 比较 5 次全部命中。所以<b>朴素共 11 次,匹配下标 2</b>。KMP 用 next/LPS=<code>[0,0,1,2,0]</code>,按本页演示口径比较 <b>8 次</b>,同样命中下标 2。变式①模式 <code>AAAA</code>、文本 <code>AAAAB</code>:重复前缀让 next 表变大,朴素会反复回退,KMP 优势明显;变式②模式 <code>XYZ</code>、文本 <code>ABABABC</code>:首字符就失配,KMP 和朴素都只比 1 次/位置,差距小。结论:KMP 赢在“模式有重复前后缀”的情况,但本页的比较次数是本夹具/本实现口径,不同实现可能差几次。</p></details>
+<p><b>边界与空值定义(与上面的代码一致):</b>模式为空时返回下标 0、比较 0 次(空串是任何串的前缀);文本为空时返回 −1;模式比文本长时返回 −1;next 表为空时是 <code>[]</code>。中文/UTF-8 要按“字符”还是“字节”比较必须提前约定;本页 next 按字符计算,处理字节流时先明确编码。</p>
 </section>
 
 <!-- ================= 第 6 章 ================= -->
@@ -449,6 +479,24 @@ def kmp(text, pat):
 </section>
 
 <!-- ================= 小测 ================= -->
+<section class="section" id="nine-chapters">
+<h2>与《大话数据结构》九章的对照</h2>
+<p>本页按主题拆成 11 章,与教材九章对应如下;每个知识点都可以从本页锚点直达。拆章是为了把堆、哈夫曼等可跟做内容单独成节,不改变教材覆盖。</p>
+<table>
+<tr><th>教材章</th><th>本页对应</th><th>直达</th></tr>
+<tr><td>1 数据结构绪论</td><td>术语、ADT、复杂度</td><td><a href="#ch1-complexity">第 1 章</a></td></tr>
+<tr><td>2 算法</td><td>复杂度与排序、查找的代价</td><td><a href="#ch1-complexity">第 1 章</a> · <a href="#ch11-sort">第 11 章</a></td></tr>
+<tr><td>3 线性表</td><td>顺序表、单/双/循环链表</td><td><a href="#ch2-linear">第 2 章</a></td></tr>
+<tr><td>4 栈与队列</td><td>栈、队列、环形队列、递归</td><td><a href="#ch3-stack">第 3 章</a> · <a href="#ch4-queue">第 4 章</a></td></tr>
+<tr><td>5 串</td><td>字符串、朴素匹配、KMP</td><td><a href="#ch5-string">第 5 章</a></td></tr>
+<tr><td>6 树</td><td>二叉树与遍历、堆、哈夫曼</td><td><a href="#ch6-tree">第 6 章</a> · <a href="#ch7-heap">第 7 章</a> · <a href="#ch8-huffman">第 8 章</a></td></tr>
+<tr><td>7 图</td><td>邻接表/矩阵、DFS/BFS、MST、最短路径</td><td><a href="#ch9-graph">第 9 章</a></td></tr>
+<tr><td>8 查找</td><td>顺序、二分、哈希、树与 B 树</td><td><a href="#ch10-search">第 10 章</a></td></tr>
+<tr><td>9 排序</td><td>冒泡、插入、选择、归并、快排、堆排</td><td><a href="#ch11-sort">第 11 章</a></td></tr>
+</table>
+<p class="muted" style="font-size:12.5px">说明:这是教学映射,不是把原书内容复制成九页;本页每章保留原创例子、操作步骤、可点演示和练习答案。堆/哈夫曼在原书树章,本页为保证能跟做拆成独立章。</p>
+</section>
+
 <section class="section" id="quiz-section">
 <h2>小测:12 题即时判分</h2>
 <p class="muted">点选即时判分;答错会标出正确项并给解析。题目覆盖复杂度、线性表、栈队列、KMP、树堆、哈夫曼、图、查找与排序。</p>

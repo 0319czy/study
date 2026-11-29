@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="跨站搜索:一次搜索全部学科站的课程、实验、专题、测验、案例与术语,结果直达学科与小节。" />
+  <meta name="description" content="跨站搜索:一次搜索 24 个模块的课程、实验、专题、测验、案例与术语,结果直达模块与小节。" />
   <title>跨站搜索 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
   <style>
@@ -17,7 +17,8 @@
       padding: 0 20px; font-size: 14px; color: #06231f; background: #5eead4;
       border: none; border-radius: 10px; cursor: pointer; font-weight: 700;
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; max-height: 138px; overflow-y: auto; }
+    .filter-label { color: #8b9bb0; font-size: 12px; margin: 12px 0 0; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; max-height: 92px; overflow-y: auto; }
     .filters button {
       font-size: 12.5px; color: #8b9bb0; background: transparent; border: 1px solid #1e2a38;
       border-radius: 999px; padding: 5px 12px; cursor: pointer;
@@ -63,7 +64,7 @@
 </head>
 <body>
   <nav class="topnav">
-    <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
     <div class="navlinks">
       <a href="/">学习工作台</a><a href="/start/">从零起点</a>
       <a href="/route/">学习路线</a>
@@ -81,16 +82,19 @@
     <div class="kicker">SEARCH</div>
     <h1>跨站搜索</h1>
     <p class="lead">
-      一次搜索全部学科站的课程、实验、专题、测验、案例与术语;结果直接跳到对应站点的真实页面与小节。
-      索引在构建时生成,纯静态、无需后端。
+      一次搜索 24 个学习模块的课程、实验、专题、测验、案例与术语;结果直接跳到对应站点的真实页面与小节。
+      索引在构建时生成,纯静态、无需后端。<a href="/knowledge/graph/">查看知识图谱(24 模块先修关系)→</a>
     </p>
 
     <form class="searchbox" id="search-form" role="search">
-      <input id="q" type="search" placeholder="试试:for / if / const int * / 二叉树 / 逻辑门 / PowerShell / 设备树" autocomplete="off" aria-label="搜索关键词" aria-keyshortcuts="/" />
+      <input id="q" type="search" placeholder="试试:for / Bash / 二叉树 / 逻辑门 / PowerShell / 设备树" autocomplete="off" aria-label="搜索关键词" aria-keyshortcuts="/" />
       <span class="kbd-hint">按 / 聚焦;Esc 清空</span>
       <button type="submit">搜索</button>
     </form>
-    <div class="filters" id="filters" role="group" aria-label="按学科筛选"></div>
+    <div class="filter-label">模块</div>
+    <div class="filters" id="module-filters" role="group" aria-label="按模块筛选"></div>
+    <div class="filter-label">类型</div>
+    <div class="filters" id="type-filters" role="group" aria-label="按类型筛选"></div>
     <div id="status" role="status" aria-live="polite">正在加载索引…</div>
     <div id="results" aria-live="polite"></div>
   </main>
@@ -99,13 +103,20 @@
     (function () {
       var INDEX_URL = '/data/search-index.json';
       var items = [];
-      var subjects = [];
-      var subjectFilter = 'all';
+      var modules = [];
+      var moduleFilter = 'all';
+      var typeFilter = 'all';
+      var typeOptions = [];
       var input = document.getElementById('q');
       var statusEl = document.getElementById('status');
       var resultsEl = document.getElementById('results');
       var form = document.getElementById('search-form');
-      var filters = document.getElementById('filters');
+      var moduleFilters = document.getElementById('module-filters');
+      var typeFilters = document.getElementById('type-filters');
+      var TYPE_LABELS = {
+        topic: '专题', lesson: '课程', lab: '实验', module: '模块',
+        case: '案例', quiz: '题目', glossary: '术语', page: '页面', keyword: '关键词'
+      };
       var loaded = false;
 
       function esc(s) {
@@ -214,7 +225,7 @@
           var old = byTitle.get(k);
           if (!old || (!old.route.includes('#') && it.route.includes('#'))) byTitle.set(k, it);
         });
-        // 3) 同一课同时命中“整页 + 锚点”时,优先锚点;但如果整页标题本身就是精确词(如“数组”),不要误删。
+        // 3) 同一课同时命中“整页 + 锚点”时,优先锚点;但如果整页标题本身就是精确词,不要误删。
         var anchoredPaths = new Set();
         byTitle.forEach(function (it) { if (it.route.indexOf('#') !== -1) anchoredPaths.add(pathKey(it.route)); });
         return Array.from(byTitle.values()).filter(function (it) {
@@ -228,7 +239,8 @@
 
       function filtered(qn) {
         var list = items.filter(function (it) {
-          if (subjectFilter !== 'all' && it.subject !== subjectFilter) return false;
+          if (moduleFilter !== 'all' && it.subject !== moduleFilter) return false;
+          if (typeFilter !== 'all' && it.type !== typeFilter) return false;
           return matches(it, qn);
         });
         if (qn) list.sort(function (a, b) { return score(b, qn) - score(a, qn); });
@@ -241,49 +253,66 @@
         return dedupeResults(list, qn);
       }
 
+      function filterButton(attr, value, label, count, on) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute(attr, value);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) b.className = 'on';
+        b.textContent = label + (count ? ' ' + count : '');
+        return b;
+      }
       function renderFilters() {
-        var frag = document.createDocumentFragment();
-        function add(key, name, count) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.setAttribute('data-subject', key);
-          b.setAttribute('aria-pressed', key === subjectFilter ? 'true' : 'false');
-          if (key === subjectFilter) b.className = 'on';
-          b.textContent = name + (count ? ' ' + count : '');
-          frag.appendChild(b);
-        }
-        add('all', '全部', items.length);
-        subjects.forEach(function (s) { add(s.key, s.name, s.count); });
-        filters.innerHTML = '';
-        filters.appendChild(frag);
+        moduleFilters.innerHTML = '';
+        moduleFilters.appendChild(filterButton('data-module', 'all', '全部', items.length, moduleFilter === 'all'));
+        modules.forEach(function (m) {
+          moduleFilters.appendChild(filterButton('data-module', m.key, m.name, m.count, moduleFilter === m.key));
+        });
+        typeFilters.innerHTML = '';
+        typeFilters.appendChild(filterButton('data-type', 'all', '全部类型', items.length, typeFilter === 'all'));
+        typeOptions.forEach(function (t) {
+          typeFilters.appendChild(filterButton('data-type', t.key, t.name, t.count, typeFilter === t.key));
+        });
+      }
+
+      function currentModule() {
+        return modules.filter(function (m) { return m.key === moduleFilter; })[0];
+      }
+      function currentType() {
+        return typeOptions.filter(function (t) { return t.key === typeFilter; })[0];
       }
 
       function render() {
         var qn = norm(input.value);
         var list = filtered(qn);
-        if (!qn && subjectFilter === 'all') list = list.slice(0, 40);
+        var filtersOn = moduleFilter !== 'all' || typeFilter !== 'all';
+        if (!qn && !filtersOn) list = list.slice(0, 40);
         var total = items.length;
-        if (!qn && subjectFilter === 'all') {
-          statusEl.textContent = '输入关键词搜索;当前显示前 ' + list.length + ' 条(共 ' + total + ' 条索引、' + subjects.length + ' 个学科)';
+        var moduleCount = modules.length;
+        if (!qn && !filtersOn) {
+          statusEl.textContent = '输入关键词搜索;当前显示前 ' + list.length + ' 条(共 ' + total + ' 条索引、' + moduleCount + ' 个模块)';
         } else if (!qn) {
-          var s = subjects.filter(function (x) { return x.key === subjectFilter; })[0];
-          statusEl.textContent = '学科:' + (s ? s.name : subjectFilter) + ' · ' + list.length + ' 条';
+          var m = currentModule(), t = currentType();
+          var label = [];
+          if (m) label.push('模块:' + m.name);
+          if (t) label.push('类型:' + t.name);
+          statusEl.textContent = label.join(' · ') + ' · ' + list.length + ' 条';
         } else {
-          statusEl.textContent = '匹配 ' + list.length + ' 条(共 ' + total + ' 条索引、' + subjects.length + ' 个学科)';
+          statusEl.textContent = '匹配 ' + list.length + ' 条(共 ' + total + ' 条索引、' + moduleCount + ' 个模块)';
         }
         if (!list.length) {
-          resultsEl.innerHTML = '<div class="empty">没有匹配结果。换个关键词试试,或回到 <a href="/knowledge/">知识库</a> 按学科浏览。<button type="button" data-clear>清空关键词与筛选</button></div>';
+          resultsEl.innerHTML = '<div class="empty">没有匹配结果。换个关键词试试,或回到 <a href="/knowledge/">知识库</a> 按模块浏览。<button type="button" data-clear>清空关键词与筛选</button></div>';
           return;
         }
         resultsEl.innerHTML = list.map(function (it) {
           var type = esc(it.type || 'page');
-          var typeName = esc(it.typeName || it.type || '条目');
-          var subject = esc(it.subjectName || it.site || '');
+          var typeName = esc(it.typeName || TYPE_LABELS[it.type] || it.type || '条目');
+          var moduleName = esc(it.subjectName || it.site || '');
           var section = esc(it.section || it.title || '');
           return '<a class="result" href="' + esc(normalizeRoute(it.route)) + '">' +
             '<div class="row1"><span class="title">' + highlight(it.title, qn) + '</span>' +
             '<span class="type-badge ' + type + '">' + typeName + '</span></div>' +
-            '<div class="meta"><span class="subject">' + subject + '</span><span aria-hidden="true">·</span><span class="section">' + section + '</span></div>' +
+            '<div class="meta"><span class="subject">' + moduleName + '</span><span aria-hidden="true">·</span><span class="section">' + section + '</span></div>' +
             '<div class="path">' + esc(normalizeRoute(it.route)) + '</div>' +
             '</a>';
         }).join('');
@@ -292,31 +321,47 @@
       function readURL() {
         var u = new URLSearchParams(location.search);
         input.value = u.get('q') || '';
-        var site = u.get('site') || 'all';
-        subjectFilter = site;
+        moduleFilter = u.get('site') || 'all';
+        typeFilter = u.get('type') || 'all';
       }
       function syncURL(push) {
         var u = new URLSearchParams(location.search);
         var q = input.value.trim();
         if (q) u.set('q', q); else u.delete('q');
-        if (subjectFilter !== 'all') u.set('site', subjectFilter); else u.delete('site');
+        if (moduleFilter !== 'all') u.set('site', moduleFilter); else u.delete('site');
+        if (typeFilter !== 'all') u.set('type', typeFilter); else u.delete('type');
         var url = location.pathname + (u.toString() ? '?' + u.toString() : '');
         if (push) history.pushState(null, '', url);
         else history.replaceState(null, '', url);
       }
 
-      function buildSubjects(manifestSubjects) {
+      function buildModules(manifestModules) {
         var map = new Map();
-        (manifestSubjects || []).forEach(function (s) {
-          if (s && s.key) map.set(s.key, { key: s.key, name: s.name || s.key, count: 0 });
+        (manifestModules || []).forEach(function (m) {
+          if (m && m.key) map.set(m.key, { key: m.key, name: m.name || m.key, count: 0 });
         });
+        if (!map.size) {
+          items.forEach(function (it) {
+            var key = it.subject || it.site || 'platform';
+            if (!map.has(key)) map.set(key, { key: key, name: it.subjectName || key, count: 0 });
+          });
+        }
         items.forEach(function (it) {
-          var key = it.subject || it.site || 'platform';
-          if (!map.has(key)) map.set(key, { key: key, name: it.subjectName || key, count: 0 });
+          if (map.has(it.subject)) map.get(it.subject).count += 1;
+        });
+        modules = Array.from(map.values());
+      }
+      function buildTypes() {
+        var order = ['topic', 'lesson', 'lab', 'module', 'case', 'quiz', 'glossary', 'page', 'keyword'];
+        var map = new Map();
+        items.forEach(function (it) {
+          var key = it.type || 'page';
+          if (!map.has(key)) map.set(key, { key: key, name: TYPE_LABELS[key] || key, count: 0 });
           map.get(key).count += 1;
         });
-        subjects = Array.from(map.values()).sort(function (a, b) {
-          return (b.count - a.count) || String(a.name).localeCompare(String(b.name), 'zh-CN');
+        typeOptions = Array.from(map.values()).sort(function (a, b) {
+          var ia = order.indexOf(a.key), ib = order.indexOf(b.key);
+          return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
         });
       }
 
@@ -333,10 +378,7 @@
           aliases: Array.isArray(it.aliases) ? it.aliases : [],
           wrongQueries: Array.isArray(it.wrongQueries) ? it.wrongQueries : [],
           variants: Array.isArray(it.variants) ? it.variants : [],
-          typeName: it.typeName || ({
-            lesson: '课程', lab: '实验', quiz: '题目', case: '案例',
-            glossary: '术语', module: '模块', page: '页面', topic: '专题', keyword: '关键词'
-          })[it.type] || it.type || '条目',
+          typeName: it.typeName || TYPE_LABELS[it.type] || it.type || '条目',
           search: it.search || norm([
             it.title, section, subjectName, it.typeName || it.type,
             (it.aliases || []).join(' '), (it.wrongQueries || []).join(' '),
@@ -358,9 +400,7 @@
         fetch(INDEX_URL, { cache: 'no-cache' })
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function (data) {
-            if (Array.isArray(data.items)) {
-              return { items: data.items, subjects: null };
-            }
+            if (Array.isArray(data.items)) return { items: data.items, modules: null };
             if (!Array.isArray(data.sites) || !data.sites.length) throw new Error('索引格式不支持');
             statusEl.textContent = '正在加载分片(' + data.sites.length + ' 个站点)…';
             return Promise.all(data.sites.map(function (s) {
@@ -371,27 +411,39 @@
             })).then(function (shards) {
               var merged = [];
               shards.forEach(function (sh) { if (sh && Array.isArray(sh.items)) merged = merged.concat(sh.items); });
-              return { items: merged, subjects: data.subjects || null, siteCount: data.sites.length };
+              return { items: merged, modules: data.modules || null };
             });
           })
           .then(function (payload) {
             items = payload.items.filter(function (it) { return it && it.route && it.title; }).map(normalizeItem);
-            buildSubjects(payload.subjects);
+            buildModules(payload.modules);
+            buildTypes();
             readURL();
-            if (subjectFilter !== 'all' && !subjects.some(function (s) { return s.key === subjectFilter; })) subjectFilter = 'all';
+            if (moduleFilter !== 'all' && !modules.some(function (m) { return m.key === moduleFilter; })) moduleFilter = 'all';
+            if (typeFilter !== 'all' && !typeOptions.some(function (t) { return t.key === typeFilter; })) typeFilter = 'all';
             renderFilters();
-            render();
             loaded = true;
             resultsEl.setAttribute('aria-busy', 'false');
             render();
-            // 有查询或筛选时保留 render() 的“匹配 N 条”;只有空查询+全部学科才显示加载完成。
-            if (!norm(input.value) && subjectFilter === 'all') {
-              statusEl.textContent = '索引已加载:' + items.length + ' 条,覆盖 ' + subjects.length + ' 个学科;输入关键词或选择学科。';
+            if (!norm(input.value) && moduleFilter === 'all' && typeFilter === 'all') {
+              statusEl.textContent = '索引已加载:' + items.length + ' 条,覆盖 ' + modules.length + ' 个模块;输入关键词或选择模块/类型。';
             }
           })
           .catch(function (e) {
             setStatusError('索引加载失败(' + e.message + ')。');
           });
+      }
+
+      function bindFilter(container, attr) {
+        container.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[' + attr + ']');
+          if (!btn) return;
+          if (attr === 'data-module') moduleFilter = btn.getAttribute('data-module');
+          else typeFilter = btn.getAttribute('data-type');
+          renderFilters();
+          syncURL(true);
+          render();
+        });
       }
 
       // 初始化:先从 URL 恢复输入与筛选,再加载。
@@ -406,22 +458,13 @@
         syncURL(false);
         if (loaded) render();
       });
-      filters.addEventListener('click', function (e) {
-        var btn = e.target.closest('button[data-subject]');
-        if (!btn) return;
-        subjectFilter = btn.getAttribute('data-subject');
-        Array.prototype.forEach.call(filters.children, function (b) {
-          var on = b === btn;
-          b.classList.toggle('on', on);
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        syncURL(true);
-        render();
-      });
+      bindFilter(moduleFilters, 'data-module');
+      bindFilter(typeFilters, 'data-type');
       resultsEl.addEventListener('click', function (e) {
         if (e.target.closest('[data-clear]')) {
           input.value = '';
-          subjectFilter = 'all';
+          moduleFilter = 'all';
+          typeFilter = 'all';
           renderFilters();
           syncURL(true);
           render();
@@ -434,7 +477,8 @@
       window.addEventListener('popstate', function () {
         readURL();
         if (loaded) {
-          if (subjectFilter !== 'all' && !subjects.some(function (s) { return s.key === subjectFilter; })) subjectFilter = 'all';
+          if (moduleFilter !== 'all' && !modules.some(function (m) { return m.key === moduleFilter; })) moduleFilter = 'all';
+          if (typeFilter !== 'all' && !typeOptions.some(function (t) { return t.key === typeFilter; })) typeFilter = 'all';
           renderFilters();
           render();
         }
@@ -451,10 +495,11 @@
           e.preventDefault();
           input.focus();
         } else if (e.key === 'Escape') {
-          if (input.value || subjectFilter !== 'all') {
+          if (input.value || moduleFilter !== 'all' || typeFilter !== 'all') {
             input.value = '';
             if (loaded) {
-              subjectFilter = 'all';
+              moduleFilter = 'all';
+              typeFilter = 'all';
               renderFilters();
               syncURL(true);
               render();

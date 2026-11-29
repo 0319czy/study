@@ -151,6 +151,42 @@
         "level": "simulated",
         "note": "数电首页第 1 章 gateLab 搭建台与真值表"
       }
+    },
+    {
+      "topicId": "dg.clock",
+      "title": "时钟、触发器与时序",
+      "aliases": [
+        "时钟",
+        "clock",
+        "时序",
+        "触发器",
+        "采样时钟",
+        "边沿"
+      ],
+      "kind": "timing",
+      "summary": "时钟给同步电路定节拍;边沿触发、建立/保持时间和计数器都建立在时钟与触发器上。",
+      "wrongQueries": [
+        "时钟怎么产生",
+        "触发器和锁存器区别",
+        "建立保持时间"
+      ],
+      "appliesTo": [
+        "digital"
+      ],
+      "prereq": [
+        "dg.logic-gates"
+      ],
+      "usedBy": [
+        "ct.digital-control"
+      ],
+      "sourceRefs": [
+        "/digital/start/#ch6-seq"
+      ],
+      "section": "第 6 章 存储与时序:触发器/计数器",
+      "verified": {
+        "level": "principle",
+        "note": "数电第 6 章 ch6-seq 触发器/计数器"
+      }
     }
   ]
 }

@@ -4,7 +4,7 @@
   "generatedAt": "2026-11-29",
   "summary": "从工程基础到嵌入式工程与方向专题:18 张主题卡、24 个学科模块。先做第一个任务,再按阶段路线系统学。",
   "firstStop": {
-    "label": "终端命令行:PowerShell 列出文件并重定向输出",
+    "label": "终端命令行:在 PowerShell 里找到文件并读出内容",
     "href": "/terminal/#powershell"
   },
   "tags": ["硬件", "嵌入式底层", "嵌入式软件", "具身智能"],
@@ -42,9 +42,9 @@
       "audience": "想先看清嵌入式全貌再做选择的人",
       "prerequisites": "会开机与浏览网页;C 基础更好",
       "firstTask": {
-        "label": "M1 帧 XOR 校验",
-        "href": "/embedded/",
-        "note": "复算 931 与 0.868ms"
+        "label": "把采样/排队/传输/显示/报警放回设备链",
+        "href": "/embedded/#game",
+        "note": "5 个动作对应到设备链的层"
       }
     },
     {
@@ -57,9 +57,9 @@
       "audience": "第一次接触命令行与终端的人",
       "prerequisites": "无",
       "firstTask": {
-        "label": "PowerShell 列出文件并重定向输出",
+        "label": "在 PowerShell 里找到文件并读出内容",
         "href": "/terminal/#powershell",
-        "note": "把命令输出重定向到文件并核对内容"
+        "note": "进入带空格目录,列出文件并看文本"
       }
     },
     {
@@ -117,9 +117,9 @@
       "audience": "想搞懂逻辑门、触发器与时序的人",
       "prerequisites": "无;会二进制更好",
       "firstTask": {
-        "label": "全加器 8 行自检",
-        "href": "/digital/start/",
-        "note": "先猜再点,说出 S/Cout 与建立时间"
+        "label": "接一只与门(AND)",
+        "href": "/digital/start/#lab-gate",
+        "note": "2 开关 + 1 个 AND + 1 个输出灯,4 行真值表全对"
       }
     },
     {

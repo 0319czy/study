@@ -121,7 +121,7 @@ function renderIndexCards() {
   for (const phase of phases) {
     const list = sortedCards(phase.id);
     if (!list.length) continue;
-    out.push('        <div class="cat-group" id="group-' + phase.id + '"><span>' + esc(phase.name) + '</span><em>' + pad(phase.order) + ' · ' + list.length + ' 张卡 / ' + moduleCountByPhase(phase.id) + ' 个模块</em></div>');
+    out.push('        <div class="cat-group" id="group-' + phase.id + '"><span>' + esc(phase.name) + '</span><em>' + esc(phase.goal) + '</em></div>');
     for (const c of list) {
       const mods = c.modules.map(function (slug) {
         const m = moduleBySlug.get(slug);
@@ -131,12 +131,13 @@ function renderIndexCards() {
         return '<span class="tag" data-tag="' + esc(t) + '">' + esc(t) + '</span>';
       }).join('');
       out.push('        <article class="card" data-card="' + esc(c.id) + '" data-tags="' + esc(c.tags.join('|')) + '">');
+      out.push('          <a class="card-hit" href="' + esc(c.href) + '" aria-label="进入「' + esc(c.name) + '」"></a>');
       out.push('          <div class="card-top"><div class="icon">' + icon(c.phase) + '</div><span class="idx">' + pad(c.order) + '</span></div>');
-      out.push('          <h2 id="card-' + esc(c.id) + '"><a href="' + esc(c.href) + '">' + esc(c.name) + '</a></h2>');
+      out.push('          <h2 id="card-' + esc(c.id) + '">' + esc(c.name) + '</h2>');
       out.push('          <p>' + esc(c.summary) + '</p>');
       out.push('          <ul class="card-modules">' + mods + '</ul>');
       out.push('          <div class="tags">' + cardTags + '</div>');
-      out.push('          <div class="card-foot"><span class="prereq">先修:' + esc(c.prerequisites) + '</span><a class="go" href="' + esc(c.href) + '">进入 →</a></div>');
+      out.push('          <div class="card-foot"><span class="prereq">先修:' + esc(c.prerequisites) + '</span><span class="go">进入 →</span></div>');
       out.push('        </article>');
     }
   }
@@ -155,7 +156,7 @@ function renderModuleOptions() {
     out.push('          <optgroup label="' + esc(phase.name) + '">');
     for (const item of mods) {
       const label = item.m.name === item.c.name ? item.m.name : item.m.name + ' · ' + item.c.name;
-      out.push('            <option value="' + esc(item.m.slug) + '" data-href="' + esc(item.m.href) + '">' + esc(label) + '</option>');
+      out.push('            <option value="' + esc(item.m.slug) + '" data-href="' + esc(item.m.href) + '" data-first-href="' + esc(item.m.firstTask.href) + '" data-first-label="' + esc(item.m.firstTask.label) + '">' + esc(label) + '</option>');
     }
     out.push('          </optgroup>');
   }

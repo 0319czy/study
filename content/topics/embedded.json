@@ -19,6 +19,7 @@
         "analog"
       ],
       "prereq": [
+        "emb.timed-sampling",
         "emb.binary",
         "emb.voltage"
       ],
@@ -31,6 +32,40 @@
       "verified": {
         "level": "simulated",
         "note": "Python 复算 930.68/25.03"
+      }
+    },
+    {
+      "topicId": "emb.timed-sampling",
+      "title": "定时采样",
+      "aliases": [
+        "定时采样",
+        "采样周期",
+        "定时器采样",
+        "sample timer",
+        "采样"
+      ],
+      "kind": "measurement",
+      "summary": "用定时器按固定周期触发 ADC 采样;先定周期与量程,再处理排队、传输和显示。",
+      "wrongQueries": [
+        "定时采样怎么做",
+        "采样周期怎么定",
+        "ADC 多久采一次"
+      ],
+      "appliesTo": [
+        "embedded",
+        "mcu"
+      ],
+      "prereq": [],
+      "usedBy": [
+        "emb.adc-count"
+      ],
+      "sourceRefs": [
+        "/embedded/#chain"
+      ],
+      "section": "设备链:采样、排队、传输、显示、报警",
+      "verified": {
+        "level": "principle",
+        "note": "嵌入式总览 #chain 设备链与 M0 采集任务"
       }
     },
     {
@@ -54,7 +89,8 @@
       ],
       "prereq": [
         "emb.bytes",
-        "emb.xor"
+        "emb.xor",
+        "rtos.queue"
       ],
       "usedBy": [
         "emb.overview",

@@ -29,16 +29,18 @@
       "topicId": "rtos.queue",
       "title": "队列参数",
       "kind": "ipc",
-      "summary": "长度/项大小/超时;阻塞唤醒;ISR 用 FromISR。",
+      "summary": "任务间传递数据用队列;容量、阻塞/超时和满时策略决定会不会丢帧。",
       "aliases": [
         "队列",
-        "阻塞"
+        "queue",
+        "消息队列"
       ],
       "appliesTo": [
         "rtos"
       ],
       "prereq": [
-        "rtos.task"
+        "rtos.task",
+        "emb.adc-count"
       ],
       "usedBy": [],
       "sourceRefs": [

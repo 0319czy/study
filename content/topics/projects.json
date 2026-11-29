@@ -1,0 +1,75 @@
+{
+  "schema": "topic-v1",
+  "subject": "projects",
+  "title": "项目主线专题",
+  "topics": [
+    {
+      "topicId": "project.m3",
+      "title": "M3 网关",
+      "aliases": [
+        "M3",
+        "网关",
+        "串口网关",
+        "SQLite",
+        "CSV 导出"
+      ],
+      "kind": "project",
+      "summary": "串口/PTY 共用解析核心,写 SQLite 与拒收日志,做 10 行接力夹具 6 有效 4 拒绝。",
+      "wrongQueries": [
+        "M3 怎么做",
+        "网关数据存哪",
+        "串口和 PTY 区别"
+      ],
+      "appliesTo": [
+        "projects"
+      ],
+      "prereq": [
+        "emb.m1-frame"
+      ],
+      "usedBy": [
+        "project.m4"
+      ],
+      "sourceRefs": [
+        "/projects/m3/"
+      ],
+      "section": "M3 网关",
+      "verified": {
+        "level": "simulated",
+        "note": "项目 M3 页与 relay 夹具"
+      }
+    },
+    {
+      "topicId": "project.m4",
+      "title": "M4 展示",
+      "aliases": [
+        "M4",
+        "展示",
+        "图表",
+        "告警",
+        "断流"
+      ],
+      "kind": "project",
+      "summary": "严格校验 M3 本地文件后才能进图表;区分回放/真实、空/单点/失败/告警/断流。",
+      "wrongQueries": [
+        "M4 怎么做",
+        "图表数据哪来",
+        "告警怎么判"
+      ],
+      "appliesTo": [
+        "projects"
+      ],
+      "prereq": [
+        "project.m3"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/projects/m4/"
+      ],
+      "section": "M4 展示",
+      "verified": {
+        "level": "simulated",
+        "note": "项目 M4 页与严格校验任务"
+      }
+    }
+  ]
+}

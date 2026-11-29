@@ -57,6 +57,7 @@ cd ~/c-notes</pre>
       <tr><td>if / else</td><td><code>if_else.c</code></td><td><a href="/c/quickstart/examples/if_else.c">if_else.c</a></td></tr>
       <tr><td>while、break/continue</td><td><code>while_sum.c</code>、<code>break_continue.c</code></td><td><a href="/c/quickstart/examples/while_sum.c">while_sum.c</a> · <a href="/c/quickstart/examples/break_continue.c">break_continue.c</a></td></tr>
       <tr><td>for 与数组遍历</td><td><code>for_forms.c</code>、<code>array_traversal.c</code></td><td><a href="/c/quickstart/examples/for_forms.c">for_forms.c</a> · <a href="/c/quickstart/examples/array_traversal.c">array_traversal.c</a></td></tr>
+      <tr><td>练习 6(边界对照)</td><td><code>bounds_ok.c</code>、<code>bounds_bad.c</code></td><td><a href="/c/quickstart/examples/bounds_ok.c">bounds_ok.c</a> · <a href="/c/quickstart/examples/bounds_bad.c">bounds_bad.c</a></td></tr>
       <tr><td>函数</td><td><code>function_add.c</code></td><td><a href="/c/quickstart/examples/function_add.c">function_add.c</a></td></tr>
       <tr><td>位掩码</td><td><code>bitmask.c</code></td><td><a href="/c/quickstart/examples/bitmask.c">bitmask.c</a></td></tr>
     </table></div>
@@ -201,15 +202,23 @@ int main(void)
 
   <div class="section" id="for">
     <h2>6. for:推荐形式、合法省略与数组遍历</h2>
-    <p><b>先纠正旧版的一处写法:</b>旧版说 for 的三个表达式都不能省略,这个说法不对。C 的 for 三个表达式都可以省略,但两个分号必须保留;<code>for (;;)</code> 是合法的“无限循环”,靠循环体里的 <code>break</code> 退出。推荐初学者先写完整形式,读懂后再用省略形式。</p>
+    <p><b>先纠正旧版的一处写法:</b>旧版说 for 的三个表达式都不能省略,这个说法不对。C 的 for 三个表达式都可以省略,但两个分号必须保留;<code>for (;;)</code> 是合法的“无限循环”,通常由循环体里的 <code>break</code>、<code>return</code> 等流程退出;若没有任何退出路径,就是有意的无限循环。推荐初学者先写完整形式,读懂后再用省略形式。</p>
     <div class="table-wrap"><table>
       <tr><th>写法</th><th>合法?</th><th>说明</th></tr>
       <tr><td><code>for (int i = 0; i &lt; n; ++i)</code></td><td>✅</td><td><b>推荐</b>:初始化、条件、推进都有,最容易读</td></tr>
-      <tr><td><code>for (;;) { if (++j == 3) break; }</code></td><td>✅</td><td>三部分全省略;条件恒真,必须自己 break</td></tr>
+      <tr><td><code>for (;;) { if (++j == 3) break; }</code></td><td>✅</td><td>三部分全省略;条件恒真,退出由循环体内的 break/return 等决定(无退出路径就是有意无限循环)</td></tr>
       <tr><td><code>for (; i &lt; n; ++i)</code></td><td>✅</td><td>省略初始化,<code>i</code> 必须已在循环前声明</td></tr>
-      <tr><td><code>for (int i = 0; ; ++i)</code></td><td>✅</td><td>省略条件,等价于恒真;必须 break</td></tr>
+      <tr><td><code>for (int i = 0; ; ++i)</code></td><td>✅</td><td>省略条件等价于恒真;退出由 break/return 等流程决定</td></tr>
       <tr><td><code>for (int i = 0; i &lt; n; )</code></td><td>✅</td><td>省略推进,循环体里必须自己改 <code>i</code></td></tr>
     </table></div>
+    <p>省略条件时条件恒真,不代表“只能 break”。下面函数用 <code>return</code> 退出,同样是合法的 for 省略形式:</p>
+    <pre class="code">static int first_negative(const int *a, int n)
+{
+    for (int i = 0; ; ++i) {
+        if (i &gt;= n) return -1;   /* return 退出恒真循环 */
+        if (a[i] &lt; 0) return i;
+    }
+}</pre>
     <p>完整文件 <code>for_forms.c</code>:</p>
     <pre class="code">#include &lt;stdio.h&gt;
 
@@ -243,7 +252,7 @@ int main(void)
     <pre class="code">recommended: 10
 empty control: j=3
 omit init/step: k=2</pre>
-    <p>接着是数组遍历。数组下标从 0 开始;遍历时用 <code>i &lt; n</code>,不要写 <code>i &lt;= n</code>(会越界)。完整文件 <code>array_traversal.c</code>:</p>
+    <p>接着是数组遍历。数组下标从 0 开始;安全写法是 <code>i &lt; n</code>。若写 <code>i &lt;= n</code>,当 <code>i == n</code> 时会读取 <code>a[n]</code>,超出数组范围——练习 6 用 3 元素数组给出执行表,错例只编译、不运行。完整文件 <code>array_traversal.c</code>:</p>
     <pre class="code">#include &lt;stdio.h&gt;
 
 int main(void)
@@ -272,7 +281,59 @@ temps[3]=-2
 temps[4]=30 hot
 hot=3</pre>
     <p><code>sizeof temps / sizeof temps[0]</code> 得到元素个数,但它只在数组定义所在的函数里可靠;数组作为函数参数会退化成指针,那时必须另传长度(下一节)。</p>
-    <details class="qa"><summary>练习 6:把 <code>i &lt;= n</code> 故意改错成 <code>i &lt;= n</code> 会怎样?再写一个 for 只统计负数个数,答案是什么?</summary><p>越界写/读是未定义行为,可能“看起来正常”,也可能崩溃或被 ASan 抓到;必须用 <code>i &lt; n</code>。负数个数是 1(只有 <code>-2</code>);可以用 <code>for (int i = 0; i &lt; n; ++i) if (temps[i] &lt; 0) ++count;</code>。</p></details>
+    <details class="qa">
+      <summary>练习 6:正例 <code>i &lt; n</code> 与错例 <code>i &lt;= n</code> 分别在第几次访问后停?为什么不能把错例输出当稳定结果?</summary>
+      <p>用 3 个元素的小数组看得最清楚:<code>int temps[3]</code>,合法下标只有 0、1、2,<code>n=3</code>。执行表:</p>
+      <div class="table-wrap"><table>
+        <tr><th>第几次尝试</th><th>i</th><th>i &lt; n(正例)</th><th>i &lt;= n(错例)</th><th>正例行为</th><th>错例行为</th></tr>
+        <tr><td>1</td><td>0</td><td>true</td><td>true</td><td>读 temps[0]=10</td><td>读 temps[0]=10</td></tr>
+        <tr><td>2</td><td>1</td><td>true</td><td>true</td><td>读 temps[1]=20</td><td>读 temps[1]=20</td></tr>
+        <tr><td>3</td><td>2</td><td>true</td><td>true</td><td>读 temps[2]=30</td><td>读 temps[2]=30</td></tr>
+        <tr><td>4</td><td>3</td><td><b>false → 条件失败,循环结束</b></td><td><b>true → 执行循环体</b></td><td><b>不读取 temps[3]</b></td><td><b>读取 temps[3],越界</b></td></tr>
+      </table></div>
+      <p>正例完整程序:</p>
+      <pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int temps[3] = {10, 20, 30};
+    int n = (int)(sizeof temps / sizeof temps[0]);
+
+    for (int i = 0; i &lt; n; ++i) {
+        printf("temps[%d]=%d\n", i, temps[i]);
+    }
+    return 0;
+}</pre>
+      <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror bounds_ok.c -o bounds_ok
+./bounds_ok</pre>
+      <p><b>实际输出(GCC 13.3.0):</b>第 3 次读完 temps[2] 后 i 变成 3,<code>3 &lt; 3</code> 为假,循环结束,从未读取 temps[3]。</p>
+      <pre class="code">temps[0]=10
+temps[1]=20
+temps[2]=30</pre>
+      <p>错例(只编译,不运行):把条件改成 <code>i &lt;= n</code>。第 4 次尝试时 i=3,条件仍为真,访问 temps[3]——数组范围之外。</p>
+      <pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int temps[3] = {10, 20, 30};
+    int n = (int)(sizeof temps / sizeof temps[0]);
+
+    for (int i = 0; i &lt;= n; ++i) {   /* 错:i == n 时越界访问 temps[n] */
+        printf("temps[%d]=%d\n", i, temps[i]);
+    }
+    return 0;
+}</pre>
+      <pre class="code"># 只做编译,不执行 ./bounds_bad
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror bounds_bad.c -o bounds_bad
+# 实测:默认优化级别编译通过,没有诊断——这不代表安全
+gcc -std=c11 -O2 -Wall -Wextra bounds_bad.c -o bounds_bad_o2
+# 实测 GCC 13.3.0 警告:
+# bounds_bad.c:9:9: warning: iteration 3 invokes undefined behavior [-Waggressive-loop-optimizations]</pre>
+      <p><b>为什么不能运行它或把输出当预期:</b>i=3 时读取 temps[3] 是数组外内存,C 标准称未定义行为;可能读到别的变量、可能崩溃、可能“看起来正常”,都不是可依赖结果。ASan 可能抓到,但不保证所有编译器和环境。正确版本在 i=3 时条件失败,从不读取 a[3];错例的“第 n+1 次访问”是越界,不能当作稳定输出。</p>
+      <p><b>核对页面其他 <code>i &lt;= n</code>:</b>第 5 节 <code>while_sum.c</code> 的 <code>while (i &lt;= n)</code> 是“把 1 到 n 求和”,不是数组下标,合法;只有数组访问必须用 <code>i &lt; n</code>。</p>
+      <p><b>负数计数答案:</b>上方 5 个元素的 temps 里只有 -2 是负数,答案 1;写法 <code>for (int i = 0; i &lt; n; ++i) if (temps[i] &lt; 0) ++count;</code>。</p>
+      <p>可下载:<a href="/c/quickstart/examples/bounds_ok.c">bounds_ok.c</a> · <a href="/c/quickstart/examples/bounds_bad.c">bounds_bad.c</a></p>
+    </details>
   </div>
 
   <div class="section" id="func">

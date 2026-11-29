@@ -7,7 +7,7 @@
  *  - topicId 全局唯一、title/kind/summary 非空;
  *  - sourceRefs 指向真实文件与真实 HTML 锚点;
  *  - aliases/variants/wrongQueries 为字符串数组;
- *  - prereq 在同文件内定义,且无环。
+ *  - prereq 跨文件可解析,且全局无环(知识图谱同源)。
  *
  * 用法:node scripts/validate-topics.mjs
  * 退出码:0 通过;1 有 errors(警告不阻断)。
@@ -38,7 +38,7 @@ function routeToFile(route) {
 }
 
 let errors = 0, warnings = 0, topicCount = 0, fileCount = 0;
-const globalIds = new Map();
+const globalById = new Map();
 const files = (await readdir(DIR)).filter((f) => f.endsWith('.json')).sort();
 
 for (const f of files) {
@@ -66,7 +66,6 @@ for (const f of files) {
   }
 
   const ids = new Set();
-  const byId = new Map();
   for (const t of data.topics) {
     topicCount++;
     if (!t || typeof t !== 'object') { console.log('[ERR]', f, 'topic 不是对象'); errors++; continue; }
@@ -79,13 +78,12 @@ for (const f of files) {
       console.log('[ERR]', f, 'duplicate topicId:', t.topicId);
       errors++;
     }
-    if (globalIds.has(t.topicId)) {
-      console.log('[ERR]', f, 'topicId 在其它文件重复:', t.topicId, '已存在于', globalIds.get(t.topicId));
+    if (globalById.has(t.topicId)) {
+      console.log('[ERR]', f, 'topicId 在其它文件重复:', t.topicId, '已存在于', globalById.get(t.topicId).file);
       errors++;
     }
-    globalIds.set(t.topicId, f);
     ids.add(t.topicId);
-    byId.set(t.topicId, t);
+    globalById.set(t.topicId, { file: f, topic: t });
 
     if (!t.title || typeof t.title !== 'string') {
       console.log('[ERR]', f, t.topicId, 'missing title');
@@ -109,6 +107,10 @@ for (const f of files) {
     }
     if ('section' in t && (typeof t.section !== 'string' || !t.section.trim())) {
       console.log('[ERR]', f, t.topicId, 'section 应为非空字符串');
+      errors++;
+    }
+    if (!Array.isArray(t.prereq) && 'prereq' in t) {
+      console.log('[ERR]', f, t.topicId, 'prereq 应为数组');
       errors++;
     }
     if (!Array.isArray(t.sourceRefs) || !t.sourceRefs.length) {
@@ -146,34 +148,34 @@ for (const f of files) {
       }
     }
   }
+}
 
-  for (const t of data.topics) {
-    if (!t || !t.topicId) continue;
-    for (const p of (Array.isArray(t.prereq) ? t.prereq : [])) {
-      if (!byId.has(p)) {
-        console.log('[ERR]', f, t.topicId, 'prereq not defined:', p);
-        errors++;
-      }
+// 跨文件先修解析
+for (const [id, rec] of globalById) {
+  for (const p of (Array.isArray(rec.topic.prereq) ? rec.topic.prereq : [])) {
+    if (!globalById.has(p)) {
+      console.log('[ERR]', rec.file, id, 'prereq not defined:', p);
+      errors++;
     }
   }
-
-  // 有向无环检查(文件内)
-  const state = new Map();
-  const visit = (id, stack) => {
-    if (state.get(id) === 1) {
-      console.log('[ERR]', f, 'cycle:', stack.concat(id).join(' -> '));
-      errors++;
-      return;
-    }
-    if (state.get(id) === 2) return;
-    state.set(id, 1);
-    for (const p of (byId.get(id)?.prereq || [])) {
-      if (byId.has(p)) visit(p, stack.concat(id));
-    }
-    state.set(id, 2);
-  };
-  for (const id of byId.keys()) visit(id, []);
 }
+
+// 全局有向无环检查(知识图谱同源)
+const state = new Map();
+const visit = (id, stack) => {
+  if (state.get(id) === 1) {
+    console.log('[ERR]', 'cycle:', stack.concat(id).join(' -> '));
+    errors++;
+    return;
+  }
+  if (state.get(id) === 2) return;
+  state.set(id, 1);
+  for (const p of (globalById.get(id)?.topic.prereq || [])) {
+    if (globalById.has(p)) visit(p, stack.concat(id));
+  }
+  state.set(id, 2);
+};
+for (const id of globalById.keys()) visit(id, []);
 
 console.log(`topics: ${topicCount} topics in ${fileCount} files; errors: ${errors}; warnings: ${warnings}`);
 process.exit(errors ? 1 : 0);

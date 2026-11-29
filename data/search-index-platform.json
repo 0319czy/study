@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T10:31:42.741Z",
+  "generatedAt": "2026-11-29T14:15:10.679Z",
   "site": "platform",
-  "count": 141,
+  "count": 150,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -155,23 +155,6 @@
       "search": "指针 指针 c 语言 专题 保存地址;解引用、空指针、悬垂指针;传指针可改外部对象。 c"
     },
     {
-      "id": "topic:c.array",
-      "topicId": "c.array",
-      "title": "数组",
-      "site": "platform",
-      "subject": "c",
-      "subjectName": "C 语言",
-      "section": "数组",
-      "type": "topic",
-      "typeName": "专题",
-      "route": "/c/quickstart",
-      "aliases": [],
-      "wrongQueries": [],
-      "variants": [],
-      "summary": "连续同类型元素,下标 0 起;越界未定义。",
-      "search": "数组 数组 c 语言 专题 连续同类型元素,下标 0 起;越界未定义。 c"
-    },
-    {
       "id": "topic:c.integer",
       "topicId": "c.integer",
       "title": "整数类型",
@@ -204,6 +187,38 @@
       "variants": [],
       "summary": "运算符优先级、类型转换、副作用;表达式有值,语句以分号结束。",
       "search": "表达式 表达式 c 语言 专题 运算符优先级、类型转换、副作用;表达式有值,语句以分号结束。 c"
+    },
+    {
+      "id": "topic:c.syntax",
+      "topicId": "c.syntax",
+      "title": "C 语法:变量、条件与循环",
+      "site": "platform",
+      "subject": "c",
+      "subjectName": "C 语言",
+      "section": "C 快速台阶:变量、条件与循环",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/c/quickstart",
+      "aliases": [
+        "C 语法",
+        "C语法",
+        "基础语法",
+        "变量",
+        "条件",
+        "循环"
+      ],
+      "wrongQueries": [
+        "C 语法怎么学",
+        "C 先学什么",
+        "C 条件循环"
+      ],
+      "variants": [
+        "变量与表达式",
+        "if/else",
+        "while/for"
+      ],
+      "summary": "先会声明变量、判断条件和写循环,再进入数组、函数与指针;C 快速台阶按可运行的小节组织。",
+      "search": "c 语法:变量、条件与循环 c 快速台阶:变量、条件与循环 c 语言 专题 先会声明变量、判断条件和写循环,再进入数组、函数与指针;c 快速台阶按可运行的小节组织。 c 语法 c语法 基础语法 变量 条件 循环 c 语法怎么学 c 先学什么 c 条件循环 变量与表达式 if/else while/for c"
     },
     {
       "id": "topic:c.const-pointer",
@@ -260,6 +275,23 @@
       "variants": [],
       "summary": "C 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。",
       "search": "for 循环 6. for:推荐形式、合法省略与数组遍历 c 语言 专题 c 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。 for for 循环 循环 for(;;) 初始条件步进 for 怎么写 for 后面三个部分 for 循环怎么用 for(;;) 合法吗 c"
+    },
+    {
+      "id": "topic:c.array",
+      "topicId": "c.array",
+      "title": "数组",
+      "site": "platform",
+      "subject": "c",
+      "subjectName": "C 语言",
+      "section": "6. for:推荐形式、合法省略与数组遍历",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/c/quickstart/#for",
+      "aliases": [],
+      "wrongQueries": [],
+      "variants": [],
+      "summary": "连续同类型元素,下标 0 起;用 for 遍历时边界写 < 长度,越界是未定义行为。",
+      "search": "数组 6. for:推荐形式、合法省略与数组遍历 c 语言 专题 连续同类型元素,下标 0 起;用 for 遍历时边界写 < 长度,越界是未定义行为。 c"
     },
     {
       "id": "topic:c.if",
@@ -478,6 +510,32 @@
       "search": "采样周期 采样周期 控制理论 专题 ts 越小逼近越好;延迟相位随 ts 增大。 ct"
     },
     {
+      "id": "topic:ct.digital-control",
+      "topicId": "ct.digital-control",
+      "title": "数字控制",
+      "site": "platform",
+      "subject": "control",
+      "subjectName": "控制理论",
+      "section": "3. 原理与公式",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/control/digital/#sec-3",
+      "aliases": [
+        "数字控制",
+        "离散控制",
+        "digital control",
+        "采样控制"
+      ],
+      "wrongQueries": [
+        "数字控制怎么实现",
+        "连续转离散",
+        "采样周期影响"
+      ],
+      "variants": [],
+      "summary": "把连续控制器离散化,按采样周期计算并保持输出;采样、量化、延迟共同影响稳定性。",
+      "search": "数字控制 3. 原理与公式 控制理论 专题 把连续控制器离散化,按采样周期计算并保持输出;采样、量化、延迟共同影响稳定性。 数字控制 离散控制 digital control 采样控制 数字控制怎么实现 连续转离散 采样周期影响 control"
+    },
+    {
       "id": "topic:ct.zoh",
       "topicId": "ct.zoh",
       "title": "零阶保持",
@@ -579,6 +637,32 @@
       "variants": [],
       "summary": "Q 大压状态更强/K 更大/饱和风险;R 大省控制/收敛慢。",
       "search": "q/r 折中 q/r 折中 控制理论 专题 q 大压状态更强/k 更大/饱和风险;r 大省控制/收敛慢。 lqr q/r ct"
+    },
+    {
+      "id": "topic:ct.lqr",
+      "topicId": "ct.lqr",
+      "title": "LQR",
+      "site": "platform",
+      "subject": "control",
+      "subjectName": "控制理论",
+      "section": "3. 原理与公式",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/control/lqr/#sec-3",
+      "aliases": [
+        "LQR",
+        "线性二次调节",
+        "Q/R",
+        "最优控制"
+      ],
+      "wrongQueries": [
+        "LQR 怎么调",
+        "Q R 怎么选",
+        "LQR 和 MPC 区别"
+      ],
+      "variants": [],
+      "summary": "LQR 用状态权重 Q 和控制权重 R 求反馈 K;Q 大压状态,R 大省控制,需在饱和与收敛间权衡。",
+      "search": "lqr 3. 原理与公式 控制理论 专题 lqr 用状态权重 q 和控制权重 r 求反馈 k;q 大压状态,r 大省控制,需在饱和与收敛间权衡。 lqr 线性二次调节 q/r 最优控制 lqr 怎么调 q r 怎么选 lqr 和 mpc 区别 control"
     },
     {
       "id": "platform:lesson:control:modeling",
@@ -765,6 +849,32 @@
       "variants": [],
       "summary": "",
       "search": "现代控制基础 现代控制基础 控制理论 课程"
+    },
+    {
+      "id": "topic:ct.state-space",
+      "topicId": "ct.state-space",
+      "title": "状态空间",
+      "site": "platform",
+      "subject": "control",
+      "subjectName": "控制理论",
+      "section": "3. 原理与公式",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/control/state-space/#sec-3",
+      "aliases": [
+        "状态空间",
+        "state space",
+        "状态方程",
+        "可控可观"
+      ],
+      "wrongQueries": [
+        "状态空间怎么建模",
+        "可控可观怎么判断",
+        "状态方程"
+      ],
+      "variants": [],
+      "summary": "用状态向量和一阶方程描述系统;可控/可观判断能否用输入影响状态、用输出估计状态。",
+      "search": "状态空间 3. 原理与公式 控制理论 专题 用状态向量和一阶方程描述系统;可控/可观判断能否用输入影响状态、用输出估计状态。 状态空间 state space 状态方程 可控可观 状态空间怎么建模 可控可观怎么判断 状态方程 control"
     },
     {
       "id": "platform:lesson:course:cv",
@@ -1097,6 +1207,34 @@
       "search": "逻辑门 第 1 章 接一个逻辑门:先点亮,再讲原理 数字电路 专题 先在搭建台接一个与门并点亮输出,再补真值表、布尔代数与半加/全加器。 逻辑门 与门 或门 非门 异或 and or not xor 真值表 逻辑门怎么搭 与门或门真值表 异或和或门区别 怎么用与门接半加器 and/or/not xor 半加器 真值表 digital"
     },
     {
+      "id": "topic:dg.clock",
+      "topicId": "dg.clock",
+      "title": "时钟、触发器与时序",
+      "site": "platform",
+      "subject": "digital",
+      "subjectName": "数字电路",
+      "section": "第 6 章 存储与时序:触发器/计数器",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/digital/start/#ch6-seq",
+      "aliases": [
+        "时钟",
+        "clock",
+        "时序",
+        "触发器",
+        "采样时钟",
+        "边沿"
+      ],
+      "wrongQueries": [
+        "时钟怎么产生",
+        "触发器和锁存器区别",
+        "建立保持时间"
+      ],
+      "variants": [],
+      "summary": "时钟给同步电路定节拍;边沿触发、建立/保持时间和计数器都建立在时钟与触发器上。",
+      "search": "时钟、触发器与时序 第 6 章 存储与时序:触发器/计数器 数字电路 专题 时钟给同步电路定节拍;边沿触发、建立/保持时间和计数器都建立在时钟与触发器上。 时钟 clock 时序 触发器 采样时钟 边沿 时钟怎么产生 触发器和锁存器区别 建立保持时间 digital"
+    },
+    {
       "id": "platform:page:directions",
       "title": "方向进阶总览",
       "site": "platform",
@@ -1151,17 +1289,17 @@
       "site": "platform",
       "subject": "ds",
       "subjectName": "数据结构",
-      "section": "链表",
+      "section": "第 2 章 线性表:顺序表、单链表、双链表、循环表",
       "type": "topic",
       "typeName": "专题",
-      "route": "/ds/",
+      "route": "/ds/#ch2-linear",
       "aliases": [
         "链表"
       ],
       "wrongQueries": [],
       "variants": [],
       "summary": "单/双链表;插入删除代价;哨兵。",
-      "search": "链表 链表 数据结构 专题 单/双链表;插入删除代价;哨兵。 链表 ds"
+      "search": "链表 第 2 章 线性表:顺序表、单链表、双链表、循环表 数据结构 专题 单/双链表;插入删除代价;哨兵。 链表 ds"
     },
     {
       "id": "topic:ds.tree",
@@ -1170,10 +1308,10 @@
       "site": "platform",
       "subject": "ds",
       "subjectName": "数据结构",
-      "section": "数据结构课程入口",
+      "section": "第 6 章 树、二叉树与遍历",
       "type": "topic",
       "typeName": "专题",
-      "route": "/ds/",
+      "route": "/ds/#ch6-tree",
       "aliases": [
         "二叉树",
         "二叉查找树",
@@ -1188,8 +1326,35 @@
         "二叉树和链表区别"
       ],
       "variants": [],
-      "summary": "每个结点最多两个子结点;二叉查找树按大小分左右,平衡树防止退化成链表。",
-      "search": "二叉树 数据结构课程入口 数据结构 专题 每个结点最多两个子结点;二叉查找树按大小分左右,平衡树防止退化成链表。 二叉树 二叉查找树 bst 平衡树 树遍历 binary tree 二叉树怎么遍历 二叉搜索树查找 二叉树和链表区别 ds"
+      "summary": "树用父子层次表示关系;二叉树每个结点最多两个子结点,遍历分前/中/后/层序。",
+      "search": "二叉树 第 6 章 树、二叉树与遍历 数据结构 专题 树用父子层次表示关系;二叉树每个结点最多两个子结点,遍历分前/中/后/层序。 二叉树 二叉查找树 bst 平衡树 树遍历 binary tree 二叉树怎么遍历 二叉搜索树查找 二叉树和链表区别 ds"
+    },
+    {
+      "id": "topic:ds.array-insert",
+      "topicId": "ds.array-insert",
+      "title": "顺序表插入",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "第 2 章 线性表:顺序表插入演示",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/#lab-array",
+      "aliases": [
+        "顺序表",
+        "顺序表插入",
+        "线性表插入",
+        "数组插入",
+        "插入元素"
+      ],
+      "wrongQueries": [
+        "顺序表怎么插入",
+        "数组插入移动几次",
+        "插入后长度"
+      ],
+      "variants": [],
+      "summary": "顺序表用连续空间存元素;在下标 1 插入 20 时,从尾部依次后移,长度加一,移动次数与位置有关。",
+      "search": "顺序表插入 第 2 章 线性表:顺序表插入演示 数据结构 专题 顺序表用连续空间存元素;在下标 1 插入 20 时,从尾部依次后移,长度加一,移动次数与位置有关。 顺序表 顺序表插入 线性表插入 数组插入 插入元素 顺序表怎么插入 数组插入移动几次 插入后长度 ds"
     },
     {
       "id": "platform:lab:ds:ring-demo",
@@ -1574,6 +1739,33 @@
       "variants": [],
       "summary": "起始+8数据+停止;波特率 bit/s。",
       "search": "uart/8n1 uart/8n1 嵌入式总览 专题 起始+8数据+停止;波特率 bit/s。 embedded"
+    },
+    {
+      "id": "topic:emb.timed-sampling",
+      "topicId": "emb.timed-sampling",
+      "title": "定时采样",
+      "site": "platform",
+      "subject": "embedded",
+      "subjectName": "嵌入式总览",
+      "section": "设备链:采样、排队、传输、显示、报警",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/embedded/#chain",
+      "aliases": [
+        "定时采样",
+        "采样周期",
+        "定时器采样",
+        "sample timer",
+        "采样"
+      ],
+      "wrongQueries": [
+        "定时采样怎么做",
+        "采样周期怎么定",
+        "ADC 多久采一次"
+      ],
+      "variants": [],
+      "summary": "用定时器按固定周期触发 ADC 采样;先定周期与量程,再处理排队、传输和显示。",
+      "search": "定时采样 设备链:采样、排队、传输、显示、报警 嵌入式总览 专题 用定时器按固定周期触发 adc 采样;先定周期与量程,再处理排队、传输和显示。 定时采样 采样周期 定时器采样 sample timer 采样 定时采样怎么做 采样周期怎么定 adc 多久采一次 embedded mcu"
     },
     {
       "id": "platform:lesson:course:embodied-ai",
@@ -2230,36 +2422,58 @@
       "search": "m2 多任务 m2 多任务 项目实战 课程"
     },
     {
-      "id": "platform:lesson:projects:m3",
+      "id": "topic:project.m3",
+      "topicId": "project.m3",
       "title": "M3 网关",
       "site": "platform",
       "subject": "projects",
       "subjectName": "项目实战",
       "section": "M3 网关",
-      "type": "lesson",
-      "typeName": "课程",
+      "type": "topic",
+      "typeName": "专题",
       "route": "/projects/m3",
-      "aliases": [],
-      "wrongQueries": [],
+      "aliases": [
+        "M3",
+        "网关",
+        "串口网关",
+        "SQLite",
+        "CSV 导出"
+      ],
+      "wrongQueries": [
+        "M3 怎么做",
+        "网关数据存哪",
+        "串口和 PTY 区别"
+      ],
       "variants": [],
-      "summary": "",
-      "search": "m3 网关 m3 网关 项目实战 课程"
+      "summary": "串口/PTY 共用解析核心,写 SQLite 与拒收日志,做 10 行接力夹具 6 有效 4 拒绝。",
+      "search": "m3 网关 m3 网关 项目实战 专题 串口/pty 共用解析核心,写 sqlite 与拒收日志,做 10 行接力夹具 6 有效 4 拒绝。 m3 网关 串口网关 sqlite csv 导出 m3 怎么做 网关数据存哪 串口和 pty 区别 projects"
     },
     {
-      "id": "platform:lesson:projects:m4",
+      "id": "topic:project.m4",
+      "topicId": "project.m4",
       "title": "M4 展示",
       "site": "platform",
       "subject": "projects",
       "subjectName": "项目实战",
       "section": "M4 展示",
-      "type": "lesson",
-      "typeName": "课程",
+      "type": "topic",
+      "typeName": "专题",
       "route": "/projects/m4",
-      "aliases": [],
-      "wrongQueries": [],
+      "aliases": [
+        "M4",
+        "展示",
+        "图表",
+        "告警",
+        "断流"
+      ],
+      "wrongQueries": [
+        "M4 怎么做",
+        "图表数据哪来",
+        "告警怎么判"
+      ],
       "variants": [],
-      "summary": "",
-      "search": "m4 展示 m4 展示 项目实战 课程"
+      "summary": "严格校验 M3 本地文件后才能进图表;区分回放/真实、空/单点/失败/告警/断流。",
+      "search": "m4 展示 m4 展示 项目实战 专题 严格校验 m3 本地文件后才能进图表;区分回放/真实、空/单点/失败/告警/断流。 m4 展示 图表 告警 断流 m4 怎么做 图表数据哪来 告警怎么判 projects"
     },
     {
       "id": "platform:lesson:projects:m5",
@@ -2453,6 +2667,38 @@
       "search": "json/csv 输出 json/csv 输出 python 专题 json.dump 写结构化摘要;csv.writer 写表;输出可被下游读取。 py"
     },
     {
+      "id": "topic:py.for",
+      "topicId": "py.for",
+      "title": "Python for 循环",
+      "site": "platform",
+      "subject": "python",
+      "subjectName": "Python",
+      "section": "3.4 循环与列表:for / range / enumerate",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/python/start/#principles",
+      "aliases": [
+        "for",
+        "for 循环",
+        "循环",
+        "range",
+        "enumerate",
+        "列表遍历"
+      ],
+      "wrongQueries": [
+        "Python for 怎么写",
+        "range 和 enumerate 区别",
+        "for 循环越界"
+      ],
+      "variants": [
+        "for x in xs",
+        "for i, x in enumerate(xs)",
+        "range(start, stop, step)"
+      ],
+      "summary": "for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。",
+      "search": "python for 循环 3.4 循环与列表:for / range / enumerate python 专题 for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。 for for 循环 循环 range enumerate 列表遍历 python for 怎么写 range 和 enumerate 区别 for 循环越界 for x in xs for i, x in enumerate(xs) range(start, stop, step) python"
+    },
+    {
       "id": "platform:lesson:course:robot-sensors",
       "title": "机器人结构与传感器原理",
       "site": "platform",
@@ -2576,6 +2822,39 @@
       ],
       "summary": "Windows 上打开 PowerShell/CMD/WSL,先用 Get-ChildItem、Set-Location、重定向与管道完成第一次命令行练习。",
       "search": "powershell 与 windows 终端 powershell:先能列出、再能保存 终端命令行 专题 windows 上打开 powershell/cmd/wsl,先用 get-childitem、set-location、重定向与管道完成第一次命令行练习。 powershell powershell windows 终端 wsl msys2 cmd 命令提示符 powershell 怎么打开 windows 终端用什么 powershell 和 cmd 区别 powershell 重定向怎么用 powershell wsl ubuntu msys2 ucrt64 terminal"
+    },
+    {
+      "id": "topic:terminal.bash",
+      "topicId": "terminal.bash",
+      "title": "Linux Bash",
+      "site": "platform",
+      "subject": "terminal",
+      "subjectName": "终端命令行",
+      "section": "8. 页内模拟练习(含 Bash)",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/terminal/#practice",
+      "aliases": [
+        "Bash",
+        "bash",
+        "Linux Bash",
+        "Linux 终端",
+        "Shell",
+        "命令行",
+        "终端"
+      ],
+      "wrongQueries": [
+        "Linux Bash 怎么用",
+        "bash 命令",
+        "Shell 和终端区别"
+      ],
+      "variants": [
+        "Bash",
+        "WSL Bash",
+        "Linux Shell"
+      ],
+      "summary": "Linux/WSL 的 Shell:当前目录、列目录、看文件、重定向、管道与退出码;与其它 Shell 对照。",
+      "search": "linux bash 8. 页内模拟练习(含 bash) 终端命令行 专题 linux/wsl 的 shell:当前目录、列目录、看文件、重定向、管道与退出码;与其它 shell 对照。 bash bash linux bash linux 终端 shell 命令行 终端 linux bash 怎么用 bash 命令 shell 和终端区别 bash wsl bash linux shell terminal"
     }
   ]
 }

@@ -18,7 +18,7 @@ const DARK_FIX = '<style data-dark-fix="1">html[data-theme="dark"] svg text{fill
 const ROS_INIT = '<script data-ros-init="1">try{if(!localStorage.getItem(\'ros-learn-theme\'))localStorage.setItem(\'ros-learn-theme\',\'dark\');}catch(e){}</script>';
 const TOKENS = '<link rel="stylesheet" href="/shared/six-tokens.css" data-six-tokens="1" />';
 const NAV = `<nav id="platform-nav" aria-label="平台导航">
-  <a class="brand" href="/"><span class="brand-dot"></span>1kni4r 学习实验室</a>
+  <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
   <div class="navlinks">
     <a href="/">学习工作台</a>
     <a href="/start/">从零起点</a>

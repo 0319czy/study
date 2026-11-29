@@ -350,12 +350,21 @@ function main() {
     return a.name.localeCompare(b.name, 'zh-CN');
   });
 
+  // 展示口径来自 shared/site-catalog.json 的 24 个模块;subjects 仍保留供内部计数。
+  const moduleList = catalogModules.map((m) => ({
+    key: m.slug,
+    name: m.name,
+    href: m.href,
+    phase: m.phase || '',
+    count: (subjects.get(m.slug) || {}).count || 0,
+  }));
   const generatedAt = new Date().toISOString();
   if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
   const manifest = {
     generatedAt,
     source: base.source + ' + content/topics/*.json',
     count: items.length,
+    moduleCount: moduleList.length,
     shards: true,
     sites: [...new Set([...base.sites.map((s) => s.slug), ...items.map((it) => it.site)])].map((slug) => ({
       slug,
@@ -363,7 +372,7 @@ function main() {
       count: bySite[slug] || 0,
       url: '/data/search-index-' + slug + '.json',
     })),
-    subjects: subjectList,
+    modules: moduleList,
   };
   writeFileSync(OUT, JSON.stringify(manifest, null, 2) + '\n');
   for (const meta of manifest.sites) {
@@ -381,8 +390,9 @@ function main() {
   console.log(`  输入:${base.source} + content/topics/*.json`);
   console.log(`  条目总数:${items.length}(专题 ${built.topicCount} 条)`);
   console.log(`  重复落点移除:${removed}(同标题同 route ${built.sameTitleRemoved} + 旧 keyword 被专题取代 ${built.keywordRemoved})`);
+  console.log(`  模块数:${moduleList.length}(目录口径,不把项目/平台分类算成学科)`);
   console.log(`  按站:${Object.entries(bySite).map(([k, v]) => `${k}=${v}`).join(' ')}`);
-  console.log(`  按学科:${subjectList.map((s) => `${s.key}=${s.count}`).join(' ')}`);
+  console.log(`  按内容分组(内部计数,非模块口径):${subjectList.map((s) => `${s.key}=${s.count}`).join(' ')}`);
   console.log(`  按类型:${Object.entries(byType).map(([k, v]) => `${k}=${v}`).join(' ')}`);
 }
 

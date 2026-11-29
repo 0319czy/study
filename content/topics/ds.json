@@ -40,11 +40,12 @@
       ],
       "usedBy": [],
       "sourceRefs": [
-        "/ds/"
+        "/ds/#ch2-linear"
       ],
       "verified": {
         "level": "principle"
-      }
+      },
+      "section": "第 2 章 线性表:顺序表、单链表、双链表、循环表"
     },
     {
       "topicId": "ds.tree",
@@ -58,7 +59,7 @@
         "binary tree"
       ],
       "kind": "structure",
-      "summary": "每个结点最多两个子结点;二叉查找树按大小分左右,平衡树防止退化成链表。",
+      "summary": "树用父子层次表示关系;二叉树每个结点最多两个子结点,遍历分前/中/后/层序。",
       "wrongQueries": [
         "二叉树怎么遍历",
         "二叉搜索树查找",
@@ -72,12 +73,45 @@
       ],
       "usedBy": [],
       "sourceRefs": [
-        "/ds/"
+        "/ds/#ch6-tree"
       ],
-      "section": "数据结构课程入口",
+      "section": "第 6 章 树、二叉树与遍历",
       "verified": {
         "level": "principle",
-        "note": "数据结构课程当前先交付环形缓冲;树章节待课程重写,搜索先直达课程入口"
+        "note": "数据结构第 6 章 ch6-tree 与 lab-tree"
+      }
+    },
+    {
+      "topicId": "ds.array-insert",
+      "title": "顺序表插入",
+      "aliases": [
+        "顺序表",
+        "顺序表插入",
+        "线性表插入",
+        "数组插入",
+        "插入元素"
+      ],
+      "kind": "operation",
+      "summary": "顺序表用连续空间存元素;在下标 1 插入 20 时,从尾部依次后移,长度加一,移动次数与位置有关。",
+      "wrongQueries": [
+        "顺序表怎么插入",
+        "数组插入移动几次",
+        "插入后长度"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "c.array"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/#lab-array"
+      ],
+      "section": "第 2 章 线性表:顺序表插入演示",
+      "verified": {
+        "level": "simulated",
+        "note": "数据结构 #lab-array 插入/删除演示"
       }
     }
   ]

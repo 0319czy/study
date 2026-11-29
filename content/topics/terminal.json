@@ -41,6 +41,46 @@
         "level": "principle",
         "note": "终端命令行第 1 节 #powershell;工具页也列出 WSL/MSYS2 入口"
       }
+    },
+    {
+      "topicId": "terminal.bash",
+      "title": "Linux Bash",
+      "aliases": [
+        "Bash",
+        "bash",
+        "Linux Bash",
+        "Linux 终端",
+        "Shell",
+        "命令行",
+        "终端"
+      ],
+      "kind": "environment",
+      "summary": "Linux/WSL 的 Shell:当前目录、列目录、看文件、重定向、管道与退出码;与其它 Shell 对照。",
+      "variants": [
+        "Bash",
+        "WSL Bash",
+        "Linux Shell"
+      ],
+      "wrongQueries": [
+        "Linux Bash 怎么用",
+        "bash 命令",
+        "Shell 和终端区别"
+      ],
+      "appliesTo": [
+        "terminal"
+      ],
+      "prereq": [],
+      "usedBy": [
+        "c.syntax"
+      ],
+      "sourceRefs": [
+        "/terminal/#practice"
+      ],
+      "section": "8. 页内模拟练习(含 Bash)",
+      "verified": {
+        "level": "principle",
+        "note": "终端命令行页含三种 Shell 对照与 Bash 模拟按钮"
+      }
     }
   ]
 }

@@ -1,7 +1,8 @@
 {
-  "generatedAt": "2026-11-29T10:31:42.741Z",
+  "generatedAt": "2026-11-29T14:15:10.679Z",
   "source": "docs/inventory.json + content/topics/*.json",
-  "count": 1099,
+  "count": 1108,
+  "moduleCount": 24,
   "shards": true,
   "sites": [
     {
@@ -43,145 +44,178 @@
     {
       "slug": "platform",
       "name": "平台",
-      "count": 141,
+      "count": 150,
       "url": "/data/search-index-platform.json"
     }
   ],
-  "subjects": [
+  "modules": [
     {
-      "key": "foundations",
-      "name": "工程基础",
+      "key": "embedded",
+      "name": "嵌入式总览",
+      "href": "/embedded/",
+      "phase": "foundations",
+      "count": 10
+    },
+    {
+      "key": "terminal",
+      "name": "终端命令行",
+      "href": "/terminal/",
+      "phase": "foundations",
       "count": 2
     },
     {
-      "key": "projects",
-      "name": "项目实战",
-      "count": 7
+      "key": "c",
+      "name": "C 语言",
+      "href": "/c/",
+      "phase": "foundations",
+      "count": 22
     },
     {
-      "key": "directions",
-      "name": "方向专题",
-      "count": 2
-    },
-    {
-      "key": "edge-ai",
-      "name": "边缘模型部署",
-      "count": 6
+      "key": "python",
+      "name": "Python",
+      "href": "/python/",
+      "phase": "foundations",
+      "count": 11
     },
     {
       "key": "electrotech",
       "name": "电工电子",
+      "href": "/electrotech/",
+      "phase": "foundations",
+      "count": 4
+    },
+    {
+      "key": "digital",
+      "name": "数字电路",
+      "href": "/digital/",
+      "phase": "foundations",
+      "count": 10
+    },
+    {
+      "key": "analog",
+      "name": "模拟电子技术",
+      "href": "/analog/",
+      "phase": "foundations",
+      "count": 187
+    },
+    {
+      "key": "ds",
+      "name": "数据结构",
+      "href": "/ds/",
+      "phase": "foundations",
+      "count": 6
+    },
+    {
+      "key": "mcu",
+      "name": "MCU",
+      "href": "/mcu/",
+      "phase": "engineering",
+      "count": 188
+    },
+    {
+      "key": "rtos",
+      "name": "RTOS",
+      "href": "/rtos/",
+      "phase": "engineering",
+      "count": 153
+    },
+    {
+      "key": "linux-user",
+      "name": "Linux 用户态",
+      "href": "/linux-user/",
+      "phase": "engineering",
+      "count": 7
+    },
+    {
+      "key": "linux-build",
+      "name": "Linux 系统构建",
+      "href": "/linux-build/",
+      "phase": "engineering",
+      "count": 6
+    },
+    {
+      "key": "linux",
+      "name": "Linux 驱动",
+      "href": "/linux/",
+      "phase": "engineering",
+      "count": 134
+    },
+    {
+      "key": "network",
+      "name": "网络技术",
+      "href": "/network/",
+      "phase": "engineering",
+      "count": 3
+    },
+    {
+      "key": "pcb",
+      "name": "PCB 设计",
+      "href": "/pcb/",
+      "phase": "engineering",
+      "count": 6
+    },
+    {
+      "key": "control",
+      "name": "控制理论",
+      "href": "/control/",
+      "phase": "engineering",
+      "count": 24
+    },
+    {
+      "key": "motion-control",
+      "name": "机器人运动控制",
+      "href": "/motion-control/",
+      "phase": "engineering",
       "count": 4
     },
     {
       "key": "robot-sensors",
       "name": "机器人与传感器",
+      "href": "/robot-sensors/",
+      "phase": "directions",
       "count": 4
     },
     {
-      "key": "motion-control",
-      "name": "机器人运动控制",
-      "count": 4
+      "key": "ros",
+      "name": "ROS",
+      "href": "/ros/",
+      "phase": "directions",
+      "count": 143
     },
     {
       "key": "cv",
       "name": "机器视觉",
+      "href": "/cv/",
+      "phase": "directions",
       "count": 4
     },
     {
       "key": "ml",
       "name": "机器学习",
+      "href": "/ml/",
+      "phase": "directions",
       "count": 155
-    },
-    {
-      "key": "embodied-ai",
-      "name": "具身智能",
-      "count": 4
-    },
-    {
-      "key": "control",
-      "name": "控制理论",
-      "count": 21
-    },
-    {
-      "key": "analog",
-      "name": "模拟电子技术",
-      "count": 187
-    },
-    {
-      "key": "embedded",
-      "name": "嵌入式总览",
-      "count": 9
     },
     {
       "key": "deep-learning",
       "name": "深度学习",
+      "href": "/deep-learning/",
+      "phase": "directions",
       "count": 4
     },
     {
-      "key": "ds",
-      "name": "数据结构",
-      "count": 5
-    },
-    {
-      "key": "digital",
-      "name": "数字电路",
-      "count": 9
-    },
-    {
-      "key": "network",
-      "name": "网络技术",
-      "count": 3
-    },
-    {
-      "key": "terminal",
-      "name": "终端命令行",
-      "count": 1
-    },
-    {
-      "key": "c",
-      "name": "C 语言",
-      "count": 21
-    },
-    {
-      "key": "linux",
-      "name": "Linux 驱动",
-      "count": 134
-    },
-    {
-      "key": "linux-build",
-      "name": "Linux 系统构建",
+      "key": "edge-ai",
+      "name": "边缘模型部署",
+      "href": "/edge-ai/",
+      "phase": "directions",
       "count": 6
     },
     {
-      "key": "linux-user",
-      "name": "Linux 用户态",
-      "count": 7
-    },
-    {
-      "key": "mcu",
-      "name": "MCU",
-      "count": 188
-    },
-    {
-      "key": "pcb",
-      "name": "PCB 设计",
-      "count": 6
-    },
-    {
-      "key": "python",
-      "name": "Python",
-      "count": 10
-    },
-    {
-      "key": "ros",
-      "name": "ROS",
-      "count": 143
-    },
-    {
-      "key": "rtos",
-      "name": "RTOS",
-      "count": 153
+      "key": "embodied-ai",
+      "name": "具身智能",
+      "href": "/embodied-ai/",
+      "phase": "directions",
+      "count": 4
     }
   ]
 }

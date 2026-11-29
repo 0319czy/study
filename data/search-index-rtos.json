@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T10:31:42.741Z",
+  "generatedAt": "2026-11-29T14:15:10.679Z",
   "site": "rtos",
   "count": 153,
   "items": [
@@ -2030,12 +2030,13 @@
       "route": "/rtos/learn/tasks",
       "aliases": [
         "队列",
-        "阻塞"
+        "queue",
+        "消息队列"
       ],
       "wrongQueries": [],
       "variants": [],
-      "summary": "长度/项大小/超时;阻塞唤醒;ISR 用 FromISR。",
-      "search": "队列参数 队列参数 rtos 专题 长度/项大小/超时;阻塞唤醒;isr 用 fromisr。 队列 阻塞 rtos"
+      "summary": "任务间传递数据用队列;容量、阻塞/超时和满时策略决定会不会丢帧。",
+      "search": "队列参数 队列参数 rtos 专题 任务间传递数据用队列;容量、阻塞/超时和满时策略决定会不会丢帧。 队列 queue 消息队列 rtos"
     },
     {
       "id": "rtos:quiz:basics-1",

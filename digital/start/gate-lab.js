@@ -154,8 +154,8 @@
   /* ---------- 渲染 ---------- */
   function pinSvg(x, y, kind, key, text) {
     return '<g class="pinwrap">' +
-      '<circle class="pin-hit" cx="' + x + '" cy="' + y + '" r="15" data-' + kind + '="' + key + '" tabindex="0" role="button" aria-label="' + text + '"></circle>' +
-      '<circle class="gate-pin ' + kind + '" cx="' + x + '" cy="' + y + '" r="5"></circle>' +
+      '<circle class="pin-hit" cx="' + x + '" cy="' + y + '" r="22" data-' + kind + '="' + key + '" tabindex="0" role="button" aria-label="' + text + '(按 Enter 或空格)"></circle>' +
+      '<circle class="gate-pin ' + kind + '" cx="' + x + '" cy="' + y + '" r="6"></circle>' +
       '</g>';
   }
   function valueClass(v) { return v === 'X' ? 'x' : (v === 1 ? 'one' : 'zero'); }
@@ -216,15 +216,60 @@
       for (var c = 0; c < COLS; c++) {
         var i = r * COLS + c;
         var rect = cellRect(i);
-        var used = !!nodeAt(i);
-        var cls = 'gate-cell' + (used ? ' used' : ' placeable');
-        out.push('<rect class="' + cls + '" data-cell="' + i + '" x="' + rect.x + '" y="' + rect.y + '" width="' + rect.w + '" height="' + rect.h + '" rx="14"/>');
+        var n = nodeAt(i);
+        var cls = 'gate-cell' + (n ? ' used' : ' placeable');
+        var label = '网格 第' + (r + 1) + '行第' + (c + 1) + '列,' +
+          (n ? ('已放置 ' + n.label + '(' + (n.type === 'SWITCH' ? '输入开关' : n.type === 'LED' ? '输出灯' : n.type + ' 门') + ')') : '空格') +
+          ',按回车或空格' + (n ? '选中' : '放置当前元件') + ',方向键移动';
+        out.push('<g class="gate-cell-group" data-cell="' + i + '" tabindex="0" role="button" aria-label="' + label + '">' +
+          '<rect class="' + cls + '" x="' + rect.x + '" y="' + rect.y + '" width="' + rect.w + '" height="' + rect.h + '" rx="14"/>' +
+          '</g>');
       }
     }
     return out.join('');
   }
+  /*
+   * 无障碍关键:每次重绘 SVG 都会替换内部 DOM,焦点会掉到 BODY。
+   * 先记录“焦点是谁”(按语义属性而不是 DOM 引用),重绘后按同一语义重新聚焦。
+   */
+  function activeDescriptor() {
+    var ae = document.activeElement;
+    if (!ae || ae === document.body || ae === document.documentElement) return null;
+    if (ae.closest) {
+      var out = ae.closest('[data-out]');
+      if (out) return { kind: 'out', key: out.getAttribute('data-out') };
+      var inp = ae.closest('[data-in]');
+      if (inp) return { kind: 'in', key: inp.getAttribute('data-in') };
+      var cell = ae.closest('[data-cell]');
+      if (cell && svg.contains(cell)) return { kind: 'cell', key: cell.getAttribute('data-cell') };
+      var node = ae.closest('[data-node]');
+      if (node) return { kind: 'node', key: node.getAttribute('data-node') };
+      var src = ae.closest('[data-source]');
+      if (src) return { kind: 'source', key: src.getAttribute('data-source') };
+      var tgt = ae.closest('[data-target]');
+      if (tgt) return { kind: 'target', key: tgt.getAttribute('data-target') };
+    }
+    if (ae.id) return { kind: 'id', key: ae.id };
+    return null;
+  }
+  function focusDescriptor(d) {
+    if (!d) return;
+    var sel = null;
+    if (d.kind === 'out') sel = '[data-out="' + d.key + '"]';
+    else if (d.kind === 'in') sel = '[data-in="' + d.key + '"]';
+    else if (d.kind === 'cell') sel = '#gateSvg [data-cell="' + d.key + '"]';
+    else if (d.kind === 'node') sel = '#gateSvg [data-node="' + d.key + '"]';
+    else if (d.kind === 'source') sel = '[data-source="' + d.key + '"]';
+    else if (d.kind === 'target') sel = '[data-target="' + d.key + '"]';
+    var el = sel ? document.querySelector(sel) : (d.kind === 'id' ? document.getElementById(d.key) : null);
+    if (el && el.focus) {
+      try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* noop */ } }
+    }
+  }
+
   function render() {
     var ev = evaluateCurrent();
+    var focus = activeDescriptor();
     svg.setAttribute('viewBox', '0 0 ' + VB_W + ' ' + VB_H);
     var emptyHint = state.nodes.length ? '' : '<g class="gate-empty-state" pointer-events="none">' +
       '<text class="gate-empty" x="' + (VB_W / 2) + '" y="' + (VB_H / 2 - 12) + '">空台:选一个元件,再点一个空格放置</text>' +
@@ -234,11 +279,46 @@
       '<g class="gate-nodes">' + state.nodes.map(function (n) { return renderNode(n, ev); }).join('') + '</g>' + emptyHint;
     renderSignals(ev);
     renderTruth();
+    renderWirePanel();
     updateStatus(ev);
     document.querySelectorAll('.gate-tool').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-tool') === state.tool);
     });
+    focusDescriptor(focus);
     return ev;
+  }
+
+  function renderWirePanel() {
+    var srcBox = $('#gateSourceList'), tgtBox = $('#gateTargetList'), hint = $('#gateWireHint');
+    if (!srcBox || !tgtBox) return;
+    var srcs = [], tgts = [];
+    state.nodes.forEach(function (n) {
+      if (n.type === 'SWITCH') srcs.push({ id: n.id, text: n.label + ' 开关输出' });
+      else if (n.type !== 'LED') srcs.push({ id: n.id, text: n.label + ' ' + n.type + ' 输出' });
+    });
+    state.nodes.forEach(function (n) {
+      if (n.type === 'LED') tgts.push({ id: n.id, idx: 0, text: n.label + ' 输入' });
+      else if (n.type !== 'SWITCH') {
+        var def = GATES[n.type];
+        for (var i = 0; i < def.inputs; i++) tgts.push({ id: n.id, idx: i, text: n.label + ' 输入 ' + String.fromCharCode(65 + i) });
+      }
+    });
+    srcBox.innerHTML = srcs.length ? srcs.map(function (s) {
+      var on = state.pending && state.pending.src === s.id;
+      return '<button type="button" class="gate-wire-btn' + (on ? ' on' : '') + '" data-source="' + s.id +
+        '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="选择源:' + s.text + '">' + s.text + '</button>';
+    }).join('') : '<span class="run-note">先放置输入开关或逻辑门。</span>';
+    tgtBox.innerHTML = tgts.length ? tgts.map(function (t) {
+      var cur = state.conns[t.id + ':' + t.idx];
+      var labelText = t.text + (cur ? ' ← ' + label(cur) : ' (未接线)');
+      return '<button type="button" class="gate-wire-btn' + (cur ? ' wired' : '') + '" data-target="' + t.id + ':' + t.idx +
+        '" aria-label="目标 ' + labelText + ',按 Enter 或空格接线">' + labelText + '</button>';
+    }).join('') : '<span class="run-note">先放置逻辑门或输出灯。</span>';
+    if (hint) {
+      hint.textContent = state.pending
+        ? '已选源 ' + label(state.pending.src) + ';按 Tab 到目标输入并按 Enter 或空格完成接线,或按 Esc 取消。'
+        : '先按 Enter 选一个源,再按 Enter 选目标输入完成接线;Esc 取消。';
+    }
   }
 
   function renderSignals(ev) {
@@ -491,6 +571,24 @@
   });
 
   svg.addEventListener('keydown', function (e) {
+    var cellEl = e.target.closest ? e.target.closest('[data-cell]') : null;
+    if (cellEl && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')) {
+      e.preventDefault();
+      handleCell(parseInt(cellEl.getAttribute('data-cell'), 10));
+      return;
+    }
+    if (cellEl && e.key.indexOf('Arrow') === 0) {
+      e.preventDefault();
+      var idx = parseInt(cellEl.getAttribute('data-cell'), 10);
+      var rr = Math.floor(idx / COLS), cc = idx % COLS;
+      if (e.key === 'ArrowLeft') cc = Math.max(0, cc - 1);
+      if (e.key === 'ArrowRight') cc = Math.min(COLS - 1, cc + 1);
+      if (e.key === 'ArrowUp') rr = Math.max(0, rr - 1);
+      if (e.key === 'ArrowDown') rr = Math.min(ROWS - 1, rr + 1);
+      var next = svg.querySelector('[data-cell="' + (rr * COLS + cc) + '"]');
+      if (next && next.focus) next.focus();
+      return;
+    }
     if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
     var out = e.target.closest('[data-out]');
     if (out) { e.preventDefault(); handlePinOut(out.getAttribute('data-out')); return; }
@@ -753,6 +851,14 @@
     if (task) {
       currentTask = task.getAttribute('data-task');
       updateTaskHint();
+      return;
+    }
+    var srcBtn = t.closest ? t.closest('[data-source]') : null;
+    if (srcBtn) { handlePinOut(srcBtn.getAttribute('data-source')); return; }
+    var tgtBtn = t.closest ? t.closest('[data-target]') : null;
+    if (tgtBtn) {
+      var parts = tgtBtn.getAttribute('data-target').split(':');
+      handlePinIn(parts[0], parseInt(parts[1], 10));
       return;
     }
     if (t.id === 'gateUndo') undo();

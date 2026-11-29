@@ -132,6 +132,106 @@
       "verified": {
         "level": "principle"
       }
+    },
+    {
+      "topicId": "ct.digital-control",
+      "title": "数字控制",
+      "aliases": [
+        "数字控制",
+        "离散控制",
+        "digital control",
+        "采样控制"
+      ],
+      "kind": "discrete",
+      "summary": "把连续控制器离散化,按采样周期计算并保持输出;采样、量化、延迟共同影响稳定性。",
+      "wrongQueries": [
+        "数字控制怎么实现",
+        "连续转离散",
+        "采样周期影响"
+      ],
+      "appliesTo": [
+        "control"
+      ],
+      "prereq": [
+        "dg.clock"
+      ],
+      "usedBy": [
+        "ct.state-space"
+      ],
+      "sourceRefs": [
+        "/control/digital/#sec-3"
+      ],
+      "section": "3. 原理与公式",
+      "verified": {
+        "level": "principle",
+        "note": "控制理论数字控制课 sec-3"
+      }
+    },
+    {
+      "topicId": "ct.state-space",
+      "title": "状态空间",
+      "aliases": [
+        "状态空间",
+        "state space",
+        "状态方程",
+        "可控可观"
+      ],
+      "kind": "state-space",
+      "summary": "用状态向量和一阶方程描述系统;可控/可观判断能否用输入影响状态、用输出估计状态。",
+      "wrongQueries": [
+        "状态空间怎么建模",
+        "可控可观怎么判断",
+        "状态方程"
+      ],
+      "appliesTo": [
+        "control"
+      ],
+      "prereq": [
+        "ct.digital-control"
+      ],
+      "usedBy": [
+        "ct.lqr"
+      ],
+      "sourceRefs": [
+        "/control/state-space/#sec-3"
+      ],
+      "section": "3. 原理与公式",
+      "verified": {
+        "level": "principle",
+        "note": "控制理论状态空间课 sec-3"
+      }
+    },
+    {
+      "topicId": "ct.lqr",
+      "title": "LQR",
+      "aliases": [
+        "LQR",
+        "线性二次调节",
+        "Q/R",
+        "最优控制"
+      ],
+      "kind": "optimal",
+      "summary": "LQR 用状态权重 Q 和控制权重 R 求反馈 K;Q 大压状态,R 大省控制,需在饱和与收敛间权衡。",
+      "wrongQueries": [
+        "LQR 怎么调",
+        "Q R 怎么选",
+        "LQR 和 MPC 区别"
+      ],
+      "appliesTo": [
+        "control"
+      ],
+      "prereq": [
+        "ct.state-space"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/control/lqr/#sec-3"
+      ],
+      "section": "3. 原理与公式",
+      "verified": {
+        "level": "principle",
+        "note": "控制理论 LQR 课 sec-3 与 Q/R 演示"
+      }
     }
   ]
 }

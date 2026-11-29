@@ -148,6 +148,45 @@
       "verified": {
         "level": "principle"
       }
+    },
+    {
+      "topicId": "py.for",
+      "title": "Python for 循环",
+      "aliases": [
+        "for",
+        "for 循环",
+        "循环",
+        "range",
+        "enumerate",
+        "列表遍历"
+      ],
+      "kind": "control-flow",
+      "summary": "for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。",
+      "variants": [
+        "for x in xs",
+        "for i, x in enumerate(xs)",
+        "range(start, stop, step)"
+      ],
+      "wrongQueries": [
+        "Python for 怎么写",
+        "range 和 enumerate 区别",
+        "for 循环越界"
+      ],
+      "appliesTo": [
+        "python"
+      ],
+      "prereq": [
+        "py.csv"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/python/start/#principles"
+      ],
+      "section": "3.4 循环与列表:for / range / enumerate",
+      "verified": {
+        "level": "principle",
+        "note": "Python 入门第 3.4 节;页面有 for/enumerate 可运行示例"
+      }
     }
   ]
 }

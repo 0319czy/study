@@ -1,0 +1,3714 @@
+{
+  "meta": {
+    "generatedAt": "2026-11-29T14:15:10.724Z",
+    "source": "content/topics/*.json",
+    "moduleCount": 24,
+    "nodeCount": 115,
+    "edgeCount": 200,
+    "prerequisiteCount": 87,
+    "chainCount": 3
+  },
+  "modules": [
+    {
+      "id": "module:embedded",
+      "slug": "embedded",
+      "name": "嵌入式总览",
+      "href": "/embedded/",
+      "phase": "foundations",
+      "count": 9
+    },
+    {
+      "id": "module:terminal",
+      "slug": "terminal",
+      "name": "终端命令行",
+      "href": "/terminal/",
+      "phase": "foundations",
+      "count": 2
+    },
+    {
+      "id": "module:c",
+      "slug": "c",
+      "name": "C 语言",
+      "href": "/c/",
+      "phase": "foundations",
+      "count": 15
+    },
+    {
+      "id": "module:python",
+      "slug": "python",
+      "name": "Python",
+      "href": "/python/",
+      "phase": "foundations",
+      "count": 8
+    },
+    {
+      "id": "module:electrotech",
+      "slug": "electrotech",
+      "name": "电工电子",
+      "href": "/electrotech/",
+      "phase": "foundations",
+      "count": 3
+    },
+    {
+      "id": "module:digital",
+      "slug": "digital",
+      "name": "数字电路",
+      "href": "/digital/",
+      "phase": "foundations",
+      "count": 7
+    },
+    {
+      "id": "module:analog",
+      "slug": "analog",
+      "name": "模拟电子技术",
+      "href": "/analog/",
+      "phase": "foundations",
+      "count": 4
+    },
+    {
+      "id": "module:ds",
+      "slug": "ds",
+      "name": "数据结构",
+      "href": "/ds/",
+      "phase": "foundations",
+      "count": 4
+    },
+    {
+      "id": "module:mcu",
+      "slug": "mcu",
+      "name": "MCU",
+      "href": "/mcu/",
+      "phase": "engineering",
+      "count": 5
+    },
+    {
+      "id": "module:rtos",
+      "slug": "rtos",
+      "name": "RTOS",
+      "href": "/rtos/",
+      "phase": "engineering",
+      "count": 4
+    },
+    {
+      "id": "module:linux-user",
+      "slug": "linux-user",
+      "name": "Linux 用户态",
+      "href": "/linux-user/",
+      "phase": "engineering",
+      "count": 3
+    },
+    {
+      "id": "module:linux-build",
+      "slug": "linux-build",
+      "name": "Linux 系统构建",
+      "href": "/linux-build/",
+      "phase": "engineering",
+      "count": 3
+    },
+    {
+      "id": "module:linux",
+      "slug": "linux",
+      "name": "Linux 驱动",
+      "href": "/linux/",
+      "phase": "engineering",
+      "count": 5
+    },
+    {
+      "id": "module:network",
+      "slug": "network",
+      "name": "网络技术",
+      "href": "/network/",
+      "phase": "engineering",
+      "count": 2
+    },
+    {
+      "id": "module:pcb",
+      "slug": "pcb",
+      "name": "PCB 设计",
+      "href": "/pcb/",
+      "phase": "engineering",
+      "count": 3
+    },
+    {
+      "id": "module:control",
+      "slug": "control",
+      "name": "控制理论",
+      "href": "/control/",
+      "phase": "engineering",
+      "count": 9
+    },
+    {
+      "id": "module:motion-control",
+      "slug": "motion-control",
+      "name": "机器人运动控制",
+      "href": "/motion-control/",
+      "phase": "engineering",
+      "count": 3
+    },
+    {
+      "id": "module:robot-sensors",
+      "slug": "robot-sensors",
+      "name": "机器人与传感器",
+      "href": "/robot-sensors/",
+      "phase": "directions",
+      "count": 3
+    },
+    {
+      "id": "module:ros",
+      "slug": "ros",
+      "name": "ROS",
+      "href": "/ros/",
+      "phase": "directions",
+      "count": 4
+    },
+    {
+      "id": "module:cv",
+      "slug": "cv",
+      "name": "机器视觉",
+      "href": "/cv/",
+      "phase": "directions",
+      "count": 3
+    },
+    {
+      "id": "module:ml",
+      "slug": "ml",
+      "name": "机器学习",
+      "href": "/ml/",
+      "phase": "directions",
+      "count": 5
+    },
+    {
+      "id": "module:deep-learning",
+      "slug": "deep-learning",
+      "name": "深度学习",
+      "href": "/deep-learning/",
+      "phase": "directions",
+      "count": 3
+    },
+    {
+      "id": "module:edge-ai",
+      "slug": "edge-ai",
+      "name": "边缘模型部署",
+      "href": "/edge-ai/",
+      "phase": "directions",
+      "count": 3
+    },
+    {
+      "id": "module:embodied-ai",
+      "slug": "embodied-ai",
+      "name": "具身智能",
+      "href": "/embodied-ai/",
+      "phase": "directions",
+      "count": 3
+    }
+  ],
+  "nodes": [
+    {
+      "id": "an.diode",
+      "type": "device",
+      "title": "PN 结/二极管",
+      "subject": "analog",
+      "module": "analog",
+      "moduleName": "模拟电子技术",
+      "level": 0,
+      "href": "/analog/learn/diode",
+      "summary": "正向导通压降;反向截止;伏安曲线。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "二极管",
+        "PN结"
+      ],
+      "successors": [
+        "an.bjt",
+        "an.rectifier"
+      ]
+    },
+    {
+      "id": "an.bjt",
+      "type": "device",
+      "title": "BJT 放大/偏置",
+      "subject": "analog",
+      "module": "analog",
+      "moduleName": "模拟电子技术",
+      "level": 1,
+      "href": "/analog/learn/bjt",
+      "summary": "Q 点;截止/放大/饱和;削顶与偏置。",
+      "section": "",
+      "prereq": [
+        "an.diode"
+      ],
+      "aliases": [
+        "三极管",
+        "Q点"
+      ],
+      "successors": [
+        "an.opamp"
+      ]
+    },
+    {
+      "id": "an.opamp",
+      "type": "circuit",
+      "title": "运放与反馈",
+      "subject": "analog",
+      "module": "analog",
+      "moduleName": "模拟电子技术",
+      "level": 2,
+      "href": "/analog/",
+      "summary": "虚短/虚断;负反馈;增益带宽积。",
+      "section": "",
+      "prereq": [
+        "an.bjt"
+      ],
+      "aliases": [
+        "运放",
+        "虚短"
+      ],
+      "successors": []
+    },
+    {
+      "id": "an.rectifier",
+      "type": "circuit",
+      "title": "整流与滤波",
+      "subject": "analog",
+      "module": "analog",
+      "moduleName": "模拟电子技术",
+      "level": 1,
+      "href": "/foundations/analog",
+      "summary": "半波/全波;纹波与电容;负载效应。",
+      "section": "",
+      "prereq": [
+        "an.diode"
+      ],
+      "aliases": [
+        "整流",
+        "纹波"
+      ],
+      "successors": []
+    },
+    {
+      "id": "c.static",
+      "type": "language-rule",
+      "title": "static",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 1,
+      "href": "/c/quickstart/#static",
+      "summary": "局部静态跨调用保留;文件范围限制链接;函数前限制可见文件。",
+      "section": "",
+      "prereq": [
+        "c.scope",
+        "c.storage-duration"
+      ],
+      "aliases": [
+        "静态变量",
+        "内部链接"
+      ],
+      "successors": []
+    },
+    {
+      "id": "c.const-pointer",
+      "type": "language-rule",
+      "title": "const 与指针",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 1,
+      "href": "/c/quickstart/#const",
+      "summary": "const 修饰其左最近层;const int * 不能改被指值,int *const 不能改指向。",
+      "section": "速查 2:const 修饰哪一层",
+      "prereq": [
+        "c.pointer"
+      ],
+      "aliases": [
+        "const int *",
+        "int *const"
+      ],
+      "successors": []
+    },
+    {
+      "id": "c.sizeof",
+      "type": "operator",
+      "title": "sizeof 与数组长度",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 4,
+      "href": "/c/quickstart/#sizeof",
+      "summary": "定义处数组名可用 sizeof 求总字节;函数参数退化指针后不可。",
+      "section": "",
+      "prereq": [
+        "c.array"
+      ],
+      "aliases": [
+        "sizeof a/sizeof a[0]"
+      ],
+      "successors": []
+    },
+    {
+      "id": "c.shift",
+      "type": "operator",
+      "title": ">> 右移",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 1,
+      "href": "/c/quickstart/#shift",
+      "summary": "右移丢低位;移位位数不得超类型位宽。",
+      "section": "",
+      "prereq": [
+        "c.integer"
+      ],
+      "aliases": [
+        "右移",
+        "移位"
+      ],
+      "successors": []
+    },
+    {
+      "id": "c.for",
+      "type": "control-flow",
+      "title": "for 循环",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 2,
+      "href": "/c/quickstart/#for",
+      "summary": "C 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。",
+      "section": "6. for:推荐形式、合法省略与数组遍历",
+      "prereq": [
+        "c.expression",
+        "c.syntax"
+      ],
+      "aliases": [
+        "for",
+        "for 循环",
+        "循环",
+        "for(;;)",
+        "初始条件步进"
+      ],
+      "successors": [
+        "c.array"
+      ]
+    },
+    {
+      "id": "c.if",
+      "type": "control-flow",
+      "title": "if 条件判断",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 1,
+      "href": "/c/quickstart/#if",
+      "summary": "先判断再选择执行路径;条件为真执行 if 块,否则走 else;与循环同节讲解。",
+      "section": "4. if / else:让程序做选择",
+      "prereq": [
+        "c.expression"
+      ],
+      "aliases": [
+        "if",
+        "if else",
+        "条件判断",
+        "条件语句",
+        "分支",
+        "else if"
+      ],
+      "successors": []
+    },
+    {
+      "id": "c.volatile",
+      "type": "qualifier",
+      "title": "volatile",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 1,
+      "href": "/c/quickstart/#volatile",
+      "summary": "每次访问都读写内存;不保证原子性,不替代临界区。",
+      "section": "",
+      "prereq": [
+        "c.pointer"
+      ],
+      "aliases": [
+        "可见访问",
+        "寄存器变量"
+      ],
+      "successors": [
+        "c.ring-buffer"
+      ]
+    },
+    {
+      "id": "c.ring-buffer",
+      "type": "data-structure",
+      "title": "环形缓冲",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 4,
+      "href": "/c/embedded",
+      "summary": "用留一格判满,head/tail 回绕;中断与主循环共享需临界区。",
+      "section": "",
+      "prereq": [
+        "c.array",
+        "c.volatile"
+      ],
+      "aliases": [
+        "ring buffer",
+        "head tail"
+      ],
+      "successors": []
+    },
+    {
+      "id": "c.scope",
+      "type": "scope",
+      "title": "作用域",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 0,
+      "href": "/c/quickstart",
+      "summary": "名字在程序里可见的范围;块作用域/文件作用域/函数原型。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "c.static"
+      ]
+    },
+    {
+      "id": "c.storage-duration",
+      "type": "storage",
+      "title": "存储期",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 0,
+      "href": "/c/quickstart",
+      "summary": "自动/静态/动态;static 对象跨调用保留,自动对象每次重建。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "c.static"
+      ]
+    },
+    {
+      "id": "c.pointer",
+      "type": "pointer",
+      "title": "指针",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 0,
+      "href": "/c/quickstart",
+      "summary": "保存地址;解引用、空指针、悬垂指针;传指针可改外部对象。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "c.const-pointer",
+        "c.volatile"
+      ]
+    },
+    {
+      "id": "c.array",
+      "type": "array",
+      "title": "数组",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 3,
+      "href": "/c/quickstart/#for",
+      "summary": "连续同类型元素,下标 0 起;用 for 遍历时边界写 < 长度,越界是未定义行为。",
+      "section": "6. for:推荐形式、合法省略与数组遍历",
+      "prereq": [
+        "c.for"
+      ],
+      "aliases": [],
+      "successors": [
+        "c.sizeof",
+        "c.ring-buffer",
+        "ds.array-insert"
+      ]
+    },
+    {
+      "id": "c.integer",
+      "type": "integer",
+      "title": "整数类型",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 0,
+      "href": "/c/quickstart",
+      "summary": "int/unsigned 位宽与溢出;移位位数不得超位宽。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "c.shift"
+      ]
+    },
+    {
+      "id": "c.expression",
+      "type": "expression",
+      "title": "表达式",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 0,
+      "href": "/c/quickstart",
+      "summary": "运算符优先级、类型转换、副作用;表达式有值,语句以分号结束。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "c.for",
+        "c.if"
+      ]
+    },
+    {
+      "id": "c.syntax",
+      "type": "language-rule",
+      "title": "C 语法:变量、条件与循环",
+      "subject": "c",
+      "module": "c",
+      "moduleName": "C 语言",
+      "level": 1,
+      "href": "/c/quickstart",
+      "summary": "先会声明变量、判断条件和写循环,再进入数组、函数与指针;C 快速台阶按可运行的小节组织。",
+      "section": "C 快速台阶:变量、条件与循环",
+      "prereq": [
+        "terminal.bash"
+      ],
+      "aliases": [
+        "C 语法",
+        "C语法",
+        "基础语法",
+        "变量",
+        "条件",
+        "循环"
+      ],
+      "successors": [
+        "c.for"
+      ]
+    },
+    {
+      "id": "ct.pole",
+      "type": "stability",
+      "title": "极点与稳定性",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 0,
+      "href": "/control/stability",
+      "summary": "左半平面稳定;实部决定衰减,虚部振荡;ζ 越大超调越小。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "极点",
+        "阻尼比"
+      ],
+      "successors": [
+        "ct.ess",
+        "ct.sample",
+        "ct.qr"
+      ]
+    },
+    {
+      "id": "ct.ess",
+      "type": "performance",
+      "title": "稳态误差",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 1,
+      "href": "/control/pid",
+      "summary": "一阶 P 控制 ess=1/(1+Kp);积分消差但受执行器上限。",
+      "section": "",
+      "prereq": [
+        "ct.pole"
+      ],
+      "aliases": [
+        "静差"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ct.sample",
+      "type": "discrete",
+      "title": "采样周期",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 1,
+      "href": "/control/digital",
+      "summary": "Ts 越小逼近越好;延迟相位随 Ts 增大。",
+      "section": "",
+      "prereq": [
+        "ct.pole"
+      ],
+      "aliases": [],
+      "successors": [
+        "ct.zoh"
+      ]
+    },
+    {
+      "id": "ct.zoh",
+      "type": "discrete",
+      "title": "零阶保持",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 2,
+      "href": "/control/digital/#zoh",
+      "summary": "离散控制输出在采样间保持;引入约半个采样周期延迟。",
+      "section": "",
+      "prereq": [
+        "ct.sample"
+      ],
+      "aliases": [
+        "ZOH"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ct.qr",
+      "type": "optimal",
+      "title": "Q/R 折中",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 1,
+      "href": "/control/lqr",
+      "summary": "Q 大压状态更强/K 更大/饱和风险;R 大省控制/收敛慢。",
+      "section": "",
+      "prereq": [
+        "ct.pole"
+      ],
+      "aliases": [
+        "LQR",
+        "Q/R"
+      ],
+      "successors": [
+        "ct.mpc"
+      ]
+    },
+    {
+      "id": "ct.mpc",
+      "type": "optimal",
+      "title": "滚动优化",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 2,
+      "href": "/control/mpc",
+      "summary": "有限时域、约束、只执行首步;每步用新状态重算。",
+      "section": "",
+      "prereq": [
+        "ct.qr"
+      ],
+      "aliases": [
+        "MPC"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ct.digital-control",
+      "type": "discrete",
+      "title": "数字控制",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 2,
+      "href": "/control/digital/#sec-3",
+      "summary": "把连续控制器离散化,按采样周期计算并保持输出;采样、量化、延迟共同影响稳定性。",
+      "section": "3. 原理与公式",
+      "prereq": [
+        "dg.clock"
+      ],
+      "aliases": [
+        "数字控制",
+        "离散控制",
+        "digital control",
+        "采样控制"
+      ],
+      "successors": [
+        "ct.state-space"
+      ]
+    },
+    {
+      "id": "ct.state-space",
+      "type": "state-space",
+      "title": "状态空间",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 3,
+      "href": "/control/state-space/#sec-3",
+      "summary": "用状态向量和一阶方程描述系统;可控/可观判断能否用输入影响状态、用输出估计状态。",
+      "section": "3. 原理与公式",
+      "prereq": [
+        "ct.digital-control"
+      ],
+      "aliases": [
+        "状态空间",
+        "state space",
+        "状态方程",
+        "可控可观"
+      ],
+      "successors": [
+        "ct.lqr"
+      ]
+    },
+    {
+      "id": "ct.lqr",
+      "type": "optimal",
+      "title": "LQR",
+      "subject": "control",
+      "module": "control",
+      "moduleName": "控制理论",
+      "level": 4,
+      "href": "/control/lqr/#sec-3",
+      "summary": "LQR 用状态权重 Q 和控制权重 R 求反馈 K;Q 大压状态,R 大省控制,需在饱和与收敛间权衡。",
+      "section": "3. 原理与公式",
+      "prereq": [
+        "ct.state-space"
+      ],
+      "aliases": [
+        "LQR",
+        "线性二次调节",
+        "Q/R",
+        "最优控制"
+      ],
+      "successors": []
+    },
+    {
+      "id": "cv.threshold",
+      "type": "image",
+      "title": "阈值分割",
+      "subject": "cv",
+      "module": "cv",
+      "moduleName": "机器视觉",
+      "level": 0,
+      "href": "/cv/",
+      "summary": "灰度阈值;前景计数;光照影响。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "阈值",
+        "二值化"
+      ],
+      "successors": [
+        "cv.mean",
+        "cv.hist"
+      ]
+    },
+    {
+      "id": "cv.mean",
+      "type": "image",
+      "title": "均值滤波",
+      "subject": "cv",
+      "module": "cv",
+      "moduleName": "机器视觉",
+      "level": 1,
+      "href": "/cv/",
+      "summary": "邻域平均降噪;边缘变糊。",
+      "section": "",
+      "prereq": [
+        "cv.threshold"
+      ],
+      "aliases": [
+        "滤波"
+      ],
+      "successors": []
+    },
+    {
+      "id": "cv.hist",
+      "type": "image",
+      "title": "直方图/对比度",
+      "subject": "cv",
+      "module": "cv",
+      "moduleName": "机器视觉",
+      "level": 1,
+      "href": "/cv/",
+      "summary": "分布与拉伸;过曝/欠曝判断。",
+      "section": "",
+      "prereq": [
+        "cv.threshold"
+      ],
+      "aliases": [
+        "直方图"
+      ],
+      "successors": []
+    },
+    {
+      "id": "dl.forward",
+      "type": "model",
+      "title": "单神经元前向",
+      "subject": "deep-learning",
+      "module": "deep-learning",
+      "moduleName": "深度学习",
+      "level": 0,
+      "href": "/deep-learning/",
+      "summary": "z=wx+b;a=σ(z);维度要对齐。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "前向",
+        "激活"
+      ],
+      "successors": [
+        "dl.relu",
+        "dl.backprop"
+      ]
+    },
+    {
+      "id": "dl.relu",
+      "type": "model",
+      "title": "ReLU 与不可导点",
+      "subject": "deep-learning",
+      "module": "deep-learning",
+      "moduleName": "深度学习",
+      "level": 1,
+      "href": "/deep-learning/",
+      "summary": "x>0 导数1,x<0 为0,x=0 不可导;框架常约定 0。",
+      "section": "",
+      "prereq": [
+        "dl.forward"
+      ],
+      "aliases": [
+        "ReLU"
+      ],
+      "successors": []
+    },
+    {
+      "id": "dl.backprop",
+      "type": "model",
+      "title": "反向传播",
+      "subject": "deep-learning",
+      "module": "deep-learning",
+      "moduleName": "深度学习",
+      "level": 1,
+      "href": "/deep-learning/",
+      "summary": "链式法则;梯度形状与参数一致;学习率影响。",
+      "section": "",
+      "prereq": [
+        "dl.forward"
+      ],
+      "aliases": [
+        "反向传播",
+        "梯度"
+      ],
+      "successors": []
+    },
+    {
+      "id": "dg.adc",
+      "type": "measurement",
+      "title": "12位ADC码值",
+      "subject": "digital",
+      "module": "digital",
+      "moduleName": "数字电路",
+      "level": 0,
+      "href": "/digital/start",
+      "summary": "V/Vref×4095 取最近整数;0.75/3.3→930.68→931。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "ADC",
+        "4095",
+        "LSB"
+      ],
+      "successors": [
+        "dg.quant"
+      ]
+    },
+    {
+      "id": "dg.setup-hold",
+      "type": "timing",
+      "title": "建立/保持时间",
+      "subject": "digital",
+      "module": "digital",
+      "moduleName": "数字电路",
+      "level": 0,
+      "href": "/digital/start",
+      "summary": "沿前 tsu 内数据须稳定;沿后 th 内不得变;违反会亚稳态。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "setup",
+        "hold",
+        "亚稳态"
+      ],
+      "successors": [
+        "dg.debounce",
+        "dg.reset"
+      ]
+    },
+    {
+      "id": "dg.debounce",
+      "type": "filter",
+      "title": "RC 去抖",
+      "subject": "digital",
+      "module": "digital",
+      "moduleName": "数字电路",
+      "level": 1,
+      "href": "/digital/sampling-debounce",
+      "summary": "τ=RC;τ 太小抹不平,τ 太大响应慢;门限穿越次数可观察。",
+      "section": "",
+      "prereq": [
+        "dg.setup-hold"
+      ],
+      "aliases": [
+        "去抖",
+        "RC"
+      ],
+      "successors": []
+    },
+    {
+      "id": "dg.quant",
+      "type": "measurement",
+      "title": "量化误差",
+      "subject": "digital",
+      "module": "digital",
+      "moduleName": "数字电路",
+      "level": 1,
+      "href": "/digital/start",
+      "summary": "理想量化误差 ±0.5LSB;参考误差/噪声另算。",
+      "section": "",
+      "prereq": [
+        "dg.adc"
+      ],
+      "aliases": [],
+      "successors": []
+    },
+    {
+      "id": "dg.reset",
+      "type": "timing",
+      "title": "同步/异步复位",
+      "subject": "digital",
+      "module": "digital",
+      "moduleName": "数字电路",
+      "level": 1,
+      "href": "/digital/start",
+      "summary": "异步复位立即生效但有释放风险;同步复位需时钟。",
+      "section": "",
+      "prereq": [
+        "dg.setup-hold"
+      ],
+      "aliases": [],
+      "successors": []
+    },
+    {
+      "id": "dg.logic-gates",
+      "type": "logic",
+      "title": "逻辑门",
+      "subject": "digital",
+      "module": "digital",
+      "moduleName": "数字电路",
+      "level": 0,
+      "href": "/digital/start/#ch1-gate",
+      "summary": "先在搭建台接一个与门并点亮输出,再补真值表、布尔代数与半加/全加器。",
+      "section": "第 1 章 接一个逻辑门:先点亮,再讲原理",
+      "prereq": [],
+      "aliases": [
+        "逻辑门",
+        "与门",
+        "或门",
+        "非门",
+        "异或",
+        "AND",
+        "OR",
+        "NOT",
+        "XOR",
+        "真值表"
+      ],
+      "successors": [
+        "dg.clock"
+      ]
+    },
+    {
+      "id": "dg.clock",
+      "type": "timing",
+      "title": "时钟、触发器与时序",
+      "subject": "digital",
+      "module": "digital",
+      "moduleName": "数字电路",
+      "level": 1,
+      "href": "/digital/start/#ch6-seq",
+      "summary": "时钟给同步电路定节拍;边沿触发、建立/保持时间和计数器都建立在时钟与触发器上。",
+      "section": "第 6 章 存储与时序:触发器/计数器",
+      "prereq": [
+        "dg.logic-gates"
+      ],
+      "aliases": [
+        "时钟",
+        "clock",
+        "时序",
+        "触发器",
+        "采样时钟",
+        "边沿"
+      ],
+      "successors": [
+        "ct.digital-control"
+      ]
+    },
+    {
+      "id": "ds.ring",
+      "type": "structure",
+      "title": "环形缓冲",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 0,
+      "href": "/ds/#ring-demo",
+      "summary": "head/tail/留一格;回绕;满/空判定。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "环形队列",
+        "ring buffer"
+      ],
+      "successors": [
+        "ds.list"
+      ]
+    },
+    {
+      "id": "ds.list",
+      "type": "structure",
+      "title": "链表",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 1,
+      "href": "/ds/#ch2-linear",
+      "summary": "单/双链表;插入删除代价;哨兵。",
+      "section": "第 2 章 线性表:顺序表、单链表、双链表、循环表",
+      "prereq": [
+        "ds.ring"
+      ],
+      "aliases": [
+        "链表"
+      ],
+      "successors": [
+        "ds.tree"
+      ]
+    },
+    {
+      "id": "ds.tree",
+      "type": "structure",
+      "title": "二叉树",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/#ch6-tree",
+      "summary": "树用父子层次表示关系;二叉树每个结点最多两个子结点,遍历分前/中/后/层序。",
+      "section": "第 6 章 树、二叉树与遍历",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "二叉树",
+        "二叉查找树",
+        "BST",
+        "平衡树",
+        "树遍历",
+        "binary tree"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.array-insert",
+      "type": "operation",
+      "title": "顺序表插入",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 4,
+      "href": "/ds/#lab-array",
+      "summary": "顺序表用连续空间存元素;在下标 1 插入 20 时,从尾部依次后移,长度加一,移动次数与位置有关。",
+      "section": "第 2 章 线性表:顺序表插入演示",
+      "prereq": [
+        "c.array"
+      ],
+      "aliases": [
+        "顺序表",
+        "顺序表插入",
+        "线性表插入",
+        "数组插入",
+        "插入元素"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ai.tensor",
+      "type": "deploy",
+      "title": "静态张量内存",
+      "subject": "edge-ai",
+      "module": "edge-ai",
+      "moduleName": "边缘模型部署",
+      "level": 0,
+      "href": "/edge-ai/",
+      "summary": "形状×dtype 字节;峰值内存与复用。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "张量",
+        "内存"
+      ],
+      "successors": [
+        "ai.quant"
+      ]
+    },
+    {
+      "id": "ai.quant",
+      "type": "deploy",
+      "title": "量化",
+      "subject": "edge-ai",
+      "module": "edge-ai",
+      "moduleName": "边缘模型部署",
+      "level": 1,
+      "href": "/edge-ai/",
+      "summary": "fp32/int8 范围与 scale/zero-point;精度代价。",
+      "section": "",
+      "prereq": [
+        "ai.tensor"
+      ],
+      "aliases": [
+        "量化",
+        "int8"
+      ],
+      "successors": [
+        "ai.latency"
+      ]
+    },
+    {
+      "id": "ai.latency",
+      "type": "deploy",
+      "title": "延迟/吞吐",
+      "subject": "edge-ai",
+      "module": "edge-ai",
+      "moduleName": "边缘模型部署",
+      "level": 2,
+      "href": "/edge-ai/",
+      "summary": "算子/内存带宽/批大小;实测而非估算。",
+      "section": "",
+      "prereq": [
+        "ai.quant"
+      ],
+      "aliases": [
+        "延迟"
+      ],
+      "successors": []
+    },
+    {
+      "id": "et.divider",
+      "type": "circuit",
+      "title": "分压与负载",
+      "subject": "electrotech",
+      "module": "electrotech",
+      "moduleName": "电工电子",
+      "level": 0,
+      "href": "/electrotech/",
+      "summary": "空载分压;带载后并联改变输出。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "分压",
+        "负载"
+      ],
+      "successors": [
+        "et.kvl"
+      ]
+    },
+    {
+      "id": "et.kvl",
+      "type": "circuit",
+      "title": "KVL/KCL",
+      "subject": "electrotech",
+      "module": "electrotech",
+      "moduleName": "电工电子",
+      "level": 1,
+      "href": "/electrotech/",
+      "summary": "回路电压和为零;节点电流和为零。",
+      "section": "",
+      "prereq": [
+        "et.divider"
+      ],
+      "aliases": [
+        "基尔霍夫"
+      ],
+      "successors": [
+        "et.power"
+      ]
+    },
+    {
+      "id": "et.power",
+      "type": "circuit",
+      "title": "功率与发热",
+      "subject": "electrotech",
+      "module": "electrotech",
+      "moduleName": "电工电子",
+      "level": 2,
+      "href": "/electrotech/",
+      "summary": "P=UI=I²R;降额与散热。",
+      "section": "",
+      "prereq": [
+        "et.kvl"
+      ],
+      "aliases": [
+        "功率"
+      ],
+      "successors": []
+    },
+    {
+      "id": "emb.adc-count",
+      "type": "measurement",
+      "title": "12 位 ADC 码值",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 1,
+      "href": "/embedded/",
+      "summary": "V/Vref×4095 后取最近整数;0.75V/3.3V→930.68→931,反算 25.03℃。",
+      "section": "",
+      "prereq": [
+        "emb.timed-sampling",
+        "emb.binary",
+        "emb.voltage"
+      ],
+      "aliases": [
+        "ADC",
+        "4095",
+        "Vref"
+      ],
+      "successors": [
+        "rtos.queue"
+      ]
+    },
+    {
+      "id": "emb.timed-sampling",
+      "type": "measurement",
+      "title": "定时采样",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 0,
+      "href": "/embedded/#chain",
+      "summary": "用定时器按固定周期触发 ADC 采样;先定周期与量程,再处理排队、传输和显示。",
+      "section": "设备链:采样、排队、传输、显示、报警",
+      "prereq": [],
+      "aliases": [
+        "定时采样",
+        "采样周期",
+        "定时器采样",
+        "sample timer",
+        "采样"
+      ],
+      "successors": [
+        "emb.adc-count"
+      ]
+    },
+    {
+      "id": "emb.m1-frame",
+      "type": "protocol",
+      "title": "M1 正式帧",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 3,
+      "href": "/embedded/",
+      "summary": "AA 55 | LEN | SEQ | CMD | DATA(4B) | XOR,共10字节;XOR 覆盖 AA 到 DATA 末。",
+      "section": "",
+      "prereq": [
+        "emb.bytes",
+        "emb.xor",
+        "rtos.queue"
+      ],
+      "aliases": [
+        "AA 55",
+        "XOR E3",
+        "LEN"
+      ],
+      "successors": [
+        "project.m3"
+      ]
+    },
+    {
+      "id": "emb.8n1",
+      "type": "physical",
+      "title": "8N1 与线路时间",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 1,
+      "href": "/embedded/",
+      "summary": "每字节起始+8数据+停止=10bit;10字节@115200理想0.868ms,100Hz占8.68%。",
+      "section": "",
+      "prereq": [
+        "emb.uart"
+      ],
+      "aliases": [
+        "8N1",
+        "10 bit/字节",
+        "0.868ms"
+      ],
+      "successors": []
+    },
+    {
+      "id": "emb.binary",
+      "type": "number",
+      "title": "二进制/十六进制",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 0,
+      "href": "/embedded/",
+      "summary": "字节、位、十六进制表示;小端序。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "emb.adc-count"
+      ]
+    },
+    {
+      "id": "emb.voltage",
+      "type": "measurement",
+      "title": "电压与基准",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 0,
+      "href": "/embedded/",
+      "summary": "Vref、分压、ADC 输入范围;单位 V。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "emb.adc-count"
+      ]
+    },
+    {
+      "id": "emb.bytes",
+      "type": "number",
+      "title": "字节与字节序",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 0,
+      "href": "/embedded/",
+      "summary": "大端/小端;int16 拆两字节。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "emb.m1-frame"
+      ]
+    },
+    {
+      "id": "emb.xor",
+      "type": "checksum",
+      "title": "逐字节 XOR",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 0,
+      "href": "/embedded/",
+      "summary": "覆盖范围明确;XOR 只能发现部分错误,强校验用 CRC。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "emb.m1-frame"
+      ]
+    },
+    {
+      "id": "emb.uart",
+      "type": "protocol",
+      "title": "UART/8N1",
+      "subject": "embedded",
+      "module": "embedded",
+      "moduleName": "嵌入式总览",
+      "level": 0,
+      "href": "/embedded/",
+      "summary": "起始+8数据+停止;波特率 bit/s。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "emb.8n1"
+      ]
+    },
+    {
+      "id": "ea.kalman",
+      "type": "fusion",
+      "title": "一维卡尔曼",
+      "subject": "embodied-ai",
+      "module": "embodied-ai",
+      "moduleName": "具身智能",
+      "level": 0,
+      "href": "/embodied-ai/",
+      "summary": "预测 P+=Q;更新 K=P/(P+R);P=(1−K)P。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "卡尔曼",
+        "K",
+        "Q/R"
+      ],
+      "successors": [
+        "ea.measure",
+        "ea.fuse"
+      ]
+    },
+    {
+      "id": "ea.measure",
+      "type": "fusion",
+      "title": "测量噪声",
+      "subject": "embodied-ai",
+      "module": "embodied-ai",
+      "moduleName": "具身智能",
+      "level": 1,
+      "href": "/embodied-ai/",
+      "summary": "R 越大越不信测量;Q 越大越信模型。",
+      "section": "",
+      "prereq": [
+        "ea.kalman"
+      ],
+      "aliases": [
+        "噪声"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ea.fuse",
+      "type": "fusion",
+      "title": "多传感器融合",
+      "subject": "embodied-ai",
+      "module": "embodied-ai",
+      "moduleName": "具身智能",
+      "level": 1,
+      "href": "/embodied-ai/",
+      "summary": "时间同步/坐标统一;失效检测。",
+      "section": "",
+      "prereq": [
+        "ea.kalman"
+      ],
+      "aliases": [
+        "融合"
+      ],
+      "successors": []
+    },
+    {
+      "id": "lb.kernel",
+      "type": "build",
+      "title": "内核/DTB/rootfs",
+      "subject": "linux-build",
+      "module": "linux-build",
+      "moduleName": "Linux 系统构建",
+      "level": 0,
+      "href": "/linux-build/start",
+      "summary": "配置/编译/产物位置;版本对应。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "内核",
+        "DTB",
+        "rootfs"
+      ],
+      "successors": [
+        "lb.cross",
+        "lb.flash"
+      ]
+    },
+    {
+      "id": "lb.cross",
+      "type": "build",
+      "title": "交叉编译",
+      "subject": "linux-build",
+      "module": "linux-build",
+      "moduleName": "Linux 系统构建",
+      "level": 1,
+      "href": "/linux-build/start",
+      "summary": "工具链前缀;sysroot;架构一致。",
+      "section": "",
+      "prereq": [
+        "lb.kernel"
+      ],
+      "aliases": [
+        "交叉编译"
+      ],
+      "successors": []
+    },
+    {
+      "id": "lb.flash",
+      "type": "build",
+      "title": "烧录与启动",
+      "subject": "linux-build",
+      "module": "linux-build",
+      "moduleName": "Linux 系统构建",
+      "level": 1,
+      "href": "/linux-build/",
+      "summary": "镜像/分区/启动参数;串口日志。",
+      "section": "",
+      "prereq": [
+        "lb.kernel"
+      ],
+      "aliases": [
+        "烧录"
+      ],
+      "successors": []
+    },
+    {
+      "id": "lu.pty",
+      "type": "io",
+      "title": "串口/PTY 读写",
+      "subject": "linux-user",
+      "module": "linux-user",
+      "moduleName": "Linux 用户态",
+      "level": 0,
+      "href": "/linux-user/serial-pty",
+      "summary": "open/read/write;短读;errno;退出码。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "PTY",
+        "串口",
+        "errno"
+      ],
+      "successors": [
+        "lu.files",
+        "lu.process"
+      ]
+    },
+    {
+      "id": "lu.files",
+      "type": "io",
+      "title": "文件/目录操作",
+      "subject": "linux-user",
+      "module": "linux-user",
+      "moduleName": "Linux 用户态",
+      "level": 1,
+      "href": "/linux-user/",
+      "summary": "open flags;缓冲区;错误处理。",
+      "section": "",
+      "prereq": [
+        "lu.pty"
+      ],
+      "aliases": [
+        "文件"
+      ],
+      "successors": []
+    },
+    {
+      "id": "lu.process",
+      "type": "process",
+      "title": "进程/信号",
+      "subject": "linux-user",
+      "module": "linux-user",
+      "moduleName": "Linux 用户态",
+      "level": 1,
+      "href": "/linux-user/",
+      "summary": "fork/exec/wait;SIGTERM/SIGINT。",
+      "section": "",
+      "prereq": [
+        "lu.pty"
+      ],
+      "aliases": [
+        "进程",
+        "信号"
+      ],
+      "successors": []
+    },
+    {
+      "id": "lx.chardev",
+      "type": "driver",
+      "title": "字符设备",
+      "subject": "linux",
+      "module": "linux",
+      "moduleName": "Linux 驱动",
+      "level": 0,
+      "href": "/linux/learn/char-devices",
+      "summary": "cdev+file_operations;主次设备号;open/read/write 走 VFS。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "lx.devicetree",
+        "lx.concurrency"
+      ]
+    },
+    {
+      "id": "lx.devicetree",
+      "type": "firmware",
+      "title": "设备树",
+      "subject": "linux",
+      "module": "linux",
+      "moduleName": "Linux 驱动",
+      "level": 1,
+      "href": "/linux/learn/device-tree",
+      "summary": "compatible/reg/interrupts;驱动按 compatible 匹配。",
+      "section": "设备树",
+      "prereq": [
+        "lx.chardev"
+      ],
+      "aliases": [
+        "设备树",
+        "DTS",
+        "DTB",
+        "compatible",
+        "reg",
+        "device tree"
+      ],
+      "successors": [
+        "lx.i2c"
+      ]
+    },
+    {
+      "id": "lx.concurrency",
+      "type": "kernel",
+      "title": "并发与同步",
+      "subject": "linux",
+      "module": "linux",
+      "moduleName": "Linux 驱动",
+      "level": 1,
+      "href": "/linux/learn/concurrency",
+      "summary": "自旋锁/互斥/原子;中断上下文不能睡。",
+      "section": "",
+      "prereq": [
+        "lx.chardev"
+      ],
+      "aliases": [
+        "竞态",
+        "锁"
+      ],
+      "successors": [
+        "lx.interrupts"
+      ]
+    },
+    {
+      "id": "lx.i2c",
+      "type": "bus",
+      "title": "I2C 驱动",
+      "subject": "linux",
+      "module": "linux",
+      "moduleName": "Linux 驱动",
+      "level": 2,
+      "href": "/linux/learn/i2c",
+      "summary": "i2c_driver、probe、i2c_transfer;地址与速率。",
+      "section": "",
+      "prereq": [
+        "lx.devicetree"
+      ],
+      "aliases": [
+        "I2C"
+      ],
+      "successors": []
+    },
+    {
+      "id": "lx.interrupts",
+      "type": "kernel",
+      "title": "中断处理",
+      "subject": "linux",
+      "module": "linux",
+      "moduleName": "Linux 驱动",
+      "level": 2,
+      "href": "/linux/learn/interrupts",
+      "summary": "上半部/下半部;中断上下文限制;共享中断。",
+      "section": "",
+      "prereq": [
+        "lx.concurrency"
+      ],
+      "aliases": [],
+      "successors": []
+    },
+    {
+      "id": "mcu.gpio",
+      "type": "peripheral",
+      "title": "GPIO 推挽/开漏",
+      "subject": "mcu",
+      "module": "mcu",
+      "moduleName": "MCU",
+      "level": 0,
+      "href": "/mcu/gpio",
+      "summary": "模式/上下拉/速度;写 1 或 0 后引脚电平。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "GPIO",
+        "推挽",
+        "开漏"
+      ],
+      "successors": [
+        "mcu.uart",
+        "mcu.timer",
+        "mcu.i2c",
+        "mcu.spi"
+      ]
+    },
+    {
+      "id": "mcu.uart",
+      "type": "protocol",
+      "title": "UART 与 HAL 接收",
+      "subject": "mcu",
+      "module": "mcu",
+      "moduleName": "MCU",
+      "level": 1,
+      "href": "/mcu/uart",
+      "summary": "波特率/8N1;HAL_UART_Receive 参数与超时;中断回显。",
+      "section": "",
+      "prereq": [
+        "mcu.gpio"
+      ],
+      "aliases": [
+        "UART",
+        "HAL_UART_Receive"
+      ],
+      "successors": []
+    },
+    {
+      "id": "mcu.timer",
+      "type": "peripheral",
+      "title": "定时器/PWM",
+      "subject": "mcu",
+      "module": "mcu",
+      "moduleName": "MCU",
+      "level": 1,
+      "href": "/mcu/timer",
+      "summary": "PSC/ARR/CCR;PWM 占空比=CCR/(ARR+1)。",
+      "section": "",
+      "prereq": [
+        "mcu.gpio"
+      ],
+      "aliases": [
+        "PWM",
+        "ARR",
+        "PSC"
+      ],
+      "successors": []
+    },
+    {
+      "id": "mcu.i2c",
+      "type": "protocol",
+      "title": "I2C 时序",
+      "subject": "mcu",
+      "module": "mcu",
+      "moduleName": "MCU",
+      "level": 1,
+      "href": "/mcu/i2c",
+      "summary": "起始/地址/ACK/数据/停止;上拉与速率。",
+      "section": "",
+      "prereq": [
+        "mcu.gpio"
+      ],
+      "aliases": [
+        "I2C"
+      ],
+      "successors": []
+    },
+    {
+      "id": "mcu.spi",
+      "type": "protocol",
+      "title": "SPI 模式",
+      "subject": "mcu",
+      "module": "mcu",
+      "moduleName": "MCU",
+      "level": 1,
+      "href": "/mcu/spi",
+      "summary": "CPOL/CPHA 四模式;NSS;全双工。",
+      "section": "",
+      "prereq": [
+        "mcu.gpio"
+      ],
+      "aliases": [
+        "SPI",
+        "CPOL",
+        "CPHA"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ml.data",
+      "type": "data",
+      "title": "训练/验证/测试",
+      "subject": "ml",
+      "module": "ml",
+      "moduleName": "机器学习",
+      "level": 0,
+      "href": "/ml/",
+      "summary": "训练调参、验证选模型、测试只报一次;泄漏会让分数虚高。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "数据集",
+        "划分"
+      ],
+      "successors": [
+        "ml.overfit",
+        "ml.metric"
+      ]
+    },
+    {
+      "id": "ml.overfit",
+      "type": "model",
+      "title": "过拟合与正则",
+      "subject": "ml",
+      "module": "ml",
+      "moduleName": "机器学习",
+      "level": 1,
+      "href": "/ml/",
+      "summary": "训练误差低但验证差;正则/早停/更多数据。",
+      "section": "",
+      "prereq": [
+        "ml.data"
+      ],
+      "aliases": [
+        "过拟合",
+        "正则"
+      ],
+      "successors": [
+        "ml.gradient",
+        "ml.generalize"
+      ]
+    },
+    {
+      "id": "ml.gradient",
+      "type": "training",
+      "title": "学习率与梯度下降",
+      "subject": "ml",
+      "module": "ml",
+      "moduleName": "机器学习",
+      "level": 2,
+      "href": "/ml/lab",
+      "summary": "太小下山慢,太大冲过头;观察损失曲线。",
+      "section": "",
+      "prereq": [
+        "ml.overfit"
+      ],
+      "aliases": [
+        "学习率",
+        "梯度"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ml.metric",
+      "type": "evaluation",
+      "title": "指标与基线",
+      "subject": "ml",
+      "module": "ml",
+      "moduleName": "机器学习",
+      "level": 1,
+      "href": "/ml/metrics",
+      "summary": "准确率/召回/F1 按任务选;先建立简单基线。",
+      "section": "",
+      "prereq": [
+        "ml.data"
+      ],
+      "aliases": [
+        "准确率",
+        "召回",
+        "F1"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ml.generalize",
+      "type": "evaluation",
+      "title": "泛化与数据分布",
+      "subject": "ml",
+      "module": "ml",
+      "moduleName": "机器学习",
+      "level": 2,
+      "href": "/ml/algorithms",
+      "summary": "训练/线上分布不同会掉点;监控与重采样。",
+      "section": "",
+      "prereq": [
+        "ml.overfit"
+      ],
+      "aliases": [
+        "泛化"
+      ],
+      "successors": []
+    },
+    {
+      "id": "mc.diff",
+      "type": "robot",
+      "title": "差速运动学",
+      "subject": "motion-control",
+      "module": "motion-control",
+      "moduleName": "机器人运动控制",
+      "level": 0,
+      "href": "/motion-control/",
+      "summary": "v=(vL+vR)/2;ω=(vR−vL)/L。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "差速",
+        "角速度"
+      ],
+      "successors": [
+        "mc.pid",
+        "mc.odom"
+      ]
+    },
+    {
+      "id": "mc.pid",
+      "type": "control",
+      "title": "轨迹跟踪",
+      "subject": "motion-control",
+      "module": "motion-control",
+      "moduleName": "机器人运动控制",
+      "level": 1,
+      "href": "/motion-control/",
+      "summary": "前馈+反馈;限速/限加速度;横向误差。",
+      "section": "",
+      "prereq": [
+        "mc.diff"
+      ],
+      "aliases": [
+        "PID",
+        "跟踪"
+      ],
+      "successors": []
+    },
+    {
+      "id": "mc.odom",
+      "type": "robot",
+      "title": "里程计",
+      "subject": "motion-control",
+      "module": "motion-control",
+      "moduleName": "机器人运动控制",
+      "level": 1,
+      "href": "/motion-control/",
+      "summary": "编码器计数→位移/角度;累积误差。",
+      "section": "",
+      "prereq": [
+        "mc.diff"
+      ],
+      "aliases": [
+        "里程计"
+      ],
+      "successors": []
+    },
+    {
+      "id": "net.http",
+      "type": "protocol",
+      "title": "HTTP 请求/响应",
+      "subject": "network",
+      "module": "network",
+      "moduleName": "网络技术",
+      "level": 0,
+      "href": "/network/",
+      "summary": "请求行/头/体;状态码;Content-Length。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "HTTP",
+        "状态码"
+      ],
+      "successors": [
+        "net.socket"
+      ]
+    },
+    {
+      "id": "net.socket",
+      "type": "socket",
+      "title": "socket 与端口",
+      "subject": "network",
+      "module": "network",
+      "moduleName": "网络技术",
+      "level": 1,
+      "href": "/network/",
+      "summary": "bind/listen/accept;端口;本地回环。",
+      "section": "",
+      "prereq": [
+        "net.http"
+      ],
+      "aliases": [
+        "socket",
+        "端口"
+      ],
+      "successors": []
+    },
+    {
+      "id": "pcb.decouple",
+      "type": "layout",
+      "title": "去耦电容",
+      "subject": "pcb",
+      "module": "pcb",
+      "moduleName": "PCB 设计",
+      "level": 0,
+      "href": "/pcb/",
+      "summary": "每个电源脚就近 0.1µF + 大电容;回流路径短。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "去耦",
+        "回流"
+      ],
+      "successors": [
+        "pcb.return"
+      ]
+    },
+    {
+      "id": "pcb.return",
+      "type": "layout",
+      "title": "回流路径",
+      "subject": "pcb",
+      "module": "pcb",
+      "moduleName": "PCB 设计",
+      "level": 1,
+      "href": "/pcb/",
+      "summary": "信号走线与地回流成环;跨分割是辐射/串扰来源。",
+      "section": "",
+      "prereq": [
+        "pcb.decouple"
+      ],
+      "aliases": [
+        "回流",
+        "跨分割"
+      ],
+      "successors": [
+        "pcb.clearance"
+      ]
+    },
+    {
+      "id": "pcb.clearance",
+      "type": "layout",
+      "title": "安全间距",
+      "subject": "pcb",
+      "module": "pcb",
+      "moduleName": "PCB 设计",
+      "level": 2,
+      "href": "/pcb/",
+      "summary": "按电压/工艺定线距;高压/爬电距离另算。",
+      "section": "",
+      "prereq": [
+        "pcb.return"
+      ],
+      "aliases": [],
+      "successors": []
+    },
+    {
+      "id": "project.m3",
+      "type": "project",
+      "title": "M3 网关",
+      "subject": "projects",
+      "module": "projects",
+      "moduleName": "项目实战",
+      "level": 4,
+      "href": "/projects/m3",
+      "summary": "串口/PTY 共用解析核心,写 SQLite 与拒收日志,做 10 行接力夹具 6 有效 4 拒绝。",
+      "section": "M3 网关",
+      "prereq": [
+        "emb.m1-frame"
+      ],
+      "aliases": [
+        "M3",
+        "网关",
+        "串口网关",
+        "SQLite",
+        "CSV 导出"
+      ],
+      "successors": [
+        "project.m4"
+      ]
+    },
+    {
+      "id": "project.m4",
+      "type": "project",
+      "title": "M4 展示",
+      "subject": "projects",
+      "module": "projects",
+      "moduleName": "项目实战",
+      "level": 5,
+      "href": "/projects/m4",
+      "summary": "严格校验 M3 本地文件后才能进图表;区分回放/真实、空/单点/失败/告警/断流。",
+      "section": "M4 展示",
+      "prereq": [
+        "project.m3"
+      ],
+      "aliases": [
+        "M4",
+        "展示",
+        "图表",
+        "告警",
+        "断流"
+      ],
+      "successors": []
+    },
+    {
+      "id": "py.csv",
+      "type": "io",
+      "title": "CSV 读写",
+      "subject": "python",
+      "module": "python",
+      "moduleName": "Python",
+      "level": 0,
+      "href": "/python/start",
+      "summary": "csv.DictReader 按表头读行;open 用 newline=\"\"。",
+      "section": "",
+      "prereq": [],
+      "aliases": [],
+      "successors": [
+        "py.float",
+        "py.argparse",
+        "py.stats",
+        "py.for"
+      ]
+    },
+    {
+      "id": "py.float",
+      "type": "type",
+      "title": "float 解析",
+      "subject": "python",
+      "module": "python",
+      "moduleName": "Python",
+      "level": 1,
+      "href": "/python/start",
+      "summary": "float(\"abc\") 抛 ValueError;空字符串同样失败。",
+      "section": "",
+      "prereq": [
+        "py.csv"
+      ],
+      "aliases": [
+        "浮点",
+        "转换"
+      ],
+      "successors": [
+        "py.bad-row"
+      ]
+    },
+    {
+      "id": "py.bad-row",
+      "type": "validation",
+      "title": "坏行与原因",
+      "subject": "python",
+      "module": "python",
+      "moduleName": "Python",
+      "level": 2,
+      "href": "/python/start",
+      "summary": "逐行校验,坏行单独记录原因,不中断整批。",
+      "section": "",
+      "prereq": [
+        "py.float"
+      ],
+      "aliases": [],
+      "successors": []
+    },
+    {
+      "id": "py.argparse",
+      "type": "cli",
+      "title": "命令行参数",
+      "subject": "python",
+      "module": "python",
+      "moduleName": "Python",
+      "level": 1,
+      "href": "/python/start",
+      "summary": "argparse 定义必填/可选参数;--json/--csv 指定输出。",
+      "section": "",
+      "prereq": [
+        "py.csv"
+      ],
+      "aliases": [],
+      "successors": []
+    },
+    {
+      "id": "py.stats",
+      "type": "statistics",
+      "title": "均值与中位数",
+      "subject": "python",
+      "module": "python",
+      "moduleName": "Python",
+      "level": 1,
+      "href": "/python/start",
+      "summary": "均值受极值影响;中位数取排序中间(偶数取平均)。",
+      "section": "",
+      "prereq": [
+        "py.csv"
+      ],
+      "aliases": [
+        "mean",
+        "median"
+      ],
+      "successors": [
+        "py.json-out",
+        "py.scripting"
+      ]
+    },
+    {
+      "id": "py.json-out",
+      "type": "io",
+      "title": "JSON/CSV 输出",
+      "subject": "python",
+      "module": "python",
+      "moduleName": "Python",
+      "level": 2,
+      "href": "/python/start",
+      "summary": "json.dump 写结构化摘要;csv.writer 写表;输出可被下游读取。",
+      "section": "",
+      "prereq": [
+        "py.stats"
+      ],
+      "aliases": [],
+      "successors": []
+    },
+    {
+      "id": "py.scripting",
+      "type": "testing",
+      "title": "脚本化与 pytest",
+      "subject": "python",
+      "module": "python",
+      "moduleName": "Python",
+      "level": 2,
+      "href": "/python/scripting",
+      "summary": "把逻辑拆函数,用 pytest 断言边界;命令行可复现。",
+      "section": "",
+      "prereq": [
+        "py.stats"
+      ],
+      "aliases": [
+        "测试"
+      ],
+      "successors": []
+    },
+    {
+      "id": "py.for",
+      "type": "control-flow",
+      "title": "Python for 循环",
+      "subject": "python",
+      "module": "python",
+      "moduleName": "Python",
+      "level": 1,
+      "href": "/python/start/#principles",
+      "summary": "for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。",
+      "section": "3.4 循环与列表:for / range / enumerate",
+      "prereq": [
+        "py.csv"
+      ],
+      "aliases": [
+        "for",
+        "for 循环",
+        "循环",
+        "range",
+        "enumerate",
+        "列表遍历"
+      ],
+      "successors": []
+    },
+    {
+      "id": "rs.encoder",
+      "type": "sensor",
+      "title": "编码器计数",
+      "subject": "robot-sensors",
+      "module": "robot-sensors",
+      "moduleName": "机器人与传感器",
+      "level": 0,
+      "href": "/robot-sensors/",
+      "summary": "AB 相/方向;计数→速度/位移;分辨率。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "编码器",
+        "AB相"
+      ],
+      "successors": [
+        "rs.imu"
+      ]
+    },
+    {
+      "id": "rs.imu",
+      "type": "sensor",
+      "title": "IMU 噪声/漂移",
+      "subject": "robot-sensors",
+      "module": "robot-sensors",
+      "moduleName": "机器人与传感器",
+      "level": 1,
+      "href": "/robot-sensors/",
+      "summary": "零偏/随机游走;积分漂移;标定。",
+      "section": "",
+      "prereq": [
+        "rs.encoder"
+      ],
+      "aliases": [
+        "IMU",
+        "漂移"
+      ],
+      "successors": [
+        "rs.filter"
+      ]
+    },
+    {
+      "id": "rs.filter",
+      "type": "sensor",
+      "title": "滤波与延迟",
+      "subject": "robot-sensors",
+      "module": "robot-sensors",
+      "moduleName": "机器人与传感器",
+      "level": 2,
+      "href": "/robot-sensors/",
+      "summary": "低通降噪但引入延迟;截止频率折中。",
+      "section": "",
+      "prereq": [
+        "rs.imu"
+      ],
+      "aliases": [
+        "滤波"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ros.node",
+      "type": "framework",
+      "title": "节点/话题/服务",
+      "subject": "ros",
+      "module": "ros",
+      "moduleName": "ROS",
+      "level": 0,
+      "href": "/ros/basics",
+      "summary": "节点是进程;话题发布订阅;服务请求响应。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "节点",
+        "话题",
+        "服务"
+      ],
+      "successors": [
+        "ros.qos",
+        "ros.tf",
+        "ros.path"
+      ]
+    },
+    {
+      "id": "ros.qos",
+      "type": "framework",
+      "title": "QoS 兼容",
+      "subject": "ros",
+      "module": "ros",
+      "moduleName": "ROS",
+      "level": 1,
+      "href": "/ros/debug",
+      "summary": "reliable/best effort;深度/持久性;不匹配会收不到。",
+      "section": "",
+      "prereq": [
+        "ros.node"
+      ],
+      "aliases": [
+        "QoS",
+        "reliable",
+        "best effort"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ros.tf",
+      "type": "framework",
+      "title": "TF/坐标变换",
+      "subject": "ros",
+      "module": "ros",
+      "moduleName": "ROS",
+      "level": 1,
+      "href": "/ros/communication",
+      "summary": "父/子坐标系;时间戳;静态/动态广播。",
+      "section": "",
+      "prereq": [
+        "ros.node"
+      ],
+      "aliases": [
+        "TF",
+        "坐标变换"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ros.path",
+      "type": "guide",
+      "title": "学习路线与排障",
+      "subject": "ros",
+      "module": "ros",
+      "moduleName": "ROS",
+      "level": 1,
+      "href": "/ros/path",
+      "summary": "先看计算图,再查话题频率/QoS/时间同步。",
+      "section": "",
+      "prereq": [
+        "ros.node"
+      ],
+      "aliases": [],
+      "successors": []
+    },
+    {
+      "id": "rtos.task",
+      "type": "kernel",
+      "title": "任务与调度",
+      "subject": "rtos",
+      "module": "rtos",
+      "moduleName": "RTOS",
+      "level": 0,
+      "href": "/rtos/learn/basics",
+      "summary": "优先级/时间片;就绪/运行/阻塞;抢占。",
+      "section": "",
+      "prereq": [],
+      "aliases": [
+        "任务",
+        "调度",
+        "优先级"
+      ],
+      "successors": [
+        "rtos.queue",
+        "rtos.mutex",
+        "rtos.memory"
+      ]
+    },
+    {
+      "id": "rtos.queue",
+      "type": "ipc",
+      "title": "队列参数",
+      "subject": "rtos",
+      "module": "rtos",
+      "moduleName": "RTOS",
+      "level": 2,
+      "href": "/rtos/learn/tasks",
+      "summary": "任务间传递数据用队列;容量、阻塞/超时和满时策略决定会不会丢帧。",
+      "section": "",
+      "prereq": [
+        "rtos.task",
+        "emb.adc-count"
+      ],
+      "aliases": [
+        "队列",
+        "queue",
+        "消息队列"
+      ],
+      "successors": [
+        "emb.m1-frame"
+      ]
+    },
+    {
+      "id": "rtos.mutex",
+      "type": "ipc",
+      "title": "互斥量与优先级继承",
+      "subject": "rtos",
+      "module": "rtos",
+      "moduleName": "RTOS",
+      "level": 1,
+      "href": "/rtos/learn/sync",
+      "summary": "互斥量保护共享资源;ISR 不能用普通 mutex;优先级继承。",
+      "section": "",
+      "prereq": [
+        "rtos.task"
+      ],
+      "aliases": [
+        "互斥量",
+        "优先级继承",
+        "ISR"
+      ],
+      "successors": []
+    },
+    {
+      "id": "rtos.memory",
+      "type": "kernel",
+      "title": "内存与栈",
+      "subject": "rtos",
+      "module": "rtos",
+      "moduleName": "RTOS",
+      "level": 1,
+      "href": "/rtos/learn/memory",
+      "summary": "栈溢出检测;堆碎片;静态分配优先。",
+      "section": "",
+      "prereq": [
+        "rtos.task"
+      ],
+      "aliases": [
+        "栈",
+        "堆"
+      ],
+      "successors": []
+    },
+    {
+      "id": "terminal.powershell",
+      "type": "environment",
+      "title": "PowerShell 与 Windows 终端",
+      "subject": "terminal",
+      "module": "terminal",
+      "moduleName": "终端命令行",
+      "level": 0,
+      "href": "/terminal/#powershell",
+      "summary": "Windows 上打开 PowerShell/CMD/WSL,先用 Get-ChildItem、Set-Location、重定向与管道完成第一次命令行练习。",
+      "section": "PowerShell:先能列出、再能保存",
+      "prereq": [],
+      "aliases": [
+        "PowerShell",
+        "powershell",
+        "Windows 终端",
+        "WSL",
+        "MSYS2",
+        "CMD",
+        "命令提示符"
+      ],
+      "successors": []
+    },
+    {
+      "id": "terminal.bash",
+      "type": "environment",
+      "title": "Linux Bash",
+      "subject": "terminal",
+      "module": "terminal",
+      "moduleName": "终端命令行",
+      "level": 0,
+      "href": "/terminal/#practice",
+      "summary": "Linux/WSL 的 Shell:当前目录、列目录、看文件、重定向、管道与退出码;与其它 Shell 对照。",
+      "section": "8. 页内模拟练习(含 Bash)",
+      "prereq": [],
+      "aliases": [
+        "Bash",
+        "bash",
+        "Linux Bash",
+        "Linux 终端",
+        "Shell",
+        "命令行",
+        "终端"
+      ],
+      "successors": [
+        "c.syntax"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "an.diode",
+      "to": "an.bjt",
+      "type": "prerequisite"
+    },
+    {
+      "from": "an.bjt",
+      "to": "an.opamp",
+      "type": "prerequisite"
+    },
+    {
+      "from": "an.diode",
+      "to": "an.rectifier",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.scope",
+      "to": "c.static",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.storage-duration",
+      "to": "c.static",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.pointer",
+      "to": "c.const-pointer",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.array",
+      "to": "c.sizeof",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.integer",
+      "to": "c.shift",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.expression",
+      "to": "c.for",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.syntax",
+      "to": "c.for",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.expression",
+      "to": "c.if",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.pointer",
+      "to": "c.volatile",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.array",
+      "to": "c.ring-buffer",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.volatile",
+      "to": "c.ring-buffer",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.for",
+      "to": "c.array",
+      "type": "prerequisite"
+    },
+    {
+      "from": "terminal.bash",
+      "to": "c.syntax",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ct.pole",
+      "to": "ct.ess",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ct.pole",
+      "to": "ct.sample",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ct.sample",
+      "to": "ct.zoh",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ct.pole",
+      "to": "ct.qr",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ct.qr",
+      "to": "ct.mpc",
+      "type": "prerequisite"
+    },
+    {
+      "from": "dg.clock",
+      "to": "ct.digital-control",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ct.digital-control",
+      "to": "ct.state-space",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ct.state-space",
+      "to": "ct.lqr",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cv.threshold",
+      "to": "cv.mean",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cv.threshold",
+      "to": "cv.hist",
+      "type": "prerequisite"
+    },
+    {
+      "from": "dl.forward",
+      "to": "dl.relu",
+      "type": "prerequisite"
+    },
+    {
+      "from": "dl.forward",
+      "to": "dl.backprop",
+      "type": "prerequisite"
+    },
+    {
+      "from": "dg.setup-hold",
+      "to": "dg.debounce",
+      "type": "prerequisite"
+    },
+    {
+      "from": "dg.adc",
+      "to": "dg.quant",
+      "type": "prerequisite"
+    },
+    {
+      "from": "dg.setup-hold",
+      "to": "dg.reset",
+      "type": "prerequisite"
+    },
+    {
+      "from": "dg.logic-gates",
+      "to": "dg.clock",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.ring",
+      "to": "ds.list",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.tree",
+      "type": "prerequisite"
+    },
+    {
+      "from": "c.array",
+      "to": "ds.array-insert",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ai.tensor",
+      "to": "ai.quant",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ai.quant",
+      "to": "ai.latency",
+      "type": "prerequisite"
+    },
+    {
+      "from": "et.divider",
+      "to": "et.kvl",
+      "type": "prerequisite"
+    },
+    {
+      "from": "et.kvl",
+      "to": "et.power",
+      "type": "prerequisite"
+    },
+    {
+      "from": "emb.timed-sampling",
+      "to": "emb.adc-count",
+      "type": "prerequisite"
+    },
+    {
+      "from": "emb.binary",
+      "to": "emb.adc-count",
+      "type": "prerequisite"
+    },
+    {
+      "from": "emb.voltage",
+      "to": "emb.adc-count",
+      "type": "prerequisite"
+    },
+    {
+      "from": "emb.bytes",
+      "to": "emb.m1-frame",
+      "type": "prerequisite"
+    },
+    {
+      "from": "emb.xor",
+      "to": "emb.m1-frame",
+      "type": "prerequisite"
+    },
+    {
+      "from": "rtos.queue",
+      "to": "emb.m1-frame",
+      "type": "prerequisite"
+    },
+    {
+      "from": "emb.uart",
+      "to": "emb.8n1",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ea.kalman",
+      "to": "ea.measure",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ea.kalman",
+      "to": "ea.fuse",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lb.kernel",
+      "to": "lb.cross",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lb.kernel",
+      "to": "lb.flash",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lu.pty",
+      "to": "lu.files",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lu.pty",
+      "to": "lu.process",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lx.chardev",
+      "to": "lx.devicetree",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lx.chardev",
+      "to": "lx.concurrency",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lx.devicetree",
+      "to": "lx.i2c",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lx.concurrency",
+      "to": "lx.interrupts",
+      "type": "prerequisite"
+    },
+    {
+      "from": "mcu.gpio",
+      "to": "mcu.uart",
+      "type": "prerequisite"
+    },
+    {
+      "from": "mcu.gpio",
+      "to": "mcu.timer",
+      "type": "prerequisite"
+    },
+    {
+      "from": "mcu.gpio",
+      "to": "mcu.i2c",
+      "type": "prerequisite"
+    },
+    {
+      "from": "mcu.gpio",
+      "to": "mcu.spi",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ml.data",
+      "to": "ml.overfit",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ml.overfit",
+      "to": "ml.gradient",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ml.data",
+      "to": "ml.metric",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ml.overfit",
+      "to": "ml.generalize",
+      "type": "prerequisite"
+    },
+    {
+      "from": "mc.diff",
+      "to": "mc.pid",
+      "type": "prerequisite"
+    },
+    {
+      "from": "mc.diff",
+      "to": "mc.odom",
+      "type": "prerequisite"
+    },
+    {
+      "from": "net.http",
+      "to": "net.socket",
+      "type": "prerequisite"
+    },
+    {
+      "from": "pcb.decouple",
+      "to": "pcb.return",
+      "type": "prerequisite"
+    },
+    {
+      "from": "pcb.return",
+      "to": "pcb.clearance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "emb.m1-frame",
+      "to": "project.m3",
+      "type": "prerequisite"
+    },
+    {
+      "from": "project.m3",
+      "to": "project.m4",
+      "type": "prerequisite"
+    },
+    {
+      "from": "py.csv",
+      "to": "py.float",
+      "type": "prerequisite"
+    },
+    {
+      "from": "py.float",
+      "to": "py.bad-row",
+      "type": "prerequisite"
+    },
+    {
+      "from": "py.csv",
+      "to": "py.argparse",
+      "type": "prerequisite"
+    },
+    {
+      "from": "py.csv",
+      "to": "py.stats",
+      "type": "prerequisite"
+    },
+    {
+      "from": "py.stats",
+      "to": "py.json-out",
+      "type": "prerequisite"
+    },
+    {
+      "from": "py.stats",
+      "to": "py.scripting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "py.csv",
+      "to": "py.for",
+      "type": "prerequisite"
+    },
+    {
+      "from": "rs.encoder",
+      "to": "rs.imu",
+      "type": "prerequisite"
+    },
+    {
+      "from": "rs.imu",
+      "to": "rs.filter",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ros.node",
+      "to": "ros.qos",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ros.node",
+      "to": "ros.tf",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ros.node",
+      "to": "ros.path",
+      "type": "prerequisite"
+    },
+    {
+      "from": "rtos.task",
+      "to": "rtos.queue",
+      "type": "prerequisite"
+    },
+    {
+      "from": "emb.adc-count",
+      "to": "rtos.queue",
+      "type": "prerequisite"
+    },
+    {
+      "from": "rtos.task",
+      "to": "rtos.mutex",
+      "type": "prerequisite"
+    },
+    {
+      "from": "rtos.task",
+      "to": "rtos.memory",
+      "type": "prerequisite"
+    },
+    {
+      "from": "module:analog",
+      "to": "an.diode",
+      "type": "contains"
+    },
+    {
+      "from": "module:analog",
+      "to": "an.bjt",
+      "type": "contains"
+    },
+    {
+      "from": "module:analog",
+      "to": "an.opamp",
+      "type": "contains"
+    },
+    {
+      "from": "module:analog",
+      "to": "an.rectifier",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.static",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.const-pointer",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.sizeof",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.shift",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.for",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.if",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.volatile",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.ring-buffer",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.scope",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.storage-duration",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.pointer",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.array",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.integer",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.expression",
+      "type": "contains"
+    },
+    {
+      "from": "module:c",
+      "to": "c.syntax",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.pole",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.ess",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.sample",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.zoh",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.qr",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.mpc",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.digital-control",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.state-space",
+      "type": "contains"
+    },
+    {
+      "from": "module:control",
+      "to": "ct.lqr",
+      "type": "contains"
+    },
+    {
+      "from": "module:cv",
+      "to": "cv.threshold",
+      "type": "contains"
+    },
+    {
+      "from": "module:cv",
+      "to": "cv.mean",
+      "type": "contains"
+    },
+    {
+      "from": "module:cv",
+      "to": "cv.hist",
+      "type": "contains"
+    },
+    {
+      "from": "module:deep-learning",
+      "to": "dl.forward",
+      "type": "contains"
+    },
+    {
+      "from": "module:deep-learning",
+      "to": "dl.relu",
+      "type": "contains"
+    },
+    {
+      "from": "module:deep-learning",
+      "to": "dl.backprop",
+      "type": "contains"
+    },
+    {
+      "from": "module:digital",
+      "to": "dg.adc",
+      "type": "contains"
+    },
+    {
+      "from": "module:digital",
+      "to": "dg.setup-hold",
+      "type": "contains"
+    },
+    {
+      "from": "module:digital",
+      "to": "dg.debounce",
+      "type": "contains"
+    },
+    {
+      "from": "module:digital",
+      "to": "dg.quant",
+      "type": "contains"
+    },
+    {
+      "from": "module:digital",
+      "to": "dg.reset",
+      "type": "contains"
+    },
+    {
+      "from": "module:digital",
+      "to": "dg.logic-gates",
+      "type": "contains"
+    },
+    {
+      "from": "module:digital",
+      "to": "dg.clock",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.ring",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.list",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.tree",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.array-insert",
+      "type": "contains"
+    },
+    {
+      "from": "module:edge-ai",
+      "to": "ai.tensor",
+      "type": "contains"
+    },
+    {
+      "from": "module:edge-ai",
+      "to": "ai.quant",
+      "type": "contains"
+    },
+    {
+      "from": "module:edge-ai",
+      "to": "ai.latency",
+      "type": "contains"
+    },
+    {
+      "from": "module:electrotech",
+      "to": "et.divider",
+      "type": "contains"
+    },
+    {
+      "from": "module:electrotech",
+      "to": "et.kvl",
+      "type": "contains"
+    },
+    {
+      "from": "module:electrotech",
+      "to": "et.power",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.adc-count",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.timed-sampling",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.m1-frame",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.8n1",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.binary",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.voltage",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.bytes",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.xor",
+      "type": "contains"
+    },
+    {
+      "from": "module:embedded",
+      "to": "emb.uart",
+      "type": "contains"
+    },
+    {
+      "from": "module:embodied-ai",
+      "to": "ea.kalman",
+      "type": "contains"
+    },
+    {
+      "from": "module:embodied-ai",
+      "to": "ea.measure",
+      "type": "contains"
+    },
+    {
+      "from": "module:embodied-ai",
+      "to": "ea.fuse",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux-build",
+      "to": "lb.kernel",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux-build",
+      "to": "lb.cross",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux-build",
+      "to": "lb.flash",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux-user",
+      "to": "lu.pty",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux-user",
+      "to": "lu.files",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux-user",
+      "to": "lu.process",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux",
+      "to": "lx.chardev",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux",
+      "to": "lx.devicetree",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux",
+      "to": "lx.concurrency",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux",
+      "to": "lx.i2c",
+      "type": "contains"
+    },
+    {
+      "from": "module:linux",
+      "to": "lx.interrupts",
+      "type": "contains"
+    },
+    {
+      "from": "module:mcu",
+      "to": "mcu.gpio",
+      "type": "contains"
+    },
+    {
+      "from": "module:mcu",
+      "to": "mcu.uart",
+      "type": "contains"
+    },
+    {
+      "from": "module:mcu",
+      "to": "mcu.timer",
+      "type": "contains"
+    },
+    {
+      "from": "module:mcu",
+      "to": "mcu.i2c",
+      "type": "contains"
+    },
+    {
+      "from": "module:mcu",
+      "to": "mcu.spi",
+      "type": "contains"
+    },
+    {
+      "from": "module:ml",
+      "to": "ml.data",
+      "type": "contains"
+    },
+    {
+      "from": "module:ml",
+      "to": "ml.overfit",
+      "type": "contains"
+    },
+    {
+      "from": "module:ml",
+      "to": "ml.gradient",
+      "type": "contains"
+    },
+    {
+      "from": "module:ml",
+      "to": "ml.metric",
+      "type": "contains"
+    },
+    {
+      "from": "module:ml",
+      "to": "ml.generalize",
+      "type": "contains"
+    },
+    {
+      "from": "module:motion-control",
+      "to": "mc.diff",
+      "type": "contains"
+    },
+    {
+      "from": "module:motion-control",
+      "to": "mc.pid",
+      "type": "contains"
+    },
+    {
+      "from": "module:motion-control",
+      "to": "mc.odom",
+      "type": "contains"
+    },
+    {
+      "from": "module:network",
+      "to": "net.http",
+      "type": "contains"
+    },
+    {
+      "from": "module:network",
+      "to": "net.socket",
+      "type": "contains"
+    },
+    {
+      "from": "module:pcb",
+      "to": "pcb.decouple",
+      "type": "contains"
+    },
+    {
+      "from": "module:pcb",
+      "to": "pcb.return",
+      "type": "contains"
+    },
+    {
+      "from": "module:pcb",
+      "to": "pcb.clearance",
+      "type": "contains"
+    },
+    {
+      "from": "module:python",
+      "to": "py.csv",
+      "type": "contains"
+    },
+    {
+      "from": "module:python",
+      "to": "py.float",
+      "type": "contains"
+    },
+    {
+      "from": "module:python",
+      "to": "py.bad-row",
+      "type": "contains"
+    },
+    {
+      "from": "module:python",
+      "to": "py.argparse",
+      "type": "contains"
+    },
+    {
+      "from": "module:python",
+      "to": "py.stats",
+      "type": "contains"
+    },
+    {
+      "from": "module:python",
+      "to": "py.json-out",
+      "type": "contains"
+    },
+    {
+      "from": "module:python",
+      "to": "py.scripting",
+      "type": "contains"
+    },
+    {
+      "from": "module:python",
+      "to": "py.for",
+      "type": "contains"
+    },
+    {
+      "from": "module:robot-sensors",
+      "to": "rs.encoder",
+      "type": "contains"
+    },
+    {
+      "from": "module:robot-sensors",
+      "to": "rs.imu",
+      "type": "contains"
+    },
+    {
+      "from": "module:robot-sensors",
+      "to": "rs.filter",
+      "type": "contains"
+    },
+    {
+      "from": "module:ros",
+      "to": "ros.node",
+      "type": "contains"
+    },
+    {
+      "from": "module:ros",
+      "to": "ros.qos",
+      "type": "contains"
+    },
+    {
+      "from": "module:ros",
+      "to": "ros.tf",
+      "type": "contains"
+    },
+    {
+      "from": "module:ros",
+      "to": "ros.path",
+      "type": "contains"
+    },
+    {
+      "from": "module:rtos",
+      "to": "rtos.task",
+      "type": "contains"
+    },
+    {
+      "from": "module:rtos",
+      "to": "rtos.queue",
+      "type": "contains"
+    },
+    {
+      "from": "module:rtos",
+      "to": "rtos.mutex",
+      "type": "contains"
+    },
+    {
+      "from": "module:rtos",
+      "to": "rtos.memory",
+      "type": "contains"
+    },
+    {
+      "from": "module:terminal",
+      "to": "terminal.powershell",
+      "type": "contains"
+    },
+    {
+      "from": "module:terminal",
+      "to": "terminal.bash",
+      "type": "contains"
+    }
+  ],
+  "chains": [
+    {
+      "id": "linux-c-for-array",
+      "title": "Linux 终端 → C 语法 → for → 数组 → 顺序表插入",
+      "nodes": [
+        "terminal.bash",
+        "c.syntax",
+        "c.for",
+        "c.array",
+        "ds.array-insert"
+      ],
+      "steps": [
+        {
+          "id": "terminal.bash",
+          "title": "Linux Bash",
+          "href": "/terminal/#practice",
+          "section": "8. 页内模拟练习(含 Bash)"
+        },
+        {
+          "id": "c.syntax",
+          "title": "C 语法:变量、条件与循环",
+          "href": "/c/quickstart",
+          "section": "C 快速台阶:变量、条件与循环"
+        },
+        {
+          "id": "c.for",
+          "title": "for 循环",
+          "href": "/c/quickstart/#for",
+          "section": "6. for:推荐形式、合法省略与数组遍历"
+        },
+        {
+          "id": "c.array",
+          "title": "数组",
+          "href": "/c/quickstart/#for",
+          "section": "6. for:推荐形式、合法省略与数组遍历"
+        },
+        {
+          "id": "ds.array-insert",
+          "title": "顺序表插入",
+          "href": "/ds/#lab-array",
+          "section": "第 2 章 线性表:顺序表插入演示"
+        }
+      ]
+    },
+    {
+      "id": "sample-adc-queue-frame",
+      "title": "定时采样 → ADC → 队列 → 帧 → M3 → M4",
+      "nodes": [
+        "emb.timed-sampling",
+        "emb.adc-count",
+        "rtos.queue",
+        "emb.m1-frame",
+        "project.m3",
+        "project.m4"
+      ],
+      "steps": [
+        {
+          "id": "emb.timed-sampling",
+          "title": "定时采样",
+          "href": "/embedded/#chain",
+          "section": "设备链:采样、排队、传输、显示、报警"
+        },
+        {
+          "id": "emb.adc-count",
+          "title": "12 位 ADC 码值",
+          "href": "/embedded/",
+          "section": ""
+        },
+        {
+          "id": "rtos.queue",
+          "title": "队列参数",
+          "href": "/rtos/learn/tasks",
+          "section": ""
+        },
+        {
+          "id": "emb.m1-frame",
+          "title": "M1 正式帧",
+          "href": "/embedded/",
+          "section": ""
+        },
+        {
+          "id": "project.m3",
+          "title": "M3 网关",
+          "href": "/projects/m3",
+          "section": "M3 网关"
+        },
+        {
+          "id": "project.m4",
+          "title": "M4 展示",
+          "href": "/projects/m4",
+          "section": "M4 展示"
+        }
+      ]
+    },
+    {
+      "id": "clock-digital-state-lqr",
+      "title": "时钟 → 数字控制 → 状态空间 → LQR",
+      "nodes": [
+        "dg.clock",
+        "ct.digital-control",
+        "ct.state-space",
+        "ct.lqr"
+      ],
+      "steps": [
+        {
+          "id": "dg.clock",
+          "title": "时钟、触发器与时序",
+          "href": "/digital/start/#ch6-seq",
+          "section": "第 6 章 存储与时序:触发器/计数器"
+        },
+        {
+          "id": "ct.digital-control",
+          "title": "数字控制",
+          "href": "/control/digital/#sec-3",
+          "section": "3. 原理与公式"
+        },
+        {
+          "id": "ct.state-space",
+          "title": "状态空间",
+          "href": "/control/state-space/#sec-3",
+          "section": "3. 原理与公式"
+        },
+        {
+          "id": "ct.lqr",
+          "title": "LQR",
+          "href": "/control/lqr/#sec-3",
+          "section": "3. 原理与公式"
+        }
+      ]
+    }
+  ]
+}
