@@ -72,7 +72,21 @@
     </div>
 
     <div class="section">
-      <h2>环境准备(建设中)</h2>
+      <h2>环境准备:第一次运行(按操作系统)</h2>
+<p>目标:打开终端,建一个工作目录,跑出 hello 或 Python 的第一行输出。下面是 C/Python 都适用的最短路径;每步给成功判据。</p>
+<table>
+<tr><th>步骤</th><th>Windows</th><th>macOS / Linux</th><th>成功判据</th></tr>
+<tr><td>打开终端</td><td>开始菜单打开 WSL(Ubuntu)或 MSYS2 UCRT64</td><td>打开 Terminal</td><td>能看到命令提示符</td></tr>
+<tr><td>确认工具</td><td><code>gcc --version</code>、<code>python3 --version</code></td><td>同左</td><td>打印版本号,不是 command not found</td></tr>
+<tr><td>建工作目录</td><td><code>mkdir -p ~/learn &amp;&amp; cd ~/learn</code></td><td>同左</td><td><code>pwd</code> 显示 /home/&lt;你&gt;/learn</td></tr>
+<tr><td>保存文件</td><td>编辑器另存为 <code>hello.c</code>(扩展名 .c)</td><td>同左</td><td><code>ls</code> 能看到 hello.c</td></tr>
+<tr><td>编译运行</td><td><code>gcc -std=c11 -Wall -Wextra hello.c -o hello</code> 再 <code>./hello</code></td><td>同左</td><td>输出 hello,无报错</td></tr>
+<tr><td>Python 首跑</td><td><code>python3 hello.py</code></td><td>同左</td><td>输出 hello</td></tr>
+<tr><td>解压资料</td><td><code>unzip starter.zip -d starter</code></td><td>同左</td><td>目录里出现 README/夹具/代码</td></tr>
+<tr><td>终止卡住程序</td><td><code>Ctrl+C</code></td><td><code>Ctrl+C</code></td><td>回到提示符</td></tr>
+</table>
+<p><b>常见首跑错误:</b>①<code>command not found</code> → 工具没装或不在 PATH;②<code>No such file or directory</code> → 当前目录不对,用 <code>pwd</code>/<code>ls</code> 核对;③<code>expected ';'</code> → 读第一个 error 的行号;④<code>Permission denied</code> → 运行写 <code>./hello</code>。</p>
+<p class="muted">没有安装权限时,站内浏览器课程、动画实验与模拟数据仍可完成知识/模拟路径;证据按 simulated 标注。实物仍 hardware-pending。</p>
       <table>
         <tr><th>场景</th><th>需要准备</th><th>状态</th></tr>
         <tr><td>MCU 实验</td><td>STM32F103 开发板、ST-Link、串口工具、STM32CubeMX + 工具链</td><td><span class="pill warn">按需自备</span></td></tr>
