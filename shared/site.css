@@ -160,6 +160,7 @@ body { margin: 0; background: #080b10; color: #e6edf3; }
 }
 
 @media (max-width: 600px) {
-  .page { overflow-x: hidden; }
+  .page { overflow-x: visible; }
+  .page .section { overflow-x: auto; max-width: 100%; }
   svg { width: 100% !important; max-width: 100% !important; height: auto !important; }
 }

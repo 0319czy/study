@@ -1442,5 +1442,13 @@ if (same &gt;= 2 &amp;&amp; stable != raw) {      // 连续 2 次(约 20ms)一�
   </script>
   <script src="/digital/start/gate-lab.js"></script>
   <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script>(function(){
+  var KEY='1kni4r-progress-v1';
+  function save(href,label){try{var p=JSON.parse(localStorage.getItem(KEY)||'{}');p.task='digital';p.href=href;p.lesson=label;p.updatedAt=Date.now();if(!Array.isArray(p.completed))p.completed=[];localStorage.setItem(KEY,JSON.stringify(p));}catch(e){}}
+  var gate=document.getElementById('gateTaskResult');
+  if(gate){var last='';new MutationObserver(function(){var t=gate.textContent||'';if(t.indexOf('通过')>=0&&t!==last){last=t;save('/digital/start/#lab-gate','接一只与门(AND)');}}).observe(gate,{childList:true,subtree:true,characterData:true});}
+  var qs=document.getElementById('quizStatus');
+  if(qs){var lastq='';new MutationObserver(function(){var t=qs.textContent||'';var m=t.match(/正确\s*(\d+)/);if(m&&parseInt(m[1],10)>0&&t!==lastq){lastq=t;save('/digital/start/#quiz','数字电路测验');}}).observe(qs,{childList:true,subtree:true,characterData:true});}
+})();</script>
 </body>
 </html>
