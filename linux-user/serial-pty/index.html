@@ -366,7 +366,7 @@ Tasks: 496 total,   1 running, 494 sleeping,   0 stopped,   1 zombie
       <h3>3.3 文件 I/O:open / read / write</h3>
       <p>
         用户态通过系统调用访问文件。每个打开的文件对应一个<strong>文件描述符</strong>(小整数,从 0 开始分配;0/1/2 默认是 stdin/stdout/stderr)。
-        <code>open()</code> 返回 fd,失败返回 -1 并设置 <code>errno</code>;<code>read()</code> 返回实际读到的字节数,
+        <code>open()</code> 返回 fd,失败返回 -1 并设置 <code><span id="errno"></span>errno</code>;<code>read()</code> 返回实际读到的字节数,
         <code>0</code> 表示 EOF,<code>-1</code> 表示出错;<code>write()</code> 可能只写一部分,正确写法要循环到全部写完;<code>close()</code> 释放 fd。
         <code>O_CREAT</code> 的权限参数会被 <code>umask</code> 掩掉一部分,通常 <code>0644</code> 得到 <code>rw-r--r--</code>。
       </p>

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T05:42:47.406Z",
+  "generatedAt": "2026-11-29T05:57:47.203Z",
   "site": "platform",
-  "count": 64,
+  "count": 70,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -578,6 +578,60 @@
       "type": "keyword",
       "route": "/c/quickstart/#shift",
       "keywords": ">> 右移运算符(keyword) c:shift keyword 平台层 · 基础课/项目/方向 platform >> 右移 移位"
+    },
+    {
+      "id": "platform:keyword:topic:for",
+      "title": "for 循环的三部分(keyword)",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "keyword",
+      "route": "/c/quickstart/#for",
+      "keywords": "for 循环的三部分(keyword) topic:for keyword 平台层 · 基础课/项目/方向 platform for 循环 range"
+    },
+    {
+      "id": "platform:keyword:topic:volatile",
+      "title": "volatile:可见访问的边界(keyword)",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "keyword",
+      "route": "/c/quickstart/#volatile",
+      "keywords": "volatile:可见访问的边界(keyword) topic:volatile keyword 平台层 · 基础课/项目/方向 platform volatile 寄存器 中断 内存可见"
+    },
+    {
+      "id": "platform:lesson:topic:uart",
+      "title": "HAL_UART_Receive 调用与参数",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lesson",
+      "route": "/mcu/uart",
+      "keywords": "hal_uart_receive 调用与参数 topic:uart lesson 平台层 · 基础课/项目/方向 platform hal_uart_receive uart hal 串口接收"
+    },
+    {
+      "id": "platform:keyword:topic:zoh",
+      "title": "零阶保持(ZOH)与采样",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "keyword",
+      "route": "/control/digital/#zoh",
+      "keywords": "零阶保持(zoh)与采样 topic:zoh keyword 平台层 · 基础课/项目/方向 platform 零阶保持 zoh 采样 保持"
+    },
+    {
+      "id": "platform:lab:topic:debug",
+      "title": "QoS 不匹配与排障",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "lab",
+      "route": "/ros/debug",
+      "keywords": "qos 不匹配与排障 topic:debug lab 平台层 · 基础课/项目/方向 platform qos ros 2 best effort reliable"
+    },
+    {
+      "id": "platform:keyword:topic:errno",
+      "title": "errno 与短读/错误",
+      "site": "platform",
+      "siteName": "平台层 · 基础课/项目/方向",
+      "type": "keyword",
+      "route": "/linux-user/serial-pty/#errno",
+      "keywords": "errno 与短读/错误 topic:errno keyword 平台层 · 基础课/项目/方向 platform errno 短读 eagain 串口"
     }
   ]
 }

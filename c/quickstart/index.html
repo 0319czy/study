@@ -15,7 +15,7 @@ int main(void) {
 ./hello</pre><p><b>正常输出:</b></p><pre class="code">hello</pre><p>逐行:<code>#include</code> 把 printf 的声明带进来;<code>int main(void)</code> 是入口;<code>printf</code> 打印;<code>return 0</code> 表示正常结束。分号是语句结束,花括号包住函数体。</p><p><b>故意做错:</b>删掉 printf 行末的分号再编译,会看到 <code>error: expected ';' before 'return'</code>;读第一个 error 和行号,补回分号即可。</p></div>
 <div class="section"><h2>3. 表达式与变量</h2><p>变量先声明类型,再赋值;printf 的格式要与类型匹配。</p><pre class="code">int n = 3;
 printf("%d\n", n * 2 + 1);   /* 输出 7 */</pre><p><b>正常输出:</b> <code>7</code>。练习:把 n 改成 5,预测输出再运行(答案:11)。</p></div>
-<div class="section"><h2>4. 条件、循环与数组</h2><p>先写条件,再让循环遍历 3 个读数:</p><pre class="code">int a[3] = {1, 2, 3};
+<div class="section"><h2 id="for">4. 条件、循环与数组</h2><p>先写条件,再让循环遍历 3 个读数:</p><pre class="code">int a[3] = {1, 2, 3};
 int sum = 0;
 for (int i = 0; i &lt; 3; i++) {
     sum += a[i];
@@ -43,7 +43,9 @@ const int *const r = &amp;x; /* 两者都禁止 */</pre><p>写错会得到编译
 <div class="section" id="sizeof"><h2 id="shift">8. sizeof 与 &gt;&gt;</h2><pre class="code">int a[5];
 printf("%zu\n", sizeof a / sizeof a[0]);  /* 5 */
 printf("%d\n", 8 &gt;&gt; 1);                 /* 4 */</pre><p>数组名在定义处可用 sizeof 求总字节;作为函数参数会退化成指针,那时 sizeof 得到的是指针大小,必须另传长度。<code>&gt;&gt;</code> 是右移,低位被移出;移位位数不要超过类型位宽。</p></div>
-<div class="section"><h2>9. 检查与下一步</h2><table><tr><th>检查项</th><th>通过标准</th></tr><tr><td>能跑 hello</td><td>gcc 零警告、输出 hello</td></tr><tr><td>能改错</td><td>看到 expected ';' 能定位并修复</td></tr><tr><td>循环数组</td><td>输出 a[0..2] 与 sum 1/3/6</td></tr><tr><td>static</td><td>输出 1 1 / 2 1 / 3 1 并解释</td></tr><tr><td>const/sizeof/&gt;&gt;</td><td>能说出修饰层与数组长度前提</td></tr></table><p>下一步:<a href="/c/memory-debug/">指针与内存</a> · <a href="/c/start/">完整 C 入门</a> · <a href="/c/">C 子站</a></p></div></main>
+<div class="section" id="volatile"><h2>9. volatile:只解决“每次真读”</h2><p>硬件寄存器或中断里会改的变量,编译器不能把它缓存在寄存器里;用 <code>volatile</code> 告诉编译器每次访问都去内存读/写。</p><pre class="code">volatile unsigned *reg = (volatile unsigned *)0x40000000u;
+while ((*reg &amp; 1u) == 0) { /* 等硬件置位 */ }</pre><p><b>边界:</b>volatile 不保证原子性,也不替代互斥/关中断;多字节共享数据仍要临界区或双缓冲。它解决的是“可见访问”,不是线程安全。</p></div>
+<div class="section"><h2>10. 检查与下一步</h2><table><tr><th>检查项</th><th>通过标准</th></tr><tr><td>能跑 hello</td><td>gcc 零警告、输出 hello</td></tr><tr><td>能改错</td><td>看到 expected ';' 能定位并修复</td></tr><tr><td>循环数组</td><td>输出 a[0..2] 与 sum 1/3/6</td></tr><tr><td>static</td><td>输出 1 1 / 2 1 / 3 1 并解释</td></tr><tr><td>const/sizeof/&gt;&gt;</td><td>能说出修饰层与数组长度前提</td></tr></table><p>下一步:<a href="/c/memory-debug/">指针与内存</a> · <a href="/c/start/">完整 C 入门</a> · <a href="/c/">C 子站</a></p></div></main>
 <script>(function(){document.querySelectorAll('.opt').forEach(function(b){b.addEventListener('click',function(){var p=b.parentElement;if(p.dataset.done)return;p.dataset.done='1';p.querySelectorAll('.opt').forEach(function(x){x.className+=' wrong';});});});})();</script>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body></html>
