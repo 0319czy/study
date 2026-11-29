@@ -71,7 +71,7 @@
     </p>
 
     <form class="searchbox" id="search-form" role="search">
-      <input id="q" type="search" placeholder="试试:设备树 / UART 时序 / 运放 / 调度 / 梯度下降" autocomplete="off" aria-label="搜索关键词" />
+      <input id="q" type="search" placeholder="试试:设备树 / UART 时序 / 运放 / 调度 / 梯度下降" autocomplete="off" aria-label="搜索关键词" /><span class="muted" style="font-size:12px;margin-left:8px">按 / 聚焦搜索框;Esc 清空</span>
       <button type="submit">搜索</button>
     </form>
     <div class="filters" id="filters">
@@ -201,5 +201,6 @@
     })();
   </script>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script>(function(){var q=document.getElementById("q");document.addEventListener("keydown",function(e){if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus();}else if(e.key==="Escape"){q.value="";q.dispatchEvent(new Event("input",{bubbles:true}));q.focus();}});})();</script>
 </body>
 </html>
