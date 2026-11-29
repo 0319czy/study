@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T06:42:36.773Z",
+  "generatedAt": "2026-11-29T06:44:32.610Z",
   "site": "platform",
-  "count": 71,
+  "count": 144,
   "items": [
     {
       "id": "platform:page:foundations",
@@ -641,6 +641,663 @@
       "type": "glossary",
       "route": "/c/glossary/",
       "keywords": "c 关键词目录(static/const/sizeof/volatile/指针/内存) c:glossary glossary 平台层 · 基础课/项目/方向 platform c 关键词 static const sizeof volatile 指针 内存 结构体 makefile"
+    },
+    {
+      "id": "topic:c.static",
+      "title": "static",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/#static",
+      "keywords": "static 静态变量 内部链接 局部静态跨调用保留;文件范围限制链接;函数前限制可见文件。 language-rule c 静态变量 内部链接"
+    },
+    {
+      "id": "topic:c.const-pointer",
+      "title": "const 与指针",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/#const",
+      "keywords": "const 与指针 const int * int *const const 修饰其左最近层;const int * 不能改被指值,int *const 不能改指向。 language-rule c const int * int *const"
+    },
+    {
+      "id": "topic:c.sizeof",
+      "title": "sizeof 与数组长度",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/#sizeof",
+      "keywords": "sizeof 与数组长度 sizeof a/sizeof a[0] 定义处数组名可用 sizeof 求总字节;函数参数退化指针后不可。 operator c sizeof a/sizeof a[0]"
+    },
+    {
+      "id": "topic:c.shift",
+      "title": ">> 右移",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/#shift",
+      "keywords": ">> 右移 右移 移位 右移丢低位;移位位数不得超类型位宽。 operator c 右移 移位"
+    },
+    {
+      "id": "topic:c.for",
+      "title": "for 循环",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/#for",
+      "keywords": "for 循环 循环 初始条件步进 初始化、继续条件、每轮变化三部分;边界用 < 而不是 <= 防越界。 control-flow c 循环 初始条件步进"
+    },
+    {
+      "id": "topic:c.volatile",
+      "title": "volatile",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/#volatile",
+      "keywords": "volatile 可见访问 寄存器变量 每次访问都读写内存;不保证原子性,不替代临界区。 qualifier c 可见访问 寄存器变量"
+    },
+    {
+      "id": "topic:c.ring-buffer",
+      "title": "环形缓冲",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/embedded/",
+      "keywords": "环形缓冲 ring buffer head tail 用留一格判满,head/tail 回绕;中断与主循环共享需临界区。 data-structure c ring buffer head tail"
+    },
+    {
+      "id": "topic:c.scope",
+      "title": "作用域",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/",
+      "keywords": "作用域 名字在程序里可见的范围;块作用域/文件作用域/函数原型。 scope c"
+    },
+    {
+      "id": "topic:c.storage-duration",
+      "title": "存储期",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/",
+      "keywords": "存储期 自动/静态/动态;static 对象跨调用保留,自动对象每次重建。 storage c"
+    },
+    {
+      "id": "topic:c.pointer",
+      "title": "指针",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/",
+      "keywords": "指针 保存地址;解引用、空指针、悬垂指针;传指针可改外部对象。 pointer c"
+    },
+    {
+      "id": "topic:c.array",
+      "title": "数组",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/",
+      "keywords": "数组 连续同类型元素,下标 0 起;越界未定义。 array c"
+    },
+    {
+      "id": "topic:c.integer",
+      "title": "整数类型",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/",
+      "keywords": "整数类型 int/unsigned 位宽与溢出;移位位数不得超位宽。 integer c"
+    },
+    {
+      "id": "topic:c.expression",
+      "title": "表达式",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/c/quickstart/",
+      "keywords": "表达式 运算符优先级、类型转换、副作用;表达式有值,语句以分号结束。 expression c"
+    },
+    {
+      "id": "topic:ct.pole",
+      "title": "极点与稳定性",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/control/stability/",
+      "keywords": "极点与稳定性 极点 阻尼比 左半平面稳定;实部决定衰减,虚部振荡;ζ 越大超调越小。 stability control 极点 阻尼比"
+    },
+    {
+      "id": "topic:ct.ess",
+      "title": "稳态误差",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/control/pid/",
+      "keywords": "稳态误差 静差 一阶 p 控制 ess=1/(1+kp);积分消差但受执行器上限。 performance control 静差"
+    },
+    {
+      "id": "topic:ct.sample",
+      "title": "采样周期",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/control/digital/",
+      "keywords": "采样周期 ts 越小逼近越好;延迟相位随 ts 增大。 discrete control"
+    },
+    {
+      "id": "topic:ct.zoh",
+      "title": "零阶保持",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/control/digital/",
+      "keywords": "零阶保持 zoh 离散控制输出在采样间保持;引入约半个采样周期延迟。 discrete control zoh"
+    },
+    {
+      "id": "topic:ct.qr",
+      "title": "Q/R 折中",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/control/lqr/",
+      "keywords": "q/r 折中 lqr q/r q 大压状态更强/k 更大/饱和风险;r 大省控制/收敛慢。 optimal control lqr q/r"
+    },
+    {
+      "id": "topic:ct.mpc",
+      "title": "滚动优化",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/control/mpc/",
+      "keywords": "滚动优化 mpc 有限时域、约束、只执行首步;每步用新状态重算。 optimal control mpc"
+    },
+    {
+      "id": "topic:cv.threshold",
+      "title": "阈值分割",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/cv/",
+      "keywords": "阈值分割 阈值 二值化 灰度阈值;前景计数;光照影响。 image cv 阈值 二值化"
+    },
+    {
+      "id": "topic:cv.mean",
+      "title": "均值滤波",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/cv/",
+      "keywords": "均值滤波 滤波 邻域平均降噪;边缘变糊。 image cv 滤波"
+    },
+    {
+      "id": "topic:cv.hist",
+      "title": "直方图/对比度",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/cv/",
+      "keywords": "直方图/对比度 直方图 分布与拉伸;过曝/欠曝判断。 image cv 直方图"
+    },
+    {
+      "id": "topic:dl.forward",
+      "title": "单神经元前向",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/deep-learning/",
+      "keywords": "单神经元前向 前向 激活 z=wx+b;a=σ(z);维度要对齐。 model deep-learning 前向 激活"
+    },
+    {
+      "id": "topic:dl.relu",
+      "title": "ReLU 与不可导点",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/deep-learning/",
+      "keywords": "relu 与不可导点 relu x>0 导数1,x<0 为0,x=0 不可导;框架常约定 0。 model deep-learning relu"
+    },
+    {
+      "id": "topic:dl.backprop",
+      "title": "反向传播",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/deep-learning/",
+      "keywords": "反向传播 反向传播 梯度 链式法则;梯度形状与参数一致;学习率影响。 model deep-learning 反向传播 梯度"
+    },
+    {
+      "id": "topic:dg.adc",
+      "title": "12位ADC码值",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/digital/start/",
+      "keywords": "12位adc码值 adc 4095 lsb v/vref×4095 取最近整数;0.75/3.3→930.68→931。 measurement digital adc 4095 lsb"
+    },
+    {
+      "id": "topic:dg.setup-hold",
+      "title": "建立/保持时间",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/digital/start/",
+      "keywords": "建立/保持时间 setup hold 亚稳态 沿前 tsu 内数据须稳定;沿后 th 内不得变;违反会亚稳态。 timing digital setup hold 亚稳态"
+    },
+    {
+      "id": "topic:dg.debounce",
+      "title": "RC 去抖",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/digital/sampling-debounce/",
+      "keywords": "rc 去抖 去抖 rc τ=rc;τ 太小抹不平,τ 太大响应慢;门限穿越次数可观察。 filter digital 去抖 rc"
+    },
+    {
+      "id": "topic:dg.quant",
+      "title": "量化误差",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/digital/start/",
+      "keywords": "量化误差 理想量化误差 ±0.5lsb;参考误差/噪声另算。 measurement digital"
+    },
+    {
+      "id": "topic:dg.reset",
+      "title": "同步/异步复位",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/digital/start/",
+      "keywords": "同步/异步复位 异步复位立即生效但有释放风险;同步复位需时钟。 timing digital"
+    },
+    {
+      "id": "topic:ds.ring",
+      "title": "环形缓冲",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/ds/#ring-demo",
+      "keywords": "环形缓冲 环形队列 ring buffer head/tail/留一格;回绕;满/空判定。 structure ds 环形队列 ring buffer"
+    },
+    {
+      "id": "topic:ds.list",
+      "title": "链表",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/ds/",
+      "keywords": "链表 链表 单/双链表;插入删除代价;哨兵。 structure ds 链表"
+    },
+    {
+      "id": "topic:ai.tensor",
+      "title": "静态张量内存",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/edge-ai/",
+      "keywords": "静态张量内存 张量 内存 形状×dtype 字节;峰值内存与复用。 deploy edge-ai 张量 内存"
+    },
+    {
+      "id": "topic:ai.quant",
+      "title": "量化",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/edge-ai/",
+      "keywords": "量化 量化 int8 fp32/int8 范围与 scale/zero-point;精度代价。 deploy edge-ai 量化 int8"
+    },
+    {
+      "id": "topic:ai.latency",
+      "title": "延迟/吞吐",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/edge-ai/",
+      "keywords": "延迟/吞吐 延迟 算子/内存带宽/批大小;实测而非估算。 deploy edge-ai 延迟"
+    },
+    {
+      "id": "topic:et.divider",
+      "title": "分压与负载",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/electrotech/",
+      "keywords": "分压与负载 分压 负载 空载分压;带载后并联改变输出。 circuit electrotech 分压 负载"
+    },
+    {
+      "id": "topic:et.kvl",
+      "title": "KVL/KCL",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/electrotech/",
+      "keywords": "kvl/kcl 基尔霍夫 回路电压和为零;节点电流和为零。 circuit electrotech 基尔霍夫"
+    },
+    {
+      "id": "topic:et.power",
+      "title": "功率与发热",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/electrotech/",
+      "keywords": "功率与发热 功率 p=ui=i²r;降额与散热。 circuit electrotech 功率"
+    },
+    {
+      "id": "topic:emb.adc-count",
+      "title": "12 位 ADC 码值",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embedded/",
+      "keywords": "12 位 adc 码值 adc 4095 vref v/vref×4095 后取最近整数;0.75v/3.3v→930.68→931,反算 25.03℃。 measurement embedded adc 4095 vref"
+    },
+    {
+      "id": "topic:emb.m1-frame",
+      "title": "M1 正式帧",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embedded/",
+      "keywords": "m1 正式帧 aa 55 xor e3 len aa 55 | len | seq | cmd | data(4b) | xor,共10字节;xor 覆盖 aa 到 data 末。 protocol embedded aa 55 xor e3 len"
+    },
+    {
+      "id": "topic:emb.8n1",
+      "title": "8N1 与线路时间",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embedded/",
+      "keywords": "8n1 与线路时间 8n1 10 bit/字节 0.868ms 每字节起始+8数据+停止=10bit;10字节@115200理想0.868ms,100hz占8.68%。 physical embedded 8n1 10 bit/字节 0.868ms"
+    },
+    {
+      "id": "topic:emb.binary",
+      "title": "二进制/十六进制",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embedded/",
+      "keywords": "二进制/十六进制 字节、位、十六进制表示;小端序。 number embedded"
+    },
+    {
+      "id": "topic:emb.voltage",
+      "title": "电压与基准",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embedded/",
+      "keywords": "电压与基准 vref、分压、adc 输入范围;单位 v。 measurement embedded"
+    },
+    {
+      "id": "topic:emb.bytes",
+      "title": "字节与字节序",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embedded/",
+      "keywords": "字节与字节序 大端/小端;int16 拆两字节。 number embedded"
+    },
+    {
+      "id": "topic:emb.xor",
+      "title": "逐字节 XOR",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embedded/",
+      "keywords": "逐字节 xor 覆盖范围明确;xor 只能发现部分错误,强校验用 crc。 checksum embedded"
+    },
+    {
+      "id": "topic:emb.uart",
+      "title": "UART/8N1",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embedded/",
+      "keywords": "uart/8n1 起始+8数据+停止;波特率 bit/s。 protocol embedded"
+    },
+    {
+      "id": "topic:ea.kalman",
+      "title": "一维卡尔曼",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embodied-ai/",
+      "keywords": "一维卡尔曼 卡尔曼 k q/r 预测 p+=q;更新 k=p/(p+r);p=(1−k)p。 fusion embodied-ai 卡尔曼 k q/r"
+    },
+    {
+      "id": "topic:ea.measure",
+      "title": "测量噪声",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embodied-ai/",
+      "keywords": "测量噪声 噪声 r 越大越不信测量;q 越大越信模型。 fusion embodied-ai 噪声"
+    },
+    {
+      "id": "topic:ea.fuse",
+      "title": "多传感器融合",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/embodied-ai/",
+      "keywords": "多传感器融合 融合 时间同步/坐标统一;失效检测。 fusion embodied-ai 融合"
+    },
+    {
+      "id": "topic:lb.kernel",
+      "title": "内核/DTB/rootfs",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/linux-build/start/",
+      "keywords": "内核/dtb/rootfs 内核 dtb rootfs 配置/编译/产物位置;版本对应。 build linux-build 内核 dtb rootfs"
+    },
+    {
+      "id": "topic:lb.cross",
+      "title": "交叉编译",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/linux-build/start/",
+      "keywords": "交叉编译 交叉编译 工具链前缀;sysroot;架构一致。 build linux-build 交叉编译"
+    },
+    {
+      "id": "topic:lb.flash",
+      "title": "烧录与启动",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/linux-build/",
+      "keywords": "烧录与启动 烧录 镜像/分区/启动参数;串口日志。 build linux-build 烧录"
+    },
+    {
+      "id": "topic:lu.pty",
+      "title": "串口/PTY 读写",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/linux-user/serial-pty/",
+      "keywords": "串口/pty 读写 pty 串口 errno open/read/write;短读;errno;退出码。 io linux-user pty 串口 errno"
+    },
+    {
+      "id": "topic:lu.files",
+      "title": "文件/目录操作",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/linux-user/",
+      "keywords": "文件/目录操作 文件 open flags;缓冲区;错误处理。 io linux-user 文件"
+    },
+    {
+      "id": "topic:lu.process",
+      "title": "进程/信号",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/linux-user/",
+      "keywords": "进程/信号 进程 信号 fork/exec/wait;sigterm/sigint。 process linux-user 进程 信号"
+    },
+    {
+      "id": "topic:mc.diff",
+      "title": "差速运动学",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/motion-control/",
+      "keywords": "差速运动学 差速 角速度 v=(vl+vr)/2;ω=(vr−vl)/l。 robot motion-control 差速 角速度"
+    },
+    {
+      "id": "topic:mc.pid",
+      "title": "轨迹跟踪",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/motion-control/",
+      "keywords": "轨迹跟踪 pid 跟踪 前馈+反馈;限速/限加速度;横向误差。 control motion-control pid 跟踪"
+    },
+    {
+      "id": "topic:mc.odom",
+      "title": "里程计",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/motion-control/",
+      "keywords": "里程计 里程计 编码器计数→位移/角度;累积误差。 robot motion-control 里程计"
+    },
+    {
+      "id": "topic:net.http",
+      "title": "HTTP 请求/响应",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/network/",
+      "keywords": "http 请求/响应 http 状态码 请求行/头/体;状态码;content-length。 protocol network http 状态码"
+    },
+    {
+      "id": "topic:net.socket",
+      "title": "socket 与端口",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/network/",
+      "keywords": "socket 与端口 socket 端口 bind/listen/accept;端口;本地回环。 socket network socket 端口"
+    },
+    {
+      "id": "topic:pcb.decouple",
+      "title": "去耦电容",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/pcb/",
+      "keywords": "去耦电容 去耦 回流 每个电源脚就近 0.1µf + 大电容;回流路径短。 layout pcb 去耦 回流"
+    },
+    {
+      "id": "topic:pcb.return",
+      "title": "回流路径",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/pcb/",
+      "keywords": "回流路径 回流 跨分割 信号走线与地回流成环;跨分割是辐射/串扰来源。 layout pcb 回流 跨分割"
+    },
+    {
+      "id": "topic:pcb.clearance",
+      "title": "安全间距",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/pcb/",
+      "keywords": "安全间距 按电压/工艺定线距;高压/爬电距离另算。 layout pcb"
+    },
+    {
+      "id": "topic:py.csv",
+      "title": "CSV 读写",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/python/start/",
+      "keywords": "csv 读写 csv.dictreader 按表头读行;open 用 newline=\"\"。 io python"
+    },
+    {
+      "id": "topic:py.float",
+      "title": "float 解析",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/python/start/",
+      "keywords": "float 解析 浮点 转换 float(\"abc\") 抛 valueerror;空字符串同样失败。 type python 浮点 转换"
+    },
+    {
+      "id": "topic:py.bad-row",
+      "title": "坏行与原因",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/python/start/",
+      "keywords": "坏行与原因 逐行校验,坏行单独记录原因,不中断整批。 validation python"
+    },
+    {
+      "id": "topic:py.argparse",
+      "title": "命令行参数",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/python/start/",
+      "keywords": "命令行参数 argparse 定义必填/可选参数;--json/--csv 指定输出。 cli python"
+    },
+    {
+      "id": "topic:py.stats",
+      "title": "均值与中位数",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/python/start/",
+      "keywords": "均值与中位数 mean median 均值受极值影响;中位数取排序中间(偶数取平均)。 statistics python mean median"
+    },
+    {
+      "id": "topic:py.json-out",
+      "title": "JSON/CSV 输出",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/python/start/",
+      "keywords": "json/csv 输出 json.dump 写结构化摘要;csv.writer 写表;输出可被下游读取。 io python"
+    },
+    {
+      "id": "topic:py.scripting",
+      "title": "脚本化与 pytest",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/python/scripting/",
+      "keywords": "脚本化与 pytest 测试 把逻辑拆函数,用 pytest 断言边界;命令行可复现。 testing python 测试"
+    },
+    {
+      "id": "topic:rs.encoder",
+      "title": "编码器计数",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/robot-sensors/",
+      "keywords": "编码器计数 编码器 ab相 ab 相/方向;计数→速度/位移;分辨率。 sensor robot-sensors 编码器 ab相"
+    },
+    {
+      "id": "topic:rs.imu",
+      "title": "IMU 噪声/漂移",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/robot-sensors/",
+      "keywords": "imu 噪声/漂移 imu 漂移 零偏/随机游走;积分漂移;标定。 sensor robot-sensors imu 漂移"
+    },
+    {
+      "id": "topic:rs.filter",
+      "title": "滤波与延迟",
+      "site": "platform",
+      "siteName": "平台学科",
+      "type": "topic",
+      "route": "/robot-sensors/",
+      "keywords": "滤波与延迟 滤波 低通降噪但引入延迟;截止频率折中。 sensor robot-sensors 滤波"
     }
   ]
 }

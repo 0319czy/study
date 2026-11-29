@@ -81,6 +81,8 @@ try {
       let data;
       try { data = JSON.parse(readFileSync(join(topicDir, f), 'utf8')); } catch { continue; }
       const subject = String(data.subject || f.replace(/\.json$/, ''));
+      const SIX = new Set(['linux','mcu','analog','ml','ros','rtos']);
+      const subjectSlug = SIX.has(subject) ? subject : 'platform';
       for (const t of data.topics || []) {
         if (!t || !t.topicId || !t.title || !Array.isArray(t.sourceRefs) || !t.sourceRefs[0]) continue;
         const route = String(t.sourceRefs[0]);
@@ -90,8 +92,8 @@ try {
         items.push({
           id,
           title: String(t.title),
-          site: subject,
-          siteName: SITE_NAMES[subject] || subject,
+          site: subjectSlug,
+          siteName: SITE_NAMES[subjectSlug] || '平台学科',
           type: 'topic',
           route,
           keywords: [t.title, ...(t.aliases || []), t.summary || '', t.kind || '', subject, ...(t.aliases || [])].join(' ').toLowerCase(),
