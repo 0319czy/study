@@ -28,6 +28,16 @@
 <div class="section"><h2>2. 前置知识</h2><table><tr><th>需要会</th><th>用在哪</th><th>去哪补</th></tr><tr><td>量化基础</td><td>/edge-ai/quantize/</td><td><a href="/edge-ai/quantize/">量化首课</a></td></tr><tr><td>MCU/RTOS</td><td>内存与调度</td><td><a href="/mcu/">MCU</a> / <a href="/rtos/">RTOS</a></td></tr></table></div>
 <div class="section"><h2>3. 原理</h2>权重内存 ≈ 参数量 × 每参数字节(FP32 4、INT8 1);激活/中间张量按最大层与 batch 估算;算力下限 ≈ MAC 数 / 有效吞吐;延迟=计算+访存+调度;精度用验证集比较(量化掉点)。预算要留 20–30% 余量。</div>
 <div class="section"><h2>4. 操作实验</h2><ol><li>用 /edge-ai/quantize/ 的量化数据算权重内存。</li><li>填预算表:权重、激活、总计、算力下限、目标延迟。</li><li>标出超限项与降级方案(减参/量化/裁剪输入)。</li></ol><table><tr><th>预算项</th><th>算法</th><th>通过标准</th></tr><tr><td>权重内存</td><td>参数量×字节</td><td>≤ Flash 预算的 70%</td></tr><tr><td>激活/中间张量</td><td>最大层与 batch</td><td>≤ RAM 预算</td></tr><tr><td>算力下限</td><td>MAC/吞吐</td><td>≤ 目标周期</td></tr><tr><td>精度</td><td>验证集</td><td>掉点 ≤ 目标</td></tr><tr><td>功耗/热</td><td>平均电流×电压</td><td>在电源/散热限内</td></tr></table></div>
+<div class="section" id="budget-demo">
+<h2>4.1 算例:200k 参数放到 1MB Flash / 256KB RAM</h2>
+<p>固定设备:Flash 1,000KB、RAM 256KB;模型 200,000 参数;激活/中间张量峰值 180KB。切换精度看权重内存与是否超 70% Flash 预算。</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="bd-fp32">FP32</button><button id="bd-int8">INT8</button><button id="bd-reset">复位</button></div>
+<div id="bd-out" style="font-family:ui-monospace,monospace;color:#c7d3df;font-size:13px;line-height:1.9;background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:10px"></div>
+<script>(function(){var params=200000,act=180,flash=1000,ram=256;function draw(bytes){var w=params*bytes/1000;var pct=w/flash*100;var ramPct=act/ram*100;document.getElementById('bd-out').innerHTML='权重 '+w.toFixed(0)+'KB('+pct.toFixed(1)+'% Flash)'+(pct<=70?' ✓ ≤70%':' ✗ 超 70% 预算')+'<br>激活 '+act+'KB / RAM '+ram+'KB('+ramPct.toFixed(1)+'%;余量 '+(ram-act)+'KB)'+'<br>结论:'+(pct<=70?'权重预算通过;仍要检查激活峰值和碎片':'权重超预算:先量化/减参/裁剪输入,再谈部署');}
+document.getElementById('bd-fp32').addEventListener('click',function(){draw(4);});
+document.getElementById('bd-int8').addEventListener('click',function(){draw(1);});
+document.getElementById('bd-reset').addEventListener('click',function(){draw(4);});draw(4);})();</script>
+</div>
 <div class="section"><h2>5. 结果检查</h2><table><tr><th>检查项</th><th>预期</th></tr><tr><td>预算表</td><td>5 项全部有数</td></tr><tr><td>余量</td><td>留 20–30%</td></tr><tr><td>降级方案</td><td>至少一个</td></tr></table></div>
 <div class="section"><h2>6. 故障排查</h2><table><tr><th>现象</th><th>检查步骤</th><th>预期结果</th><th>下一分支</th></tr><tr><td>上板 OOM</td><td>激活/中间张量估算漏项</td><td>按最大层重算</td><td>减 batch/分块</td></tr><tr><td>延迟超标</td><td>访存受限/未用加速器</td><td>profile 热点</td><td>换算子/量化</td></tr></table></div>
   <p class="muted" style="font-size:12.5px">证据边界:预算为 principle;设备实测延迟/内存需硬件(hardware-pending)。</p>
