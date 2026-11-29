@@ -1,0 +1,99 @@
+{
+  "schema": "topic-v1",
+  "subject": "rtos",
+  "title": "rtos 最小专题源",
+  "topics": [
+    {
+      "topicId": "rtos.task",
+      "title": "任务与调度",
+      "kind": "kernel",
+      "summary": "优先级/时间片;就绪/运行/阻塞;抢占。",
+      "aliases": [
+        "任务",
+        "调度",
+        "优先级"
+      ],
+      "appliesTo": [
+        "rtos"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/rtos/learn/basics/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "rtos.queue",
+      "title": "队列参数",
+      "kind": "ipc",
+      "summary": "长度/项大小/超时;阻塞唤醒;ISR 用 FromISR。",
+      "aliases": [
+        "队列",
+        "阻塞"
+      ],
+      "appliesTo": [
+        "rtos"
+      ],
+      "prereq": [
+        "rtos.task"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/rtos/learn/tasks/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "rtos.mutex",
+      "title": "互斥量与优先级继承",
+      "kind": "ipc",
+      "summary": "互斥量保护共享资源;ISR 不能用普通 mutex;优先级继承。",
+      "aliases": [
+        "互斥量",
+        "优先级继承",
+        "ISR"
+      ],
+      "appliesTo": [
+        "rtos"
+      ],
+      "prereq": [
+        "rtos.task"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/rtos/learn/sync/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "rtos.memory",
+      "title": "内存与栈",
+      "kind": "kernel",
+      "summary": "栈溢出检测;堆碎片;静态分配优先。",
+      "aliases": [
+        "栈",
+        "堆"
+      ],
+      "appliesTo": [
+        "rtos"
+      ],
+      "prereq": [
+        "rtos.task"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/rtos/learn/memory/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

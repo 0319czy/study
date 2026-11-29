@@ -1,0 +1,51 @@
+{
+  "schema": "topic-v1",
+  "subject": "network",
+  "title": "network 最小专题源",
+  "topics": [
+    {
+      "topicId": "net.http",
+      "title": "HTTP 请求/响应",
+      "kind": "protocol",
+      "summary": "请求行/头/体;状态码;Content-Length。",
+      "aliases": [
+        "HTTP",
+        "状态码"
+      ],
+      "appliesTo": [
+        "network"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/network/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "net.socket",
+      "title": "socket 与端口",
+      "kind": "socket",
+      "summary": "bind/listen/accept;端口;本地回环。",
+      "aliases": [
+        "socket",
+        "端口"
+      ],
+      "appliesTo": [
+        "network"
+      ],
+      "prereq": [
+        "net.http"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/network/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

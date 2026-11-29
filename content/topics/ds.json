@@ -1,0 +1,50 @@
+{
+  "schema": "topic-v1",
+  "subject": "ds",
+  "title": "ds 最小专题源",
+  "topics": [
+    {
+      "topicId": "ds.ring",
+      "title": "环形缓冲",
+      "kind": "structure",
+      "summary": "head/tail/留一格;回绕;满/空判定。",
+      "aliases": [
+        "环形队列",
+        "ring buffer"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/#ring-demo"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ds.list",
+      "title": "链表",
+      "kind": "structure",
+      "summary": "单/双链表;插入删除代价;哨兵。",
+      "aliases": [
+        "链表"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.ring"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

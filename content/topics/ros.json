@@ -1,0 +1,96 @@
+{
+  "schema": "topic-v1",
+  "subject": "ros",
+  "title": "ros 最小专题源",
+  "topics": [
+    {
+      "topicId": "ros.node",
+      "title": "节点/话题/服务",
+      "kind": "framework",
+      "summary": "节点是进程;话题发布订阅;服务请求响应。",
+      "aliases": [
+        "节点",
+        "话题",
+        "服务"
+      ],
+      "appliesTo": [
+        "ros"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ros/basics/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ros.qos",
+      "title": "QoS 兼容",
+      "kind": "framework",
+      "summary": "reliable/best effort;深度/持久性;不匹配会收不到。",
+      "aliases": [
+        "QoS",
+        "reliable",
+        "best effort"
+      ],
+      "appliesTo": [
+        "ros"
+      ],
+      "prereq": [
+        "ros.node"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ros/debug/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ros.tf",
+      "title": "TF/坐标变换",
+      "kind": "framework",
+      "summary": "父/子坐标系;时间戳;静态/动态广播。",
+      "aliases": [
+        "TF",
+        "坐标变换"
+      ],
+      "appliesTo": [
+        "ros"
+      ],
+      "prereq": [
+        "ros.node"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ros/communication/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "ros.path",
+      "title": "学习路线与排障",
+      "kind": "guide",
+      "summary": "先看计算图,再查话题频率/QoS/时间同步。",
+      "aliases": [],
+      "appliesTo": [
+        "ros"
+      ],
+      "prereq": [
+        "ros.node"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ros/path/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

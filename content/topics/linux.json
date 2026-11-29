@@ -1,0 +1,110 @@
+{
+  "schema": "topic-v1",
+  "subject": "linux",
+  "title": "linux 最小专题源",
+  "topics": [
+    {
+      "topicId": "lx.chardev",
+      "title": "字符设备",
+      "kind": "driver",
+      "summary": "cdev+file_operations;主次设备号;open/read/write 走 VFS。",
+      "aliases": [],
+      "appliesTo": [
+        "linux"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux/learn/char-devices/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "lx.devicetree",
+      "title": "设备树",
+      "kind": "firmware",
+      "summary": "compatible/reg/interrupts;驱动按 compatible 匹配。",
+      "aliases": [],
+      "appliesTo": [
+        "linux"
+      ],
+      "prereq": [
+        "lx.chardev"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux/learn/device-tree/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "lx.concurrency",
+      "title": "并发与同步",
+      "kind": "kernel",
+      "summary": "自旋锁/互斥/原子;中断上下文不能睡。",
+      "aliases": [
+        "竞态",
+        "锁"
+      ],
+      "appliesTo": [
+        "linux"
+      ],
+      "prereq": [
+        "lx.chardev"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux/learn/concurrency/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "lx.i2c",
+      "title": "I2C 驱动",
+      "kind": "bus",
+      "summary": "i2c_driver、probe、i2c_transfer;地址与速率。",
+      "aliases": [
+        "I2C"
+      ],
+      "appliesTo": [
+        "linux"
+      ],
+      "prereq": [
+        "lx.devicetree"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux/learn/i2c/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "lx.interrupts",
+      "title": "中断处理",
+      "kind": "kernel",
+      "summary": "上半部/下半部;中断上下文限制;共享中断。",
+      "aliases": [],
+      "appliesTo": [
+        "linux"
+      ],
+      "prereq": [
+        "lx.concurrency"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/linux/learn/interrupts/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "topic-v1",
+  "subject": "analog",
+  "title": "analog 最小专题源",
+  "topics": [
+    {
+      "topicId": "an.diode",
+      "title": "PN 结/二极管",
+      "kind": "device",
+      "summary": "正向导通压降;反向截止;伏安曲线。",
+      "aliases": [
+        "二极管",
+        "PN结"
+      ],
+      "appliesTo": [
+        "analog"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/analog/learn/diode/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "an.bjt",
+      "title": "BJT 放大/偏置",
+      "kind": "device",
+      "summary": "Q 点;截止/放大/饱和;削顶与偏置。",
+      "aliases": [
+        "三极管",
+        "Q点"
+      ],
+      "appliesTo": [
+        "analog"
+      ],
+      "prereq": [
+        "an.diode"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/analog/learn/bjt/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "an.opamp",
+      "title": "运放与反馈",
+      "kind": "circuit",
+      "summary": "虚短/虚断;负反馈;增益带宽积。",
+      "aliases": [
+        "运放",
+        "虚短"
+      ],
+      "appliesTo": [
+        "analog"
+      ],
+      "prereq": [
+        "an.bjt"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/analog/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "an.rectifier",
+      "title": "整流与滤波",
+      "kind": "circuit",
+      "summary": "半波/全波;纹波与电容;负载效应。",
+      "aliases": [
+        "整流",
+        "纹波"
+      ],
+      "appliesTo": [
+        "analog"
+      ],
+      "prereq": [
+        "an.diode"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/foundations/analog/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}

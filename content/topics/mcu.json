@@ -1,0 +1,122 @@
+{
+  "schema": "topic-v1",
+  "subject": "mcu",
+  "title": "mcu 最小专题源",
+  "topics": [
+    {
+      "topicId": "mcu.gpio",
+      "title": "GPIO 推挽/开漏",
+      "kind": "peripheral",
+      "summary": "模式/上下拉/速度;写 1 或 0 后引脚电平。",
+      "aliases": [
+        "GPIO",
+        "推挽",
+        "开漏"
+      ],
+      "appliesTo": [
+        "mcu"
+      ],
+      "prereq": [],
+      "usedBy": [],
+      "sourceRefs": [
+        "/mcu/gpio/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "mcu.uart",
+      "title": "UART 与 HAL 接收",
+      "kind": "protocol",
+      "summary": "波特率/8N1;HAL_UART_Receive 参数与超时;中断回显。",
+      "aliases": [
+        "UART",
+        "HAL_UART_Receive"
+      ],
+      "appliesTo": [
+        "mcu"
+      ],
+      "prereq": [
+        "mcu.gpio"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/mcu/uart/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "mcu.timer",
+      "title": "定时器/PWM",
+      "kind": "peripheral",
+      "summary": "PSC/ARR/CCR;PWM 占空比=CCR/(ARR+1)。",
+      "aliases": [
+        "PWM",
+        "ARR",
+        "PSC"
+      ],
+      "appliesTo": [
+        "mcu"
+      ],
+      "prereq": [
+        "mcu.gpio"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/mcu/timer/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "mcu.i2c",
+      "title": "I2C 时序",
+      "kind": "protocol",
+      "summary": "起始/地址/ACK/数据/停止;上拉与速率。",
+      "aliases": [
+        "I2C"
+      ],
+      "appliesTo": [
+        "mcu"
+      ],
+      "prereq": [
+        "mcu.gpio"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/mcu/i2c/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    },
+    {
+      "topicId": "mcu.spi",
+      "title": "SPI 模式",
+      "kind": "protocol",
+      "summary": "CPOL/CPHA 四模式;NSS;全双工。",
+      "aliases": [
+        "SPI",
+        "CPOL",
+        "CPHA"
+      ],
+      "appliesTo": [
+        "mcu"
+      ],
+      "prereq": [
+        "mcu.gpio"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/mcu/spi/"
+      ],
+      "verified": {
+        "level": "principle"
+      }
+    }
+  ]
+}
