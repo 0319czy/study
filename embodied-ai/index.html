@@ -48,6 +48,8 @@
 <figcaption>图:上为两路传感器时间轴与插值,下为一维卡尔曼更新。方差越小越「可信」,所以激光(σ²=0.01)权重 0.8,超声(σ²=0.04)权重 0.2。</figcaption>
 </figure>
 <p><b>原理:</b>两个独立测量按精度加权:<code>ŷ = (y1/σ1² + y2/σ2²) / (1/σ1² + 1/σ2²)</code>;卡尔曼把「先验」当成一个测量,增益 <code>K=σ_prior²/(σ_prior²+σ_meas²)</code>,后验均值 <code>μ=μ_prior+K(z-μ_prior)</code>,后验方差 <code>σ²=(1-K)σ_prior²</code>。融合不会凭空提高精度,只会把两个不确定度「合并」成一个更小的不确定度。</p>
+<p class="muted" style="font-size:13px">方向别记反:先验方差固定时,测量噪声方差 R 越小,K 越大(更信测量);测量噪声固定时,先验方差越小,K 越小(更信先验)。</p>
+
 </div>
 
 <div class="section" id="example">
