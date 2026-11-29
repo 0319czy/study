@@ -37,13 +37,13 @@
 
 <span class="tok-type">I2C_HandleTypeDef</span> hi2c1;
 
-<span class="tok-com">/* ===== 三处 TODO：全部从器件手册/模块丝印抄，本案例不写死任何数值 =====
- * 1) 7 位从机地址：手册通常给 7 位值，也有模块丝印直接印已左移的 8 位值；
- * 2) 触发测量的命令字（或要写的寄存器地址）：见手册 command table / register map；
- * 3) 一次测量返回的字节数：见手册数据格式章节。
- * 下面的 0x00 只是占位，它不代表任何真实器件的地址或命令。 */</span>
-<span class="tok-mac">#define</span> <span class="tok-fn">SENSOR_ADDR_7BIT</span>   (<span class="tok-num">0x00U</span>)
-<span class="tok-mac">#define</span> <span class="tok-fn">SENSOR_MEAS_CMD</span>    (<span class="tok-num">0x0000U</span>)
+<span class="tok-com">/* ===== 示例值：以常见 SHT30 温湿度模块为例（不是通用值）=====
+ * 1) 7 位从机地址：0x44；模块丝印可能给已左移的 8 位值，注意区分；
+ * 2) 测量命令：0x2400（高重复性，无时钟拉伸）；见器件 command table；
+ * 3) 返回字节数：6 字节（温度 2 + CRC 1 + 湿度 2 + CRC 1）。
+ * 换成其他器件必须按手册改；若保留 0x00 占位，会表现为一直 NACK。 */</span>
+<span class="tok-mac">#define</span> <span class="tok-fn">SENSOR_ADDR_7BIT</span>   (<span class="tok-num">0x44U</span>)
+<span class="tok-mac">#define</span> <span class="tok-fn">SENSOR_MEAS_CMD</span>    (<span class="tok-num">0x2400U</span>)
 <span class="tok-mac">#define</span> <span class="tok-fn">SENSOR_DATA_LEN</span>    (<span class="tok-num">6U</span>)
 
 <span class="tok-com">/* HAL 的 DevAddress 要“已左移一位”的 8 位形式（读写位由 HAL 自己补），
