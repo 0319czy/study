@@ -34,6 +34,8 @@ const PAGES = [
   'control/nonlinear/index.html', 'control/robustness/index.html', 'control/cases/index.html',
   'pcb/index.html', 'pcb/start/index.html', 'pcb/check/index.html',
   'edge-ai/index.html', 'edge-ai/quantize/index.html', 'edge-ai/budget/index.html',
+  'ds/index.html', 'network/index.html', 'robot-sensors/index.html', 'electrotech/index.html', 'cv/index.html', 'deep-learning/index.html', 'motion-control/index.html', 'embodied-ai/index.html', 'embedded/index.html',
+
 ];
 const LINK = '<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />';
 const INIT = '<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>';
