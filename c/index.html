@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="C 语言五门课:入门与工程工具、指针内存与调试、结构体位运算、文件多文件构建、嵌入式 C;全部示例 gcc 13.3.0 实测。" />
+<meta name="description" content="C 语言六门课:正式语法(变量/表达式/if/for/while/数组/函数)、快速台阶、指针内存与调试、结构体位运算、文件多文件构建、嵌入式 C;全部示例 gcc 13.3.0 实测。" />
 <title>C 语言:从入门到能写嵌入式工程 · 1kni4r.top</title>
 <link rel="stylesheet" href="/shared/site.css" />
 <style>
@@ -74,6 +74,23 @@ html[data-theme="light"] .q .explain{color:#5c6a63}
 .steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid #5eead4;color:#5eead4;font-size:12px;display:flex;align-items:center;justify-content:center}
 html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 @media (max-width:720px){.fig{max-width:100%}}
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
 </style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -95,45 +112,68 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
   </nav>
 <main class="page">
 <div class="kicker">SUBJECT · C 语言</div>
-<h1>C 语言:从入门到能写嵌入式工程</h1><p style="margin:14px 0"><a href="/c/quickstart/" style="display:inline-block;background:#5eead4;color:#06231f;border-radius:8px;padding:8px 14px;font-weight:700;text-decoration:none">从零开始:第一行程序 →</a> <span class="muted">10 分钟跑通 hello,再逐步加变量/条件/循环/函数。</span></p>
-<p class="lead">五门课从“能把 .c 变成可执行文件”开始,到指针与内存调试、结构体与位操作、文件与多文件工程,最后进入
+<h1>C 语言:从入门到能写嵌入式工程</h1><p style="margin:14px 0"><a href="/c/syntax/" style="display:inline-block;background:#5eead4;color:#06231f;border-radius:8px;padding:8px 14px;font-weight:700;text-decoration:none">从零开始:正式语法课 →</a> <a href="/c/quickstart/" style="display:inline-block;border:1px solid #5eead4;color:#5eead4;border-radius:8px;padding:8px 12px;font-weight:700;text-decoration:none">10 分钟快速台阶 →</a> <span class="muted">先逐词学语法,再跑通第一行。</span></p>
+<p class="lead">六门课从正式语法(变量/表达式/if/for/while/break/continue/数组/函数)开始,再依次到快速台阶、指针与内存调试、结构体与位操作、文件与多文件工程,最后进入
 volatile / 中断 / 环形缓冲的嵌入式 C。每课都有可复制的命令、真实终端输出、排障与折叠练习;不接后端,不依赖模型 API。</p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">零基础想系统学 C 的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">无;会开机、用终端即可</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">编译 hello,再修一次链接错误</p></div></div>
-<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/c/quickstart/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="/c/glossary/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
+<div id="continue-c" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid rgba(94,234,212,.45);border-radius:10px;background:rgba(94,234,212,.06);font-size:13px"><b style="color:#5eead4">继续上次:</b><a id="continue-c-link" href="/c/syntax/"></a></div>
+<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">零基础想系统学 C 的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">无;会开机、用终端即可</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">变量、if 与 [4,8,3] 遍历</p></div></div>
+<!-- VIEWTABS:BEGIN -->
+<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
+  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
+  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
+</nav>
+<div class="view-panels">
+  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
+    <h2>从零开始</h2>
+    <p>先逐词学语法,再按六门课顺序学;想先跑通一行可直接进快速台阶。</p><a class="view-cta" href="/c/syntax/">第一个任务:变量、if 与 [4,8,3] 遍历 →</a><p class="muted">先修:无;会开机、用终端即可。</p>
+  </section>
+  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
+    <h2>按目录查知识</h2>
+    <p>按课程目录进入;每课都有可复制命令与真实输出。</p><ul><li><a href="/c/start/">C 与工程工具</a></li><li><a href="/c/memory-debug/">指针、内存与调试</a></li><li><a href="/c/struct-bit/">结构体、位运算与寄存器</a></li><li><a href="/c/files-build/">文件、多文件与构建</a></li><li><a href="/c/embedded/">嵌入式 C</a></li></ul><p class="muted">关键词目录:<a href="#topics">本站关键词目录</a> · 术语:<a href="/c/glossary/">术语表</a></p>
+  </section>
+  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+    <h2>动手和排障</h2>
+    <p>本站可做的排障与练习。</p><ul><li><a href="/c/embedded/">嵌入式 C:volatile、中断安全与环形缓冲</a></li><li><a href="/c/quickstart/">5 类编译/链接/调试错误与修正</a></li><li><a href="/c/glossary/">术语表与速查</a></li></ul>
+    <p class="muted">全站实验(额外入口):<a href="/labs/">实验室</a></p>
+  </section>
+</div>
+<!-- VIEWTABS:END -->
 <div class="lesson-meta">
-  <span class="chip">5 门课 · 8 段结构</span>
+  <span class="chip">6 门课 · 8 段结构</span>
   <span class="chip">工具:gcc 13.3.0 · gdb 15.1 · make 4.3</span>
   <span class="chip">证据:principle + compiled</span>
   <span class="chip">嵌入式:<span class="pill warn">hardware-pending</span></span>
 </div>
 
 <div class="section">
-  <h2>五门课(按顺序学)</h2>
+  <h2>六门课(按顺序学)</h2>
   <p class="lead">每门课都保留“可跟做”的结构:目标与先修 → 现象 → 具体算例 → 可复制命令与真实输出 → 排障 → 折叠练习 → 下一步。
   全部 C 代码用 gcc 13.3.0 实测;嵌入式页的硬件部分标 hardware-pending。</p>
   <div class="grid">
-<a class="card" href="/c/start/"><div class="tagline">入门 01</div><div class="t">C 与工程工具</div><div class="d">写、编译、运行、调试;5 类真实错误与修正。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:无(会用终端即可)</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能复现并修好 5 个编译/链接/调试错误</div></a><a class="card" href="/c/memory-debug/"><div class="tagline">进阶 02</div><div class="t">指针、内存与调试</div><div class="d">栈/堆、指针生命周期、ASan 四类内存错误。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:C 与工程工具</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能用 ASan 定位并修好 UAF/double free/泄漏/越界</div></a><a class="card" href="/c/struct-bit/"><div class="tagline">核心 03</div><div class="t">结构体、位运算与寄存器</div><div class="d">sizeof/offsetof、对齐、位域、union、位掩码。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:C 与工程工具、指针内存</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能实测布局并写出寄存器位操作</div></a><a class="card" href="/c/files-build/"><div class="tagline">核心 04</div><div class="t">文件、多文件与构建</div><div class="d">标准 I/O、坏行处理、链接错误、Makefile。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:入门 + 结构体/位运算</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能修好 undefined reference 与 multiple definition</div></a><a class="card" href="/c/embedded/"><div class="tagline">核心 05</div><div class="t">嵌入式 C</div><div class="d">volatile、中断安全、SPSC 环形缓冲、内存段。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:多文件构建、指针内存</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能复现 volatile 差异并写不覆盖的环形缓冲</div></a>
+<a class="card" href="/c/syntax/"><div class="tagline">入门 01</div><div class="t">C11 基础语法(正式课)</div><div class="d">变量、表达式、if、for、while、break/continue、数组、函数;逐词含义、执行、正例/错例和练习。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:无</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能独立写出 [4,8,3] 的 C 遍历并解释 i&lt;n 边界</div></a><a class="card" href="/c/start/"><div class="tagline">入门 02</div><div class="t">C 与工程工具</div><div class="d">写、编译、运行、调试;5 类真实错误与修正。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:无(会用终端即可)</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能复现并修好 5 个编译/链接/调试错误</div></a><a class="card" href="/c/memory-debug/"><div class="tagline">进阶 03</div><div class="t">指针、内存与调试</div><div class="d">栈/堆、指针生命周期、ASan 四类内存错误。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:C 与工程工具</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能用 ASan 定位并修好 UAF/double free/泄漏/越界</div></a><a class="card" href="/c/struct-bit/"><div class="tagline">核心 04</div><div class="t">结构体、位运算与寄存器</div><div class="d">sizeof/offsetof、对齐、位域、union、位掩码。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:C 与工程工具、指针内存</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能实测布局并写出寄存器位操作</div></a><a class="card" href="/c/files-build/"><div class="tagline">核心 05</div><div class="t">文件、多文件与构建</div><div class="d">标准 I/O、坏行处理、链接错误、Makefile。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:入门 + 结构体/位运算</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能修好 undefined reference 与 multiple definition</div></a><a class="card" href="/c/embedded/"><div class="tagline">核心 06</div><div class="t">嵌入式 C</div><div class="d">volatile、中断安全、SPSC 环形缓冲、内存段。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:多文件构建、指针内存</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能复现 volatile 差异并写不覆盖的环形缓冲</div></a>
   </div>
 </div>
 <div class="section">
   <h2>怎么学:一条可执行的顺序</h2>
   <table>
     <tr><th>步骤</th><th>课程</th><th>做完能做什么</th><th>检查方式</th></tr>
-    <tr><td>1</td><td><a href="/c/start/">C 与工程工具</a></td><td>写、编译、运行、用 gdb 定位崩溃</td><td>修好 5 类错误,hello/stats 输出一致</td></tr>
-    <tr><td>2</td><td><a href="/c/memory-debug/">指针、内存与调试</a></td><td>管理指针生命周期,用 ASan 找内存错误</td><td>UAF/double free/泄漏/越界四类都复现并修好</td></tr>
-    <tr><td>3</td><td><a href="/c/struct-bit/">结构体、位运算与寄存器</a></td><td>实测布局,写位掩码与寄存器映射</td><td>sizeof/offsetof 与页面表格一致</td></tr>
-    <tr><td>4</td><td><a href="/c/files-build/">文件、多文件与构建</a></td><td>读带坏行的 CSV,拆分工程并构建</td><td>parse 统计正确;链接错误能修;make 能跑</td></tr>
-    <tr><td>5</td><td><a href="/c/embedded/">嵌入式 C</a></td><td>volatile 与中断共享状态、环形缓冲</td><td>volatile 退出 vs timeout 124;N=8 缓冲 7 收 13 丢</td></tr>
+    <tr><td>1</td><td><a href="/c/syntax/">C11 基础语法(正式课)</a></td><td>变量、表达式、if、for、while、数组、函数</td><td>能独立写出 [4,8,3] 遍历并解释 i&lt;n 边界</td></tr>
+    <tr><td>2</td><td><a href="/c/start/">C 与工程工具</a></td><td>写、编译、运行、用 gdb 定位崩溃</td><td>修好 5 类错误,hello/stats 输出一致</td></tr>
+    <tr><td>3</td><td><a href="/c/memory-debug/">指针、内存与调试</a></td><td>管理指针生命周期,用 ASan 找内存错误</td><td>UAF/double free/泄漏/越界四类都复现并修好</td></tr>
+    <tr><td>4</td><td><a href="/c/struct-bit/">结构体、位运算与寄存器</a></td><td>实测布局,写位掩码与寄存器映射</td><td>sizeof/offsetof 与页面表格一致</td></tr>
+    <tr><td>5</td><td><a href="/c/files-build/">文件、多文件与构建</a></td><td>读带坏行的 CSV,拆分工程并构建</td><td>parse 统计正确;链接错误能修;make 能跑</td></tr>
+    <tr><td>6</td><td><a href="/c/embedded/">嵌入式 C</a></td><td>volatile 与中断共享状态、环形缓冲</td><td>volatile 退出 vs timeout 124;N=8 缓冲 7 收 13 丢</td></tr>
   </table>
 </div>
 <div class="section">
   <h2>先修、证据与工具</h2>
   <table>
     <tr><th>项</th><th>说明</th></tr>
-    <tr><td>先修</td><td>无硬性前置;会开机、会用终端即可。第 2–5 门课各自在前面课程基础上递进。</td></tr>
+    <tr><td>先修</td><td>无硬性前置;会开机、会用终端即可。第 2–6 门课各自在前面课程基础上递进。</td></tr>
     <tr><td>工具</td><td>gcc 13.3.0(Ubuntu 13.3.0-6ubuntu2~24.04.1)、GNU gdb 15.1、GNU Make 4.3、binutils;Linux x86-64 实测。</td></tr>
     <tr><td>证据</td><td><span class="pill ok">compiled</span> 所有 C 示例均在本机编译运行并贴出真实输出;<span class="pill warn">hardware-pending</span> 嵌入式页未连接真实 MCU。</td></tr>
-    <tr><td>旧地址</td><td><a href="/foundations/c/">/foundations/c/</a> 与 <a href="/foundations/c-advanced/">/foundations/c-advanced/</a> 继续可用;本站 <code>/c/</code> 为五门课主入口。</td></tr>
+    <tr><td>旧地址</td><td><a href="/foundations/c/">/foundations/c/</a> 与 <a href="/foundations/c-advanced/">/foundations/c-advanced/</a> 继续可用;本站 <code>/c/</code> 为六门课主入口(正式语法课 + 快速台阶)。</td></tr>
     <tr><td>下一步</td><td><a href="/mcu/">MCU 与外设</a> · <a href="/foundations/linux-user/">Linux 用户态</a> · <a href="/projects/collect/">项目 M0</a> · <a href="/route/">学习路线</a></td></tr>
   </table>
 </div>
@@ -141,5 +181,81 @@ volatile / 中断 / 环形缓冲的嵌入式 C。每课都有可复制的命令�
 <div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/c/quickstart/#static">static</a></td><td>局部静态跨调用保留;文件范围限制链接;函数前限制可见文件。</td></tr><tr><td><a href="/c/quickstart/#const">const 与指针</a></td><td>const 修饰其左最近层;const int * 不能改被指值,int *const 不能改指向。</td></tr><tr><td><a href="/c/quickstart/#sizeof">sizeof 与数组长度</a></td><td>定义处数组名可用 sizeof 求总字节;函数参数退化指针后不可。</td></tr><tr><td><a href="/c/quickstart/#shift">>> 右移</a></td><td>右移丢低位;移位位数不得超类型位宽。</td></tr><tr><td><a href="/c/quickstart/#for">for 循环</a></td><td>初始化、继续条件、每轮变化三部分;边界用 < 而不是 <= 防越界。</td></tr><tr><td><a href="/c/quickstart/#volatile">volatile</a></td><td>每次访问都读写内存;不保证原子性,不替代临界区。</td></tr><tr><td><a href="/c/embedded/">环形缓冲</a></td><td>用留一格判满,head/tail 回绕;中断与主循环共享需临界区。</td></tr><tr><td><a href="/c/quickstart/">作用域</a></td><td>名字在程序里可见的范围;块作用域/文件作用域/函数原型。</td></tr><tr><td><a href="/c/quickstart/">存储期</a></td><td>自动/静态/动态;static 对象跨调用保留,自动对象每次重建。</td></tr><tr><td><a href="/c/quickstart/">指针</a></td><td>保存地址;解引用、空指针、悬垂指针;传指针可改外部对象。</td></tr><tr><td><a href="/c/quickstart/">数组</a></td><td>连续同类型元素,下标 0 起;越界未定义。</td></tr><tr><td><a href="/c/quickstart/">整数类型</a></td><td>int/unsigned 位宽与溢出;移位位数不得超位宽。</td></tr><tr><td><a href="/c/quickstart/">表达式</a></td><td>运算符优先级、类型转换、副作用;表达式有值,语句以分号结束。</td></tr></table></div></div>
 </main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script data-viewtabs="1">
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(!tabs.length||!panels.length)return;
+  document.documentElement.classList.add('js');
+  var VIEWS=['start','topics','practice'];
+  function pick(){
+    try{
+      var q=new URLSearchParams(location.search);
+      var v=q.get('view');
+      if(VIEWS.indexOf(v)<0){
+        var h=location.hash.replace('#','');
+        if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+      }
+      return VIEWS.indexOf(v)>=0?v:'start';
+    }catch(e){return 'start';}
+  }
+  function setActive(v,push){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-view')===v;
+      t.setAttribute('aria-selected',String(on));
+      t.tabIndex=on?0:-1;
+      t.classList.toggle('active',on);
+    });
+    panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+    var url=location.pathname+'?view='+v;
+    try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      setActive(t.getAttribute('data-view'),true);
+      t.focus();
+    });
+    t.addEventListener('keydown',function(e){
+      var idx=tabs.indexOf(t),next=-1;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+      else if(e.key==='Home')next=0;
+      else if(e.key==='End')next=tabs.length-1;
+      else return;
+      e.preventDefault();
+      var nt=tabs[next];
+      nt.focus();
+      setActive(nt.getAttribute('data-view'),true);
+    });
+  });
+  window.addEventListener('popstate',function(){setActive(pick(),false);});
+  window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+  setActive(pick(),false);
+})();
+</script>
+<script>
+(function () {
+  var KEY = '1kni4r-progress-v1';
+  var box = document.getElementById('continue-c');
+  var link = document.getElementById('continue-c-link');
+  if (!box || !link) return;
+  function render() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (p && p.task === 'c' && p.href) {
+      box.style.display = '';
+      link.href = p.href;
+      link.textContent = '继续:' + (p.lesson || 'C 课程') + ' →';
+    } else {
+      box.style.display = 'none';
+    }
+  }
+  window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+  window.addEventListener('pageshow', render);
+  render();
+})();
+</script>
 </body>
 </html>

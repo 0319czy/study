@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="嵌入式 Linux 启动实体施工页:板型/BOM、串口控制台接线、镜像与 DTB、构建/启动步骤、故障排查、验收清单与 hardware-pending 边界。" />
+<title>嵌入式 Linux 启动(实体) · 实体项目 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+.box{border:1px solid #1e2a38;border-radius:14px;padding:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(19,27,37,.9),rgba(12,17,24,.9))}
+.box h3{margin:0 0 10px;font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #1e2a38;color:#8b9bb0}
+.pill.ok{color:#5eead4;border-color:rgba(94,234,212,.25)}
+.pill.warn{color:#fbbf24;border-color:rgba(251,191,36,.25)}
+.pill.pend{color:#f87171;border-color:rgba(248,113,113,.3)}
+.muted{color:#8b9bb0}
+.lead{color:#8b9bb0;font-size:15px;line-height:1.8;max-width:820px}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.note{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:8px;align-items:flex-start;border:1px solid #1e2a38;border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.7;background:rgba(15,21,29,.35)}
+.checklist input{margin-top:4px}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.table-wrap table{margin:0}
+.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+.svg text{fill:currentColor;font-size:11px;font-family:-apple-system,"Noto Sans SC",sans-serif}
+.svg .axis{stroke:currentColor;stroke-opacity:.5}
+.bad{color:#f87171}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
+@media(max-width:720px){.lesson-meta .chip{font-size:11.5px}}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+  <div class="navlinks">
+    <a href="/">学习工作台</a><a href="/start/">从零起点</a>
+    <a href="/route/">学习路线</a>
+    <a href="/knowledge/">知识库</a>
+    <a href="/labs/">实验室</a>
+    <a class="active" href="/projects/">项目实战</a>
+    <a href="/tools/">工具与资料</a>
+  </div>
+  <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+  <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+  <a class="navsearch" href="/search/">搜索 ⌕</a>
+</nav>
+<main class="page">
+<div class="kicker">实体项目 · 网关启动</div>
+<h1>嵌入式 Linux 启动(实体)</h1>
+<p class="lead">Linux 实体项目的关键是把板型、镜像、DTB、串口日志和恢复路径固定下来。本页给选型、接线与验收步骤;镜像与实物待补,不把通用流程写成已跑通。</p>
+<div class="lesson-meta"><span class="chip">板型:Orange Pi/RPi 待确认</span><span class="chip">替代:Linux PC(仅用户态)</span><span class="chip">证据:principle + hardware-pending</span><span class="chip">镜像/DTB:待补</span></div>
+<div class="section" id="sec-1"><h2>1. 目标、前置与产物</h2><div class="table-wrap"><table><tr><th>项</th><th>内容</th></tr><tr><td>目标</td><td>在指定 Linux 板(或 Linux PC 替代)完成启动介质、串口控制台、网络、网关程序与重启恢复;明确板型与镜像来源。</td></tr><tr><td>前置</td><td><a href="/linux-build/buildroot/">Linux 系统构建</a> · <a href="/projects/m3/">M3 网关</a> · <a href="/linux-user/start/">Linux 用户态</a> · <a href="/c/start/">C 与工程工具</a></td></tr><tr><td>产物</td><td>板型/版本表 · 镜像与 DTB · 串口启动日志 · 网络与网关验证 · 重启/断电恢复记录 · 验收表</td></tr><tr><td>下载</td><td>构建指南已有(/linux-build/buildroot/);镜像/DTB/板级配置待补,本轮无实物</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 流程 + <span class="pill pend">hardware-pending</span> 硬件(未连接板卡,未复跑构建)</td></tr></table></div><div class="note"><b>证据边界:</b>未确定实际板卡、未下载/写入镜像、未上电、未验证串口或网络;不得把通用步骤写成“本板已跑通”。板型可选 Orange Pi Zero 2W / Raspberry Pi Zero 2W,Linux PC 只作替代。</div></div><div class="section" id="sec-2"><h2>2. BOM 与替代</h2><div class="table-wrap"><table><tr><th>物料</th><th>建议规格</th><th>数量</th><th>替代/注意</th></tr><tr><td>目标板</td><td>Orange Pi Zero 2W 或 Raspberry Pi Zero 2W</td><td>1</td><td>Linux PC 可替代用户态部分;板级启动不可替代</td></tr><tr><td>存储</td><td>8–32GB microSD(耐久/工业级更佳)</td><td>1–2</td><td>读卡器;保留一份可恢复镜像</td></tr><tr><td>电源</td><td>5V/2A 以上稳定电源</td><td>1</td><td>不要用电脑 USB 口带板+外设;注意欠压</td></tr><tr><td>串口</td><td>3.3V USB-TTL</td><td>1</td><td>只接 GND/TX/RX;板子单独供电</td></tr><tr><td>网络</td><td>以太网或 Wi-Fi</td><td>1</td><td>记录 IP/MAC;首次启动用串口更稳</td></tr><tr><td>散热/外壳</td><td>散热片/外壳</td><td>1</td><td>长时间运行注意温度</td></tr></table></div><div class="note">板型与镜像必须在页面上写清具体版本;当前未确认实物,以下为选型与流程,不是已采购。</div></div><div class="section" id="sec-3"><h2>3. 接线 / 装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  Linux 启动与串口控制台连接示意"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  Linux 启动与串口控制台连接示意</text><rect x="18" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="76" y="66" text-anchor="middle" font-weight="600">Linux 板</text><text x="76" y="82" text-anchor="middle" font-size="9">Orange Pi / RPi</text><line class="axis" x1="134" y1="69" x2="170" y2="69" marker-end="url(#a)"/><rect x="170" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="228" y="66" text-anchor="middle" font-weight="600">microSD</text><text x="228" y="82" text-anchor="middle" font-size="9">镜像/rootfs</text><line class="axis" x1="286" y1="69" x2="322" y2="69" marker-end="url(#a)"/><rect x="322" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="380" y="66" text-anchor="middle" font-weight="600">USB-TTL</text><text x="380" y="82" text-anchor="middle" font-size="9">3.3V 串口</text><line class="axis" x1="438" y1="69" x2="474" y2="69" marker-end="url(#a)"/><rect x="474" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="532" y="66" text-anchor="middle" font-weight="600">电源 5V</text><text x="532" y="82" text-anchor="middle" font-size="9">独立供电</text><line class="axis" x1="590" y1="69" x2="626" y2="69" marker-end="url(#a)"/><rect x="626" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="684" y="66" text-anchor="middle" font-weight="600">网络</text><text x="684" y="82" text-anchor="middle" font-size="9">eth/Wi-Fi</text></svg><div class="table-wrap"><table><tr><th>信号</th><th>板端(以丝印为准)</th><th>接到</th><th>注意</th></tr><tr><td>GND</td><td>GND</td><td>USB-TTL GND</td><td>必须先共地</td></tr><tr><td>板 TX</td><td>UART TX</td><td>USB-TTL RX</td><td>交叉;3.3V 电平</td></tr><tr><td>板 RX</td><td>UART RX</td><td>USB-TTL TX</td><td>不要接 5V TTL</td></tr><tr><td>电源</td><td>5V DC/USB-C</td><td>独立 5V 电源</td><td>不要从 USB-TTL 取电带板</td></tr><tr><td>microSD</td><td>卡槽</td><td>写好镜像的卡</td><td>写后校验;保留备份</td></tr><tr><td>网络</td><td>RJ45/Wi-Fi</td><td>路由器/PC</td><td>记录 IP;先用串口确认启动</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配/启动步骤(待实物执行)</p><pre class="code">装配顺序:
+1) 读板卡丝印/文档,确认 UART 引脚、供电电压与启动介质。
+2) 写镜像到 microSD,校验 sha256;保留原镜像备份。
+3) 只接 GND/TX/RX 到 3.3V USB-TTL;板子用独立 5V 电源。
+4) 串口 115200 8N1 打开,上电看启动日志;不要同时插 USB 与外部 5V 互灌。
+5) 配网络/SSH;记录 IP、MAC、镜像版本、DTB 文件名。
+6) 断电重启 3 次,确认能自动恢复;再跑网关程序。</pre><div class="note">不同板卡的 UART 引脚/电平常不同;接错可能损坏板或 USB-TTL。以板卡官方文档和丝印为准。</div></div><div class="section" id="sec-4"><h2>4. 固件 / 代码入口</h2><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态</th></tr><tr><td>Buildroot 构建</td><td>rootfs/内核/DTB 的构建与产物核对</td><td><a href="/linux-build/buildroot/">/linux-build/buildroot/</a>(已有指南)</td></tr><tr><td>M3 网关</td><td>串口接收、存储、查询;板端程序</td><td><a href="/projects/m3/">/projects/m3/</a></td></tr><tr><td>镜像/DTB</td><td>本板专用配置与下载</td><td>待补:未提供镜像/DTB,无实物</td></tr><tr><td>串口/网络自检</td><td>启动后日志、IP、服务检查</td><td>待补:命令形状见第 5 节</td></tr></table></div><div class="note">构建指南是通用流程,未在本轮重新执行;目标板配置和镜像尚未提供,不能声称可直接烧写。</div></div><div class="section" id="sec-5"><h2>5. 编译与运行步骤</h2>
+<h3>5.1 构建(参考已有指南,本轮未复跑)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">通用构建入口(非本板已验证)</p><pre class="code"># 参考 /linux-build/buildroot/ 的步骤;板级配置待补
+make menuconfig          # 选目标板/架构/内核/DTB
+make                     # 生成 rootfs/镜像/DTB
+ls output/images/        # 核对产物与 sha256</pre>
+<h3>5.2 上板验收命令(待实物)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">启动后检查(待实物)</p><pre class="code"># 串口控制台;记录完整启动日志
+uname -a
+cat /proc/device-tree/model
+ip addr
+systemctl --failed            # 或 service 状态
+# 网关程序按 M3 页面启动;记录端口/日志</pre><div class="note">本轮没有镜像、没有板卡、没有串口日志;以上命令是验收时执行的形状,不是已运行输出。</div></div><div class="section" id="sec-6"><h2>6. 坏数据与故障排查</h2><div class="table-wrap"><table><tr><th>现象</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>串口无输出</td><td>TX/RX 交叉、GND、3.3V 电平、波特率</td><td>上电即有 bootloader/内核日志</td><td>换交叉线/换串口;测板供电</td></tr><tr><td>串口乱码</td><td>波特率、时钟、地线</td><td>115200 8N1 稳定可读</td><td>换波特率;查板卡 UART 时钟</td></tr><tr><td>反复重启/欠压</td><td>电源能力、SD 卡、外设电流</td><td>5V 不跌落;启动完成</td><td>换 5V/2A 电源;拔外设复测</td></tr><tr><td>卡在启动/找不到 DTB</td><td>镜像版本、DTB 名、分区</td><td>内核与 DTB 匹配;分区可挂载</td><td>重写镜像;核对板型配置</td></tr><tr><td>网络不通</td><td>IP/MAC、DHCP、防火墙</td><td>能 ping 网关;SSH 可连</td><td>串口看 ip addr;换网线/路由</td></tr><tr><td>网关服务失败</td><td>串口权限、端口占用、依赖</td><td>服务启动且能写日志</td><td>查 dmesg/journal;手动运行</td></tr></table></div><div class="note">坏数据规则:启动日志/镜像 sha256/DTB 版本必须记录;失败不能靠“再刷一次”掩盖,要保留原日志。</div></div><div class="section" id="sec-7"><h2>7. 验收清单(待实物)</h2><ul class="checklist"><li><input type="checkbox" /> <span>板型、丝印、镜像版本、DTB、构建时间已记录</span></li><li><input type="checkbox" /> <span>microSD 写入后校验 sha256;有可恢复备份</span></li><li><input type="checkbox" /> <span>串口控制台 115200 8N1 可读;启动日志完整保存</span></li><li><input type="checkbox" /> <span>网络/SSH 可用;IP/MAC 记录</span></li><li><input type="checkbox" /> <span>M3 网关程序能启动、写存储/日志;重启后自动恢复</span></li><li><input type="checkbox" /> <span>断电重启至少 3 次通过;异常日志保留</span></li><li><input type="checkbox" /> <span>电源/温度/存储余量记录;无未解释的欠压</span></li><li><input type="checkbox" /> <span>明确写出未验证项(无线、长时间、外设扩展等)</span></li></ul></div><div class="section" id="sec-8"><h2>8. 证据边界与下载</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/linux-build/buildroot/">Buildroot 构建指南</a></td><td>通用 rootfs/内核/DTB 步骤</td><td>已上线(未复跑)</td></tr><tr><td><a href="/projects/m3/">M3 网关</a></td><td>板端网关程序与日志目标</td><td>已上线(模拟)</td></tr><tr><td>本板镜像/DTB/板级配置</td><td>下载物</td><td>待补:未提供,无实物</td></tr><tr><td>启动日志/测量/照片</td><td>硬件证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 流程 + <span class="pill pend">hardware-pending</span> 硬件(未连接)。未确认板型、未构建/写入镜像、未上电,故不声称已硬件验证。</div><p class="muted">相关:<a href="/projects/hardware/sensor-monitor/">传感器监控</a> · <a href="/linux-build/">Linux 系统构建</a> · <a href="/projects/m5/">M5 交付</a></p></div>
+</main>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

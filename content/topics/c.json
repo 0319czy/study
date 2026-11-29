@@ -322,7 +322,7 @@
       "topicId": "c.array",
       "title": "数组",
       "kind": "array",
-      "summary": "连续同类型元素,下标 0 起;用 for 遍历时边界写 < 长度,越界是未定义行为。",
+      "summary": "连续同类型元素,下标 0 起;循环遍历时边界写 < 长度,越界是未定义行为。",
       "appliesTo": [
         "c"
       ],
@@ -333,12 +333,12 @@
         "c.quickstart"
       ],
       "sourceRefs": [
-        "/c/quickstart/#for"
+        "/c/syntax/#arrays"
       ],
       "verified": {
         "level": "principle"
       },
-      "section": "6. for:推荐形式、合法省略与数组遍历"
+      "section": "7. 数组"
     },
     {
       "topicId": "c.integer",
@@ -394,7 +394,7 @@
       "variants": [
         "变量与表达式",
         "if/else",
-        "while/for"
+        "while 循环"
       ],
       "wrongQueries": [
         "C 语法怎么学",
@@ -411,12 +411,12 @@
         "c.for"
       ],
       "sourceRefs": [
-        "/c/quickstart/"
+        "/c/syntax/"
       ],
-      "section": "C 快速台阶:变量、条件与循环",
+      "section": "C11 基础语法:逐词学会写程序",
       "verified": {
-        "level": "principle",
-        "note": "C 快速台阶第 3–6 节"
+        "level": "compiled",
+        "note": "C 语法课页;GCC 13.3.0 示例实测"
       }
     }
   ]

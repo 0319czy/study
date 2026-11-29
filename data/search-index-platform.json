@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T14:27:09.788Z",
+  "generatedAt": "2026-11-29T14:51:13.670Z",
   "site": "platform",
   "count": 150,
   "items": [
@@ -189,38 +189,6 @@
       "search": "表达式 表达式 c 语言 专题 运算符优先级、类型转换、副作用;表达式有值,语句以分号结束。 c"
     },
     {
-      "id": "topic:c.syntax",
-      "topicId": "c.syntax",
-      "title": "C 语法:变量、条件与循环",
-      "site": "platform",
-      "subject": "c",
-      "subjectName": "C 语言",
-      "section": "C 快速台阶:变量、条件与循环",
-      "type": "topic",
-      "typeName": "专题",
-      "route": "/c/quickstart",
-      "aliases": [
-        "C 语法",
-        "C语法",
-        "基础语法",
-        "变量",
-        "条件",
-        "循环"
-      ],
-      "wrongQueries": [
-        "C 语法怎么学",
-        "C 先学什么",
-        "C 条件循环"
-      ],
-      "variants": [
-        "变量与表达式",
-        "if/else",
-        "while/for"
-      ],
-      "summary": "先会声明变量、判断条件和写循环,再进入数组、函数与指针;C 快速台阶按可运行的小节组织。",
-      "search": "c 语法:变量、条件与循环 c 快速台阶:变量、条件与循环 c 语言 专题 先会声明变量、判断条件和写循环,再进入数组、函数与指针;c 快速台阶按可运行的小节组织。 c 语法 c语法 基础语法 变量 条件 循环 c 语法怎么学 c 先学什么 c 条件循环 变量与表达式 if/else while/for c"
-    },
-    {
       "id": "topic:c.const-pointer",
       "topicId": "c.const-pointer",
       "title": "const 与指针",
@@ -275,23 +243,6 @@
       "variants": [],
       "summary": "C 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。",
       "search": "for 循环 6. for:推荐形式、合法省略与数组遍历 c 语言 专题 c 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。 for for 循环 循环 for(;;) 初始条件步进 for 怎么写 for 后面三个部分 for 循环怎么用 for(;;) 合法吗 c"
-    },
-    {
-      "id": "topic:c.array",
-      "topicId": "c.array",
-      "title": "数组",
-      "site": "platform",
-      "subject": "c",
-      "subjectName": "C 语言",
-      "section": "6. for:推荐形式、合法省略与数组遍历",
-      "type": "topic",
-      "typeName": "专题",
-      "route": "/c/quickstart/#for",
-      "aliases": [],
-      "wrongQueries": [],
-      "variants": [],
-      "summary": "连续同类型元素,下标 0 起;用 for 遍历时边界写 < 长度,越界是未定义行为。",
-      "search": "数组 6. for:推荐形式、合法省略与数组遍历 c 语言 专题 连续同类型元素,下标 0 起;用 for 遍历时边界写 < 长度,越界是未定义行为。 c"
     },
     {
       "id": "topic:c.if",
@@ -443,6 +394,55 @@
       "variants": [],
       "summary": "",
       "search": "结构体、位运算与寄存器 结构体、位运算与寄存器 c 语言 课程"
+    },
+    {
+      "id": "topic:c.syntax",
+      "topicId": "c.syntax",
+      "title": "C 语法:变量、条件与循环",
+      "site": "platform",
+      "subject": "c",
+      "subjectName": "C 语言",
+      "section": "C11 基础语法:逐词学会写程序",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/c/syntax",
+      "aliases": [
+        "C 语法",
+        "C语法",
+        "基础语法",
+        "变量",
+        "条件",
+        "循环"
+      ],
+      "wrongQueries": [
+        "C 语法怎么学",
+        "C 先学什么",
+        "C 条件循环"
+      ],
+      "variants": [
+        "变量与表达式",
+        "if/else",
+        "while 循环"
+      ],
+      "summary": "先会声明变量、判断条件和写循环,再进入数组、函数与指针;C 快速台阶按可运行的小节组织。",
+      "search": "c 语法:变量、条件与循环 c11 基础语法:逐词学会写程序 c 语言 专题 先会声明变量、判断条件和写循环,再进入数组、函数与指针;c 快速台阶按可运行的小节组织。 c 语法 c语法 基础语法 变量 条件 循环 c 语法怎么学 c 先学什么 c 条件循环 变量与表达式 if/else while 循环 c"
+    },
+    {
+      "id": "topic:c.array",
+      "topicId": "c.array",
+      "title": "数组",
+      "site": "platform",
+      "subject": "c",
+      "subjectName": "C 语言",
+      "section": "7. 数组",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/c/syntax/#arrays",
+      "aliases": [],
+      "wrongQueries": [],
+      "variants": [],
+      "summary": "连续同类型元素,下标 0 起;循环遍历时边界写 < 长度,越界是未定义行为。",
+      "search": "数组 7. 数组 c 语言 专题 连续同类型元素,下标 0 起;循环遍历时边界写 < 长度,越界是未定义行为。 c"
     },
     {
       "id": "platform:page:control:home",
@@ -2673,10 +2673,10 @@
       "site": "platform",
       "subject": "python",
       "subjectName": "Python",
-      "section": "3.4 循环与列表:for / range / enumerate",
+      "section": "4. for",
       "type": "topic",
       "typeName": "专题",
-      "route": "/python/start/#principles",
+      "route": "/python/syntax/#for",
       "aliases": [
         "for",
         "for 循环",
@@ -2696,7 +2696,7 @@
         "range(start, stop, step)"
       ],
       "summary": "for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。",
-      "search": "python for 循环 3.4 循环与列表:for / range / enumerate python 专题 for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。 for for 循环 循环 range enumerate 列表遍历 python for 怎么写 range 和 enumerate 区别 for 循环越界 for x in xs for i, x in enumerate(xs) range(start, stop, step) python"
+      "search": "python for 循环 4. for python 专题 for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。 for for 循环 循环 range enumerate 列表遍历 python for 怎么写 range 和 enumerate 区别 for 循环越界 for x in xs for i, x in enumerate(xs) range(start, stop, step) python"
     },
     {
       "id": "platform:lesson:course:robot-sensors",
@@ -2830,10 +2830,10 @@
       "site": "platform",
       "subject": "terminal",
       "subjectName": "终端命令行",
-      "section": "8. 页内模拟练习(含 Bash)",
+      "section": "Linux Bash 命令行:打开终端,做出第一个可验证结果",
       "type": "topic",
       "typeName": "专题",
-      "route": "/terminal/#practice",
+      "route": "/terminal/linux",
       "aliases": [
         "Bash",
         "bash",
@@ -2854,7 +2854,7 @@
         "Linux Shell"
       ],
       "summary": "Linux/WSL 的 Shell:当前目录、列目录、看文件、重定向、管道与退出码;与其它 Shell 对照。",
-      "search": "linux bash 8. 页内模拟练习(含 bash) 终端命令行 专题 linux/wsl 的 shell:当前目录、列目录、看文件、重定向、管道与退出码;与其它 shell 对照。 bash bash linux bash linux 终端 shell 命令行 终端 linux bash 怎么用 bash 命令 shell 和终端区别 bash wsl bash linux shell terminal"
+      "search": "linux bash linux bash 命令行:打开终端,做出第一个可验证结果 终端命令行 专题 linux/wsl 的 shell:当前目录、列目录、看文件、重定向、管道与退出码;与其它 shell 对照。 bash bash linux bash linux 终端 shell 命令行 终端 linux bash 怎么用 bash 命令 shell 和终端区别 bash wsl bash linux shell terminal"
     }
   ]
 }

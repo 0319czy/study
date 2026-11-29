@@ -46,6 +46,23 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
   .page td, .page th { white-space:normal; }
   .page td:first-child, .page th:first-child { white-space:normal !important; }
 }
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
 </style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head><body>
@@ -60,7 +77,28 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
 <h1>嵌入式:看懂一台设备的全链</h1>
 <p class="lead">从传感器、电源、执行器,到 MCU 与程序、HAL 与外设、中断/RTOS、Linux、通信与界面,最后到调试与交付。这一页不是某一块芯片的教程,而是一张「设备地图」:先知道自己站在哪一层,再决定下一课学什么。ADC 931 与 M1 的 10 字节帧保留为项目与知识链接,不再是初学第一题。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">刚接触嵌入式,想先看清全貌再选方向的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">C 基础、二进制/十六进制;电路与 Linux 可边学边补</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个任务</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">把「采样/排队/传输/显示/报警」放回设备链的对应层</p></div></div>
-<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="#chain" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 先看设备链</a><a href="#topics" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="#trouble" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 本站排障</a></div>
+<!-- VIEWTABS:BEGIN -->
+<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
+  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
+  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
+</nav>
+<div class="view-panels">
+  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
+    <h2>从零开始</h2>
+    <p>先看懂一台设备的全链,再把动作放回对应层。</p><a class="view-cta" href="/embedded/#game">第一个任务:把采样/排队/传输/显示/报警放回设备链 →</a><p class="muted">先修:C 基础、二进制;电路与 Linux 可边学边补。</p>
+  </section>
+  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
+    <h2>按目录查知识</h2>
+    <p>按页面章节进入:</p><ul><li><a href="/embedded/#goal">1 目标</a></li><li><a href="/embedded/#chain">2 设备全链七层</a></li><li><a href="/embedded/#platform">4 平台与系统选择</a></li><li><a href="/embedded/#jobs">5 岗位方向与推荐顺序</a></li><li><a href="/embedded/#example">6 ADC/M1 已知工件</a></li><li><a href="/embedded/#lab-m0-m5-pipeline">7 M0–M5 项目链</a></li></ul><p class="muted">关键词目录:<a href="#topics">本站关键词目录</a></p>
+  </section>
+  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+    <h2>动手和排障</h2>
+    <p>本站练习与排障。</p><ul><li><a href="/embedded/#game">第一题:五动作归层</a></li><li><a href="/embedded/#trouble">排障:沿链找第一个不符合预期的观察点</a></li><li><a href="/embedded/#practice">练习与答案</a></li><li><a href="/embedded/#quiz-section">小测:10 题即时判分</a></li></ul>
+    <p class="muted">全站实验(额外入口):<a href="/labs/">实验室</a></p>
+  </section>
+</div>
+<!-- VIEWTABS:END -->
 
 <div class="toc" aria-label="本页目录">
   <a href="#goal"><b>01</b><span>目标与先修</span></a>
@@ -486,4 +524,58 @@ uart_ms 0.868</pre>
 </script>
 </main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script data-viewtabs="1">
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(!tabs.length||!panels.length)return;
+  document.documentElement.classList.add('js');
+  var VIEWS=['start','topics','practice'];
+  function pick(){
+    try{
+      var q=new URLSearchParams(location.search);
+      var v=q.get('view');
+      if(VIEWS.indexOf(v)<0){
+        var h=location.hash.replace('#','');
+        if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+      }
+      return VIEWS.indexOf(v)>=0?v:'start';
+    }catch(e){return 'start';}
+  }
+  function setActive(v,push){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-view')===v;
+      t.setAttribute('aria-selected',String(on));
+      t.tabIndex=on?0:-1;
+      t.classList.toggle('active',on);
+    });
+    panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+    var url=location.pathname+'?view='+v;
+    try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      setActive(t.getAttribute('data-view'),true);
+      t.focus();
+    });
+    t.addEventListener('keydown',function(e){
+      var idx=tabs.indexOf(t),next=-1;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+      else if(e.key==='Home')next=0;
+      else if(e.key==='End')next=tabs.length-1;
+      else return;
+      e.preventDefault();
+      var nt=tabs[next];
+      nt.focus();
+      setActive(nt.getAttribute('data-view'),true);
+    });
+  });
+  window.addEventListener('popstate',function(){setActive(pick(),false);});
+  window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+  setActive(pick(),false);
+})();
+</script>
 </body></html>

@@ -1,0 +1,101 @@
+/* ============================================================
+   site-chrome.css — 六站统一平台壳(D10)
+   只在六站源 index.html 运行时加载;不改平台页与平台脚本。
+   目标:一条平台顶栏、统一正文宽度/标题起点、代码块专色不透明、
+        深浅主题桥接。各站原有算法、路由、localStorage 不动。
+   ============================================================ */
+:root {
+  --site-shell-max: 1120px;
+  --site-gutter: 24px;
+  --site-code-bg: #eef2f7;
+  --site-code-ink: #0f172a;
+  --site-code-border: #cbd5e1;
+}
+html.dark,
+html[data-theme='dark'] {
+  --site-code-bg: #182337;
+  --site-code-ink: #e6edf3;
+  --site-code-border: #2b3a4f;
+}
+
+/* 1) 六站只保留注入的 #platform-nav;各站自带 header 不再形成第二条主导航 */
+.site-header {
+  display: none !important;
+}
+
+/* 2) 统一阅读栏宽度、左右留白、标题起点 */
+.container,
+.container-page,
+.max-w-content {
+  max-width: var(--site-shell-max) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: var(--site-gutter) !important;
+  padding-right: var(--site-gutter) !important;
+}
+main {
+  padding-top: 28px;
+}
+h1 {
+  font-size: clamp(1.8rem, 2.4vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+:where(.page-head, .page-header) h1 {
+  margin-top: 0;
+}
+p,
+li {
+  line-height: 1.7;
+}
+
+/* 3) 代码块:专色、不透明、有边界;行内 code 用同一组令牌 */
+pre {
+  background: var(--site-code-bg) !important;
+  color: var(--site-code-ink) !important;
+  border: 1px solid var(--site-code-border) !important;
+  border-radius: 10px !important;
+  padding: 14px 16px !important;
+  overflow-x: auto !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+pre code {
+  background: transparent !important;
+  color: inherit !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+:not(pre) > code {
+  background: var(--site-code-bg);
+  color: var(--site-code-ink);
+  border: 1px solid var(--site-code-border);
+  border-radius: 5px;
+  padding: 0.12em 0.35em;
+}
+
+/* 4) 主题桥接:平台注入的 data-theme 与站点 .dark 同时生效 */
+html[data-theme='dark'] body,
+html.dark body {
+  background-color: #0b1018;
+  color: #e6edf3;
+}
+html[data-theme='light'] body {
+  background-color: #ffffff;
+  color: #111827;
+}
+
+/* 5) 窄屏:统一左右留白,避免容器自身横向溢出 */
+@media (max-width: 640px) {
+  .container,
+  .container-page,
+  .max-w-content {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  main {
+    padding-top: 18px;
+  }
+}

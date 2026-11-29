@@ -51,6 +51,23 @@ html[data-theme="light"] .fit-strip b { color:#0f766e !important; }
 html[data-theme="light"] .fit-strip .muted { color:#33404a !important; }
 html[data-theme="light"] .three-doors a { color:#33404a !important; border-color:#d8ded6 !important; }
 html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; border-color:#0f766e !important; }
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
 </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -79,7 +96,28 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
       第二个实验课再做按键去抖、采样与 ADC 接口。两门课都按「先看现象 → 算一组具体数字 → 动手跟做 → 排障」组织。
     </p>
     <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想搞懂逻辑门/触发器/时序,或要补数字电路基础的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">无;会二进制更好,第 2 章会补</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">空台接一个 AND 门:4/4 行真值表由你亲手搭出</p></div></div>
-    <div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/digital/start/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="#topics" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/digital/start/#troubleshoot" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 本站排障</a></div>
+    <!-- VIEWTABS:BEGIN -->
+<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
+  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
+  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
+</nav>
+<div class="view-panels">
+  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
+    <h2>从零开始</h2>
+    <p>从空台接一个逻辑门开始,不是先做全加器自检。</p><a class="view-cta" href="/digital/start/#lab-gate">第一个任务:接一个 AND 门,4/4 行真值表 →</a><p class="muted">先修:无;会二进制更好,第 2 章会补。</p>
+  </section>
+  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
+    <h2>按目录查知识</h2>
+    <p>第一课七章一条主线,章节直达:</p><ul><li><a href="/digital/start/#ch1-gate">第 1 章 接一个逻辑门</a></li><li><a href="/digital/start/#ch2-num">第 2 章 数制与码制</a></li><li><a href="/digital/start/#ch3-bool">第 3 章 布尔代数与卡诺图</a></li><li><a href="/digital/start/#ch4-levels">第 4 章 逻辑门与电平</a></li><li><a href="/digital/start/#ch5-combo">第 5 章 组合逻辑</a></li><li><a href="/digital/start/#ch6-seq">第 6 章 存储与时序</a></li><li><a href="/digital/start/#ch7-pulse">第 7 章 脉冲整形与接口</a></li></ul><p class="muted">关键词目录:<a href="#topics">本站关键词目录</a></p>
+  </section>
+  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+    <h2>动手和排障</h2>
+    <p>本站排障与可做实验。</p><ul><li><a href="/digital/start/#troubleshoot">本站排障:搭建台不动/结果对不上</a></li><li><a href="/digital/start/#lab-adder">实验 2:全加器 8 行自检</a></li><li><a href="/digital/sampling-debounce/">第二课:去抖、采样与 ADC 仿真</a></li></ul>
+    <p class="muted">全站实验(额外入口):<a href="/labs/">实验室</a></p>
+  </section>
+</div>
+<!-- VIEWTABS:END -->
     <div class="quick">
       <span>适合 <b>零基础 / 刚学 C</b></span>
       <span>先修 <b>二进制位权 + 基础 C(选做)</b></span>
@@ -207,5 +245,59 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
   <div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/digital/start/#lab-gate">逻辑门搭建台</a></td><td>输入可点、引脚接线、DAG 求值;真值表自动枚举;悬空/回路报错;AND/半加器/全加器可自己搭。</td></tr><tr><td><a href="/digital/start/#ch4-levels">逻辑门符号与真值表</a></td><td>BUF/NOT/AND/OR/NAND/NOR/XOR/XNOR 八种门;表达式与四行真值表。</td></tr><tr><td><a href="/digital/start/#ch4-levels">CMOS/TTL 电平兼容</a></td><td>3.3V 高电平约 3.2V,可驱动 5V TTL(≥2.0V);反向 5V→3.3V 可能超压,需电平转换。</td></tr><tr><td><a href="/digital/start/#ch2-num">补码</a></td><td>4 位 −3=1101;n 位补码范围 −2^(n−1)～2^(n−1)−1。</td></tr><tr><td><a href="/digital/start/#ch3-bool">卡诺图</a></td><td>列用格雷码,相邻格差 1 位;圈 2 的幂得最简与或式。</td></tr><tr><td><a href="/digital/start/#ch5-combo">全加器</a></td><td>S=A⊕B⊕Cin;Cout=AB+Cin(A⊕B);两个半加器+OR;7+9=16(和 0、进位 1)。</td></tr><tr><td><a href="/digital/start/#ch5-combo">译码器 / 多路选择器</a></td><td>2-4 译码:输入 10 选 Y2;4 选 1 MUX:选择端挑一路数据。</td></tr><tr><td><a href="/digital/start/#lab-timing">建立/保持时间</a></td><td>沿前 tsu 内数据须稳定;沿后 th 内不得变;违反会亚稳态。</td></tr><tr><td><a href="/digital/start/#ch6-seq">模 10 计数器</a></td><td>4 个触发器;0→9→0;未用 10–15 共 6 个状态。</td></tr><tr><td><a href="/digital/start/#lab-counter">12 位 ADC 码值</a></td><td>V/Vref×4095 取最近整数;0.75/3.3→930.68→931。</td></tr><tr><td><a href="/digital/sampling-debounce/">RC 去抖</a></td><td>τ=RC;τ 太小抹不平,τ 太大响应慢;第二课仿真原样保留。</td></tr></table></div></div>
   </main>
   <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script data-viewtabs="1">
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(!tabs.length||!panels.length)return;
+  document.documentElement.classList.add('js');
+  var VIEWS=['start','topics','practice'];
+  function pick(){
+    try{
+      var q=new URLSearchParams(location.search);
+      var v=q.get('view');
+      if(VIEWS.indexOf(v)<0){
+        var h=location.hash.replace('#','');
+        if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+      }
+      return VIEWS.indexOf(v)>=0?v:'start';
+    }catch(e){return 'start';}
+  }
+  function setActive(v,push){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-view')===v;
+      t.setAttribute('aria-selected',String(on));
+      t.tabIndex=on?0:-1;
+      t.classList.toggle('active',on);
+    });
+    panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+    var url=location.pathname+'?view='+v;
+    try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      setActive(t.getAttribute('data-view'),true);
+      t.focus();
+    });
+    t.addEventListener('keydown',function(e){
+      var idx=tabs.indexOf(t),next=-1;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+      else if(e.key==='Home')next=0;
+      else if(e.key==='End')next=tabs.length-1;
+      else return;
+      e.preventDefault();
+      var nt=tabs[next];
+      nt.focus();
+      setActive(nt.getAttribute('data-view'),true);
+    });
+  });
+  window.addEventListener('popstate',function(){setActive(pick(),false);});
+  window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+  setActive(pick(),false);
+})();
+</script>
 </body>
 </html>

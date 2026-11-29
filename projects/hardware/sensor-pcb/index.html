@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="STM32F103 + SHT30 传感器 PCB 实体页:BOM/替代、电源与 I2C 设计、装配/上电顺序、ERC/DRC 与上板验收、hardware-pending 边界。" />
+<title>STM32 传感器 PCB(实体) · 实体项目 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+.box{border:1px solid #1e2a38;border-radius:14px;padding:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(19,27,37,.9),rgba(12,17,24,.9))}
+.box h3{margin:0 0 10px;font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #1e2a38;color:#8b9bb0}
+.pill.ok{color:#5eead4;border-color:rgba(94,234,212,.25)}
+.pill.warn{color:#fbbf24;border-color:rgba(251,191,36,.25)}
+.pill.pend{color:#f87171;border-color:rgba(248,113,113,.3)}
+.muted{color:#8b9bb0}
+.lead{color:#8b9bb0;font-size:15px;line-height:1.8;max-width:820px}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.note{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:8px;align-items:flex-start;border:1px solid #1e2a38;border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.7;background:rgba(15,21,29,.35)}
+.checklist input{margin-top:4px}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.table-wrap table{margin:0}
+.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+.svg text{fill:currentColor;font-size:11px;font-family:-apple-system,"Noto Sans SC",sans-serif}
+.svg .axis{stroke:currentColor;stroke-opacity:.5}
+.bad{color:#f87171}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
+@media(max-width:720px){.lesson-meta .chip{font-size:11.5px}}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+  <div class="navlinks">
+    <a href="/">学习工作台</a><a href="/start/">从零起点</a>
+    <a href="/route/">学习路线</a>
+    <a href="/knowledge/">知识库</a>
+    <a href="/labs/">实验室</a>
+    <a class="active" href="/projects/">项目实战</a>
+    <a href="/tools/">工具与资料</a>
+  </div>
+  <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+  <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+  <a class="navsearch" href="/search/">搜索 ⌕</a>
+</nav>
+<main class="page">
+<div class="kicker">实体项目 · 硬件设计</div>
+<h1>STM32 传感器 PCB(实体)</h1>
+<p class="lead">把面包板方案落成可打样的 2 层板:先固定电源、I2C 上拉、USB-C CC 与测试点,再谈布局美观。本页给设计检查与首板上电判据;KiCad/Gerber 待补。</p>
+<div class="lesson-meta"><span class="chip">目标:STM32F103 + SHT30</span><span class="chip">证据:principle + hardware-pending</span><span class="chip">KiCad/Gerber:待补</span><span class="chip">首板:未打样/未上电</span></div>
+<div class="section" id="sec-1"><h2>1. 目标、前置与产物</h2><div class="table-wrap"><table><tr><th>项</th><th>内容</th></tr><tr><td>目标</td><td>把 STM32F103 + SHT30 + USB-C/5V 供电做成一块可打样、可低压上电、可 I2C 读数的 2 层传感器小板;完成原理图/PCB/DRC/DFM 检查与上电顺序。</td></tr><tr><td>前置</td><td><a href="/pcb/check/">PCB 检查清单</a> · <a href="/projects/hardware/sensor-monitor/">传感器监控实体</a> · <a href="/digital/start/">数字电路</a> · <a href="/c/struct-bit/">结构体/位运算</a></td></tr><tr><td>产物</td><td>原理图 PDF · BOM · PCB 布局/Gerber(待补) · DRC/DFM 报告 · 低压上电记录 · I2C 扫描日志</td></tr><tr><td>下载</td><td>已有 /pcb/check/ 检查清单;KiCad 工程、Gerber、BOM 待补,本轮未生成</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 设计规则 + <span class="pill pend">hardware-pending</span> 实物(未打样/未上电)</td></tr></table></div><div class="note"><b>证据边界:</b>没有 KiCad 源文件、Gerber、打样板、上电照片或 I2C 日志;不得把“设计完成”写成“板子已验证”。</div></div><div class="section" id="sec-2"><h2>2. BOM 与替代</h2><div class="table-wrap"><table><tr><th>物料</th><th>建议规格</th><th>数量</th><th>替代/注意</th></tr><tr><td>U1 MCU</td><td>STM32F103C8T6(TSSOP48)或模块</td><td>1</td><td>同系列;注意 5V 容忍与引脚数</td></tr><tr><td>U2 传感器</td><td>SHT30-DIS(DFN-8)或模块</td><td>1</td><td>模块可先用排针验证;裸片注意回流</td></tr><tr><td>U3 LDO</td><td>3.3V/300mA 低静态电流</td><td>1</td><td>输入 5V;算功耗与压差</td></tr><tr><td>USB-C</td><td>16Pin 母座(带 CC 电阻)</td><td>1</td><td>或 5V 排针;CC1/CC2 各 5.1k 下拉</td></tr><tr><td>电容</td><td>100nF×4 + 10µF×2 + 1µF</td><td>若干</td><td>MCU/传感器就近去耦</td></tr><tr><td>I2C 上拉</td><td>4.7kΩ</td><td>2</td><td>SHT30 模块可能自带;裸片必须</td></tr><tr><td>ESD/TVS</td><td>USB 数据/电源 TVS</td><td>若干</td><td>低成本可先省略但需说明风险</td></tr><tr><td>测试点</td><td>3V3/GND/SDA/SCL/UART</td><td>若干</td><td>上电与调试必需</td></tr></table></div><div class="note">替代条件:换封装/换传感器要重画封装并核对数据手册;USB-C 没有 CC 电阻可能不被充电器识别。</div></div><div class="section" id="sec-3"><h2>3. 接线 / 装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  传感器小板电源与信号框图"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  传感器小板电源与信号框图</text><rect x="18" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="76" y="66" text-anchor="middle" font-weight="600">USB-C 5V</text><text x="76" y="82" text-anchor="middle" font-size="9">输入/CC</text><line class="axis" x1="134" y1="69" x2="170" y2="69" marker-end="url(#a)"/><rect x="170" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="228" y="66" text-anchor="middle" font-weight="600">LDO 3.3V</text><text x="228" y="82" text-anchor="middle" font-size="9">电源</text><line class="axis" x1="286" y1="69" x2="322" y2="69" marker-end="url(#a)"/><rect x="322" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="380" y="66" text-anchor="middle" font-weight="600">STM32F103</text><text x="380" y="82" text-anchor="middle" font-size="9">MCU</text><line class="axis" x1="438" y1="69" x2="474" y2="69" marker-end="url(#a)"/><rect x="474" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="532" y="66" text-anchor="middle" font-weight="600">SHT30</text><text x="532" y="82" text-anchor="middle" font-size="9">I2C</text><line class="axis" x1="590" y1="69" x2="626" y2="69" marker-end="url(#a)"/><rect x="626" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="684" y="66" text-anchor="middle" font-weight="600">调试排针</text><text x="684" y="82" text-anchor="middle" font-size="9">UART/测试点</text></svg><div class="table-wrap"><table><tr><th>网络</th><th>连接</th><th>设计要点</th></tr><tr><td>VBUS(5V)</td><td>USB-C VBUS → LDO IN</td><td>加 TVS/保险;注意 USB 反灌</td></tr><tr><td>3V3</td><td>LDO OUT → MCU/SHT30/上拉</td><td>去耦 100nF 就近;测点</td></tr><tr><td>GND</td><td>整板地平面</td><td>I2C/传感器地短;USB 屏蔽可选</td></tr><tr><td>SCL/SDA</td><td>MCU PB6/PB7 ↔ SHT30</td><td>4.7k 上拉;走线短;远离电机</td></tr><tr><td>UART</td><td>PA9/PA10 → 测试点/排针</td><td>3.3V;预留 GND</td></tr><tr><td>CC1/CC2</td><td>USB-C CC → 5.1k 下拉</td><td>否则可能不供电</td></tr><tr><td>BOOT0/NRST</td><td>排针/按键</td><td>预留烧录与恢复</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配/上电步骤(待实物执行)</p><pre class="code">装配/上电顺序(待实物):
+1) 原理图 ERC:电源/地/未连接/上拉/CC 电阻全部清零。
+2) PCB DRC:线宽/间距/过孔/丝印;DFM 检查板边与阻焊。
+3) 打样前核对 BOM 封装与极性;SHT30 方向/开口。
+4) 收到板:目视/短路检查;3V3 对 GND 电阻。
+5) 限流 50mA 上电,先测 3.3V;再插 USB-C 测 5V。
+6) 烧录测试固件;I2C 扫描到 0x44/0x45;读温湿度。
+7) 记录板号、批次、电源、电流、I2C 日志与异常。</pre><div class="note">低压上电也要限流;USB-C 正反插、CC 电阻、LDO 发热是常见首板问题。</div></div><div class="section" id="sec-4"><h2>4. 固件 / 代码入口</h2><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态</th></tr><tr><td>PCB 检查清单</td><td>原理图/布局/DRC/DFM/上电检查</td><td><a href="/pcb/check/">/pcb/check/</a></td></tr><tr><td>传感器固件</td><td>与 sensor-monitor 共用 SHT30/UART 逻辑</td><td><a href="/projects/hardware/sensor-monitor/">sensor-monitor 实体页</a></td></tr><tr><td>KiCad 工程</td><td>原理图/PCB/封装</td><td>待补:未提供,不伪造 Gerber</td></tr><tr><td>BOM/坐标文件</td><td>打样与贴片</td><td>待补:未提供</td></tr></table></div><div class="note">固件与 PCB 必须同源:板上的 I2C 引脚、上拉、传感器地址要与固件一致;换板要重跑 I2C 扫描。</div></div><div class="section" id="sec-5"><h2>5. 编译与运行步骤</h2>
+<h3>5.1 设计检查(待补工程,本轮未运行)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">EDA 检查入口(待补)</p><pre class="code"># 待补 KiCad 工程后执行(当前无文件,不能直接运行)
+kicad-cli sch erc sensor-board.kicad_sch -o erc.rpt
+kicad-cli pcb drc sensor-board.kicad_pcb -o drc.rpt
+# 生成 Gerber/BOM/坐标文件并归档</pre>
+<h3>5.2 上电与 I2C 自检(待实物)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">上板检查(待实物)</p><pre class="code"># 限流 50mA,先测 3.3V;烧录后
+i2cdetect -y 1          # 预期看到 0x44 或 0x45
+# 读温湿度并与参照表比对;记录原始字节与 CRC</pre><div class="note">本轮没有 KiCad 文件、Gerber 或打样板,因此没有 ERC/DRC 输出、没有上电电流或 I2C 日志。</div></div><div class="section" id="sec-6"><h2>6. 坏数据与故障排查</h2><div class="table-wrap"><table><tr><th>现象</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>USB-C 不供电</td><td>CC1/CC2 5.1k、VBUS、LDO 输入</td><td>5V 到 LDO;3.3V 正常</td><td>补 CC 电阻/换线;限流测</td></tr><tr><td>3.3V 偏低/发热</td><td>LDO 压差/负载、短路</td><td>3.3V±5%,电流在预算内</td><td>断电测短路;算功耗/换 LDO</td></tr><tr><td>I2C NACK</td><td>上拉、地址、焊接、地</td><td>扫描到 0x44/0x45</td><td>查上拉/虚焊;换模块对照</td></tr><tr><td>温湿度跳变</td><td>传感器开口/热源/CRC</td><td>静止时读数稳定;CRC 正确</td><td>远离热源;读原始值复算</td></tr><tr><td>板子一插就掉电</td><td>VBUS 电容、TVS、短路</td><td>限流电源不触发</td><td>分段上电;查锡桥</td></tr><tr><td>丝印/封装错</td><td>BOM 与封装库、极性</td><td>实物与封装一一对应</td><td>改库重打;不要飞线掩盖</td></tr></table></div><div class="note">坏数据规则:I2C 读失败、CRC 错、温湿度越界都拒绝;上电异常先限流断电,不能反复上电试。</div></div><div class="section" id="sec-7"><h2>7. 验收清单(待实物)</h2><ul class="checklist"><li><input type="checkbox" /> <span>原理图 ERC 0 错误;PCB DRC 0 错误;DFM 检查通过</span></li><li><input type="checkbox" /> <span>BOM/封装/极性/CC 电阻/上拉逐项核对</span></li><li><input type="checkbox" /> <span>Gerber/坐标文件/BOM 有版本与 sha256;能复现打样</span></li><li><input type="checkbox" /> <span>首板限流上电,3.3V/5V/电流记录;无短路/过热</span></li><li><input type="checkbox" /> <span>I2C 扫描到传感器地址;温湿度与参照一致</span></li><li><input type="checkbox" /> <span>UART/测试点可烧录、可观测;BOOT0/NRST 可用</span></li><li><input type="checkbox" /> <span>异常与未验证项(EMC/ESD/长期稳定性)写明</span></li><li><input type="checkbox" /> <span>板号、批次、测试日期、日志/照片归档</span></li></ul></div><div class="section" id="sec-8"><h2>8. 证据边界与下载</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/pcb/check/">/pcb/check/ 检查清单</a></td><td>原理图/布局/DRC/DFM 验收项</td><td>已上线</td></tr><tr><td><a href="/projects/hardware/sensor-monitor/">sensor-monitor 实体页</a></td><td>同源传感器固件/接线</td><td>已上线(方案)</td></tr><tr><td>KiCad 工程/Gerber/BOM.csv</td><td>可打样文件</td><td>待补:未提供,不伪造</td></tr><tr><td>首板上电/I2C 日志/照片</td><td>硬件证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 设计规则 + <span class="pill pend">hardware-pending</span> 实物(未打样/未上电)。没有 ERC/DRC 输出、Gerber 或首板记录,不声称 PCB 已验证。</div><p class="muted">相关:<a href="/pcb/">PCB 设计</a> · <a href="/projects/hardware/imu-gesture/">IMU 手势</a> · <a href="/projects/m5/">M5 交付</a></p></div>
+</main>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

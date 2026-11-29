@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Windows PowerShell 平行正课:Get-Location、Get-ChildItem、Get-Content、Set-Location、对象管道、脚本和退出码;未在 Windows 实机跑的输出均标注。" />
+  <title>Windows PowerShell 命令行 · 嵌入式学习工坊</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f14'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%235eead4' font-family='monospace'%3E1%3C/text%3E%3C/svg%3E" />
+  <style>
+:root {
+  --ink: #e6edf3; --muted: #8b9bb0; --line: #1e2a38; --line-2: #2c4257;
+  --panel: #0f151d; --panel-2: #131b25; --code: #0b1117;
+  --brand: #5eead4; --brand-2: #7dd3fc; --warn: #fbbf24; --red: #f87171; --violet: #c4b5fd;
+}
+html[data-theme="light"] {
+  --ink: #16211d; --muted: #5c6a63; --line: #d8ded6; --line-2: #b9c2b8;
+  --panel: #ffffff; --panel-2: #f1f4ee; --code: #f1f4ee;
+  --brand: #0f766e; --brand-2: #0f766e; --warn: #a16207; --red: #b91c1c; --violet: #6d28d9;
+}
+.page { color: var(--ink); }
+.page h1 { font-size: clamp(26px, 4vw, 38px); margin: 10px 0 12px; letter-spacing: .01em; }
+.page .lead { color: var(--muted); font-size: 15px; line-height: 1.85; max-width: 860px; }
+.page .kicker { color: var(--brand); font-size: 12px; letter-spacing: .14em; font-family: ui-monospace, Menlo, monospace; }
+.page a { color: var(--brand-2); }
+.page a:hover { text-decoration: underline; }
+.meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.meta-chips span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+.meta-chips b { color: var(--brand); font-weight: 600; }
+.course-links { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 20px; }
+.toc a { display: block; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; font-size: 12.8px; background: var(--panel); text-decoration: none; }
+.toc a:hover { color: var(--ink); border-color: var(--line-2); text-decoration: none; }
+.toc a b { color: var(--brand); font-family: ui-monospace, Menlo, monospace; margin-right: 5px; }
+.section { margin-top: 40px; scroll-margin-top: 76px; }
+.section h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; margin: 0 0 12px; line-height: 1.4; }
+.sec-no { flex: none; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #06231f; background: var(--brand); border-radius: 7px; padding: 2px 7px; }
+html[data-theme="light"] .sec-no { color: #fff; }
+h3 { font-size: 16px; margin: 22px 0 8px; line-height: 1.5; }
+p { line-height: 1.85; }
+.muted { color: var(--muted); } .small { font-size: 12.8px; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--brand-2); background: rgba(125, 211, 252, .07); border: 1px solid rgba(125, 211, 252, .12); border-radius: 5px; padding: 1px 5px; }
+.box { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; background: var(--panel); color: var(--ink); }
+.box h3 { margin-top: 0; }
+.note { border-left: 3px solid var(--warn); background: rgba(251, 191, 36, .07); padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 13.2px; color: #d9c9a3; margin: 12px 0; line-height: 1.75; }
+html[data-theme="light"] .note { color: #6b4e0a; background: #fdf6e3; }
+.note.sim { border-left-color: var(--brand-2); background: rgba(125, 211, 252, .07); color: #b9d5e6; }
+html[data-theme="light"] .note.sim { color: #0b4f6c; background: #eef7fb; }
+.note.safe { border-left-color: var(--brand); background: rgba(94, 234, 212, .06); color: #b8d9d3; }
+html[data-theme="light"] .note.safe { color: #0b5c56; background: #e7f4f0; }
+pre.code { margin: 10px 0; padding: 14px 16px; overflow-x: auto; background: var(--code); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.4px; line-height: 1.65; tab-size: 4; }
+pre.code code { color: inherit; background: none; border: 0; padding: 0; font-size: inherit; }
+.codecard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 12px 0; background: var(--panel); }
+.codecard pre.code { margin: 0; border: 0; border-radius: 0; }
+.codehead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel-2); font-size: 12.5px; }
+.codehead .fname { font-family: ui-monospace, Menlo, monospace; color: var(--ink); }
+.codehead .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.page table { width: 100%; border-collapse: collapse; font-size: 13.2px; margin: 10px 0; }
+.page th, .page td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.65; }
+.page th { color: var(--muted); font-weight: 600; font-size: 12.4px; }
+.pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+.pill.ok { color: var(--brand); border-color: rgba(94, 234, 212, .35); }
+.pill.sim { color: var(--brand-2); border-color: rgba(125, 211, 252, .35); }
+.pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, .35); }
+.pill.pending { color: var(--violet); border-color: rgba(196, 181, 253, .35); }
+.checklist { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.checklist label { display: flex; min-width: 0; gap: 9px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.2px; line-height: 1.7; cursor: pointer; color: var(--ink); background: var(--panel); overflow-wrap: anywhere; }
+.checklist input { margin-top: 4px; width: 15px; height: 15px; accent-color: var(--brand); flex: none; }
+.steps { margin: 10px 0; padding-left: 22px; }
+.steps li { margin: 7px 0; line-height: 1.75; font-size: 13.2px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.mini { border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; background: var(--panel); }
+.mini h3 { margin: 0 0 5px; font-size: 14.5px; }
+.mini p, .mini ul { font-size: 13px; line-height: 1.7; margin: 4px 0; }
+.mini ul { padding-left: 18px; }
+.figure { margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--panel); }
+.figure svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.figure figcaption { color: var(--muted); font-size: 12.3px; line-height: 1.7; margin-top: 8px; }
+.fixture { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; background: var(--panel); }
+.bytes { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.bytes b { font-family: ui-monospace, Menlo, monospace; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; color: var(--ink); background: var(--panel-2); }
+.bytes b.head { border-color: var(--brand); color: var(--brand); }
+.fixture-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); padding: 7px 12px; background: var(--panel-2); color: var(--ink); font-size: 12.8px; }
+button:hover { border-color: var(--line-2); }
+button.primary { background: var(--brand); color: #06231f; border-color: var(--brand); font-weight: 700; }
+html[data-theme="light"] button.primary { color: #fff; }
+#fixture-log { min-height: 3.2em; margin: 10px 0 0; white-space: pre-wrap; font-size: 12.4px; color: var(--muted); }
+.check-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+.progress { flex: 1; min-width: 180px; height: 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .2s ease; }
+.trouble { border: 1px solid var(--line); border-radius: 11px; margin: 9px 0; background: var(--panel); overflow: hidden; }
+.trouble summary { cursor: pointer; padding: 11px 13px; font-weight: 600; font-size: 13.8px; list-style: none; }
+.trouble summary::-webkit-details-marker { display: none; }
+.trouble summary::before { content: "▸"; color: var(--brand); margin-right: 8px; display: inline-block; }
+.trouble[open] summary::before { transform: rotate(90deg); }
+.trouble .body { padding: 0 13px 13px; font-size: 13px; line-height: 1.75; }
+.trouble .body p { margin: 7px 0; }
+.quiz-q { border: 1px solid var(--line); border-radius: 11px; padding: 13px 15px; margin: 11px 0; background: var(--panel); }
+.quiz-q .stem { font-size: 13.8px; font-weight: 600; margin-bottom: 8px; line-height: 1.7; }
+.quiz-q label.opt { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 9px; margin: 5px 0; cursor: pointer; font-size: 13px; line-height: 1.65; color: var(--ink); }
+.quiz-q label.opt:hover { border-color: var(--line-2); }
+.quiz-q input[type="radio"] { margin-top: 4px; accent-color: var(--brand); flex: none; }
+.quiz-q.is-correct { border-color: rgba(94, 234, 212, .5); }
+.quiz-q.is-wrong { border-color: rgba(248, 113, 113, .5); }
+.quiz-q.is-missing { border-color: rgba(251, 191, 36, .5); }
+.quiz-q .explain { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 7px; background: rgba(94, 234, 212, .06); color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.quiz-q .explain.show { display: block; }
+.quiz-result { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line); font-size: 13px; }
+.quiz-result.show { display: block; }
+.quiz-result.ok { border-color: rgba(94, 234, 212, .45); color: var(--brand); }
+.quiz-result.warn { border-color: rgba(251, 191, 36, .45); color: var(--warn); }
+.quiz-result.bad { border-color: rgba(248, 113, 113, .45); color: var(--red); }
+.quiz-actions { display: flex; gap: 8px; margin-top: 12px; }
+.next-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+.next-card { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 13px; padding: 15px; background: var(--panel); color: inherit; text-decoration: none; }
+.next-card:hover { border-color: var(--line-2); text-decoration: none; }
+.next-card .t { font-weight: 700; font-size: 14.5px; }
+.next-card .d { color: var(--muted); font-size: 12.8px; line-height: 1.7; }
+.next-card .go { color: var(--brand); font-size: 12.3px; font-family: ui-monospace, Menlo, monospace; margin-top: auto; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .page { padding: 26px 16px 48px; }
+  .section { margin-top: 34px; }
+  .page table { display: block; overflow-x: auto; }
+  .codehead { align-items: flex-start; }
+  .topnav .navlinks { min-width: 0; flex: 1 1 auto; }
+  .topnav .navsearch { flex: none; }
+  .toc { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 430px) { .toc { grid-template-columns: 1fr; } }
+.course-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.course-switch a { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; color: var(--muted); font-size: 12.5px; text-decoration: none; background: var(--panel); }
+.course-switch a:hover { border-color: var(--line-2); color: var(--ink); text-decoration: none; }
+.course-switch a.active { color: var(--brand); border-color: var(--brand); }
+.banner-warn { border: 1px solid rgba(251, 191, 36, .3); background: rgba(251, 191, 36, .06); border-radius: 10px; padding: 9px 12px; font-size: 12.8px; line-height: 1.7; color: #d9c9a3; margin: 12px 0; }
+html[data-theme="light"] .banner-warn { color: #6b4e0a; background: #fdf6e3; }
+.prompt { color: var(--brand); font-family: ui-monospace, Menlo, monospace; }
+.small-table th, .small-table td { font-size: 12.6px; }
+
+  </style>
+  <link rel="canonical" href="https://1kni4r.top/terminal/windows/" />
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a>
+      <a href="/start/">从零起点</a>
+      <a href="/route/">学习路线</a>
+      <a href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a>
+      <a href="/projects/">项目实战</a>
+      <a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
+
+  <main class="page">
+    <div class="kicker">工程基础 · 终端 · Windows PowerShell</div>
+    <h1>Windows PowerShell 命令行:用对象和退出码做同一件事</h1>
+    <p class="lead">
+      这是和 Linux Bash 平行的 Windows 正课,不是把 Linux 命令换个名字。你会用 <code>Get-Location</code> 确认位置、
+      <code>Get-ChildItem</code> 列文件、<code>Get-Content</code> 读日志、<code>Set-Location</code> 进入带空格的目录;
+      再用对象管道筛选、写一个 <code>.ps1</code> 脚本,并用 <code>$LASTEXITCODE</code> 与 <code>$?</code> 区分外部程序和 cmdlet 的结果。
+    </p>
+    <div class="banner-warn"><strong>验证边界:</strong>本次编写与验收环境是 Linux,<b>没有 Windows 主机,也没有运行 PowerShell/CMD</b>。
+      本页命令按 PowerShell 7 官方语法整理;标“预期/示意”的输出、退出码和脚本结果尚未在 Windows 实机跑,请在 Windows Terminal(PowerShell 7)
+      或 Windows PowerShell 5.1 中复核。不要把这些示例当作实测证据。</div>
+    <div class="course-switch" aria-label="终端三系统课程">
+      <a href="/terminal/linux/">Linux Bash</a>
+      <a class="active" href="/terminal/windows/">Windows PowerShell</a>
+      <a href="/terminal/cmd/">CMD 对照</a>
+      <a href="/terminal/">终端总览</a>
+    </div>
+    <div class="meta-chips">
+      <span>环境:<b>Windows 10/11 + PowerShell 7(5.1 有差异)</b></span>
+      <span>时长:<b>约 45–60 分钟</b></span>
+      <span>先修:<b>会用键盘和文件管理器</b></span>
+      <span>证据:<b>官方语法整理 · 未实机跑</b></span>
+    </div>
+    <nav class="toc" aria-label="本课目录">
+      <a href="#first"><b>01</b>第一个结果(预期)</a>
+      <a href="#open"><b>02</b>打开与当前目录</a>
+      <a href="#args"><b>03</b>命令、参数与帮助</a>
+      <a href="#files"><b>04</b>文件、路径、引号、通配符</a>
+      <a href="#env"><b>05</b>环境、进程与权限</a>
+      <a href="#pipeline"><b>06</b>对象管道、重定向、退出码</a>
+      <a href="#script"><b>07</b>脚本与退出码</a>
+      <a href="#practice"><b>08</b>练习与检查</a>
+      <a href="#errors"><b>09</b>常见错误与下一步</a>
+    </nav>
+
+    <section class="section" id="first">
+      <h2><span class="sec-no">01</span>第一个结果:带空格目录里的日志筛选(预期,未实机)</h2>
+      <p>目标与 Linux 课相同:在 <code>My Logs</code> 里写 4 行日志,筛 ERROR 到文件,再区分“没有匹配”和“文件打不开”。
+        下面命令是 <b>PowerShell 7 预期写法</b>,没有在 Windows 实机执行。</p>
+      <pre class="code"><code>New-Item -ItemType Directory -Path "$HOME\terminal-lab" -Force
+New-Item -ItemType Directory -Path "$HOME\terminal-lab\My Logs" -Force
+Set-Location "$HOME\terminal-lab\My Logs"
+@'
+2026-11-29 10:00:01 INFO boot ok
+2026-11-29 10:00:02 ERROR sensor missing
+2026-11-29 10:00:03 INFO retry
+2026-11-29 10:00:04 ERROR checksum
+'@ | Set-Content -Path .\app.log
+Get-Location
+Get-Content .\app.log
+Select-String -Path .\app.log -Pattern 'ERROR'
+findstr /C:"ERROR" .\app.log &gt; errors.txt
+$LASTEXITCODE
+findstr /C:"FATAL" .\app.log &gt; no_match.txt
+$LASTEXITCODE
+findstr /C:"ERROR" .\missing.log 2&gt; missing.err
+$LASTEXITCODE</code></pre>
+      <div class="codecard">
+        <div class="codehead"><span class="fname">预期输出/退出码(示意,未在 Windows 实机跑)</span><span class="tags"><span class="pill warn">未实机</span></span></div>
+        <pre class="code"><code>Path
+----
+C:\Users\learner\terminal-lab\My Logs
+2026-11-29 10:00:01 INFO boot ok
+...
+2:2026-11-29 10:00:02 ERROR sensor missing
+4:2026-11-29 10:00:04 ERROR checksum
+0
+1
+2</code></pre>
+      </div>
+      <table>
+        <tr><th>结果</th><th>预期</th><th>解释</th></tr>
+        <tr><td><code>Select-String</code> 找到 ERROR</td><td>返回匹配对象,显示行号/文本</td><td>cmdlet 返回对象;没有匹配时通常只是空结果,不等于进程失败</td></tr>
+        <tr><td><code>findstr</code> 找到 ERROR</td><td><code>$LASTEXITCODE=0</code></td><td>外部程序退出码:0 表示匹配</td></tr>
+        <tr><td><code>findstr</code> 没有 FATAL</td><td><code>$LASTEXITCODE=1</code></td><td>1 表示“没有匹配”,不是语法错误</td></tr>
+        <tr><td><code>findstr</code> 文件不存在</td><td><code>$LASTEXITCODE=2</code></td><td>2 表示命令无法完成;stderr 可重定向到文件</td></tr>
+      </table>
+      <p class="small muted"><code>Select-String</code> 是 cmdlet,不负责设置 <code>$LASTEXITCODE</code>;要检查外部程序退出码时用 <code>findstr</code> 这类
+        native 命令。这个区别是 PowerShell 课的核心之一。</p>
+    </section>
+
+    <section class="section" id="open">
+      <h2><span class="sec-no">02</span>打开 PowerShell、提示符与当前目录</h2>
+      <ul>
+        <li>Windows 11:右键开始按钮或 <code>Win+X</code> → Terminal(默认 PowerShell 7),或在开始菜单搜索 PowerShell。</li>
+        <li>Windows 10:开始菜单搜索 “Windows PowerShell”;安装 PowerShell 7 后可搜索 “PowerShell 7”。两者版本不同,以 <code>$PSVersionTable</code> 为准。</li>
+        <li>提示符通常类似 <code>PS C:\Users\learner&gt;</code>;它显示当前目录,不是命令的一部分。管理员窗口会明确标“管理员”。</li>
+      </ul>
+      <table>
+        <tr><th>目的</th><th>cmdlet</th><th>说明</th></tr>
+        <tr><td>当前目录</td><td><code>Get-Location</code></td><td>别名 <code>pwd</code> 可用,但正式课用 cmdlet 全名</td></tr>
+        <tr><td>切换目录</td><td><code>Set-Location "My Logs"</code></td><td>别名 <code>cd</code>;带空格必须引号</td></tr>
+        <tr><td>列出内容</td><td><code>Get-ChildItem</code></td><td>别名 <code>ls</code>/<code>dir</code>;返回对象而非纯文本</td></tr>
+        <tr><td>返回上次位置</td><td><code>Pop-Location</code></td><td>配合 <code>Push-Location</code> 使用</td></tr>
+      </table>
+      <p>PowerShell 的路径使用 Windows 风格:<code>C:\Users\learner</code> 是绝对路径,<code>.\notes.txt</code> 是当前目录下的相对路径,
+        <code>..\notes.txt</code> 是上一级,<code>~</code> 通常表示用户家目录。Windows 路径一般不区分大小写,Linux 则区分。</p>
+    </section>
+
+    <section class="section" id="args">
+      <h2><span class="sec-no">03</span>命令、参数与帮助</h2>
+      <p>PowerShell 的 cmdlet 采用“动词-名词”命名,例如 <code>Get-ChildItem</code>。参数常以 <code>-</code> 开头,有位置参数和命名参数;
+        <code>-LiteralPath</code> 表示按字面路径(不展开通配符),处理特殊字符时更安全。</p>
+      <pre class="code"><code>Get-Help Get-ChildItem -Examples
+Get-Command *ChildItem*
+Get-ChildItem -Path . -Filter *.log
+Get-ChildItem -LiteralPath ".\two words.log"
+Get-Member -InputObject (Get-ChildItem | Select-Object -First 1)</code></pre>
+      <table>
+        <tr><th>写法</th><th>作用</th><th>注意</th></tr>
+        <tr><td><code>Get-Help 命令 -Examples</code></td><td>看示例</td><td>帮助可能需在线/本地帮助包</td></tr>
+        <tr><td><code>Get-Command</code></td><td>找命令/别名/来源</td><td>先确认命令属于哪个模块</td></tr>
+        <tr><td><code>-?</code></td><td>简短帮助</td><td>如 <code>Get-ChildItem -?</code></td></tr>
+        <tr><td><code>-WhatIf</code></td><td>预览改动</td><td>删除/停止类 cmdlet 先预览</td></tr>
+      </table>
+      <p class="small muted">PowerShell 7 的 cmdlet 参数与 Windows PowerShell 5.1 大体兼容,但版本、模块和默认编码可能不同;以 <code>$PSVersionTable</code> 为准。</p>
+    </section>
+
+    <section class="section" id="files">
+      <h2><span class="sec-no">04</span>文件、路径、引号与通配符</h2>
+      <table>
+        <tr><th>任务</th><th>PowerShell</th><th>说明</th></tr>
+        <tr><td>建目录</td><td><code>New-Item -ItemType Directory "My Logs" -Force</code></td><td><code>-Force</code> 可处理已存在</td></tr>
+        <tr><td>建文件/写文本</td><td><code>New-Item .\notes.txt</code>、<code>Set-Content .\notes.txt "hello"</code></td><td>默认编码随版本可能不同</td></tr>
+        <tr><td>读文件</td><td><code>Get-Content .\app.log</code></td><td>返回行对象;可接管道</td></tr>
+        <tr><td>复制/移动</td><td><code>Copy-Item a b</code>、<code>Move-Item a b</code></td><td>目录复制用 <code>-Recurse</code></td></tr>
+        <tr><td>删除</td><td><code>Remove-Item .\out.txt</code></td><td>先加 <code>-WhatIf</code> 预览;没有回收站</td></tr>
+        <tr><td>找文件</td><td><code>Get-ChildItem -Filter *.log</code></td><td>也可用 <code>-Path</code> 通配符</td></tr>
+      </table>
+      <p>引号:双引号 <code>"..."</code> 会展开 <code>$变量</code>;单引号 <code>'...'</code> 完全按字面量。反引号 <code>`</code> 是 PowerShell 的转义字符,
+        与 Bash 的反斜杠不同。路径含空格时用引号;只想按字面路径处理时加 <code>-LiteralPath</code>。</p>
+      <pre class="code"><code>Set-Location "C:\Users\learner\terminal-lab\My Logs"
+Get-ChildItem -LiteralPath "C:\Users\learner\terminal-lab\My Logs"
+Get-ChildItem -Filter *.log</code></pre>
+      <p class="small muted">Windows 的权限是 ACL,不是 Linux 的 r/w/x 模式;不要照搬 <code>chmod 777</code>。查看/修改 ACL 用 <code>Get-Acl</code> 和
+        <code>icacls</code>,并在测试文件上练习。</p>
+    </section>
+
+    <section class="section" id="env">
+      <h2><span class="sec-no">05</span>环境、进程与权限</h2>
+      <h3>5.1 环境变量</h3>
+      <pre class="code"><code>$env:LAB = "terminal lab"
+$env:LAB
+Get-ChildItem Env: | Where-Object Name -eq "LAB"
+$env:PATH -split ';' | Select-Object -First 3</code></pre>
+      <p><code>$env:NAME</code> 是环境变量;不带 <code>env:</code> 的 <code>$NAME</code> 是 PowerShell 变量,两者不是一回事。
+        <code>$env:PATH</code> 是分号分隔的路径列表;修改时保留原值,别覆盖。</p>
+      <h3>5.2 进程:先看再停</h3>
+      <pre class="code"><code>Get-Process | Where-Object ProcessName -eq "notepad"
+Stop-Process -Name notepad -WhatIf
+Stop-Process -Name notepad</code></pre>
+      <p>先按名称/PID 确认是自己的测试进程,再加 <code>-WhatIf</code> 预览;<code>-Force</code> 是强制手段。不要按名字批量停止系统进程。</p>
+    </section>
+
+    <section class="section" id="pipeline">
+      <h2><span class="sec-no">06</span>对象管道、重定向与退出码</h2>
+      <p>PowerShell 管道传的是<strong>对象</strong>,不是纯文本。左边 cmdlet 输出对象的属性,右边用 <code>Where-Object</code>/
+        <code>Select-Object</code>/<code>Sort-Object</code>/<code>Measure-Object</code> 操作这些属性。</p>
+      <pre class="code"><code>Get-ChildItem -File |
+  Where-Object Length -gt 0 |
+  Sort-Object Length |
+  Select-Object Name, Length
+
+Get-ChildItem *.log |
+  Measure-Object -Property Length -Sum</code></pre>
+      <table>
+        <tr><th>流/动作</th><th>PowerShell 写法</th><th>说明</th></tr>
+        <tr><td>标准输出重定向</td><td><code>... &gt; out.txt</code></td><td>默认写文本;可用 <code>Out-File</code> 指定编码</td></tr>
+        <tr><td>追加</td><td><code>... &gt;&gt; out.txt</code></td><td>追加到末尾</td></tr>
+        <tr><td>错误流</td><td><code>... 2&gt; err.txt</code></td><td>PowerShell 错误流是流 2;重定向语法需版本支持</td></tr>
+        <tr><td>全部流</td><td><code>... *&gt; all.txt</code></td><td>把多个流写入文件</td></tr>
+        <tr><td>外部程序退出码</td><td><code>$LASTEXITCODE</code></td><td>只对外部程序/native 命令有意义</td></tr>
+        <tr><td>上一条命令成功?</td><td><code>$?</code></td><td>布尔;cmdlet 没匹配不等于“命令失败”</td></tr>
+      </table>
+      <p><strong>关键差别:</strong>运行 <code>findstr</code> 后看 <code>$LASTEXITCODE</code>;运行 <code>Select-String</code> 这类 cmdlet 后不要拿
+        <code>$LASTEXITCODE</code> 判断结果——它可能保留上一条 native 命令的旧值,甚至从未设置。要判断 cmdlet 是否成功,看 <code>$?</code> 或输出对象/异常。</p>
+      <div class="banner-warn"><strong>预期而非实测:</strong>不同 Windows/PowerShell 版本对错误流重定向和编码的默认行为有差异;
+        以上命令语法按 PowerShell 7 文档整理,实际输出请在你的 Windows 终端核对。</div>
+    </section>
+
+    <section class="section" id="script">
+      <h2><span class="sec-no">07</span>脚本与退出码</h2>
+      <p>把命令保存为 <code>.ps1</code>,用 <code>param</code> 声明参数,用 <code>Test-Path</code> 检查输入,用 <code>exit</code> 返回明确状态。</p>
+      <div class="codecard">
+        <div class="codehead"><span class="fname">check-log.ps1(预期脚本,未在 Windows 实机跑)</span><span class="tags"><span class="pill warn">未实机</span></span></div>
+        <pre class="code"><code>param(
+    [string]$Path = "My Logs\app.log",
+    [string]$Pattern = "ERROR"
+)
+
+if (-not (Test-Path -LiteralPath $Path)) {
+    Write-Error "log not found: $Path"
+    exit 2
+}
+
+$hits = Select-String -LiteralPath $Path -Pattern $Pattern
+if (-not $hits) {
+    Write-Output "no match: $Pattern"
+    exit 1
+}
+
+$hits | ForEach-Object { $_.Line }
+exit 0</code></pre>
+      </div>
+      <pre class="code"><code># 在脚本所在目录运行
+.\check-log.ps1 -Path "My Logs\app.log" -Pattern "ERROR"
+$?
+.\check-log.ps1 -Path "My Logs\missing.log"
+$?
+
+# 系统默认可能限制脚本执行,仅对当前进程放开(教学示例)
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code></pre>
+      <table>
+        <tr><th>情形</th><th>预期</th><th>说明</th></tr>
+        <tr><td>匹配 ERROR</td><td>输出匹配行,<code>exit 0</code>;调用后 <code>$?=True</code></td><td>脚本正常完成</td></tr>
+        <tr><td>没有匹配</td><td>输出 <code>no match</code>,<code>exit 1</code>;调用后 <code>$?=False</code></td><td>“无匹配”是业务结果,不是语法失败</td></tr>
+        <tr><td>文件不存在</td><td><code>Write-Error</code>,<code>exit 2</code>;调用后 <code>$?=False</code></td><td>参数/环境错误;不要静默继续</td></tr>
+        <tr><td>外部程序失败</td><td>看 <code>$LASTEXITCODE</code></td><td>脚本可把它传给 <code>exit</code></td></tr>
+      </table>
+      <p class="small muted">脚本用 <code>exit N</code> 返回状态;在当前 PowerShell 会话里可用 <code>$?</code> 判断成功/失败,从父进程/CI 调用时读取进程退出码。执行策略、PowerShell 版本、编码和路径大小写都可能让同一脚本表现不同;先读错误文本,再检查 <code>$PSVersionTable</code> 与当前目录。
+        Windows PowerShell 5.1 与 PowerShell 7 的 <code>Select-String</code> 输出对象细节也可能不同。</p>
+    </section>
+
+    <section class="section" id="practice">
+      <h2><span class="sec-no">08</span>练习与检查</h2>
+      <ol class="steps">
+        <li>用 <code>Get-Location</code> 确认当前目录,再用 <code>Set-Location</code> 进入带空格的 <code>My Logs</code>,确认提示符变化。</li>
+        <li>创建 4 行 <code>app.log</code>,用 <code>Get-Content</code> 读前两行;把 ERROR 行用 <code>Select-String</code> 显示出来。</li>
+        <li>用 <code>findstr</code> 把 ERROR 重定向到 <code>errors.txt</code>,执行 <code>echo $LASTEXITCODE</code>;再对不存在的文件执行并读 2。</li>
+        <li>用对象管道列出当前目录中长度大于 0 的文件,按长度排序,只显示 Name 和 Length。</li>
+        <li>运行 <code>check-log.ps1</code> 的正确路径、缺失文件两个分支,记录退出码;解释 <code>$LASTEXITCODE</code> 与 <code>$?</code> 的差别。</li>
+      </ol>
+      <details class="fold"><summary>参考结果(先自己做,并在 Windows 实机核对)</summary>
+        <p>预期:第 1 步提示符中的当前目录变为 <code>...\My Logs</code>;第 3 步匹配/无匹配/文件错误对应 0/1/2;
+          第 5 步正确路径应 <code>exit 0</code>,缺失文件应 <code>exit 2</code>;cmdlet 的“无匹配”通常不是异常。</p>
+      </details>
+      <table>
+        <tr><th>检查项</th><th>通过标准</th></tr>
+        <tr><td>当前目录/路径</td><td>Get-Location、Set-Location 能处理带空格路径</td></tr>
+        <tr><td>文件读写</td><td>Get-ChildItem/Get-Content/Set-Content 结果一致</td></tr>
+        <tr><td>对象管道</td><td>能说出传的是对象、用属性筛选</td></tr>
+        <tr><td>退出码</td><td>区分 $LASTEXITCODE(外部程序)与 $?(命令成功)</td></tr>
+        <tr><td>脚本</td><td>param、Test-Path、exit 0/1/2 分支可解释</td></tr>
+      </table>
+    </section>
+
+    <section class="section" id="errors">
+      <h2><span class="sec-no">09</span>常见错误与下一步</h2>
+      <table>
+        <tr><th>现象</th><th>常见原因</th><th>检查与处理</th></tr>
+        <tr><td>命令不存在</td><td>拼写/模块未加载;把 Linux 的 <code>ls -l</code> 当 PowerShell 参数</td><td><code>Get-Command</code> 找命令;用 <code>Get-ChildItem</code> 的命名参数</td></tr>
+        <tr><td>路径带空格失败</td><td>没有引号,或应使用 <code>-LiteralPath</code></td><td><code>Set-Location "My Logs"</code>;特殊字符用 <code>-LiteralPath</code></td></tr>
+        <tr><td><code>$LASTEXITCODE</code> 是旧值/空</td><td>上一条是 cmdlet,不是外部程序</td><td>用 <code>$?</code> 或输出对象判断 cmdlet;只有 native 程序更新 <code>$LASTEXITCODE</code></td></tr>
+        <tr><td>脚本无法运行</td><td>执行策略、路径、扩展名、编码</td><td>读错误;必要时仅对当前进程设置 <code>ExecutionPolicy</code>,确认 <code>.ps1</code> 路径</td></tr>
+        <tr><td>输出被当文本/编码乱</td><td><code>&gt;</code> 默认编码/格式与 <code>Out-File</code> 不同</td><td>用 <code>Out-File -Encoding utf8</code> 或显式 <code>Set-Content -Encoding</code>;读回验证</td></tr>
+        <tr><td>权限操作报错</td><td>Windows 用 ACL,不是 Linux chmod</td><td><code>Get-Acl</code>/<code>icacls</code>;只改测试文件的 ACL</td></tr>
+      </table>
+      <div class="next-grid">
+        <a class="next-card" href="/terminal/linux/"><div class="t">Linux Bash 正课</div><div class="d">真实 Ubuntu 命令、grep 退出码和脚本;已在本机实测。</div><div class="go">/terminal/linux/ →</div></a>
+        <a class="next-card" href="/terminal/cmd/"><div class="t">CMD 对照</div><div class="d">cmd.exe 的 dir/type/findstr 与批处理,遇到 CMD 时不要混用本页 cmdlet。</div><div class="go">/terminal/cmd/ →</div></a>
+        <a class="next-card" href="/terminal/"><div class="t">终端总览</div><div class="d">三种 shell 的同一动作对照与受限模拟器。</div><div class="go">/terminal/ →</div></a>
+      </div>
+      <p class="small muted">再次说明:本页没有在 Windows 实机验证;命令与预期输出按 PowerShell 7 文档整理,是“待真机复核”的材料。
+        真实 Windows 版本、模块、编码与执行策略会影响结果,请在你的机器上复现并记录。</p>
+    </section>
+  </main>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

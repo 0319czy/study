@@ -74,12 +74,12 @@
         "c.syntax"
       ],
       "sourceRefs": [
-        "/terminal/#practice"
+        "/terminal/linux/"
       ],
-      "section": "8. 页内模拟练习(含 Bash)",
+      "section": "Linux Bash 命令行:打开终端,做出第一个可验证结果",
       "verified": {
         "level": "principle",
-        "note": "终端命令行页含三种 Shell 对照与 Bash 模拟按钮"
+        "note": "独立 Linux Bash 课页面;命令与练习以页面标注为准"
       }
     }
   ]

@@ -58,10 +58,10 @@
           <div class="d">用样例数据与模拟器完成采集、协议解析、网关与仪表盘流程;成果标注"模拟验证",不能冒充实物验证。</div>
           <div class="tagline">simulate →</div>
         </a>
-        <a class="card" href="/route/">
-          <div class="t">有开发板 · 实物验证</div>
-          <div class="d">按接线图与固件工程在指定硬件上完成采集与通信;成果标注"已硬件验证",写明型号与版本。</div>
-          <div class="tagline">hardware →</div>
+        <a class="card" href="/projects/hardware/sensor-monitor/">
+          <div class="t">有开发板 · 实体项目</div>
+          <div class="d">6 个实体施工页:传感器、寻迹、倒立摆、Linux 启动、传感器 PCB、IMU 手势。BOM、接线、固件入口、验收与 hardware-pending 边界。</div>
+          <div class="tagline">hardware projects →</div>
         </a>
       </div>
     </div>
@@ -88,15 +88,28 @@
       </div>
     </div>
 
-    <div class="section">
-      <h2>项目库(按方向选做)</h2>
+    <div class="section" id="hardware-projects">
+      <h2>项目库(实体施工页)</h2>
+      <p class="muted">主入口全部指向实体施工页:每页给 BOM/替代、接线或装配、固件/代码入口、构建/运行步骤、坏数据排障、验收清单与证据边界。动画与无板夹具只作先修,不能替代实物验证。</p>
       <div class="grid">
-        <a class="card" href="/projects/collect/"><div class="t">多传感器采集与监控(M0–M5)</div><div class="d">传感器→STM32→FreeRTOS→串口→Linux 网关→存储→仪表盘;主链路。</div><div class="tagline">M0–M5 →</div></a>
-        <a class="card" href="/control/labs/#car"><div class="t">寻迹小车 · PID/数字控制</div><div class="d">可调 Kp/Ki/Kd、车速、采样周期;观察横向误差与转向命令。</div><div class="tagline">labs 小车 →</div></a>
-        <a class="card" href="/control/labs/#pendulum"><div class="t">倒立摆 · LQR</div><div class="d">Q/R 预设、扰动、限幅;状态、输入与误差波形。</div><div class="tagline">labs 倒立摆 →</div></a>
-        <a class="card" href="/linux-build/buildroot/"><div class="t">最小 rootfs + 内核/DTB</div><div class="d">Buildroot 构建、产物核对、启动链排障。</div><div class="tagline">/linux-build/ →</div></a>
-        <a class="card" href="/pcb/check/"><div class="t">STM32 传感器小板(PCB)</div><div class="d">原理图→布局→ERC/DRC→打样检查表。</div><div class="tagline">/pcb/ →</div></a>
-        <a class="card" href="/edge-ai/budget/"><div class="t">IMU 手势 1D-CNN(边缘 AI)</div><div class="d">量化、内存/算力预算、精度与延迟边界。</div><div class="tagline">/edge-ai/ →</div></a>
+        <a class="card" href="/projects/hardware/sensor-monitor/"><div class="t">多传感器采集与监控(实体)</div><div class="d">STM32F103RCT6 + SHT30 + 电位器 ADC + 串口帧;BOM/接线/验收。</div><div class="tagline">实体 · hardware-pending →</div></a>
+        <a class="card" href="/projects/hardware/line-follower/"><div class="t">寻迹小车(实体)</div><div class="d">5 路循迹 + TB6612 + N20;先标定/轮速内环,再寻迹外环。</div><div class="tagline">实体 · hardware-pending →</div></a>
+        <a class="card" href="/projects/hardware/inverted-pendulum/"><div class="t">倒立摆(实体)</div><div class="d">台架/限位/急停/编码器 + LQR 与估计;固定扰动验收。</div><div class="tagline">实体 · hardware-pending →</div></a>
+        <a class="card" href="/projects/hardware/linux-bringup/"><div class="t">嵌入式 Linux 启动(实体)</div><div class="d">板型/镜像/DTB/串口控制台/网络与网关;启动与恢复。</div><div class="tagline">实体 · hardware-pending →</div></a>
+        <a class="card" href="/projects/hardware/sensor-pcb/"><div class="t">STM32 传感器 PCB(实体)</div><div class="d">原理图/电源/I2C/USB-C/DRC/DFM 与首板上电。</div><div class="tagline">实体 · hardware-pending →</div></a>
+        <a class="card" href="/projects/hardware/imu-gesture/"><div class="t">IMU 手势识别(实体)</div><div class="d">方向/采样/划分/量化/部署预算;负样本与延迟边界。</div><div class="tagline">实体 · hardware-pending →</div></a>
+      </div>
+    </div>
+
+    <div class="section" id="prereq-sim">
+      <h2>先修 / 动画与无板对照</h2>
+      <p class="muted">这些是实体施工页的先修或对照材料,不能替代实物;实体页第 8 节明确标出待补的固件/CAD/日志。</p>
+      <div class="grid">
+        <a class="card" href="/control/labs/#car"><div class="t">寻迹小车动画</div><div class="d">先修:可调 Kp/Ki/Kd、车速、采样;观察横向误差与转向命令。</div><div class="tagline">动画 · 先修 →</div></a>
+        <a class="card" href="/control/labs/#pendulum"><div class="t">倒立摆动画</div><div class="d">先修:Q/R、扰动、限幅与状态/输入波形。</div><div class="tagline">动画 · 先修 →</div></a>
+        <a class="card" href="/projects/relay/"><div class="t">设备数据接力(无板)</div><div class="d">固定夹具的帧校验、回放与 CSV 对照;不是实物串口。</div><div class="tagline">simulated · 先修 →</div></a>
+        <a class="card" href="/projects/car-loop/"><div class="t">寻迹小车闭环(无板)</div><div class="d">横向误差/电机模型与参数对照;不是实车调参。</div><div class="tagline">simulated · 对照 →</div></a>
+        <a class="card" href="/projects/pendulum-loop/"><div class="t">倒立摆闭环(无板)</div><div class="d">两组 LQR 与两种估计的固定扰动对照;不是实机。</div><div class="tagline">simulated · 对照 →</div></a>
       </div>
     </div>
 

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="寻迹小车实体施工页:BOM/替代、传感器/驱动接线、标定与装配、无板参数夹具、故障排查、验收清单与 hardware-pending 边界。" />
+<title>寻迹小车(实体) · 实体项目 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<style>
+.box{border:1px solid #1e2a38;border-radius:14px;padding:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(19,27,37,.9),rgba(12,17,24,.9))}
+.box h3{margin:0 0 10px;font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #1e2a38;color:#8b9bb0}
+.pill.ok{color:#5eead4;border-color:rgba(94,234,212,.25)}
+.pill.warn{color:#fbbf24;border-color:rgba(251,191,36,.25)}
+.pill.pend{color:#f87171;border-color:rgba(248,113,113,.3)}
+.muted{color:#8b9bb0}
+.lead{color:#8b9bb0;font-size:15px;line-height:1.8;max-width:820px}
+pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}
+.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
+.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
+.note{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:8px;align-items:flex-start;border:1px solid #1e2a38;border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.7;background:rgba(15,21,29,.35)}
+.checklist input{margin-top:4px}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.table-wrap table{margin:0}
+.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
+.svg text{fill:currentColor;font-size:11px;font-family:-apple-system,"Noto Sans SC",sans-serif}
+.svg .axis{stroke:currentColor;stroke-opacity:.5}
+.bad{color:#f87171}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
+@media(max-width:720px){.lesson-meta .chip{font-size:11.5px}}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+  <div class="navlinks">
+    <a href="/">学习工作台</a><a href="/start/">从零起点</a>
+    <a href="/route/">学习路线</a>
+    <a href="/knowledge/">知识库</a>
+    <a href="/labs/">实验室</a>
+    <a class="active" href="/projects/">项目实战</a>
+    <a href="/tools/">工具与资料</a>
+  </div>
+  <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+  <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+  <a class="navsearch" href="/search/">搜索 ⌕</a>
+</nav>
+<main class="page">
+<div class="kicker">实体项目 · 闭环 2</div>
+<h1>寻迹小车(实体)</h1>
+<p class="lead">从传感器黑白标定和轮速内环开始,再做寻迹外环。本页给实体装配、接线与验收判据;无板 car-loop 只作先修,不冒充实车。</p>
+<div class="lesson-meta"><span class="chip">目标板 STM32F103RCT6</span><span class="chip">先修:寻迹动画 + car-loop 模拟</span><span class="chip">证据:principle + simulated + hardware-pending</span><span class="chip">固件:待补</span></div>
+<div class="section" id="sec-1"><h2>1. 目标、前置与产物</h2><div class="table-wrap"><table><tr><th>项</th><th>内容</th></tr><tr><td>目标</td><td>5 路红外/灰度传感器 + TB6612FNG + 两轮差速,完成直线、弧线与整圈;记录横向误差、饱和、丢线与完赛。</td></tr><tr><td>前置</td><td><a href="/control/labs/#car">寻迹小车动画</a>(先修) · <a href="/projects/car-loop/">无板闭环</a> · <a href="/digital/start/">数字电路</a> · <a href="/c/start/">C 与工程工具</a></td></tr><tr><td>产物</td><td>BOM 核对 · 传感器标定表 · 接线/装配记录 · 固件(待补) · 赛道与误差记录 · 完赛视频/日志(待实物)</td></tr><tr><td>下载</td><td>已有 car-loop-starter.zip(无板参数/误差模型)+ 本页;实体固件与底盘 CAD 待补</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 方案 + <span class="pill warn">simulated</span> 无板夹具 + <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>证据边界:</b>页面给出装配与验收流程,没有实车、实拍、电机电流或赛道成绩;动画与无板模拟不能替代实物验证。</div></div><div class="section" id="sec-2"><h2>2. BOM 与替代</h2><div class="table-wrap"><table><tr><th>物料</th><th>建议规格</th><th>数量</th><th>替代/注意</th></tr><tr><td>主控板</td><td>STM32F103RCT6 基线板</td><td>1</td><td>同系列 F103;核对 5V 输入与 3.3V 输出</td></tr><tr><td>循迹传感器</td><td>TCRT5000 5 路(数字/模拟)</td><td>1 组</td><td>灰度模块/CCD 需改接口;间距与地面高度按赛道调</td></tr><tr><td>电机驱动</td><td>TB6612FNG 模块</td><td>1</td><td>L298N 可替代但压降/发热大;注意 VM 与 VCC 分开</td></tr><tr><td>电机</td><td>N20 减速电机(带编码器更佳)</td><td>2</td><td>TT 马达仅低速演示;编码器用于轮速内环</td></tr><tr><td>车轮/底盘</td><td>65mm 轮 + 亚克力/3D 打印底盘</td><td>1 套</td><td>轴距/重心影响转向;先保证左右对称</td></tr><tr><td>电池</td><td>2S LiPo 7.4V 或 6×AA</td><td>1</td><td>锂电需低压报警/保险;不要与 USB 同时供电</td></tr><tr><td>电源</td><td>5V/3.3V 降压模块</td><td>1</td><td>独立给主控/传感器;电机从 VM 取电</td></tr><tr><td>结构件</td><td>铜柱、扎带、热熔胶、万向轮</td><td>若干</td><td>传感器支架可调高度;线束固定</td></tr></table></div><div class="note">寻迹从“标定 + 轮速内环”开始,再接外环 PD;不要一上来调 Kp。低压桌面项目,仍要防止电池短路与电机堵转。</div></div><div class="section" id="sec-3"><h2>3. 接线 / 装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  寻迹小车连接示意(具体引脚见下表;先断电量通断)"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  寻迹小车连接示意(具体引脚见下表;先断电量通断)</text><rect x="18" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="76" y="66" text-anchor="middle" font-weight="600">STM32F103RCT6</text><text x="76" y="82" text-anchor="middle" font-size="9">控制/ADC</text><line class="axis" x1="134" y1="69" x2="170" y2="69" marker-end="url(#a)"/><rect x="170" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="228" y="66" text-anchor="middle" font-weight="600">5 路循迹</text><text x="228" y="82" text-anchor="middle" font-size="9">黑线检测</text><line class="axis" x1="286" y1="69" x2="322" y2="69" marker-end="url(#a)"/><rect x="322" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="380" y="66" text-anchor="middle" font-weight="600">TB6612FNG</text><text x="380" y="82" text-anchor="middle" font-size="9">电机驱动</text><line class="axis" x1="438" y1="69" x2="474" y2="69" marker-end="url(#a)"/><rect x="474" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="532" y="66" text-anchor="middle" font-weight="600">左右 N20</text><text x="532" y="82" text-anchor="middle" font-size="9">差速</text><line class="axis" x1="590" y1="69" x2="626" y2="69" marker-end="url(#a)"/><rect x="626" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="684" y="66" text-anchor="middle" font-weight="600">电池/降压</text><text x="684" y="82" text-anchor="middle" font-size="9">7.4V→5V/3V3</text></svg><div class="table-wrap"><table><tr><th>信号</th><th>主控引脚(基线)</th><th>接到</th><th>说明</th></tr><tr><td>循迹 OUT1–OUT5</td><td>PB0–PB4(或 ADC 通道)</td><td>传感器数字/模拟输出</td><td>黑线电平以实测标定;不要照抄“黑=0”</td></tr><tr><td>PWMA/PWMB</td><td>PA6/PA7(TIM3_CH1/CH2)</td><td>TB6612 PWMA/PWMB</td><td>频率 10–20kHz;共地</td></tr><tr><td>AIN1/AIN2</td><td>PB12/PB13</td><td>TB6612 AIN1/AIN2</td><td>方向;先悬空测试</td></tr><tr><td>BIN1/BIN2</td><td>PB14/PB15</td><td>TB6612 BIN1/BIN2</td><td>方向;与 A 轮镜像</td></tr><tr><td>STBY</td><td>3V3</td><td>TB6612 STBY</td><td>拉高使能;勿悬空</td></tr><tr><td>VM/GND</td><td>电池 +/GND</td><td>TB6612 VM/GND</td><td>电机电源;加 100µF 就近去耦</td></tr><tr><td>5V/3V3</td><td>降压输出</td><td>主控 5V/3V3</td><td>先量电压再插板;共地</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配步骤(待实物执行)</p><pre class="code">装配顺序(断电):
+1) 底盘装两只 N20 与万向轮;左右轮距对称,手推应走直。
+2) 传感器支架装在前端,离地 8–12mm;5 路间距按黑线宽度调。
+3) TB6612 的 VM 接电池,5V/3V3 由降压给主控;所有 GND 共地。
+4) 先只接一只电机,确认正反转与代码方向一致,再接第二只。
+5) 上电前测 VM 与 5V 对 GND 无短路;先限流/串保险。
+6) 架空车轮测试 PWM 与转向;再落地做传感器黑白标定。
+7) 记录轮胎、地面、电压、传感器高度;换地面要重标。</pre></div><div class="section" id="sec-4"><h2>4. 固件 / 代码入口</h2><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态</th></tr><tr><td>寻迹仿真与参数对照</td><td>无板验证 PD、采样周期、饱和趋势</td><td><a href="/projects/car-loop/download/car-loop-starter.zip">car-loop-starter.zip</a> <span class="pill warn">simulated</span></td></tr><tr><td>动画先修</td><td>观察横向误差与转向命令</td><td><a href="/control/labs/#car">/control/labs/#car</a></td></tr><tr><td>目标固件</td><td>传感器标定、轮速内环、寻迹外环、丢线保护</td><td>待补:未提供 STM32 HAL 工程与版本</td></tr><tr><td>下载/记录模板</td><td>无板 starter 内有 README/template</td><td>已提供;实物模板待补</td></tr></table></div><div class="note">固件应分三层:传感器标定 → 轮速/电机内环 → 寻迹外环。先证明每层单独可测,再做闭环;本页不提供伪造的 .hex。</div></div><div class="section" id="sec-5"><h2>5. 编译与运行步骤</h2>
+<h3>5.1 无板先修(可运行,simulated)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">解压 car-loop-starter.zip 后运行</p><pre class="code">python3 car_loop.py</pre><div class="out"><p class="muted" style="font-size:12px;margin:0 0 2px">实际输出(无板;不是实车调参)</p><pre>[car] model=local lateral-error model; dt default=0.004 s; simulated
+[car] baseline    kp=1.20 ki=0.10 kd=0.40 rms=0.0430 max=0.1556 sat=0.00% flips=10
+[car] kd-up       kp=2.00 ki=0.10 kd=0.90 rms=0.0192 max=0.0908 sat=0.00% flips=5
+[car] aggressive  kp=3.50 ki=0.50 kd=0.10 rms=0.0958 max=0.2305 sat=4.40% flips=35
+[motor] motor-pi rise90=0.082 steady_err=0.003 max_u=48.14
+[note] simulated; not hardware-tuned</pre></div>
+<h3>5.2 目标固件(待补)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">构建入口(待补)</p><pre class="code"># 待补工程预期入口
+cmake -S firmware/line-follower -B build -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
+cmake --build build
+# 烧录后预期:架空轮正反转 → 传感器标定 → 低速直线 → 整圈</pre><div class="note">本轮未交叉编译、未烧录、未跑实车;没有实物电流/速度/赛道成绩。</div></div><div class="section" id="sec-6"><h2>6. 坏数据与故障排查</h2><div class="table-wrap"><table><tr><th>坏数据/现象</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>全黑或全白,车不转</td><td>传感器高度、供电、比较器阈值</td><td>黑白标定表有区分;每路输出可复现</td><td>调高度/阈值;逐个遮挡测试</td></tr><tr><td>直行跑偏</td><td>左右电机方向、轮径、编码器符号</td><td>两轮同 PWM 下走直线</td><td>镜像方向/校准轮径;先不开外环</td></tr><tr><td>弯道振荡/画龙</td><td>Kd、采样周期、传感器间距</td><td>增大 Kd 或降低速度后振荡减小</td><td>单变量扫描并记录 RMS/饱和</td></tr><tr><td>丢线后乱转</td><td>传感器布局、丢线策略</td><td>丢线立即停车或沿最后误差减速搜索</td><td>加状态机;禁止无限满舵</td></tr><tr><td>电池一加速就复位</td><td>电池内阻、降压、电机启动电流</td><td>VM 不低于欠压阈值;5V 稳定</td><td>加大电容/换电池/软启动</td></tr><tr><td>编码器计数抖动</td><td>上拉、屏蔽、采样周期</td><td>静止计数不跳;低速可测</td><td>加滤波/屏蔽;检查共地</td></tr></table></div><div class="note">坏数据规则:传感器全同电平、轮速反馈丢失、命令饱和超时、赛道丢失都进入故障状态并记录,不得把异常当正常完赛。</div></div><div class="section" id="sec-7"><h2>7. 验收清单(待实物)</h2><ul class="checklist"><li><input type="checkbox" /> <span>BOM 与板卡丝印核对;TB6612 VM/VCC 分开供电</span></li><li><input type="checkbox" /> <span>断电量通断;上电电压与极性正确;电池有保险/低压保护</span></li><li><input type="checkbox" /> <span>架空测试左右轮正反转与 PWM 占空比</span></li><li><input type="checkbox" /> <span>传感器黑白标定完成,有高度/间距/电压记录</span></li><li><input type="checkbox" /> <span>直线、弧线、整圈各至少 3 次;记录 RMS、最大误差、饱和比例</span></li><li><input type="checkbox" /> <span>丢线保护、过流/欠压复位测试通过</span></li><li><input type="checkbox" /> <span>固件版本、参数表、日志/视频、测试日期归档</span></li><li><input type="checkbox" /> <span>明确写出未验证项(如高速、不同地面、长时续航)</span></li></ul></div><div class="section" id="sec-8"><h2>8. 证据边界与下载</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/projects/car-loop/download/car-loop-starter.zip">car-loop-starter.zip</a></td><td>无板横向误差/电机模型与参数模板</td><td>已提供 <span class="pill warn">simulated</span></td></tr><tr><td><a href="/control/labs/#car">寻迹小车动画</a></td><td>先修:观察误差与转向</td><td>已上线(动画)</td></tr><tr><td><a href="/projects/car-loop/">无板闭环页</a></td><td>参数对照与报告模板</td><td>已上线(模拟)</td></tr><tr><td>实体固件 ZIP / 底盘 CAD / BOM.csv</td><td>实体材料</td><td>待补:未提供,不伪造</td></tr><tr><td>实车日志/视频/电流测量</td><td>硬件证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 装配/标定方案 + <span class="pill warn">simulated</span> 无板参数模型 + <span class="pill pend">hardware-pending</span> 实车。未完成固件编译、烧录、实车跑圈与测量,不声称已硬件验证。</div><p class="muted">相关:<a href="/projects/hardware/inverted-pendulum/">倒立摆</a> · <a href="/projects/hardware/sensor-monitor/">传感器监控</a> · <a href="/control/pid/">PID 设计</a></p></div>
+</main>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

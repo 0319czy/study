@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="C11 正式语法课:变量、表达式、if、for、while、break/continue、数组、函数/参数/返回值;逐词含义、形式、执行、正误例、可运行程序与练习;同一组 [4,8,3] 对照 C/Python for。" />
+<title>C11 基础语法:逐词学会写程序 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<style>
+  .toc{margin:12px 0;padding:10px 12px;border:1px solid #1e2a38;border-radius:10px;background:#0b1117;font-size:12.5px;line-height:2}
+  .toc a{color:#7dd3fc;text-decoration:none;margin-right:10px;white-space:nowrap}
+  .progress-box{margin:14px 0;padding:11px 13px;border:1px solid #1e2a38;border-radius:10px;background:#0b1117;font-size:12.5px;line-height:1.8;color:#c7d3df}
+  #progress-state{color:#5eead4;font-weight:700}
+  #progress-hint{color:#8b9bb0;font-size:11.5px;margin-top:4px}
+  .progress-btn{border:1px solid rgba(94,234,212,.55);background:rgba(94,234,212,.08);color:#5eead4;border-radius:8px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+  .progress-btn.done{border-color:rgba(94,234,212,.3);background:rgba(94,234,212,.14);color:#a7f3d0}
+  .progress-clear{border:1px solid #26323f;background:#0e141b;color:#8b9bb0;border-radius:7px;padding:4px 8px;font:inherit;font-size:11.5px;cursor:pointer;margin-left:8px}
+  .kw th{width:110px;vertical-align:top}
+  .next{font-size:12.5px;color:#7dd3fc}
+  html[data-theme="light"] .toc, html[data-theme="light"] .progress-box, html[data-theme="light"] .progress-btn{background:#fff!important;border-color:#d8ded6!important;color:#16211d!important}
+  html[data-theme="light"] .progress-btn{color:#0b5c56!important}
+</style>
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+    <div class="navlinks"><a href="/">学习工作台</a><a class="active" href="/c/">C 子站</a><a href="/python/">Python</a><a href="/c/quickstart/">快速台阶</a><a href="/terminal/">终端</a><a href="/search/">搜索</a></div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+  </nav>
+  <main class="page">
+<div class="kicker">C 语言 · 正式语法课</div>
+<h1>C11 基础语法:逐词学会写程序</h1>
+<p class="lead">按“变量 → 表达式 → 分支 → 循环 → 数组 → 函数”逐个词学。每个词都给含义、常见形式、执行顺序、正例/错例、可运行程序和练习;最后用同一组 <code>[4, 8, 3]</code> 对比 C 与 Python。工具:GCC 13.3.0(Ubuntu 24.04 x86_64),全部输出为实测。</p>
+<div class="lesson-meta"><span class="chip">C11</span><span class="chip">GCC 13.3.0</span><span class="chip">8 个关键词</span><span class="chip">练习 + 进度</span></div>
+<div class="toc"><b>本课目录:</b><a href="#variables">1. 变量</a> <a href="#expressions">2. 表达式</a> <a href="#if">3. if / else if / else</a> <a href="#for">4. for</a> <a href="#while">5. while</a> <a href="#break-continue">6. break / continue</a> <a href="#arrays">7. 数组</a> <a href="#functions">8. 函数 / 参数 / 返回值</a> <a href="#compare">9. C/Python 对照</a> <a href="#done">10. 完成与下一步</a></div>
+<div class="progress-box" id="progress-box">
+  <b>学习进度:</b>只有点“完成…并记录”才算完成,打开页面不算掌握。
+  <span id="progress-state">正在读取本机记录…</span>
+  <button type="button" class="progress-clear" id="progress-clear">清除本课记录</button>
+  <div class="muted" id="progress-hint">保存键:1kni4r-progress-v1;任务:c;跳到精确锚点;刷新后恢复本课已记录的步骤。</div>
+</div>
+<div class="section" id="variables">
+<h2>1. 变量</h2>
+<div class="table-wrap"><table class="kw"><tr><th>含义</th><td>变量是“有名字、有类型、能保存值”的存储位置。C 要求先声明类型,编译器按类型分配空间;名字只是你访问它的方式。</td></tr><tr><th>常见形式</th><td><code>int x = 7;</code> 声明并初始化;<code>double t = 23.5;</code> 小数;<code>const char *unit = "C";</code> 字符串指针;<code>x = 8;</code> 之后再赋值。</td></tr><tr><th>执行</th><td>执行到声明时创建对象;初始化把值写进去;之后每次赋值替换当前值。局部变量不初始化就读取,是未定义行为,不是“默认 0”。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b><code>int x;</code> 后直接 <code>printf("%d", x);</code> 读取未初始化值——任何结果都不可靠;<code>int x = ;</code> 则直接是语法错误。</td></tr></table></div>
+<p><b>可运行程序</b>(文件:<code>syntax-variables.c</code>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int x = 7;
+    double t = 23.5;
+    const char *unit = "C";
+
+    printf("x=%d t=%.1f unit=%s\n", x, t, unit);
+    return 0;
+}</pre>
+<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-variables.c -o syntax-variables && ./syntax-variables</pre>
+<p><b>实际输出:</b></p>
+<pre class="output">x=7 t=23.5 unit=C</pre>
+<details class="qa"><summary>练习 1:把 <code>x</code> 改成 8,再打印 <code>x * 2</code>,输出是什么?</summary><p>声明并初始化 <code>int x = 8;</code>,输出 <code>16</code>。变量类型是 int,乘法仍是 int。</p></details>
+<p class="next">下一步:表达式 →</p>
+<p><button type="button" class="progress-btn" data-step="variables" data-label="C 语法 · 变量" data-href="/c/syntax/#variables">完成「变量」并记录进度</button></p>
+</div>
+<div class="section" id="expressions">
+<h2>2. 表达式</h2>
+<div class="table-wrap"><table class="kw"><tr><th>含义</th><td>表达式由变量、常量、运算符和函数调用组成,求值后得到一个值。C 的整数除法会截断小数;有符号整数溢出是未定义行为。</td></tr><tr><th>常见形式</th><td><code>a + b</code>、<code>a - b</code>、<code>a * b</code>、<code>a / b</code>、<code>a % b</code>;比较 <code>== != &lt; &lt;= &gt; &gt;=</code>;逻辑 <code>&amp;&amp; || !</code>;赋值 <code>=</code>。</td></tr><tr><th>执行</th><td>先按优先级和括号求子表达式,再做运算;整数 <code>7 / 2</code> 得 3,想要小数必须至少一边转成 <code>double</code>。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>以为 <code>7 / 2</code> 得到 3.5。C 的 int/int 做整数除法,结果是 3;要 <code>7 / 2.0</code> 或 <code>(double)7 / 2</code>。</td></tr></table></div>
+<p><b>可运行程序</b>(文件:<code>syntax-expressions.c</code>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 7, b = 2;
+
+    printf("%d %d %d %d\n", a + b, a - b, a * b, a / b);
+    printf("%d %.1f\n", a % b, (double)a / b);
+    return 0;
+}</pre>
+<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-expressions.c -o syntax-expressions && ./syntax-expressions</pre>
+<p><b>实际输出:</b></p>
+<pre class="output">9 5 14 3
+1 3.5</pre>
+<details class="qa"><summary>练习 2:设 <code>a = 7, b = 2</code>,分别算 <code>a % 2</code> 和 <code>(double)a / b</code>。</summary><p><code>a % 2</code> 得 1;<code>(double)a / b</code> 得 3.5。</p></details>
+<p class="next">下一步:if / else →</p>
+<p><button type="button" class="progress-btn" data-step="expressions" data-label="C 语法 · 表达式" data-href="/c/syntax/#expressions">完成「表达式」并记录进度</button></p>
+</div>
+<div class="section" id="if">
+<h2>3. if / else if / else</h2>
+<div class="table-wrap"><table class="kw"><tr><th>含义</th><td>条件分支:条件为真(非 0)执行对应代码块;按顺序匹配第一个为真的分支。</td></tr><tr><th>常见形式</th><td><code>if (cond) { ... }</code>、<code>if (cond) { ... } else { ... }</code>、<code>if ... else if ... else ...</code>;条件用比较/逻辑表达式。</td></tr><tr><th>执行</th><td>先算条件;真就执行 if 块,假就跳到 else if / else。花括号在只有一条语句时可省,但初学建议始终写,避免悬挂 else。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b><code>if (temp = 30)</code> 是赋值不是比较;<code>if (60 &lt;= score &lt; 90)</code> 会先得到 0/1 再与 90 比较,几乎总是真。要写 <code>temp == 30</code> 与 <code>score &gt;= 60 &amp;&amp; score &lt; 90</code>。</td></tr></table></div>
+<p><b>可运行程序</b>(文件:<code>syntax-if.c</code>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int temp = 23;
+
+    if (temp &gt;= 30) {
+        printf("hot\n");
+    } else if (temp &gt;= 20) {
+        printf("warm\n");
+    } else {
+        printf("cold\n");
+    }
+    return 0;
+}</pre>
+<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-if.c -o syntax-if && ./syntax-if</pre>
+<p><b>实际输出:</b></p>
+<pre class="output">warm</pre>
+<details class="qa"><summary>练习 3:把 <code>temp</code> 改成 18 和 30,分别输出什么?</summary><p>18 → <code>cold</code>;30 → <code>hot</code>。条件从上到下匹配:30 先命中第一个分支。</p></details>
+<p class="next">下一步:for →</p>
+<p><button type="button" class="progress-btn" data-step="if" data-label="C 语法 · if / else if / else" data-href="/c/syntax/#if">完成「if / else if / else」并记录进度</button></p>
+</div>
+<div class="section" id="for">
+<h2>4. for</h2>
+<div class="table-wrap"><table class="kw"><tr><th>含义</th><td>已知次数或范围的循环:初始化 → 判断条件 → 执行循环体 → 更新,再回到判断。</td></tr><tr><th>常见形式</th><td><code>for (int i = 0; i &lt; n; ++i)</code>(推荐);三部分都可省略但两个分号保留:<code>for (;;)</code> 条件恒真,退出由 break/return 等流程决定。</td></tr><tr><th>执行</th><td>先做初始化一次;每轮先判条件,真才执行循环体,再执行步进。数组遍历必须用 <code>i &lt; n</code>,不能 <code>i &lt;= n</code>;边界原因见 <a href="/c/quickstart/#for">快速台阶练习 6</a>。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b><code>for (int i = 0; i &lt;= 3; ++i)</code> 会尝试读取 <code>values[3]</code>,越界;编译可能不报错,但属于未定义行为。错例只做说明,不运行。</td></tr></table></div>
+<p><b>可运行程序</b>(文件:<code>syntax-for.c</code>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int values[3] = {4, 8, 3};
+
+    for (int i = 0; i &lt; 3; ++i) {
+        printf("i=%d value=%d\n", i, values[i]);
+    }
+    return 0;
+}</pre>
+<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-for.c -o syntax-for && ./syntax-for</pre>
+<p><b>实际输出:</b></p>
+<pre class="output">i=0 value=4
+i=1 value=8
+i=2 value=3</pre>
+<details class="qa"><summary>练习 4:<code>for (int i = 0; i &lt; 3; ++i)</code> 的循环体执行几次?i 依次取什么值?</summary><p>3 次;i 依次为 0、1、2,之后 i=3 时条件失败,不再执行循环体。</p></details>
+<p class="next">下一步:while →</p>
+<p><button type="button" class="progress-btn" data-step="for" data-label="C 语法 · for" data-href="/c/syntax/#for">完成「for」并记录进度</button></p>
+</div>
+<div class="section" id="while">
+<h2>5. while</h2>
+<div class="table-wrap"><table class="kw"><tr><th>含义</th><td>条件为真就反复执行循环体;适合次数未知、由状态决定的循环。</td></tr><tr><th>常见形式</th><td><code>while (condition) { ... }</code>;循环变量要在循环外初始化、循环体内更新,否则可能死循环。</td></tr><tr><th>执行</th><td>每轮先判断条件;真→执行循环体→回到判断。条件一开始就假时,循环体一次也不执行。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>在 while 里忘记 <code>++i</code>,或 <code>continue</code> 放在 <code>++i</code> 之前,条件永远为真,程序死循环。不要运行这种例子,先核对循环变量是否每轮推进。</td></tr></table></div>
+<p><b>可运行程序</b>(文件:<code>syntax-while.c</code>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int values[3] = {4, 8, 3};
+    int i = 0, sum = 0;
+
+    while (i &lt; 3) {
+        sum += values[i];
+        ++i;
+    }
+    printf("sum=%d\n", sum);
+    return 0;
+}</pre>
+<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-while.c -o syntax-while && ./syntax-while</pre>
+<p><b>实际输出:</b></p>
+<pre class="output">sum=15</pre>
+<details class="qa"><summary>练习 5:用 while 求 <code>[4, 8, 3]</code> 的乘积。</summary><p><code>prod = 1; i = 0; while (i &lt; 3) { prod *= values[i]; ++i; }</code>,结果 <code>96</code>。</p></details>
+<p class="next">下一步:break / continue →</p>
+<p><button type="button" class="progress-btn" data-step="while" data-label="C 语法 · while" data-href="/c/syntax/#while">完成「while」并记录进度</button></p>
+</div>
+<div class="section" id="break-continue">
+<h2>6. break / continue</h2>
+<div class="table-wrap"><table class="kw"><tr><th>含义</th><td><code>break</code> 立即结束整个循环;<code>continue</code> 结束本轮、直接进入下一轮判断/步进。</td></tr><tr><th>常见形式</th><td>放在 for/while/do-while 循环体内;<code>break;</code> 和 <code>continue;</code> 后面不要跟本轮还要执行的语句。</td></tr><tr><th>执行</th><td>遇到 break 跳到循环之后;遇到 continue 跳到循环的“下一轮”(for 会先执行步进,while 会先回到条件判断)。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>在 while 中先 <code>continue</code>、后 <code>++i</code>,导致 i 永远不增加;或把 break/continue 用在 if 外面(语法错误)。</td></tr></table></div>
+<p><b>可运行程序</b>(文件:<code>syntax-break-continue.c</code>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int values[6] = {4, -1, 8, -5, 0, 3};
+    int sum = 0;
+
+    for (int i = 0; i &lt; 6; ++i) {
+        if (values[i] &lt; 0) continue;
+        if (values[i] == 0) break;
+        sum += values[i];
+    }
+    printf("sum=%d\n", sum);
+    return 0;
+}</pre>
+<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-break-continue.c -o syntax-break-continue && ./syntax-break-continue</pre>
+<p><b>实际输出:</b></p>
+<pre class="output">sum=12</pre>
+<details class="qa"><summary>练习 6:上面的 values 中,若把 <code>break</code> 改成 <code>continue</code>,sum 是多少?</summary><p>0 被跳过后继续加 3,sum = 4 − 1 + 8 − 5 + 3 = 9(注意 −1、−5 仍被 continue 跳过;0 不再 break)。</p></details>
+<p class="next">下一步:数组 →</p>
+<p><button type="button" class="progress-btn" data-step="break-continue" data-label="C 语法 · break / continue" data-href="/c/syntax/#break-continue">完成「break / continue」并记录进度</button></p>
+</div>
+<div class="section" id="arrays">
+<h2>7. 数组</h2>
+<div class="table-wrap"><table class="kw"><tr><th>含义</th><td>数组是一段连续存放、类型相同的元素;用下标访问,下标从 0 开始。</td></tr><tr><th>常见形式</th><td><code>int a[3] = {4, 8, 3};</code>;<code>a[0]</code> 是第一个元素;<code>sizeof a / sizeof a[0]</code> 是元素个数(仅在数组定义处可靠)。</td></tr><tr><th>执行</th><td>创建时确定长度;访问 <code>a[i]</code> 不会自动检查范围。<code>i</code> 必须满足 <code>0 &lt;= i &lt; n</code>;越界是未定义行为。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>访问 <code>a[3]</code> 或循环写 <code>i &lt;= n</code>。数组外内存可能“能读”,但结果不可依赖,也可能崩溃;见 <a href="/c/quickstart/#for">练习 6 的执行表</a>。</td></tr></table></div>
+<p><b>可运行程序</b>(文件:<code>syntax-arrays.c</code>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a[3] = {4, 8, 3};
+
+    printf("%d %d %d len=%zu\n",
+           a[0], a[1], a[2], sizeof a / sizeof a[0]);
+    return 0;
+}</pre>
+<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-arrays.c -o syntax-arrays && ./syntax-arrays</pre>
+<p><b>实际输出:</b></p>
+<pre class="output">4 8 3 len=3</pre>
+<details class="qa"><summary>练习 7:<code>int a[3] = {4, 8, 3};</code> 中 <code>a[0]</code>、<code>a[2]</code> 和元素个数分别是什么?</summary><p><code>a[0]=4</code>,<code>a[2]=3</code>,元素个数 3;合法下标是 0、1、2。</p></details>
+<p class="next">下一步:函数 / 参数 / 返回值 →</p>
+<p><button type="button" class="progress-btn" data-step="arrays" data-label="C 语法 · 数组" data-href="/c/syntax/#arrays">完成「数组」并记录进度</button></p>
+</div>
+<div class="section" id="functions">
+<h2>8. 函数 / 参数 / 返回值</h2>
+<div class="table-wrap"><table class="kw"><tr><th>含义</th><td>函数把一段操作命名,接收参数、返回一个结果。参数按值传递;数组作参数会退化成指针,必须另传长度。</td></tr><tr><th>常见形式</th><td><code>int add(int a, int b) { return a + b; }</code>;调用 <code>add(2, 3)</code>;<code>return</code> 把值交给调用者,没有 return 的函数返回 void。</td></tr><tr><th>执行</th><td>调用时先算实参,再进入函数体;形参是局部副本;遇到 return 立即结束函数并带回值。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>函数声明返回 <code>int</code> 却漏写 <code>return</code>(调用者读到未定义值);数组参数只传 <code>values</code> 不传长度,函数里无法知道元素个数。</td></tr></table></div>
+<p><b>可运行程序</b>(文件:<code>syntax-functions.c</code>):</p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+static int sum_values(const int *values, int n)
+{
+    int total = 0;
+    for (int i = 0; i &lt; n; ++i) {
+        total += values[i];
+    }
+    return total;
+}
+
+int main(void)
+{
+    int values[3] = {4, 8, 3};
+    printf("sum=%d\n", sum_values(values, 3));
+    return 0;
+}</pre>
+<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-functions.c -o syntax-functions && ./syntax-functions</pre>
+<p><b>实际输出:</b></p>
+<pre class="output">sum=15</pre>
+<details class="qa"><summary>练习 8:写一个 <code>int max3(int a, int b, int c)</code>,返回最大值;调用 <code>max3(4, 8, 3)</code> 输出什么?</summary><p>先令 m=a;若 b&gt;m 则 m=b;若 c&gt;m 则 m=c;return m。调用输出 8。</p></details>
+<p class="next">下一步:C 与 Python 对照 →</p>
+<p><button type="button" class="progress-btn" data-step="functions" data-label="C 语法 · 函数 / 参数 / 返回值" data-href="/c/syntax/#functions">完成「函数 / 参数 / 返回值」并记录进度</button></p>
+</div>
+<div class="section" id="compare">
+  <h2>9. 同一组 [4, 8, 3]:C for 与 Python for</h2>
+  <p>同一组数据、同一个目标:逐个打印下标和值。C 用三段式 for;Python 直接遍历列表(或用 enumerate 取下标)。</p>
+  <p><b>C 版本:</b></p>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int values[3] = {4, 8, 3};
+
+    for (int i = 0; i &lt; 3; ++i) {
+        printf("i=%d value=%d\n", i, values[i]);
+    }
+    return 0;
+}</pre>
+  <p><b>C 实际输出:</b></p>
+<pre class="output">i=0 value=4
+i=1 value=8
+i=2 value=3</pre>
+  <p><b>Python 3.12.3 版本:</b></p>
+<pre class="code">values = [4, 8, 3]
+
+for i, value in enumerate(values):
+    print(f"i={i} value={value}")</pre>
+  <p><b>Python 实际输出:</b></p>
+<pre class="output">i=0 value=4
+i=1 value=8
+i=2 value=3</pre>
+  <div class="table-wrap"><table>
+    <tr><th>轮次</th><th>C 的 i</th><th>C 读取</th><th>Python 下标</th><th>Python 值</th><th>两边输出</th></tr>
+    <tr><td>1</td><td>0</td><td>values[0]=4</td><td>0</td><td>4</td><td>i=0 value=4</td></tr>
+    <tr><td>2</td><td>1</td><td>values[1]=8</td><td>1</td><td>8</td><td>i=1 value=8</td></tr>
+    <tr><td>3</td><td>2</td><td>values[2]=3</td><td>2</td><td>3</td><td>i=2 value=3</td></tr>
+    <tr><td>4</td><td>3</td><td>3 &lt; 3 为假,循环结束</td><td>没有第 4 个元素</td><td>—</td><td>不输出</td></tr>
+  </table></div>
+  <p>C 的 <code>for (init; cond; step)</code> 把三件事写在一起;Python 的 <code>for value in values</code> 直接取元素,没有 C 式三段式,<code>range(3)</code> 产生 0、1、2,同样不含停止值。C 的 <code>i &lt; n</code> 与 <code>i &lt;= n</code> 边界见 <a href="/c/quickstart/#for">快速台阶练习 6</a>。</p>
+</div>
+<div class="section" id="done">
+  <h2>10. 完成检查与下一步</h2>
+  <div class="table-wrap"><table>
+    <tr><th>检查项</th><th>通过标准</th></tr>
+    <tr><td>变量与表达式</td><td>能说清类型、初始化、整数除法</td></tr>
+    <tr><td>if</td><td>能写 && 组合条件,不把 = 当 ==</td></tr>
+    <tr><td>for / while</td><td>能写 i&lt;n 遍历,能避免死循环</td></tr>
+    <tr><td>数组</td><td>知道下标 0..n−1,不访问 a[n]</td></tr>
+    <tr><td>函数</td><td>能写参数、返回值,数组另传长度</td></tr>
+    <tr><td>C/Python 对照</td><td>能逐轮说出 [4,8,3] 两边输出</td></tr>
+  </table></div>
+  <p><button type="button" class="progress-btn" data-step="done" data-label="C 语法 · 完成全部练习" data-href="/c/syntax/#done">完成本课并记录进度</button></p>
+  <p>下一步:<a href="/c/quickstart/">快速台阶</a>(10 分钟速览)· <a href="/python/syntax/">Python 语法</a> · <a href="/c/memory-debug/">指针与内存</a> · <a href="/c/struct-bit/">结构体与位运算</a></p>
+  <p class="muted">证据:本页 C 程序均在 GCC 13.3.0 / Linux x86_64 实际编译运行;未接开发板,硬件相关见各专题页的 hardware-pending。</p>
+</div>
+  </main>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+  <script>
+(function () {
+  var KEY = '1kni4r-progress-v1';
+  var TASK = 'c';
+  var COURSE = 'c:syntax';
+  var state = document.getElementById('progress-state');
+  var hint = document.getElementById('progress-hint');
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+  function save(step, label, href) {
+    var p = load();
+    if (!p || typeof p !== 'object') p = {};
+    p.task = TASK;
+    p.href = href;
+    p.lesson = label;
+    p.updatedAt = Date.now();
+    var list = Array.isArray(p.completed) ? p.completed : [];
+    list = list.filter(function (e) { return !(e && e.lessonId === COURSE && e.stepId === step); });
+    list.push({ lessonId: COURSE, stepId: step, label: label, href: href, attempt: 1, at: Date.now() });
+    p.completed = list;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(p));
+      hint.textContent = '已写入 1kni4r-progress-v1:task=c,href=' + href + ',lesson=' + label + ';刷新后仍保留。';
+      return true;
+    } catch (e) {
+      hint.textContent = '浏览器禁用了本地存储,本次完成未保存;请允许此站点使用本地存储后重试。';
+      return false;
+    }
+  }
+  function mark(step, done) {
+    var btn = document.querySelector('[data-step="' + step + '"]');
+    if (!btn) return;
+    var label = btn.getAttribute('data-label');
+    btn.classList.toggle('done', done);
+    btn.textContent = done ? '✓ 已记录:' + label : '完成「' + label.replace('C 语法 · ', '') + '」并记录进度';
+  }
+  function render() {
+    var p = load();
+    var list = p && Array.isArray(p.completed) ? p.completed.filter(function (e) { return e && e.lessonId === COURSE; }) : [];
+    var names = list.map(function (e) { return e.label; });
+    state.textContent = names.length ? ('本课已记录 ' + names.length + ' 项:' + names.join('、')) : '本课尚未记录完成项(浏览不算完成)';
+    document.querySelectorAll('.progress-btn').forEach(function (btn) { mark(btn.getAttribute('data-step'), false); });
+    list.forEach(function (e) { mark(e.stepId, true); });
+    if (p && p.task) {
+      hint.textContent = '本机当前首页任务:' + p.task + (p.lesson ? ' · ' + p.lesson : '') + ';本页只在本课按钮点击时写入。';
+    }
+  }
+  document.querySelectorAll('.progress-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var ok = save(btn.getAttribute('data-step'), btn.getAttribute('data-label'), btn.getAttribute('data-href'));
+      if (ok) { render(); }
+    });
+  });
+  var clear = document.getElementById('progress-clear');
+  if (clear) clear.addEventListener('click', function () {
+    if (!confirm('清除本页在 1kni4r-progress-v1 里的 C 语法记录?不会影响其他站点的进度。')) return;
+    var p = load() || {};
+    p.completed = (Array.isArray(p.completed) ? p.completed : []).filter(function (e) { return !(e && e.lessonId === COURSE); });
+    if (p.task === TASK && typeof p.href === 'string' && p.href.indexOf('/c/syntax/') === 0) { delete p.task; delete p.href; delete p.lesson; }
+    p.updatedAt = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
+    document.querySelectorAll('.progress-btn').forEach(function (b) { b.classList.remove('done'); b.textContent = '完成「' + b.getAttribute('data-label').replace('C 语法 · ', '') + '」并记录进度'; });
+    render();
+  });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+  window.addEventListener('pageshow', render);
+  render();
+})();
+</script>
+</body>
+</html>

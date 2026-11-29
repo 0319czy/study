@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-11-29T14:27:09.829Z",
+    "generatedAt": "2026-11-29T14:51:13.707Z",
     "source": "content/topics/*.json",
     "moduleCount": 24,
     "nodeCount": 115,
@@ -519,9 +519,9 @@
       "module": "c",
       "moduleName": "C 语言",
       "level": 3,
-      "href": "/c/quickstart/#for",
-      "summary": "连续同类型元素,下标 0 起;用 for 遍历时边界写 < 长度,越界是未定义行为。",
-      "section": "6. for:推荐形式、合法省略与数组遍历",
+      "href": "/c/syntax/#arrays",
+      "summary": "连续同类型元素,下标 0 起;循环遍历时边界写 < 长度,越界是未定义行为。",
+      "section": "7. 数组",
       "prereq": [
         "c.for"
       ],
@@ -575,9 +575,9 @@
       "module": "c",
       "moduleName": "C 语言",
       "level": 1,
-      "href": "/c/quickstart",
+      "href": "/c/syntax",
       "summary": "先会声明变量、判断条件和写循环,再进入数组、函数与指针;C 快速台阶按可运行的小节组织。",
-      "section": "C 快速台阶:变量、条件与循环",
+      "section": "C11 基础语法:逐词学会写程序",
       "prereq": [
         "terminal.bash"
       ],
@@ -2283,9 +2283,9 @@
       "module": "python",
       "moduleName": "Python",
       "level": 1,
-      "href": "/python/start/#principles",
+      "href": "/python/syntax/#for",
       "summary": "for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。",
-      "section": "3.4 循环与列表:for / range / enumerate",
+      "section": "4. for",
       "prereq": [
         "py.csv"
       ],
@@ -2560,9 +2560,9 @@
       "module": "terminal",
       "moduleName": "终端命令行",
       "level": 0,
-      "href": "/terminal/#practice",
+      "href": "/terminal/linux",
       "summary": "Linux/WSL 的 Shell:当前目录、列目录、看文件、重定向、管道与退出码;与其它 Shell 对照。",
-      "section": "8. 页内模拟练习(含 Bash)",
+      "section": "Linux Bash 命令行:打开终端,做出第一个可验证结果",
       "prereq": [],
       "aliases": [
         "Bash",
@@ -3595,14 +3595,14 @@
         {
           "id": "terminal.bash",
           "title": "Linux Bash",
-          "href": "/terminal/#practice",
-          "section": "8. 页内模拟练习(含 Bash)"
+          "href": "/terminal/linux",
+          "section": "Linux Bash 命令行:打开终端,做出第一个可验证结果"
         },
         {
           "id": "c.syntax",
           "title": "C 语法:变量、条件与循环",
-          "href": "/c/quickstart",
-          "section": "C 快速台阶:变量、条件与循环"
+          "href": "/c/syntax",
+          "section": "C11 基础语法:逐词学会写程序"
         },
         {
           "id": "c.for",
@@ -3613,8 +3613,8 @@
         {
           "id": "c.array",
           "title": "数组",
-          "href": "/c/quickstart/#for",
-          "section": "6. for:推荐形式、合法省略与数组遍历"
+          "href": "/c/syntax/#arrays",
+          "section": "7. 数组"
         },
         {
           "id": "ds.array-insert",

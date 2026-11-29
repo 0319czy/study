@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Python 学科入口:两门可跟做课程——从零基础语法到传感器 CSV 统计小项目,再到 argparse 清洗脚本与 pytest 测试。" />
+  <meta name="description" content="Python 学科入口:三门可跟做课程——正式 Python 3.12 语法、传感器 CSV 统计小项目、argparse 清洗脚本与 pytest 测试。" />
   <title>Python · 写脚本、处理数据、接设备 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
   <link rel="icon" href="data:," />
@@ -53,10 +53,11 @@
     <h1>Python:从语法到能处理传感器数据的脚本</h1>
     <p class="lead">
       Python 不是“另一种 C”。它适合写数据清洗工具、串口/接口小工具和测试。
-      两门课都围绕同一份传感器 CSV:先学会读文件、算统计、输出 JSON/CSV,再把清洗逻辑做成带 argparse 和 pytest 的可复用脚本。
+      三门课先逐词学 Python 语法(变量/条件/循环/列表/函数),再用同一份传感器 CSV 学读文件、算统计、输出 JSON/CSV,最后把清洗逻辑做成带 argparse 和 pytest 的可复用脚本。
     </p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">要处理数据/写工具的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">无;会终端即可</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">读 sensor.csv,找出坏行并输出汇总</p></div></div>
-<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/python/start/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="#topics" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
+<div id="continue-py" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid rgba(94,234,212,.45);border-radius:10px;background:rgba(94,234,212,.06);font-size:13px"><b style="color:#5eead4">继续上次:</b><a id="continue-py-link" href="/python/syntax/"></a></div>
+<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">要处理数据/写工具的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">无;会终端即可</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">变量、if 与 [4,8,3] 遍历</p></div></div>
+<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/python/syntax/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始:正式语法课</a><a href="#topics" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
     <div class="quick">
       <span>环境 <b>Python 3.12.3</b></span>
       <span>适合 <b>零基础 / 会终端</b></span>
@@ -88,16 +89,22 @@
     </div>
 
     <div class="section">
-      <h2>两门课:先写完一个项目,再学工程化</h2>
+      <h2>三门课:先学语法,再写项目,最后工程化</h2>
       <div class="grid">
+        <a class="card course" href="/python/syntax/">
+          <div class="top"><span class="no">01</span><span class="t">Python 3.12 基础语法(正式课)</span></div>
+          <div class="d">变量/类型、表达式、if/elif/else、for/range、while、break/continue、列表、函数/参数/返回值;每个词给含义、执行、正例/错例、可运行程序和练习。</div>
+          <div class="facts"><span>约 3–5 小时</span><span>8 个关键词</span><span>实际运行输出</span><span>仅标准库</span></div>
+          <div class="go">从变量和条件开始 →</div>
+        </a>
         <a class="card course" href="/python/start/">
-          <div class="top"><span class="no">01</span><span class="t">Python 入门:从语法到 CSV 小项目</span></div>
+          <div class="top"><span class="no">02</span><span class="t">Python 入门:从语法到 CSV 小项目</span></div>
           <div class="d">变量/类型、列表字典、函数、文件、CSV、异常、pathlib、argparse 入门;最后完整实现“读传感器 CSV → 算统计 → 输出 JSON 与 CSV”。</div>
           <div class="facts"><span>约 5–8 小时</span><span>8 段</span><span>实际运行输出</span><span>无第三方依赖</span></div>
           <div class="go">从写第一个文件开始 →</div>
         </a>
         <a class="card course" href="/python/scripting/">
-          <div class="top"><span class="no">02</span><span class="t">实用脚本:清洗 CSV、argparse 与 pytest</span></div>
+          <div class="top"><span class="no">03</span><span class="t">实用脚本:清洗 CSV、argparse 与 pytest</span></div>
           <div class="d">把清洗规则写成函数,命令行工具输出 clean.csv + bad_rows.json;用 pytest 覆盖合法行、非数字、超范围、缺字段;可选 requests 示例标为需联网。</div>
           <div class="facts"><span>约 2–3 小时</span><span>8 段</span><span>pytest 6 passed</span><span>requests 可选</span></div>
           <div class="go">进入脚本工程化 →</div>
@@ -108,13 +115,14 @@
     <div class="section">
       <h2>推荐路线:三步做完</h2>
       <ol class="steps">
-        <li><b>先确认环境:</b>终端执行 <code>python3 --version</code>,应看到 <code>Python 3.12.3</code>。入门课运行时只用标准库,不需要 pip 安装任何包。</li>
-        <li><b>入门课:</b>按 3.1–3.5 做小练习,然后在第 4 段把 <code>sensor.csv</code> 与 <code>analyze.py</code> 建起来,核对有效 4/坏行 4、平均值 23.375 与 55.375,并生成 <code>summary.json</code> / <code>summary.csv</code>。</li>
+        <li><b>先确认环境:</b>终端执行 <code>python3 --version</code>,应看到 <code>Python 3.12.3</code>。语法课与入门课运行时只用标准库,不需要 pip 安装任何包。</li>
+        <li><b>语法课:</b>按变量、表达式、if、for、while、break/continue、列表、函数顺序做练习;完成页内任务会记录本机进度。</li>
+        <li><b>入门课:</b>把 <code>sensor.csv</code> 与 <code>analyze.py</code> 建起来,核对有效 4/坏行 4、平均值 23.375 与 55.375,并生成 <code>summary.json</code> / <code>summary.csv</code>。</li>
         <li><b>脚本课:</b>把清洗规则独立成 <code>clean_sensor.py</code>,加 argparse、坏行报告与 pytest;跑出 <code>6 passed</code> 后进入 <a href="/projects/m3/">M3 网关数据</a>。</li>
       </ol>
       <details class="answer-box">
-        <summary>练习:为什么两门课都用同一份 8 行 CSV?</summary>
-        <p>同一份输入让“有效 4 行、坏行 4 行、温度均值 23.375”在两门课里保持一致。入门课关注“能跑通并输出”;脚本课关注“把清洗规则抽成函数、可被 pytest 验证、可通过 argparse 复用到别的文件”。输入一致,比较的就是工程能力,而不是换一份数据重新猜结果。</p>
+        <summary>练习:为什么后两门课都用同一份 8 行 CSV?</summary>
+        <p>同一份输入让“有效 4 行、坏行 4 行、温度均值 23.375”在两门 CSV 课里保持一致。语法课先把变量/条件/循环/函数练熟;入门课关注“能跑通并输出”;脚本课关注“把清洗规则抽成函数、可被 pytest 验证、可通过 argparse 复用到别的文件”。输入一致,比较的就是工程能力,而不是换一份数据重新猜结果。</p>
       </details>
     </div>
 
@@ -158,5 +166,28 @@
   <div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/python/start/">CSV 读写</a></td><td>csv.DictReader 按表头读行;open 用 newline=""。</td></tr><tr><td><a href="/python/start/">float 解析</a></td><td>float("abc") 抛 ValueError;空字符串同样失败。</td></tr><tr><td><a href="/python/start/">坏行与原因</a></td><td>逐行校验,坏行单独记录原因,不中断整批。</td></tr><tr><td><a href="/python/start/">命令行参数</a></td><td>argparse 定义必填/可选参数;--json/--csv 指定输出。</td></tr><tr><td><a href="/python/start/">均值与中位数</a></td><td>均值受极值影响;中位数取排序中间(偶数取平均)。</td></tr><tr><td><a href="/python/start/">JSON/CSV 输出</a></td><td>json.dump 写结构化摘要;csv.writer 写表;输出可被下游读取。</td></tr><tr><td><a href="/python/scripting/">脚本化与 pytest</a></td><td>把逻辑拆函数,用 pytest 断言边界;命令行可复现。</td></tr></table></div></div>
 </main>
   <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script>
+(function () {
+  var KEY = '1kni4r-progress-v1';
+  var box = document.getElementById('continue-py');
+  var link = document.getElementById('continue-py-link');
+  if (!box || !link) return;
+  function render() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (p && p.task === 'python' && p.href) {
+      box.style.display = '';
+      link.href = p.href;
+      link.textContent = '继续:' + (p.lesson || 'Python 课程') + ' →';
+    } else {
+      box.style.display = 'none';
+    }
+  }
+  window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+  window.addEventListener('pageshow', render);
+  render();
+})();
+</script>
+
 </body>
 </html>

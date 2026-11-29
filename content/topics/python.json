@@ -180,12 +180,12 @@
       ],
       "usedBy": [],
       "sourceRefs": [
-        "/python/start/#principles"
+        "/python/syntax/#for"
       ],
-      "section": "3.4 循环与列表:for / range / enumerate",
+      "section": "4. for",
       "verified": {
         "level": "principle",
-        "note": "Python 入门第 3.4 节;页面有 for/enumerate 可运行示例"
+        "note": "Python 语法课 #for;与 C 同组 [4,8,3] 对照"
       }
     }
   ]

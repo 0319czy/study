@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Windows CMD 对照:cmd.exe 的 cd/dir/type/copy/findstr、%ERRORLEVEL%、重定向与批处理;不与 PowerShell 语法混用。" />
+  <title>Windows CMD 命令行对照 · 嵌入式学习工坊</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f14'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%235eead4' font-family='monospace'%3E1%3C/text%3E%3C/svg%3E" />
+  <style>
+:root {
+  --ink: #e6edf3; --muted: #8b9bb0; --line: #1e2a38; --line-2: #2c4257;
+  --panel: #0f151d; --panel-2: #131b25; --code: #0b1117;
+  --brand: #5eead4; --brand-2: #7dd3fc; --warn: #fbbf24; --red: #f87171; --violet: #c4b5fd;
+}
+html[data-theme="light"] {
+  --ink: #16211d; --muted: #5c6a63; --line: #d8ded6; --line-2: #b9c2b8;
+  --panel: #ffffff; --panel-2: #f1f4ee; --code: #f1f4ee;
+  --brand: #0f766e; --brand-2: #0f766e; --warn: #a16207; --red: #b91c1c; --violet: #6d28d9;
+}
+.page { color: var(--ink); }
+.page h1 { font-size: clamp(26px, 4vw, 38px); margin: 10px 0 12px; letter-spacing: .01em; }
+.page .lead { color: var(--muted); font-size: 15px; line-height: 1.85; max-width: 860px; }
+.page .kicker { color: var(--brand); font-size: 12px; letter-spacing: .14em; font-family: ui-monospace, Menlo, monospace; }
+.page a { color: var(--brand-2); }
+.page a:hover { text-decoration: underline; }
+.meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.meta-chips span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+.meta-chips b { color: var(--brand); font-weight: 600; }
+.course-links { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 20px; }
+.toc a { display: block; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; font-size: 12.8px; background: var(--panel); text-decoration: none; }
+.toc a:hover { color: var(--ink); border-color: var(--line-2); text-decoration: none; }
+.toc a b { color: var(--brand); font-family: ui-monospace, Menlo, monospace; margin-right: 5px; }
+.section { margin-top: 40px; scroll-margin-top: 76px; }
+.section h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; margin: 0 0 12px; line-height: 1.4; }
+.sec-no { flex: none; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #06231f; background: var(--brand); border-radius: 7px; padding: 2px 7px; }
+html[data-theme="light"] .sec-no { color: #fff; }
+h3 { font-size: 16px; margin: 22px 0 8px; line-height: 1.5; }
+p { line-height: 1.85; }
+.muted { color: var(--muted); } .small { font-size: 12.8px; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--brand-2); background: rgba(125, 211, 252, .07); border: 1px solid rgba(125, 211, 252, .12); border-radius: 5px; padding: 1px 5px; }
+.box { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; background: var(--panel); color: var(--ink); }
+.box h3 { margin-top: 0; }
+.note { border-left: 3px solid var(--warn); background: rgba(251, 191, 36, .07); padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 13.2px; color: #d9c9a3; margin: 12px 0; line-height: 1.75; }
+html[data-theme="light"] .note { color: #6b4e0a; background: #fdf6e3; }
+.note.sim { border-left-color: var(--brand-2); background: rgba(125, 211, 252, .07); color: #b9d5e6; }
+html[data-theme="light"] .note.sim { color: #0b4f6c; background: #eef7fb; }
+.note.safe { border-left-color: var(--brand); background: rgba(94, 234, 212, .06); color: #b8d9d3; }
+html[data-theme="light"] .note.safe { color: #0b5c56; background: #e7f4f0; }
+pre.code { margin: 10px 0; padding: 14px 16px; overflow-x: auto; background: var(--code); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.4px; line-height: 1.65; tab-size: 4; }
+pre.code code { color: inherit; background: none; border: 0; padding: 0; font-size: inherit; }
+.codecard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 12px 0; background: var(--panel); }
+.codecard pre.code { margin: 0; border: 0; border-radius: 0; }
+.codehead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel-2); font-size: 12.5px; }
+.codehead .fname { font-family: ui-monospace, Menlo, monospace; color: var(--ink); }
+.codehead .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.page table { width: 100%; border-collapse: collapse; font-size: 13.2px; margin: 10px 0; }
+.page th, .page td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.65; }
+.page th { color: var(--muted); font-weight: 600; font-size: 12.4px; }
+.pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+.pill.ok { color: var(--brand); border-color: rgba(94, 234, 212, .35); }
+.pill.sim { color: var(--brand-2); border-color: rgba(125, 211, 252, .35); }
+.pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, .35); }
+.pill.pending { color: var(--violet); border-color: rgba(196, 181, 253, .35); }
+.checklist { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.checklist label { display: flex; min-width: 0; gap: 9px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.2px; line-height: 1.7; cursor: pointer; color: var(--ink); background: var(--panel); overflow-wrap: anywhere; }
+.checklist input { margin-top: 4px; width: 15px; height: 15px; accent-color: var(--brand); flex: none; }
+.steps { margin: 10px 0; padding-left: 22px; }
+.steps li { margin: 7px 0; line-height: 1.75; font-size: 13.2px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.mini { border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; background: var(--panel); }
+.mini h3 { margin: 0 0 5px; font-size: 14.5px; }
+.mini p, .mini ul { font-size: 13px; line-height: 1.7; margin: 4px 0; }
+.mini ul { padding-left: 18px; }
+.figure { margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--panel); }
+.figure svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.figure figcaption { color: var(--muted); font-size: 12.3px; line-height: 1.7; margin-top: 8px; }
+.fixture { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 14px 0; background: var(--panel); }
+.bytes { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.bytes b { font-family: ui-monospace, Menlo, monospace; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; color: var(--ink); background: var(--panel-2); }
+.bytes b.head { border-color: var(--brand); color: var(--brand); }
+.fixture-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); padding: 7px 12px; background: var(--panel-2); color: var(--ink); font-size: 12.8px; }
+button:hover { border-color: var(--line-2); }
+button.primary { background: var(--brand); color: #06231f; border-color: var(--brand); font-weight: 700; }
+html[data-theme="light"] button.primary { color: #fff; }
+#fixture-log { min-height: 3.2em; margin: 10px 0 0; white-space: pre-wrap; font-size: 12.4px; color: var(--muted); }
+.check-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+.progress { flex: 1; min-width: 180px; height: 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .2s ease; }
+.trouble { border: 1px solid var(--line); border-radius: 11px; margin: 9px 0; background: var(--panel); overflow: hidden; }
+.trouble summary { cursor: pointer; padding: 11px 13px; font-weight: 600; font-size: 13.8px; list-style: none; }
+.trouble summary::-webkit-details-marker { display: none; }
+.trouble summary::before { content: "▸"; color: var(--brand); margin-right: 8px; display: inline-block; }
+.trouble[open] summary::before { transform: rotate(90deg); }
+.trouble .body { padding: 0 13px 13px; font-size: 13px; line-height: 1.75; }
+.trouble .body p { margin: 7px 0; }
+.quiz-q { border: 1px solid var(--line); border-radius: 11px; padding: 13px 15px; margin: 11px 0; background: var(--panel); }
+.quiz-q .stem { font-size: 13.8px; font-weight: 600; margin-bottom: 8px; line-height: 1.7; }
+.quiz-q label.opt { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 9px; margin: 5px 0; cursor: pointer; font-size: 13px; line-height: 1.65; color: var(--ink); }
+.quiz-q label.opt:hover { border-color: var(--line-2); }
+.quiz-q input[type="radio"] { margin-top: 4px; accent-color: var(--brand); flex: none; }
+.quiz-q.is-correct { border-color: rgba(94, 234, 212, .5); }
+.quiz-q.is-wrong { border-color: rgba(248, 113, 113, .5); }
+.quiz-q.is-missing { border-color: rgba(251, 191, 36, .5); }
+.quiz-q .explain { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 7px; background: rgba(94, 234, 212, .06); color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.quiz-q .explain.show { display: block; }
+.quiz-result { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line); font-size: 13px; }
+.quiz-result.show { display: block; }
+.quiz-result.ok { border-color: rgba(94, 234, 212, .45); color: var(--brand); }
+.quiz-result.warn { border-color: rgba(251, 191, 36, .45); color: var(--warn); }
+.quiz-result.bad { border-color: rgba(248, 113, 113, .45); color: var(--red); }
+.quiz-actions { display: flex; gap: 8px; margin-top: 12px; }
+.next-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+.next-card { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 13px; padding: 15px; background: var(--panel); color: inherit; text-decoration: none; }
+.next-card:hover { border-color: var(--line-2); text-decoration: none; }
+.next-card .t { font-weight: 700; font-size: 14.5px; }
+.next-card .d { color: var(--muted); font-size: 12.8px; line-height: 1.7; }
+.next-card .go { color: var(--brand); font-size: 12.3px; font-family: ui-monospace, Menlo, monospace; margin-top: auto; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .page { padding: 26px 16px 48px; }
+  .section { margin-top: 34px; }
+  .page table { display: block; overflow-x: auto; }
+  .codehead { align-items: flex-start; }
+  .topnav .navlinks { min-width: 0; flex: 1 1 auto; }
+  .topnav .navsearch { flex: none; }
+  .toc { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 430px) { .toc { grid-template-columns: 1fr; } }
+.course-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.course-switch a { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; color: var(--muted); font-size: 12.5px; text-decoration: none; background: var(--panel); }
+.course-switch a:hover { border-color: var(--line-2); color: var(--ink); text-decoration: none; }
+.course-switch a.active { color: var(--brand); border-color: var(--brand); }
+.banner-warn { border: 1px solid rgba(251, 191, 36, .3); background: rgba(251, 191, 36, .06); border-radius: 10px; padding: 9px 12px; font-size: 12.8px; line-height: 1.7; color: #d9c9a3; margin: 12px 0; }
+html[data-theme="light"] .banner-warn { color: #6b4e0a; background: #fdf6e3; }
+.prompt { color: var(--brand); font-family: ui-monospace, Menlo, monospace; }
+.small-table th, .small-table td { font-size: 12.6px; }
+
+  </style>
+  <link rel="canonical" href="https://1kni4r.top/terminal/cmd/" />
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a>
+      <a href="/start/">从零起点</a>
+      <a href="/route/">学习路线</a>
+      <a href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a>
+      <a href="/projects/">项目实战</a>
+      <a href="/tools/">工具与资料</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch" href="/search/">搜索 ⌕</a>
+  </nav>
+
+  <main class="page">
+    <div class="kicker">工程基础 · 终端 · Windows CMD</div>
+    <h1>Windows CMD 对照:同一个任务的 cmd.exe 写法</h1>
+    <p class="lead">
+      这是一页 <code>cmd.exe</code> 对照课,不是 PowerShell 课。你会用 <code>cd /d</code>、<code>dir</code>、<code>type</code>、
+      <code>copy</code>、<code>findstr</code>、<code>%ERRORLEVEL%</code> 和批处理完成与另外两页相似的文件/日志任务。
+      页面里所有命令块都是 CMD 语法;不要把 PowerShell 的 <code>Get-ChildItem</code>、<code>$env:PATH</code>、
+      <code>$LASTEXITCODE</code> 粘到 CMD 里。
+    </p>
+    <div class="banner-warn"><strong>验证边界:</strong>本次编写与验收环境是 Linux,<b>没有 Windows 主机,也没有运行 cmd.exe</b>。
+      本页命令按 Windows 10/11 cmd.exe 语法整理;标“预期/示意”的输出与退出码尚未在 Windows 实机跑。
+      请在真实的“命令提示符”或 Windows Terminal 的 CMD 配置中复核。此页不把示例标成实测。</div>
+    <div class="course-switch" aria-label="终端三系统课程">
+      <a href="/terminal/linux/">Linux Bash</a>
+      <a href="/terminal/windows/">Windows PowerShell</a>
+      <a class="active" href="/terminal/cmd/">CMD 对照</a>
+      <a href="/terminal/">终端总览</a>
+    </div>
+    <div class="meta-chips">
+      <span>环境:<b>Windows 10/11 的 cmd.exe</b></span>
+      <span>时长:<b>约 25–35 分钟</b></span>
+      <span>先修:<b>会打开“命令提示符”</b></span>
+      <span>证据:<b>官方语法整理 · 未实机</b></span>
+    </div>
+    <nav class="toc" aria-label="本页目录">
+      <a href="#boundary"><b>01</b>CMD 边界</a>
+      <a href="#first"><b>02</b>日志筛选(预期)</a>
+      <a href="#open"><b>03</b>提示符与目录</a>
+      <a href="#files"><b>04</b>文件、路径、引号</a>
+      <a href="#env"><b>05</b>环境、进程、权限</a>
+      <a href="#streams"><b>06</b>重定向、管道、退出码</a>
+      <a href="#script"><b>07</b>批处理脚本</a>
+      <a href="#practice"><b>08</b>练习、错误与下一步</a>
+    </nav>
+
+    <section class="section" id="boundary">
+      <h2><span class="sec-no">01</span>先分清 cmd.exe 和 PowerShell</h2>
+      <table>
+        <tr><th></th><th>CMD(cmd.exe)</th><th>PowerShell</th></tr>
+        <tr><td>提示符</td><td><code>C:\Users\learner&gt;</code></td><td><code>PS C:\Users\learner&gt;</code></td></tr>
+        <tr><td>列目录</td><td><code>dir</code></td><td><code>Get-ChildItem</code>(别名 dir/ls)</td></tr>
+        <tr><td>变量</td><td><code>%LAB%</code></td><td><code>$env:LAB</code>/<code>$LAB</code></td></tr>
+        <tr><td>上条退出码</td><td><code>%ERRORLEVEL%</code></td><td><code>$LASTEXITCODE</code>/<code>$?</code></td></tr>
+        <tr><td>管道内容</td><td>文本</td><td>对象</td></tr>
+      </table>
+      <p><strong>本页规则:</strong>下面所有命令块只含 CMD 语法。若你从 PowerShell 页复制了 <code>Get-ChildItem</code>、<code>Select-Object</code>、
+        <code>$env:PATH</code>、<code>$LASTEXITCODE</code>,CMD 会报“不是内部或外部命令”或直接不展开变量;请改用本页对应写法。</p>
+      <p class="small muted">上表的 PowerShell 列只用于辨认 shell,不是 CMD 命令;本页所有可复制的代码块都是 cmd.exe 语法,不要把它们和 PowerShell cmdlet 混在同一脚本里。</p>
+      <p>打开方式:按 <code>Win+R</code>,输入 <code>cmd</code> 回车;或在 Windows Terminal 的新建标签里选择“命令提示符”。
+        管理员窗口的标题会带“管理员”,练习不需要管理员权限。</p>
+    </section>
+
+    <section class="section" id="first">
+      <h2><span class="sec-no">02</span>第一个结果:日志筛选与退出码(预期,未实机)</h2>
+      <p>任务:建带空格的 <code>My Logs</code> 目录,写 4 行日志,用 <code>findstr</code> 找 ERROR,再用 <code>%ERRORLEVEL%</code>
+        区分匹配(0)、无匹配(1)、文件打开失败(2)。以下为预期写法,未在 Windows 实机执行。</p>
+      <pre class="code"><code>mkdir "%USERPROFILE%\terminal-lab"
+mkdir "%USERPROFILE%\terminal-lab\My Logs"
+cd /d "%USERPROFILE%\terminal-lab\My Logs"
+echo 2026-11-29 10:00:01 INFO boot ok &gt; app.log
+echo 2026-11-29 10:00:02 ERROR sensor missing &gt;&gt; app.log
+echo 2026-11-29 10:00:03 INFO retry &gt;&gt; app.log
+echo 2026-11-29 10:00:04 ERROR checksum &gt;&gt; app.log
+cd
+dir
+type app.log
+findstr /C:"ERROR" app.log &gt; errors.txt
+echo %ERRORLEVEL%
+findstr /C:"FATAL" app.log &gt; no_match.txt
+echo %ERRORLEVEL%
+findstr /C:"ERROR" missing.log 2&gt; missing.err
+echo %ERRORLEVEL%</code></pre>
+      <div class="codecard">
+        <div class="codehead"><span class="fname">预期输出与退出码(示意,未实机)</span><span class="tags"><span class="pill warn">未实机</span></span></div>
+        <pre class="code"><code>C:\Users\learner\terminal-lab\My Logs
+ Volume in drive C has no label.
+ Directory of C:\Users\learner\terminal-lab\My Logs
+...
+app.log
+errors.txt
+(type app.log 显示 4 行)
+0
+1
+2</code></pre>
+      </div>
+      <p class="small muted">Windows 上 <code>type</code> 的目录/卷标输出取决于系统和盘符;不要背具体行数。关键是:匹配 0、无匹配 1、
+        打不开 2,且 2 的错误信息应先被 <code>2&gt;</code> 接到文件。</p>
+    </section>
+
+    <section class="section" id="open">
+      <h2><span class="sec-no">03</span>提示符、当前目录与参数</h2>
+      <p>CMD 提示符通常直接显示当前目录,如 <code>C:\Users\learner&gt;</code>。命令的第一个词是程序或内建命令,后面的词是参数;
+        开关常用 <code>/</code>,不是 Linux 的 <code>-</code>。</p>
+      <table>
+        <tr><th>目的</th><th>CMD 命令</th><th>说明</th></tr>
+        <tr><td>显示当前目录</td><td><code>cd</code>(不带参数)</td><td>只显示,不切换</td></tr>
+        <tr><td>切换目录</td><td><code>cd /d "D:\work"</code></td><td><code>/d</code> 允许跨盘符</td></tr>
+        <tr><td>列目录</td><td><code>dir</code> / <code>dir /a</code></td><td><code>/a</code> 含隐藏项</td></tr>
+        <tr><td>命令帮助</td><td><code>dir /?</code> / <code>where /?</code></td><td>按 <code>?</code> 看内建帮助</td></tr>
+        <tr><td>找程序位置</td><td><code>where findstr</code></td><td>类似 Linux 的 <code>command -v</code></td></tr>
+      </table>
+      <p>路径使用 <code>\</code>;盘符路径是绝对路径(<code>C:\Users\learner</code>),<code>.\notes.txt</code> 是当前目录下的相对路径,
+        <code>..\notes.txt</code> 是上一级。CMD 路径一般不区分大小写。</p>
+    </section>
+
+    <section class="section" id="files">
+      <h2><span class="sec-no">04</span>文件、路径、引号与通配符</h2>
+      <table>
+        <tr><th>任务</th><th>CMD 命令</th><th>注意</th></tr>
+        <tr><td>建目录</td><td><code>mkdir "My Logs"</code></td><td>目录带空格要引号</td></tr>
+        <tr><td>看文本</td><td><code>type app.log</code></td><td>大文件用 <code>more app.log</code></td></tr>
+        <tr><td>复制/移动</td><td><code>copy a b</code>、<code>move a b</code></td><td>复制目录用 <code>xcopy /E</code></td></tr>
+        <tr><td>删除/改名</td><td><code>del file</code>、<code>ren old new</code></td><td><code>del /s</code> 递归危险;没有回收站</td></tr>
+        <tr><td>搜索文本</td><td><code>findstr /N /C:"ERROR" app.log</code></td><td><code>/N</code> 行号,<code>/C</code> 字面字符串</td></tr>
+        <tr><td>列匹配文件</td><td><code>dir *.log</code></td><td>通配符由 dir 处理</td></tr>
+      </table>
+      <p>带空格的路径写 <code>"My Logs"</code>;双引号是主要方式。<code>^</code> 是 CMD 转义字符,<code>%</code> 用于变量别名
+        (<code>%LAB%</code>),批处理里 <code>%%</code> 表示字面百分号。不要用 Bash 的反斜杠空格或 PowerShell 的反引号来转义 CMD 路径。</p>
+      <pre class="code"><code>cd /d "C:\Users\learner\terminal-lab\My Logs"
+dir *.log
+type "two words.txt"
+findstr /N /C:"ERROR" app.log
+where findstr</code></pre>
+      <p class="small muted">权限:Windows 使用 ACL,用 <code>icacls app.log</code> 查看;<code>icacls app.log /grant:r "%USERNAME%:R"</code> 等修改语法请先查
+        <code>icacls /?</code> 并在测试文件上做。CMD 没有 Linux 的 <code>chmod</code> 数字权限。</p>
+    </section>
+
+    <section class="section" id="env">
+      <h2><span class="sec-no">05</span>环境变量、进程与退出码</h2>
+      <pre class="code"><code>set LAB=terminal lab
+echo %LAB%
+set LAB=
+set PATH
+tasklist | findstr /I notepad
+taskkill /IM notepad.exe
+echo %ERRORLEVEL%</code></pre>
+      <p><code>set</code> 设的是当前 CMD 会话变量,不会自动持久化;<code>setx</code> 才写用户/系统环境(会影响后续会话,先查帮助)。
+        <code>set LAB=</code> 清除变量;读不到变量时 CMD 常保留 <code>%LAB%</code> 原样,不会报错。</p>
+      <p>进程:先用 <code>tasklist</code> 找到自己的测试进程,再用 <code>taskkill /IM</code>(按镜像名)或 <code>/PID</code>(按进程号)。
+        不要按名字批量杀系统进程;<code>/F</code> 是强制手段,最后才用。</p>
+      <p>CMD 的 <code>%ERRORLEVEL%</code> 是上一条命令/程序的退出码;在 <code>if</code> 块或管道里读取时要注意展开时机,必要时用
+        <code>if errorlevel 1</code> 或 <code>call</code>/延迟展开(批处理页给例子)。</p>
+    </section>
+
+    <section class="section" id="streams">
+      <h2><span class="sec-no">06</span>重定向、管道与退出码</h2>
+      <table>
+        <tr><th>写法</th><th>作用</th><th>例子</th></tr>
+        <tr><td><code>&gt;</code></td><td>stdout 覆盖写文件</td><td><code>dir &gt; list.txt</code></td></tr>
+        <tr><td><code>&gt;&gt;</code></td><td>stdout 追加</td><td><code>echo done &gt;&gt; list.txt</code></td></tr>
+        <tr><td><code>2&gt;</code></td><td>stderr 写文件</td><td><code>findstr x missing 2&gt; err.txt</code></td></tr>
+        <tr><td><code>2&gt;&amp;1</code></td><td>stderr 并到 stdout</td><td><code>cmd &gt; out.txt 2&gt;&amp;1</code></td></tr>
+        <tr><td><code>|</code></td><td>左边 stdout 给右边 stdin</td><td><code>tasklist | findstr /I notepad</code></td></tr>
+      </table>
+      <pre class="code"><code>findstr /C:"ERROR" app.log &gt; errors.txt
+echo %ERRORLEVEL%
+findstr /C:"FATAL" app.log &gt; no_match.txt
+echo %ERRORLEVEL%
+findstr /C:"ERROR" missing.log 2&gt; missing.err
+echo %ERRORLEVEL%</code></pre>
+      <p>退出码含义:0=成功/有匹配;1=<code>findstr</code> 没有匹配;2=<code>findstr</code> 打不开文件或参数错误。
+        “没匹配”与“文件错误”要分开处理;只看屏幕空不空无法区分,必须看 <code>%ERRORLEVEL%</code> 或错误文本。</p>
+      <div class="banner-warn"><strong>管道退出码:</strong>在某些 CMD 写法中,管道左侧的退出码不一定直接反映到 <code>%ERRORLEVEL%</code>;
+        需要精确判断时分开运行命令,或把结果先写入文件再检查。<code>2&gt;</code> 和重定向顺序也会影响你看到的输出。</div>
+    </section>
+
+    <section class="section" id="script">
+      <h2><span class="sec-no">07</span>批处理脚本与退出码</h2>
+      <p>CMD 脚本扩展名是 <code>.bat</code> 或 <code>.cmd</code>。用 <code>@echo off</code> 关命令回显,<code>setlocal</code> 限制变量作用域,
+        <code>%1</code> 是第一个参数,<code>%~dp0</code> 是脚本所在目录,<code>exit /b N</code> 返回退出码。</p>
+      <div class="codecard">
+        <div class="codehead"><span class="fname">check-log.cmd(预期脚本,未在 Windows 实机跑)</span><span class="tags"><span class="pill warn">未实机</span></span></div>
+        <pre class="code"><code>@echo off
+setlocal
+set "LOG=%~1"
+if "%LOG%"=="" set "LOG=My Logs\app.log"
+if not exist "%LOG%" (
+  echo missing log: %LOG% 1&gt;&amp;2
+  exit /b 2
+)
+findstr /C:"ERROR" "%LOG%"
+if errorlevel 1 (
+  echo no match: ERROR
+  exit /b 1
+)
+exit /b 0</code></pre>
+      </div>
+      <pre class="code"><code>check-log.cmd "My Logs\app.log"
+echo %ERRORLEVEL%
+check-log.cmd "My Logs\missing.log"
+echo %ERRORLEVEL%</code></pre>
+      <p>预期:有匹配 <code>exit /b 0</code>;无匹配 <code>exit /b 1</code>;文件不存在 <code>exit /b 2</code>。
+        在另一个 CMD 里运行 <code>.cmd</code> 后,<code>%ERRORLEVEL%</code> 才是脚本返回值;双击运行窗口关闭,看不到结果,不适合练习。</p>
+    </section>
+
+    <section class="section" id="practice">
+      <h2><span class="sec-no">08</span>练习、常见错误与下一步</h2>
+      <ol class="steps">
+        <li>用 <code>cd /d</code> 进入带空格的 <code>My Logs</code>,用 <code>dir</code> 确认文件;不用 PowerShell 的 <code>Get-ChildItem</code>。</li>
+        <li>写入 4 行日志,用 <code>findstr /C:"ERROR"</code> 重定向到 <code>errors.txt</code>,再用 <code>type</code> 验证内容和行数(可用 <code>find /c /v ""</code>)。</li>
+        <li>对不存在的日志运行 <code>findstr</code>,把错误接到 <code>missing.err</code>,读 <code>%ERRORLEVEL%</code>,解释 1 与 2。</li>
+        <li>用 <code>icacls</code> 查看一个测试文件的 ACL;不要照搬 Linux 的 <code>chmod 777</code>。</li>
+        <li>运行 <code>check-log.cmd</code> 有匹配/无匹配/文件缺失三个分支,记录退出码。</li>
+      </ol>
+      <table>
+        <tr><th>现象</th><th>常见原因</th><th>检查与处理</th></tr>
+        <tr><td>“不是内部或外部命令”</td><td>把 PowerShell cmdlet 或 Linux 命令粘进 CMD</td><td>确认提示符没有 <code>PS</code>;换成本页 CMD 命令</td></tr>
+        <tr><td><code>cd</code> 不能跨盘符</td><td>只写了 <code>cd D:\work</code></td><td><code>cd /d "D:\work"</code></td></tr>
+        <tr><td>路径含空格失败</td><td>没加双引号</td><td><code>cd /d "C:\...\My Logs"</code></td></tr>
+        <tr><td><code>%ERRORLEVEL%</code> 总是旧值</td><td>在 <code>if</code> 块/管道里展开时机不对,或没有运行命令就用</td><td>先运行命令再同层读取;批处理里用 <code>if errorlevel</code> 或延迟展开</td></tr>
+        <tr><td>无匹配被当失败</td><td><code>findstr</code> 返回 1 是业务结果</td><td>区分 0/1/2;提示信息写清</td></tr>
+        <tr><td>权限命令报错</td><td>用 Linux chmod 语法或改系统 ACL</td><td>用 <code>icacls</code>,只在测试文件上做,先备份</td></tr>
+      </table>
+      <div class="next-grid">
+        <a class="next-card" href="/terminal/linux/"><div class="t">Linux Bash 正课</div><div class="d">Ubuntu 实测的目录、日志、grep 退出码与脚本。</div><div class="go">/terminal/linux/ →</div></a>
+        <a class="next-card" href="/terminal/windows/"><div class="t">Windows PowerShell 正课</div><div class="d">对象管道、Get-Content、$LASTEXITCODE 与脚本;未实机部分已标注。</div><div class="go">/terminal/windows/ →</div></a>
+        <a class="next-card" href="/terminal/"><div class="t">终端总览</div><div class="d">三系统同一动作对照;页内模拟器是受限材料,不是真实 CMD。</div><div class="go">/terminal/ →</div></a>
+      </div>
+      <p class="small muted">本页未在 Windows 实机运行;所有“预期输出/退出码”都是待复核材料。真实 CMD 的版本、代码页、路径和权限以你的机器为准。</p>
+    </section>
+  </main>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

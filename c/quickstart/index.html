@@ -24,6 +24,12 @@
   html[data-theme="light"] .bitcell{background:#fff;border-color:#d8ded6}
   html[data-theme="light"] .bitcell .val{color:#0b5c56}
   html[data-theme="light"] .bitcell .lab{color:#5c6a63}
+  .progress-box{margin:14px 0;padding:11px 13px;border:1px solid #1e2a38;border-radius:10px;background:#0b1117;font-size:12.5px;line-height:1.8;color:#c7d3df}
+  #quick-progress-state{color:#5eead4;font-weight:700}
+  .progress-btn{border:1px solid rgba(94,234,212,.55);background:rgba(94,234,212,.08);color:#5eead4;border-radius:8px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+  .progress-btn.done{border-color:rgba(94,234,212,.3);background:rgba(94,234,212,.14);color:#a7f3d0}
+  .progress-note{color:#8b9bb0;font-size:11.5px;margin-top:4px}
+  html[data-theme="light"] .progress-box{background:#fff!important;border-color:#d8ded6!important;color:#16211d!important}
 </style>
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 </head>
@@ -519,7 +525,12 @@ read bit3=0 bit1=0</pre>
       <tr><td>编译选项</td><td>能解释 -Wall/-Wextra/-Werror/-O0 -g/-O2 的差别</td></tr>
       <tr><td>位掩码</td><td>能手算 0x00→0x08→0x0A→0x08→0x00</td></tr>
     </table></div>
-    <p>下一步:<a href="/c/memory-debug/">指针、内存与调试</a>(p/q 别名与 UAF)· <a href="/c/struct-bit/">结构体、位运算与寄存器</a> · <a href="/c/embedded/">嵌入式 C</a>(volatile、ISR、环形缓冲)· <a href="/c/start/">完整 C 入门</a> · <a href="/terminal/">终端命令行</a>。</p>
+    <div class="progress-box" id="quick-progress">
+      <b>完成任务记录:</b><span id="quick-progress-state">尚未记录</span>
+      <button type="button" class="progress-btn" id="quick-done">完成快速台阶并记录进度</button>
+      <div class="progress-note" id="quick-progress-note">只有点按钮才记录;写入 1kni4r-progress-v1(task=c,href=/c/quickstart/#done),刷新后保留。首页重置清空本键后,这里会恢复“尚未记录”。</div>
+    </div>
+    <p>下一步:<a href="/c/syntax/">C11 正式语法课</a>(逐词含义/执行/正误例)· <a href="/c/memory-debug/">指针、内存与调试</a>(p/q 别名与 UAF)· <a href="/c/struct-bit/">结构体、位运算与寄存器</a> · <a href="/c/embedded/">嵌入式 C</a>(volatile、ISR、环形缓冲)· <a href="/c/start/">完整 C 入门</a> · <a href="/terminal/">终端命令行</a>。</p>
     <p class="muted">证据说明:本页所有 C 程序与命令均在 Linux x86_64 / GCC 13.3.0 本机实际编译运行;输出为当次记录。目标板交叉编译、真实 MCU 寄存器与 HAL 不在本页验证范围。</p>
   </div>
 
@@ -608,6 +619,41 @@ int main(void)
   </div>
 </main>
 
+<script>
+(function () {
+  var KEY = '1kni4r-progress-v1', COURSE = 'c:quickstart';
+  var state = document.getElementById('quick-progress-state');
+  var note = document.getElementById('quick-progress-note');
+  var btn = document.getElementById('quick-done');
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function render() {
+    var p = load();
+    var done = p && Array.isArray(p.completed) ? p.completed.some(function (e) { return e && e.lessonId === COURSE && e.stepId === 'done'; }) : false;
+    state.textContent = done ? '已记录:快速台阶完成' : '尚未记录';
+    btn.classList.toggle('done', done);
+    btn.textContent = done ? '✓ 已记录快速台阶完成' : '完成快速台阶并记录进度';
+    if (p && p.lesson && p.task === 'c') note.textContent = '本机当前首页任务:c · ' + p.lesson + ';只有点击按钮才更新。';
+  }
+  btn.addEventListener('click', function () {
+    var p = load() || {};
+    p.task = 'c'; p.href = '/c/quickstart/#done'; p.lesson = 'C 快速台阶:第一行到函数'; p.updatedAt = Date.now();
+    var list = Array.isArray(p.completed) ? p.completed : [];
+    list = list.filter(function (e) { return !(e && e.lessonId === COURSE && e.stepId === 'done'); });
+    list.push({ lessonId: COURSE, stepId: 'done', label: 'C 快速台阶', href: '/c/quickstart/#done', attempt: 1, at: Date.now() });
+    p.completed = list;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(p));
+      note.textContent = '已写入 1kni4r-progress-v1:task=c,href=/c/quickstart/#done;刷新后仍保留。';
+      render();
+    } catch (e) {
+      note.textContent = '浏览器禁用本地存储,本次完成未保存。';
+    }
+  });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+  window.addEventListener('pageshow', render);
+  render();
+})();
+</script>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

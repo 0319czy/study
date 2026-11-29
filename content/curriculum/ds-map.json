@@ -1,0 +1,202 @@
+{
+  "subject": "ds",
+  "title": "数据结构(按《大话数据结构》九章重编)",
+  "textbook": {
+    "author": "程杰",
+    "title": "大话数据结构",
+    "isbn": "9787302255659",
+    "catalogUrl": "https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=04234202",
+    "note": "教材小节名用于覆盖映射;本页例题、图、代码、练习为原创或按公开知识重写,不复制原书正文。"
+  },
+  "page": "/ds/",
+  "sourceFile": "ds/index.html",
+  "mappingVersion": "2026-11-29",
+  "oldToNewChapter": {
+    "ch1-complexity": "ch02-algo",
+    "ch2-linear": "ch03-list",
+    "ch3-stack": "ch04-stack-queue",
+    "ch4-queue": "ch04-stack-queue",
+    "ch5-string": "ch05-string",
+    "ch6-tree": "ch06-tree",
+    "ch7-heap": "ch06-tree",
+    "ch8-huffman": "ch06-tree",
+    "ch9-graph": "ch07-graph",
+    "ch10-search": "ch08-search",
+    "ch11-sort": "ch09-sort"
+  },
+  "preservedDemoAnchors": [
+    "lab-complexity",
+    "lab-array",
+    "lab-seq-fixed",
+    "lab-stack",
+    "ring-demo",
+    "lab-string",
+    "lab-tree",
+    "lab-heap",
+    "lab-huffman",
+    "lab-graph",
+    "lab-search",
+    "lab-sort",
+    "lab-intro-check"
+  ],
+  "fixedFixture": {
+    "id": "seqlist-fixed",
+    "pageAnchor": "#lab-seq-fixed",
+    "capacity": 5,
+    "initial": [10, 30, 40],
+    "operations": [
+      {
+        "op": "insert",
+        "index": 1,
+        "value": 20,
+        "moves": 2,
+        "lengthBefore": 3,
+        "lengthAfter": 4,
+        "return": 1,
+        "arrays": {
+          "after": [10, 20, 30, 40]
+        }
+      },
+      {
+        "op": "delete",
+        "index": 2,
+        "returnValue": 30,
+        "return": 1,
+        "moves": 1,
+        "lengthBefore": 4,
+        "lengthAfter": 3,
+        "arrays": {
+          "after": [10, 20, 40]
+        }
+      }
+    ],
+    "bounds": "插入合法下标 0..length;删除/读合法下标 0..length-1;越界返回 0 且不移动;满时插入返回 0 且 length 不变。",
+    "c11": "/ds/labs/ds-c11/03-seqlist.c"
+  },
+  "chapters": [
+    {
+      "id": "ch01-intro",
+      "textbookChapter": "① 绪论",
+      "textbookSections": ["数据结构基本概念", "逻辑结构与物理结构", "抽象数据类型"],
+      "pageSections": ["1.1 基本术语与 ADT", "1.2 逻辑结构与物理结构"],
+      "oldAnchors": [],
+      "operations": ["ADT 初始化/打印"],
+      "demos": ["lab-intro-check"],
+      "exercises": ["练习 1"],
+      "c11": "ds/labs/ds-c11/01-adt.c",
+      "status": "mapped"
+    },
+    {
+      "id": "ch02-algo",
+      "textbookChapter": "② 算法",
+      "textbookSections": ["算法的定义与特性", "算法设计", "时间复杂度", "空间复杂度"],
+      "pageSections": ["2.1 算法的定义与五个特性", "2.2 渐近分析与操作计数", "2.3 空间复杂度与常见误区"],
+      "oldAnchors": ["ch1-complexity"],
+      "operations": ["操作计数", "O(1)/O(log n)/O(n)/O(n²) 对比"],
+      "demos": ["lab-complexity"],
+      "exercises": ["练习 2-1"],
+      "c11": "ds/labs/ds-c11/02-algo-count.c",
+      "status": "mapped"
+    },
+    {
+      "id": "ch03-list",
+      "textbookChapter": "③ 线性表",
+      "textbookSections": ["顺序表", "单链表", "静态链表", "循环链表", "双向链表", "读/找/插/删/清/遍历/建表"],
+      "pageSections": ["3.1 定义与 ADT", "3.2 顺序表", "3.3 固定夹具", "3.4 单链表", "3.5 静态链表", "3.6 循环链表与双向链表"],
+      "oldAnchors": ["ch2-linear"],
+      "operations": ["顺序表插入/删除/清空/遍历", "单链表插删", "静态链表游标", "循环/双向链表"],
+      "demos": ["lab-array", "lab-seq-fixed"],
+      "exercises": ["练习 3-1", "练习 3-2", "练习 3-3", "练习 3-4"],
+      "c11": "ds/labs/ds-c11/03-seqlist.c",
+      "status": "mapped"
+    },
+    {
+      "id": "ch04-stack-queue",
+      "textbookChapter": "④ 栈与队列",
+      "textbookSections": ["顺序栈", "链栈", "共享栈", "递归", "中缀/后缀表达式", "顺序队列", "链队列", "循环队列与空满"],
+      "pageSections": ["4.1 顺序/链式栈", "4.2 共享栈", "4.3 递归与表达式", "4.4 括号匹配演示", "4.5 队列/循环队列", "4.6 八槽队列演示", "4.7 C11"],
+      "oldAnchors": ["ch3-stack", "ch4-queue"],
+      "operations": ["push/pop", "共享栈判满 top1+1==top2", "括号匹配", "循环队列判空/判满", "环形回绕"],
+      "demos": ["lab-stack", "ring-demo"],
+      "exercises": ["练习 4-1", "练习 4-2"],
+      "c11": "ds/labs/ds-c11/04-stack-queue.c",
+      "status": "mapped"
+    },
+    {
+      "id": "ch05-string",
+      "textbookChapter": "⑤ 串",
+      "textbookSections": ["串的存储结构", "串的比较", "基本运算", "朴素模式匹配", "KMP", "KMP 改进(nextval)"],
+      "pageSections": ["5.1 存储/比较/基本运算", "5.2 朴素/KMP 固定夹具", "5.3 nextval 与约定", "5.4 C11"],
+      "oldAnchors": ["ch5-string"],
+      "operations": ["朴素匹配", "KMP", "next/LPS", "nextval"],
+      "demos": ["lab-string"],
+      "exercises": ["练习 5"],
+      "c11": "ds/labs/ds-c11/05-string.c",
+      "status": "mapped"
+    },
+    {
+      "id": "ch06-tree",
+      "textbookChapter": "⑥ 树",
+      "textbookSections": ["树定义/存储(双亲/孩子/孩子兄弟)", "二叉树性质/存储", "二叉树建立/遍历", "森林", "线索二叉树", "堆", "哈夫曼树与编码"],
+      "pageSections": ["6.1 定义与存储", "6.2 二叉树性质与存储", "6.3 建立与遍历", "6.4 森林与线索", "6.5 堆", "6.6 哈夫曼", "6.7 C11"],
+      "oldAnchors": ["ch6-tree", "ch7-heap", "ch8-huffman"],
+      "operations": ["前/中/后/层序遍历", "堆上浮/下沉", "哈夫曼合并/WPL", "森林转二叉树", "线索化说明"],
+      "demos": ["lab-tree", "lab-heap", "lab-huffman"],
+      "exercises": ["练习 6-1", "练习 6-2", "练习 6-3", "练习 6-4"],
+      "c11": "ds/labs/ds-c11/06-tree.c",
+      "status": "mapped"
+    },
+    {
+      "id": "ch07-graph",
+      "textbookChapter": "⑦ 图",
+      "textbookSections": ["邻接矩阵/邻接表", "DFS", "BFS", "最小生成树", "最短路径", "拓扑排序", "关键路径"],
+      "pageSections": ["7.1 存储与遍历", "7.2 最小生成树", "7.3 最短路径", "7.4 拓扑与关键路径", "7.5 C11"],
+      "oldAnchors": ["ch9-graph"],
+      "operations": ["DFS/BFS", "Kruskal/Prim", "Dijkstra", "拓扑排序", "关键路径"],
+      "demos": ["lab-graph"],
+      "exercises": ["练习 7-1"],
+      "c11": "ds/labs/ds-c11/07-graph.c",
+      "status": "mapped"
+    },
+    {
+      "id": "ch08-search",
+      "textbookChapter": "⑧ 查找",
+      "textbookSections": ["顺序查找", "有序表查找", "索引查找", "二叉排序树", "AVL", "B/B+ 树", "散列表"],
+      "pageSections": ["8.1 线性/有序/索引", "8.2 二分查找", "8.3 BST/AVL/B/B+", "8.4 散列表", "8.5 C11"],
+      "oldAnchors": ["ch10-search"],
+      "operations": ["二分查找", "BST 查找/插入", "哈希冲突", "装载因子"],
+      "demos": ["lab-search"],
+      "exercises": ["练习 8-1"],
+      "c11": "ds/labs/ds-c11/08-search.c",
+      "status": "mapped"
+    },
+    {
+      "id": "ch09-sort",
+      "textbookChapter": "⑨ 排序",
+      "textbookSections": ["冒泡", "选择", "插入", "希尔", "堆排序", "归并", "快速排序", "稳定性与退化"],
+      "pageSections": ["9.1 比较类排序与代价", "9.2 逐趟演示", "9.3 稳定性/退化", "9.4 C11"],
+      "oldAnchors": ["ch11-sort"],
+      "operations": ["六种排序逐趟", "比较/交换计数", "3a/3b 稳定性观察"],
+      "demos": ["lab-sort"],
+      "exercises": ["练习 9-1"],
+      "c11": "ds/labs/ds-c11/09-sort.c",
+      "status": "mapped"
+    }
+  ],
+  "verification": {
+    "localPreview": "node scripts/local-preview.mjs 4196",
+    "pages": ["/ds/"],
+    "keyNumbers": {
+      "seqlistFixed": "[10,30,40] → insert(1,20) → [10,20,30,40] → delete(2)=30 → [10,20,40]",
+      "moves": [2, 1],
+      "naiveABABC": {"index": 2, "comparisons": 11},
+      "kmpABABC": {"index": 2, "comparisons": 8, "lps": [0, 0, 1, 2, 0]}
+    },
+    "c11Compile": "gcc -std=c11 -Wall -Wextra -Wpedantic <file> -o <bin>",
+    "c11AllCompiled": true
+  },
+  "notDone": [
+    "C11 代码覆盖每章核心操作,不是每个微操作独立一个程序;单链表/静态链/共享栈/线索树/B+ 树等以讲解+部分实现呈现。",
+    "真实手机/平板触屏与真人学习验收未做。"
+  ]
+}

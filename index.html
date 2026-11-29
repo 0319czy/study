@@ -462,8 +462,8 @@
         if (!opt) return null;
         return {
           name: opt.textContent.split(' · ')[0],
-          label: opt.getAttribute('data-first-label') || opt.textContent.split(' · ')[0],
-          href: opt.getAttribute('data-first-href') || opt.getAttribute('data-href')
+          label: (p.lesson || opt.getAttribute('data-first-label') || opt.textContent.split(' · ')[0]),
+          href: (p.href || opt.getAttribute('data-first-href') || opt.getAttribute('data-href'))
         };
       }
       function render() {
