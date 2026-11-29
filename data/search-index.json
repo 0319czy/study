@@ -1,43 +1,43 @@
 {
-  "generatedAt": "2026-11-29T06:25:36.467Z",
+  "generatedAt": "2026-11-29T06:42:36.773Z",
   "source": "docs/inventory.json",
-  "count": 1008,
+  "count": 1108,
   "shards": true,
   "sites": [
     {
       "slug": "linux",
       "name": "驱动实验室 · Linux 内核驱动",
-      "count": 134,
+      "count": 139,
       "url": "/data/search-index-linux.json"
     },
     {
       "slug": "mcu",
       "name": "MCU Playground · 单片机与外设通讯教学站",
-      "count": 182,
+      "count": 187,
       "url": "/data/search-index-mcu.json"
     },
     {
       "slug": "analog",
       "name": "知电 · 模拟电子技术交互实验手册",
-      "count": 183,
+      "count": 187,
       "url": "/data/search-index-analog.json"
     },
     {
       "slug": "ml",
       "name": "知机 · 机器学习实验手册",
-      "count": 150,
+      "count": 155,
       "url": "/data/search-index-ml.json"
     },
     {
       "slug": "ros",
       "name": "ROS 学习实验室",
-      "count": 139,
+      "count": 143,
       "url": "/data/search-index-ros.json"
     },
     {
       "slug": "rtos",
       "name": "RTOS Lab · 看得见的实时操作系统",
-      "count": 149,
+      "count": 153,
       "url": "/data/search-index-rtos.json"
     },
     {

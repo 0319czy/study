@@ -8,7 +8,7 @@
  * 用法:node scripts/build-search-index.mjs
  * 退出码:0 成功;1 缺少 inventory 或格式错误。
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -71,6 +71,35 @@ for (const site of sites) {
     });
   }
 }
+
+// 专题源(content/topics/*.json):术语/别名/一句话摘要,route 指向课内锚点
+try {
+  const topicDir = join(ROOT, 'content', 'topics');
+  if (existsSync(topicDir)) {
+    const files = readdirSync(topicDir).filter((f) => f.endsWith('.json'));
+    for (const f of files) {
+      let data;
+      try { data = JSON.parse(readFileSync(join(topicDir, f), 'utf8')); } catch { continue; }
+      const subject = String(data.subject || f.replace(/\.json$/, ''));
+      for (const t of data.topics || []) {
+        if (!t || !t.topicId || !t.title || !Array.isArray(t.sourceRefs) || !t.sourceRefs[0]) continue;
+        const route = String(t.sourceRefs[0]);
+        const id = 'topic:' + t.topicId;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        items.push({
+          id,
+          title: String(t.title),
+          site: subject,
+          siteName: SITE_NAMES[subject] || subject,
+          type: 'topic',
+          route,
+          keywords: [t.title, ...(t.aliases || []), t.summary || '', t.kind || '', subject, ...(t.aliases || [])].join(' ').toLowerCase(),
+        });
+      }
+    }
+  }
+} catch (e) { console.warn('专题源索引跳过:', e.message); }
 
 // 站点级兜底条目:即使某站没有细分条目,也能从搜索进入
 for (const site of sites) {

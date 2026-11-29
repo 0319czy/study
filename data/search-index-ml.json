@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T06:25:36.467Z",
+  "generatedAt": "2026-11-29T06:42:36.773Z",
   "site": "ml",
-  "count": 150,
+  "count": 155,
   "items": [
     {
       "id": "ml:lesson:linear-regression",
@@ -1352,6 +1352,51 @@
       "type": "quiz",
       "route": "/ml/quiz",
       "keywords": "负责任的模型使用通常包括哪些做法？ ethics-3 quiz 知机 · 机器学习实验手册 ml "
+    },
+    {
+      "id": "topic:ml.data",
+      "title": "训练/验证/测试",
+      "site": "ml",
+      "siteName": "知机 · 机器学习",
+      "type": "topic",
+      "route": "/ml/",
+      "keywords": "训练/验证/测试 数据集 划分 训练调参、验证选模型、测试只报一次;泄漏会让分数虚高。 data ml 数据集 划分"
+    },
+    {
+      "id": "topic:ml.overfit",
+      "title": "过拟合与正则",
+      "site": "ml",
+      "siteName": "知机 · 机器学习",
+      "type": "topic",
+      "route": "/ml/",
+      "keywords": "过拟合与正则 过拟合 正则 训练误差低但验证差;正则/早停/更多数据。 model ml 过拟合 正则"
+    },
+    {
+      "id": "topic:ml.gradient",
+      "title": "学习率与梯度下降",
+      "site": "ml",
+      "siteName": "知机 · 机器学习",
+      "type": "topic",
+      "route": "/ml/lab/",
+      "keywords": "学习率与梯度下降 学习率 梯度 太小下山慢,太大冲过头;观察损失曲线。 training ml 学习率 梯度"
+    },
+    {
+      "id": "topic:ml.metric",
+      "title": "指标与基线",
+      "site": "ml",
+      "siteName": "知机 · 机器学习",
+      "type": "topic",
+      "route": "/ml/metrics/",
+      "keywords": "指标与基线 准确率 召回 f1 准确率/召回/f1 按任务选;先建立简单基线。 evaluation ml 准确率 召回 f1"
+    },
+    {
+      "id": "topic:ml.generalize",
+      "title": "泛化与数据分布",
+      "site": "ml",
+      "siteName": "知机 · 机器学习",
+      "type": "topic",
+      "route": "/ml/algorithms/",
+      "keywords": "泛化与数据分布 泛化 训练/线上分布不同会掉点;监控与重采样。 evaluation ml 泛化"
     }
   ]
 }

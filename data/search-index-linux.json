@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T06:25:36.467Z",
+  "generatedAt": "2026-11-29T06:42:36.773Z",
   "site": "linux",
-  "count": 134,
+  "count": 139,
   "items": [
     {
       "id": "linux:lesson:foundations",
@@ -1208,6 +1208,51 @@
       "type": "quiz",
       "route": "/linux/quiz",
       "keywords": "内核内部 api 与用户态系统调用 abi 一样，保证跨版本稳定。 port-q3 quiz 驱动实验室 · linux 内核驱动 linux "
+    },
+    {
+      "id": "topic:lx.chardev",
+      "title": "字符设备",
+      "site": "linux",
+      "siteName": "驱动实验室 · Linux 内核驱动",
+      "type": "topic",
+      "route": "/linux/learn/char-devices/",
+      "keywords": "字符设备 cdev+file_operations;主次设备号;open/read/write 走 vfs。 driver linux"
+    },
+    {
+      "id": "topic:lx.devicetree",
+      "title": "设备树",
+      "site": "linux",
+      "siteName": "驱动实验室 · Linux 内核驱动",
+      "type": "topic",
+      "route": "/linux/learn/device-tree/",
+      "keywords": "设备树 compatible/reg/interrupts;驱动按 compatible 匹配。 firmware linux"
+    },
+    {
+      "id": "topic:lx.concurrency",
+      "title": "并发与同步",
+      "site": "linux",
+      "siteName": "驱动实验室 · Linux 内核驱动",
+      "type": "topic",
+      "route": "/linux/learn/concurrency/",
+      "keywords": "并发与同步 竞态 锁 自旋锁/互斥/原子;中断上下文不能睡。 kernel linux 竞态 锁"
+    },
+    {
+      "id": "topic:lx.i2c",
+      "title": "I2C 驱动",
+      "site": "linux",
+      "siteName": "驱动实验室 · Linux 内核驱动",
+      "type": "topic",
+      "route": "/linux/learn/i2c/",
+      "keywords": "i2c 驱动 i2c i2c_driver、probe、i2c_transfer;地址与速率。 bus linux i2c"
+    },
+    {
+      "id": "topic:lx.interrupts",
+      "title": "中断处理",
+      "site": "linux",
+      "siteName": "驱动实验室 · Linux 内核驱动",
+      "type": "topic",
+      "route": "/linux/learn/interrupts/",
+      "keywords": "中断处理 上半部/下半部;中断上下文限制;共享中断。 kernel linux"
     }
   ]
 }

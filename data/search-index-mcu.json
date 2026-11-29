@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T06:25:36.467Z",
+  "generatedAt": "2026-11-29T06:42:36.773Z",
   "site": "mcu",
-  "count": 182,
+  "count": 187,
   "items": [
     {
       "id": "mcu:lesson:foundations",
@@ -1640,6 +1640,51 @@
       "type": "quiz",
       "route": "/mcu/quiz",
       "keywords": "判断：程序进了 hardfault 之后，只要在异常处理函数里直接复位让它继续跑起来就行，不必保存现场——因为复位后故障状态寄存器会保留上次… debug-q3 quiz mcu playground · 单片机与外设通讯教学站 mcu "
+    },
+    {
+      "id": "topic:mcu.gpio",
+      "title": "GPIO 推挽/开漏",
+      "site": "mcu",
+      "siteName": "MCU Playground",
+      "type": "topic",
+      "route": "/mcu/gpio/",
+      "keywords": "gpio 推挽/开漏 gpio 推挽 开漏 模式/上下拉/速度;写 1 或 0 后引脚电平。 peripheral mcu gpio 推挽 开漏"
+    },
+    {
+      "id": "topic:mcu.uart",
+      "title": "UART 与 HAL 接收",
+      "site": "mcu",
+      "siteName": "MCU Playground",
+      "type": "topic",
+      "route": "/mcu/uart/",
+      "keywords": "uart 与 hal 接收 uart hal_uart_receive 波特率/8n1;hal_uart_receive 参数与超时;中断回显。 protocol mcu uart hal_uart_receive"
+    },
+    {
+      "id": "topic:mcu.timer",
+      "title": "定时器/PWM",
+      "site": "mcu",
+      "siteName": "MCU Playground",
+      "type": "topic",
+      "route": "/mcu/timer/",
+      "keywords": "定时器/pwm pwm arr psc psc/arr/ccr;pwm 占空比=ccr/(arr+1)。 peripheral mcu pwm arr psc"
+    },
+    {
+      "id": "topic:mcu.i2c",
+      "title": "I2C 时序",
+      "site": "mcu",
+      "siteName": "MCU Playground",
+      "type": "topic",
+      "route": "/mcu/i2c/",
+      "keywords": "i2c 时序 i2c 起始/地址/ack/数据/停止;上拉与速率。 protocol mcu i2c"
+    },
+    {
+      "id": "topic:mcu.spi",
+      "title": "SPI 模式",
+      "site": "mcu",
+      "siteName": "MCU Playground",
+      "type": "topic",
+      "route": "/mcu/spi/",
+      "keywords": "spi 模式 spi cpol cpha cpol/cpha 四模式;nss;全双工。 protocol mcu spi cpol cpha"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T06:25:36.467Z",
+  "generatedAt": "2026-11-29T06:42:36.773Z",
   "site": "rtos",
-  "count": 149,
+  "count": 153,
   "items": [
     {
       "id": "rtos:lesson:basics",
@@ -1343,6 +1343,42 @@
       "type": "glossary",
       "route": "/rtos/glossary",
       "keywords": "长期支持版本 / long term support lts glossary rtos lab · 看得见的实时操作系统 rtos "
+    },
+    {
+      "id": "topic:rtos.task",
+      "title": "任务与调度",
+      "site": "rtos",
+      "siteName": "RTOS Lab",
+      "type": "topic",
+      "route": "/rtos/learn/basics/",
+      "keywords": "任务与调度 任务 调度 优先级 优先级/时间片;就绪/运行/阻塞;抢占。 kernel rtos 任务 调度 优先级"
+    },
+    {
+      "id": "topic:rtos.queue",
+      "title": "队列参数",
+      "site": "rtos",
+      "siteName": "RTOS Lab",
+      "type": "topic",
+      "route": "/rtos/learn/tasks/",
+      "keywords": "队列参数 队列 阻塞 长度/项大小/超时;阻塞唤醒;isr 用 fromisr。 ipc rtos 队列 阻塞"
+    },
+    {
+      "id": "topic:rtos.mutex",
+      "title": "互斥量与优先级继承",
+      "site": "rtos",
+      "siteName": "RTOS Lab",
+      "type": "topic",
+      "route": "/rtos/learn/sync/",
+      "keywords": "互斥量与优先级继承 互斥量 优先级继承 isr 互斥量保护共享资源;isr 不能用普通 mutex;优先级继承。 ipc rtos 互斥量 优先级继承 isr"
+    },
+    {
+      "id": "topic:rtos.memory",
+      "title": "内存与栈",
+      "site": "rtos",
+      "siteName": "RTOS Lab",
+      "type": "topic",
+      "route": "/rtos/learn/memory/",
+      "keywords": "内存与栈 栈 堆 栈溢出检测;堆碎片;静态分配优先。 kernel rtos 栈 堆"
     }
   ]
 }

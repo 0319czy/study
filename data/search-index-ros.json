@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T06:25:36.467Z",
+  "generatedAt": "2026-11-29T06:42:36.773Z",
   "site": "ros",
-  "count": 139,
+  "count": 143,
   "items": [
     {
       "id": "ros:page:basics",
@@ -1253,6 +1253,42 @@
       "type": "glossary",
       "route": "/ros/glossary",
       "keywords": "e-stop / 急停 ros-term-74 glossary ros 学习实验室 ros "
+    },
+    {
+      "id": "topic:ros.node",
+      "title": "节点/话题/服务",
+      "site": "ros",
+      "siteName": "ROS 学习实验室",
+      "type": "topic",
+      "route": "/ros/basics/",
+      "keywords": "节点/话题/服务 节点 话题 服务 节点是进程;话题发布订阅;服务请求响应。 framework ros 节点 话题 服务"
+    },
+    {
+      "id": "topic:ros.qos",
+      "title": "QoS 兼容",
+      "site": "ros",
+      "siteName": "ROS 学习实验室",
+      "type": "topic",
+      "route": "/ros/debug/",
+      "keywords": "qos 兼容 qos reliable best effort reliable/best effort;深度/持久性;不匹配会收不到。 framework ros qos reliable best effort"
+    },
+    {
+      "id": "topic:ros.tf",
+      "title": "TF/坐标变换",
+      "site": "ros",
+      "siteName": "ROS 学习实验室",
+      "type": "topic",
+      "route": "/ros/communication/",
+      "keywords": "tf/坐标变换 tf 坐标变换 父/子坐标系;时间戳;静态/动态广播。 framework ros tf 坐标变换"
+    },
+    {
+      "id": "topic:ros.path",
+      "title": "学习路线与排障",
+      "site": "ros",
+      "siteName": "ROS 学习实验室",
+      "type": "topic",
+      "route": "/ros/path/",
+      "keywords": "学习路线与排障 先看计算图,再查话题频率/qos/时间同步。 guide ros"
     }
   ]
 }
