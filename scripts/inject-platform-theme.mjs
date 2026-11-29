@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGES = [
-  'index.html',
+  'index.html', 'start/index.html',
   'route/index.html',
   'knowledge/index.html',
   'labs/index.html',
