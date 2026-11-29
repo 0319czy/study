@@ -1,0 +1,99 @@
+{
+  "schema": "topic-v1",
+  "subject": "embedded",
+  "title": "嵌入式数据链最小夹具",
+  "topics": [
+    {
+      "topicId": "emb.adc-count",
+      "title": "12 位 ADC 码值",
+      "aliases": [
+        "ADC",
+        "4095",
+        "Vref"
+      ],
+      "kind": "measurement",
+      "summary": "V/Vref×4095 后取最近整数;0.75V/3.3V→930.68→931,反算 25.03℃。",
+      "appliesTo": [
+        "embedded",
+        "mcu",
+        "analog"
+      ],
+      "prereq": [
+        "emb.binary",
+        "emb.voltage"
+      ],
+      "usedBy": [
+        "emb.overview"
+      ],
+      "sourceRefs": [
+        "/embedded/"
+      ],
+      "verified": {
+        "level": "simulated",
+        "note": "Python 复算 930.68/25.03"
+      }
+    },
+    {
+      "topicId": "emb.m1-frame",
+      "title": "M1 正式帧",
+      "aliases": [
+        "AA 55",
+        "XOR E3",
+        "LEN"
+      ],
+      "kind": "protocol",
+      "summary": "AA 55 | LEN | SEQ | CMD | DATA(4B) | XOR,共10字节;XOR 覆盖 AA 到 DATA 末。",
+      "variants": [
+        "温湿度帧",
+        "33字节帧(扩展)"
+      ],
+      "appliesTo": [
+        "embedded",
+        "mcu",
+        "linux"
+      ],
+      "prereq": [
+        "emb.bytes",
+        "emb.xor"
+      ],
+      "usedBy": [
+        "emb.overview",
+        "project.relay"
+      ],
+      "sourceRefs": [
+        "/embedded/"
+      ],
+      "verified": {
+        "level": "simulated",
+        "note": "AA5504010129092E16E3,XOR E3"
+      }
+    },
+    {
+      "topicId": "emb.8n1",
+      "title": "8N1 与线路时间",
+      "aliases": [
+        "8N1",
+        "10 bit/字节",
+        "0.868ms"
+      ],
+      "kind": "physical",
+      "summary": "每字节起始+8数据+停止=10bit;10字节@115200理想0.868ms,100Hz占8.68%。",
+      "appliesTo": [
+        "embedded",
+        "mcu"
+      ],
+      "prereq": [
+        "emb.uart"
+      ],
+      "usedBy": [
+        "emb.overview"
+      ],
+      "sourceRefs": [
+        "/embedded/"
+      ],
+      "verified": {
+        "level": "calculated"
+      }
+    }
+  ]
+}
