@@ -130,6 +130,8 @@
             var depth = (route.match(/\//g) || []).length;
             s += Math.min(depth, 6) * 3;
             if (it.type === 'lesson' || it.type === 'lab' || it.type === 'module') s += 10;
+            if (it.type === 'topic') s += 18;
+            if (route.indexOf('#') !== -1) s += 15;
             if (it.type === 'page') s -= 6;
             return s;
           }
