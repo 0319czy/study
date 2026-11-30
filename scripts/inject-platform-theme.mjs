@@ -12,7 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGES = [
   'index.html', 'start/index.html',
   'route/index.html',
-  'knowledge/index.html',
+  'knowledge/index.html', 'curriculum/index.html',
   'labs/index.html',
   'projects/index.html',
   'projects/collect/index.html', 'projects/m1/index.html', 'projects/m2/index.html',

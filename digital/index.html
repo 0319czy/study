@@ -244,8 +244,7 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
     </div>
   <div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/digital/start/#lab-gate">逻辑门搭建台</a></td><td>输入可点、引脚接线、DAG 求值;真值表自动枚举;悬空/回路报错;AND/半加器/全加器可自己搭。</td></tr><tr><td><a href="/digital/start/#ch4-levels">逻辑门符号与真值表</a></td><td>BUF/NOT/AND/OR/NAND/NOR/XOR/XNOR 八种门;表达式与四行真值表。</td></tr><tr><td><a href="/digital/start/#ch4-levels">CMOS/TTL 电平兼容</a></td><td>3.3V 高电平约 3.2V,可驱动 5V TTL(≥2.0V);反向 5V→3.3V 可能超压,需电平转换。</td></tr><tr><td><a href="/digital/start/#ch2-num">补码</a></td><td>4 位 −3=1101;n 位补码范围 −2^(n−1)～2^(n−1)−1。</td></tr><tr><td><a href="/digital/start/#ch3-bool">卡诺图</a></td><td>列用格雷码,相邻格差 1 位;圈 2 的幂得最简与或式。</td></tr><tr><td><a href="/digital/start/#ch5-combo">全加器</a></td><td>S=A⊕B⊕Cin;Cout=AB+Cin(A⊕B);两个半加器+OR;7+9=16(和 0、进位 1)。</td></tr><tr><td><a href="/digital/start/#ch5-combo">译码器 / 多路选择器</a></td><td>2-4 译码:输入 10 选 Y2;4 选 1 MUX:选择端挑一路数据。</td></tr><tr><td><a href="/digital/start/#lab-timing">建立/保持时间</a></td><td>沿前 tsu 内数据须稳定;沿后 th 内不得变;违反会亚稳态。</td></tr><tr><td><a href="/digital/start/#ch6-seq">模 10 计数器</a></td><td>4 个触发器;0→9→0;未用 10–15 共 6 个状态。</td></tr><tr><td><a href="/digital/start/#lab-counter">12 位 ADC 码值</a></td><td>V/Vref×4095 取最近整数;0.75/3.3→930.68→931。</td></tr><tr><td><a href="/digital/sampling-debounce/">RC 去抖</a></td><td>τ=RC;τ 太小抹不平,τ 太大响应慢;第二课仿真原样保留。</td></tr></table></div></div>
   </main>
-  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
-<script data-viewtabs="1">
+  <script data-viewtabs="1">
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
   var panels=[].slice.call(document.querySelectorAll('.view-panel'));
@@ -299,5 +298,6 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
   setActive(pick(),false);
 })();
 </script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

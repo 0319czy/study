@@ -182,7 +182,6 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 
 <div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/control/stability/">极点与稳定性</a></td><td>左半平面稳定;实部决定衰减,虚部振荡;ζ 越大超调越小。</td></tr><tr><td><a href="/control/pid/">稳态误差</a></td><td>一阶 P 控制 ess=1/(1+Kp);积分消差但受执行器上限。</td></tr><tr><td><a href="/control/digital/">采样周期</a></td><td>Ts 越小逼近越好;延迟相位随 Ts 增大。</td></tr><tr><td><a href="/control/digital/#zoh">零阶保持</a></td><td>离散控制输出在采样间保持;引入约半个采样周期延迟。</td></tr><tr><td><a href="/control/lqr/">Q/R 折中</a></td><td>Q 大压状态更强/K 更大/饱和风险;R 大省控制/收敛慢。</td></tr><tr><td><a href="/control/mpc/">滚动优化</a></td><td>有限时域、约束、只执行首步;每步用新状态重算。</td></tr></table></div></div>
 </main>
-<script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <script data-viewtabs="1">
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
@@ -237,5 +236,6 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
   setActive(pick(),false);
 })();
 </script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

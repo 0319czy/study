@@ -1,0 +1,674 @@
+{
+  "schema": "curriculum-v1",
+  "note": "结构映射;每章仍需逐节内容审查;status=partial 表示仅完成结构/部分内容",
+  "modules": [
+    {
+      "subject": "c",
+      "title": "C 语言",
+      "textbook": "K&R《C 程序设计语言》2e + WG14 N1570",
+      "chapters": [
+        {
+          "title": "语法与表达式",
+          "href": "/c/syntax/"
+        },
+        {
+          "title": "控制流与数组",
+          "href": "/c/syntax/#arrays"
+        },
+        {
+          "title": "函数与参数",
+          "href": "/c/syntax/#functions"
+        },
+        {
+          "title": "指针与内存",
+          "href": "/c/memory-debug/"
+        },
+        {
+          "title": "结构体/位运算",
+          "href": "/c/struct-bit/"
+        },
+        {
+          "title": "文件与构建",
+          "href": "/c/files-build/"
+        },
+        {
+          "title": "嵌入式 C",
+          "href": "/c/embedded/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "python",
+      "title": "Python",
+      "textbook": "Matthes《Python 编程：从入门到实践》3e",
+      "chapters": [
+        {
+          "title": "语法与类型",
+          "href": "/python/syntax/"
+        },
+        {
+          "title": "控制流",
+          "href": "/python/syntax/#control"
+        },
+        {
+          "title": "容器与切片",
+          "href": "/python/syntax/#lists"
+        },
+        {
+          "title": "函数/模块",
+          "href": "/python/syntax/#functions"
+        },
+        {
+          "title": "异常与文件",
+          "href": "/python/start/"
+        },
+        {
+          "title": "CSV 项目",
+          "href": "/python/start/#project"
+        },
+        {
+          "title": "CLI/测试",
+          "href": "/python/scripting/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "digital",
+      "title": "数字电路",
+      "textbook": "阎石/王红《数字电子技术基础》6e",
+      "chapters": [
+        {
+          "title": "数制与码制",
+          "href": "/digital/start/#ch2"
+        },
+        {
+          "title": "布尔与卡诺图",
+          "href": "/digital/start/#ch3"
+        },
+        {
+          "title": "逻辑门/电平",
+          "href": "/digital/start/#ch1-gate"
+        },
+        {
+          "title": "组合逻辑",
+          "href": "/digital/start/#ch4"
+        },
+        {
+          "title": "时序/触发器",
+          "href": "/digital/start/#ch5"
+        },
+        {
+          "title": "脉冲/接口",
+          "href": "/digital/start/#ch7"
+        },
+        {
+          "title": "去抖/ADC",
+          "href": "/digital/sampling-debounce/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "analog",
+      "title": "模拟电子",
+      "textbook": "Sedra/Smith《Microelectronic Circuits》8e",
+      "chapters": [
+        {
+          "title": "半导体/二极管",
+          "href": "/analog/learn/diode/"
+        },
+        {
+          "title": "BJT 偏置",
+          "href": "/analog/learn/bjt/"
+        },
+        {
+          "title": "MOSFET",
+          "href": "/analog/learn/mosfet/"
+        },
+        {
+          "title": "运放与反馈",
+          "href": "/analog/learn/opamp/"
+        },
+        {
+          "title": "频率响应",
+          "href": "/analog/learn/frequency/"
+        },
+        {
+          "title": "电源/振荡",
+          "href": "/analog/learn/supply/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "ds",
+      "title": "数据结构",
+      "textbook": "程杰《大话数据结构》ISBN 9787302255659",
+      "chapters": [
+        {
+          "title": "绪论/ADT",
+          "href": "/ds/#ch01-intro"
+        },
+        {
+          "title": "算法/复杂度",
+          "href": "/ds/#ch02-algo"
+        },
+        {
+          "title": "线性表",
+          "href": "/ds/#ch03-list"
+        },
+        {
+          "title": "栈与队列",
+          "href": "/ds/#ch04-stack-queue"
+        },
+        {
+          "title": "串/KMP",
+          "href": "/ds/#ch05-string"
+        },
+        {
+          "title": "树/遍历",
+          "href": "/ds/#ch06-tree"
+        },
+        {
+          "title": "图",
+          "href": "/ds/#ch07-graph"
+        },
+        {
+          "title": "查找",
+          "href": "/ds/#ch08-search"
+        },
+        {
+          "title": "排序",
+          "href": "/ds/#ch09-sort"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "embedded",
+      "title": "嵌入式总览",
+      "textbook": "Elecia White《Making Embedded Systems》2e",
+      "chapters": [
+        {
+          "title": "设备分层",
+          "href": "/embedded/#chain"
+        },
+        {
+          "title": "采样/ADC",
+          "href": "/embedded/"
+        },
+        {
+          "title": "MCU/外设",
+          "href": "/mcu/"
+        },
+        {
+          "title": "RTOS",
+          "href": "/rtos/"
+        },
+        {
+          "title": "Linux",
+          "href": "/linux-track/"
+        },
+        {
+          "title": "通信/显示",
+          "href": "/network/"
+        },
+        {
+          "title": "调试/交付",
+          "href": "/embedded/#check"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "terminal",
+      "title": "终端命令行",
+      "textbook": "Shotts《The Linux Command Line》2e / PowerShell 教材",
+      "chapters": [
+        {
+          "title": "窗口/提示符",
+          "href": "/terminal/"
+        },
+        {
+          "title": "路径/文件",
+          "href": "/terminal/linux/"
+        },
+        {
+          "title": "引号/通配符",
+          "href": "/terminal/linux/"
+        },
+        {
+          "title": "权限/进程",
+          "href": "/terminal/linux/"
+        },
+        {
+          "title": "管道/重定向",
+          "href": "/terminal/linux/"
+        },
+        {
+          "title": "PowerShell",
+          "href": "/terminal/windows/"
+        },
+        {
+          "title": "CMD 对照",
+          "href": "/terminal/cmd/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "mcu",
+      "title": "MCU",
+      "textbook": "Joseph Yiu《ARM Cortex-M3/M4》3e",
+      "chapters": [
+        {
+          "title": "内核/地址",
+          "href": "/mcu/"
+        },
+        {
+          "title": "GPIO/NVIC",
+          "href": "/mcu/gpio/"
+        },
+        {
+          "title": "时钟/定时器",
+          "href": "/mcu/timer/"
+        },
+        {
+          "title": "UART/I2C/SPI",
+          "href": "/mcu/uart/"
+        },
+        {
+          "title": "ADC/DMA",
+          "href": "/mcu/adc/"
+        },
+        {
+          "title": "案例",
+          "href": "/mcu/cases/i2c-sensor/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "rtos",
+      "title": "RTOS",
+      "textbook": "Richard Barry《Mastering FreeRTOS》1.1",
+      "chapters": [
+        {
+          "title": "任务/调度",
+          "href": "/rtos/learn/basics/"
+        },
+        {
+          "title": "队列/同步",
+          "href": "/rtos/learn/sync/"
+        },
+        {
+          "title": "中断/ISR",
+          "href": "/rtos/learn/interrupts/"
+        },
+        {
+          "title": "内存/栈",
+          "href": "/rtos/learn/memory/"
+        },
+        {
+          "title": "低功耗",
+          "href": "/rtos/learn/lowpower/"
+        },
+        {
+          "title": "题库",
+          "href": "/rtos/quiz/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "linux",
+      "title": "Linux 驱动",
+      "textbook": "Corbet/Rubini/Kroah-Hartman《LDD》3e",
+      "chapters": [
+        {
+          "title": "模块/字符设备",
+          "href": "/linux/learn/char-devices/"
+        },
+        {
+          "title": "设备树",
+          "href": "/linux/learn/device-tree/"
+        },
+        {
+          "title": "平台驱动",
+          "href": "/linux/learn/platform-driver/"
+        },
+        {
+          "title": "中断/并发",
+          "href": "/linux/learn/interrupts/"
+        },
+        {
+          "title": "I2C/SPI",
+          "href": "/linux/learn/i2c/"
+        },
+        {
+          "title": "DMA",
+          "href": "/linux/learn/dma/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "linux-user",
+      "title": "Linux 用户态",
+      "textbook": "Kerrisk《The Linux Programming Interface》",
+      "chapters": [
+        {
+          "title": "终端/进程",
+          "href": "/linux-user/start/"
+        },
+        {
+          "title": "文件描述符",
+          "href": "/linux-user/start/"
+        },
+        {
+          "title": "PTY/串口",
+          "href": "/linux-user/serial-pty/"
+        },
+        {
+          "title": "短读/EOF/超时",
+          "href": "/linux-user/serial-pty/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "linux-build",
+      "title": "Linux 构建",
+      "textbook": "Vasquez/Simmonds《Mastering Embedded Linux Programming》3e",
+      "chapters": [
+        {
+          "title": "工具链/交叉编译",
+          "href": "/linux-build/start/"
+        },
+        {
+          "title": "内核/DTB",
+          "href": "/linux-build/start/"
+        },
+        {
+          "title": "Buildroot/rootfs",
+          "href": "/linux-build/buildroot/"
+        },
+        {
+          "title": "启动/排障",
+          "href": "/linux-build/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "network",
+      "title": "网络",
+      "textbook": "Kurose/Ross《Computer Networking》8e",
+      "chapters": [
+        {
+          "title": "分层/地址",
+          "href": "/network/"
+        },
+        {
+          "title": "TCP/UDP",
+          "href": "/network/"
+        },
+        {
+          "title": "HTTP/MQTT",
+          "href": "/network/"
+        },
+        {
+          "title": "socket/诊断",
+          "href": "/network/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "pcb",
+      "title": "PCB",
+      "textbook": "Coombs《Printed Circuits Handbook》7e",
+      "chapters": [
+        {
+          "title": "符号/封装",
+          "href": "/pcb/start/"
+        },
+        {
+          "title": "布局/回流",
+          "href": "/pcb/"
+        },
+        {
+          "title": "载流/DRC",
+          "href": "/pcb/check/"
+        },
+        {
+          "title": "Gerber/制造",
+          "href": "/pcb/check/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "control",
+      "title": "控制理论",
+      "textbook": "Åström/Murray《Feedback Systems》2e",
+      "chapters": [
+        {
+          "title": "反馈/建模",
+          "href": "/control/feedback/"
+        },
+        {
+          "title": "稳定性/频域",
+          "href": "/control/stability/"
+        },
+        {
+          "title": "PID/抗饱和",
+          "href": "/control/pid/"
+        },
+        {
+          "title": "数字/ZOH",
+          "href": "/control/digital/"
+        },
+        {
+          "title": "状态空间/LQR",
+          "href": "/control/state-space/"
+        },
+        {
+          "title": "估计/MPC/鲁棒",
+          "href": "/control/estimation/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "motion-control",
+      "title": "运动控制",
+      "textbook": "Lynch/Park《Modern Robotics》",
+      "chapters": [
+        {
+          "title": "坐标/差速",
+          "href": "/motion-control/"
+        },
+        {
+          "title": "运动学/里程计",
+          "href": "/motion-control/"
+        },
+        {
+          "title": "轨迹/闭环",
+          "href": "/motion-control/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "robot-sensors",
+      "title": "机器人与传感器",
+      "textbook": "Siegwart《Introduction to Autonomous Mobile Robots》2e",
+      "chapters": [
+        {
+          "title": "机构/传感",
+          "href": "/robot-sensors/"
+        },
+        {
+          "title": "编码器/PPR",
+          "href": "/robot-sensors/"
+        },
+        {
+          "title": "IMU/标定",
+          "href": "/robot-sensors/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "ros",
+      "title": "ROS",
+      "textbook": "Martín Rico《A Concise Introduction to ROS 2》2e",
+      "chapters": [
+        {
+          "title": "节点/话题",
+          "href": "/ros/basics/"
+        },
+        {
+          "title": "服务/动作",
+          "href": "/ros/communication/"
+        },
+        {
+          "title": "QoS/排障",
+          "href": "/ros/debug/"
+        },
+        {
+          "title": "TF/导航",
+          "href": "/ros/path/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "cv",
+      "title": "机器视觉",
+      "textbook": "Gonzalez/Woods《Digital Image Processing》4e",
+      "chapters": [
+        {
+          "title": "像素/阈值",
+          "href": "/cv/"
+        },
+        {
+          "title": "滤波/边缘",
+          "href": "/cv/"
+        },
+        {
+          "title": "几何/标定",
+          "href": "/cv/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "ml",
+      "title": "机器学习",
+      "textbook": "周志华《机器学习》2016",
+      "chapters": [
+        {
+          "title": "数据/评估",
+          "href": "/ml/"
+        },
+        {
+          "title": "回归/分类",
+          "href": "/ml/algorithms/"
+        },
+        {
+          "title": "过拟合/正则",
+          "href": "/ml/lab/"
+        },
+        {
+          "title": "指标",
+          "href": "/ml/metrics/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "deep-learning",
+      "title": "深度学习",
+      "textbook": "Goodfellow/Bengio/Courville《Deep Learning》",
+      "chapters": [
+        {
+          "title": "神经元/前向",
+          "href": "/deep-learning/"
+        },
+        {
+          "title": "反向/梯度",
+          "href": "/deep-learning/"
+        },
+        {
+          "title": "ReLU/训练",
+          "href": "/deep-learning/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "edge-ai",
+      "title": "边缘模型部署",
+      "textbook": "Warden/Situnayake《TinyML》",
+      "chapters": [
+        {
+          "title": "量化",
+          "href": "/edge-ai/quantize/"
+        },
+        {
+          "title": "张量/内存",
+          "href": "/edge-ai/"
+        },
+        {
+          "title": "预算/延迟",
+          "href": "/edge-ai/budget/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "embodied-ai",
+      "title": "具身智能",
+      "textbook": "Thrun/Burgard/Fox《Probabilistic Robotics》",
+      "chapters": [
+        {
+          "title": "概率/卡尔曼",
+          "href": "/embodied-ai/"
+        },
+        {
+          "title": "时间同步",
+          "href": "/embodied-ai/"
+        },
+        {
+          "title": "多传感融合",
+          "href": "/embodied-ai/"
+        }
+      ],
+      "status": "partial"
+    },
+    {
+      "subject": "electrotech",
+      "title": "电工电子",
+      "textbook": "Alexander/Sadiku《Fundamentals of Electric Circuits》7e",
+      "chapters": [
+        {
+          "title": "单位/回路",
+          "href": "/electrotech/"
+        },
+        {
+          "title": "分压/负载",
+          "href": "/electrotech/"
+        },
+        {
+          "title": "RC/频域",
+          "href": "/electrotech/"
+        }
+      ],
+      "status": "partial"
+    }
+  ]
+}
