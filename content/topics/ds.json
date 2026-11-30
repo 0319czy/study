@@ -491,6 +491,37 @@
         "哈希冲突怎么办",
         "删除为什么不能置空"
       ]
+    },
+    {
+      "topicId": "ds.dijkstra",
+      "title": "Dijkstra 最短路",
+      "kind": "algorithm",
+      "summary": "0-1(4),0-2(1),1-2(2),1-3(1),2-3(5);dist 0 3 1 4;path 0 2 1 3。",
+      "aliases": [
+        "Dijkstra",
+        "最短路径",
+        "带权图",
+        "松弛"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.graph"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/graph/dijkstra/"
+      ],
+      "section": "Dijkstra",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同图同结果"
+      },
+      "wrongQueries": [
+        "最短路径怎么求",
+        "负权能用Dijkstra吗"
+      ]
     }
   ]
 }
