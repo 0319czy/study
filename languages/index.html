@@ -18,6 +18,35 @@
     html[data-theme="light"] .page .meta b { color: #16211d !important; }
     html[data-theme="light"] .page .card .go { color: #0f766e !important; }
   </style>
+<style data-platformviews="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+.check{border:1px dashed #2c4257;border-radius:10px;padding:12px 14px;margin-top:12px}
+.check-q{font-size:13.5px;font-weight:600;margin:0 0 8px;color:#e6edf3}
+.check-opts{display:flex;flex-direction:column;gap:6px}
+.check-opt{text-align:left;border:1px solid #26323f;background:#0e141b;color:#c7d3df;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
+.check-opt:hover{border-color:#5eead4}
+.check-opt.ok{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.1)}
+.check-opt.no{border-color:#f87171;color:#f87171;background:rgba(248,113,113,.1)}
+.check-fb{font-size:12.5px;color:#8b9bb0;margin:8px 0 0;line-height:1.7}
+.check-fb.ok{color:#5eead4}
+html[data-theme="light"] .check{border-color:#b9c2b8!important}
+html[data-theme="light"] .check-q{color:#16211d!important}
+html[data-theme="light"] .check-opt{background:#fff;color:#16211d;border-color:#d8ded6}
+html[data-theme="light"] .check-fb{color:#5c6a63!important}
+</style>
 </head>
 <body>
   <nav class="topnav">
@@ -42,7 +71,37 @@
     <p class="lead">嵌入式工程里两门语言分工很清楚:C 贴近寄存器、内存和时序,用来写固件与驱动;Python 负责数据处理、脚本和上位机工具。目标不是“学完语法”,而是能编译、能运行、能读懂报错并改对。</p>
     <p class="meta">先修:<b>终端命令行</b> · 建议顺序:<b>先 C 后 Python</b> · 第一个任务:<b>编译 Hello 并改一个变量复算输出</b></p>
 
-    <div class="section">
+    <!-- VIEWTABS:BEGIN -->
+<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
+  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
+  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
+</nav>
+<div class="view-panels">
+  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
+    <h2>从零开始</h2>
+    <p>先做本站第一个任务,再按目录补概念;卡住时到「动手和排障」。</p>
+    <a class="view-cta" href="/c/quickstart/">第一个任务:C 编译 Hello,改一个变量并复算输出 →</a>
+    <p class="muted">先修:终端命令行</p>
+  </section>
+  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
+    <h2>按目录查知识</h2>
+    <p>本章节与课程直达;术语与全站实验在「动手和排障」。</p>
+    <ul><li><a href="/c/">C 语言</a></li><li><a href="/python/">Python</a></li><li><a href="/c/start/">C 与工程工具</a></li><li><a href="/python/start/">Python 入门</a></li></ul>
+  </section>
+  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+    <h2>动手和排障</h2>
+    <p>先做实验/检查,再答一题确认自己真的会;答对才会记录进度。</p>
+    <ul><li><a href="/c/quickstart/">C:编译 Hello 与常见错误</a></li><li><a href="/python/start/">Python:sensor.csv 统计</a></li><li><a href="/labs/">全站实验室</a></li></ul>
+    <div class="check" data-quiz>
+      <p class="check-q">自测:把 hello.c 编译成可执行文件 hello,应该用哪条命令?</p>
+      <div class="check-opts"><button type="button" class="check-opt" data-correct="true">gcc hello.c -o hello</button><button type="button" class="check-opt" data-correct="false">./hello.c</button><button type="button" class="check-opt" data-correct="false">python3 hello.c</button></div>
+      <p class="check-fb" role="status"></p>
+    </div>
+  </section>
+</div>
+<!-- VIEWTABS:END -->
+<div class="section">
       <h2>两门语言各管什么</h2>
       <table>
         <tr><th>语言</th><th>主要用途</th><th>先修</th><th>第一个任务</th></tr>
@@ -91,5 +150,94 @@ gcc hello.c -o hello
     </div>
   </main>
   <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script data-platformviews="1">
+(function(){
+  var META={task:'c',href:'/languages/#view-practice',lesson:'语言基础:C 编译 Hello'};
+  var KEY='1kni4r-progress-v1';
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(tabs.length&&panels.length){
+    document.documentElement.classList.add('js');
+    var VIEWS=['start','topics','practice'];
+    function pick(){
+      try{
+        var q=new URLSearchParams(location.search);
+        var v=q.get('view');
+        if(VIEWS.indexOf(v)<0){
+          var h=location.hash.replace('#','');
+          if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+        }
+        return VIEWS.indexOf(v)>=0?v:'start';
+      }catch(e){return 'start';}
+    }
+    function setActive(v,push){
+      tabs.forEach(function(t){
+        var on=t.getAttribute('data-view')===v;
+        t.setAttribute('aria-selected',String(on));
+        t.tabIndex=on?0:-1;
+        t.classList.toggle('active',on);
+      });
+      panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+      var url=location.pathname+'?view='+v;
+      try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+    }
+    tabs.forEach(function(t){
+      t.addEventListener('click',function(e){
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        setActive(t.getAttribute('data-view'),true);
+        t.focus();
+      });
+      t.addEventListener('keydown',function(e){
+        var idx=tabs.indexOf(t),next=-1;
+        if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+        else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+        else if(e.key==='Home')next=0;
+        else if(e.key==='End')next=tabs.length-1;
+        else return;
+        e.preventDefault();
+        var nt=tabs[next];
+        nt.focus();
+        setActive(nt.getAttribute('data-view'),true);
+      });
+    });
+    window.addEventListener('popstate',function(){setActive(pick(),false);});
+    window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+    setActive(pick(),false);
+  }
+  function remember(){
+    var rec=null;
+    try{rec=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){rec=null;}
+    if(!rec||typeof rec!=='object')rec={};
+    rec.task=META.task;
+    rec.href=META.href;
+    rec.lesson=META.lesson;
+    rec.updatedAt=Date.now();
+    if(!Array.isArray(rec.completed))rec.completed=[];
+    var mark=META.task+':'+META.lesson;
+    if(rec.completed.indexOf(mark)<0)rec.completed.push(mark);
+    try{localStorage.setItem(KEY,JSON.stringify(rec));}catch(e){}
+  }
+  var quiz=document.querySelector('[data-quiz]');
+  if(quiz){
+    var fb=quiz.querySelector('.check-fb');
+    [].slice.call(quiz.querySelectorAll('.check-opt')).forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var ok=btn.getAttribute('data-correct')==='true';
+        var opts=[].slice.call(quiz.querySelectorAll('.check-opt'));
+        if(ok){
+          opts.forEach(function(b){b.classList.remove('no');});
+          btn.classList.add('ok');
+          if(fb){fb.className='check-fb ok';fb.textContent='✓ 答对,已记录到学习进度(可以在首页「继续上次」回到这里)。';}
+          remember();
+        }else{
+          btn.classList.add('no');
+          if(fb){fb.className='check-fb';fb.textContent='再想想:先回到上面的算例/实验,对着条件重算一次,再选。';}
+        }
+      });
+    });
+  }
+})();
+</script>
 </body>
 </html>
