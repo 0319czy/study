@@ -109,3 +109,6 @@ html[data-theme="light"] #site-secondary-nav a{color:#475569}
 
 /* D10: 首页 hero 文案从网格顶部开始,减少六站标题纵向差 */
 .hero-copy, .hero-enter { align-self: start !important; }
+
+/* D10: ML 首页 hero 顶部间距与其余五站对齐 */
+.container.home .hero { padding-top: 0 !important; }
