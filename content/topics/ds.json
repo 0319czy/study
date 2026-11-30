@@ -332,6 +332,38 @@
         "KMP怎么回退",
         "前缀表怎么算"
       ]
+    },
+    {
+      "topicId": "ds.bst",
+      "title": "二叉搜索树",
+      "kind": "structure",
+      "summary": "插入/查找/删除;中序有序;删除单子顶替、双子用后继替换。",
+      "aliases": [
+        "二叉搜索树",
+        "BST",
+        "二叉排序树",
+        "中序遍历",
+        "删除节点"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.tree"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/bst/"
+      ],
+      "section": "二叉搜索树",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具;50/30/70/20/40/60/80"
+      },
+      "wrongQueries": [
+        "BST怎么删",
+        "二叉搜索树中序"
+      ]
     }
   ]
 }

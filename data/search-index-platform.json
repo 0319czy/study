@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T19:39:04.640Z",
+  "generatedAt": "2026-11-30T19:44:50.264Z",
   "site": "platform",
-  "count": 158,
+  "count": 159,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -1407,6 +1407,32 @@
       "variants": [],
       "summary": "head/tail/留一格;回绕;满/空判定。",
       "search": "环形缓冲 环形缓冲 数据结构 专题 head/tail/留一格;回绕;满/空判定。 环形队列 ring buffer ds"
+    },
+    {
+      "id": "topic:ds.bst",
+      "topicId": "ds.bst",
+      "title": "二叉搜索树",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "二叉搜索树",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/bst",
+      "aliases": [
+        "二叉搜索树",
+        "BST",
+        "二叉排序树",
+        "中序遍历",
+        "删除节点"
+      ],
+      "wrongQueries": [
+        "BST怎么删",
+        "二叉搜索树中序"
+      ],
+      "variants": [],
+      "summary": "插入/查找/删除;中序有序;删除单子顶替、双子用后继替换。",
+      "search": "二叉搜索树 二叉搜索树 数据结构 专题 插入/查找/删除;中序有序;删除单子顶替、双子用后继替换。 二叉搜索树 bst 二叉排序树 中序遍历 删除节点 bst怎么删 二叉搜索树中序 ds"
     },
     {
       "id": "topic:ds.linkedlist.delete",

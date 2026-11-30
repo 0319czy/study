@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" /><script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script><style>.lesson-head h1{font-size:clamp(30px,4vw,42px);margin:0 0 10px}.lesson-head p{max-width:760px;color:var(--tok-muted);line-height:1.8}.op-grid{display:grid;grid-template-columns:1.35fr .95fr;gap:20px;align-items:start}.op-grid .section{min-width:0}.code-tabs{display:flex;gap:6px;margin:0 0 8px}.code-tabs button{min-height:40px;padding:7px 12px;border:1px solid var(--tok-line);border-radius:8px;background:var(--tok-surface);color:var(--tok-text);cursor:pointer}.code-tabs button[aria-selected="true"]{border-color:var(--tok-brand);color:var(--tok-brand);font-weight:700}.code-panel{display:none}.code-panel.is-on{display:block}pre.code{max-height:430px;overflow:auto;padding:12px;background:var(--ui-code);border:1px solid var(--tok-line);border-radius:10px;font-size:12.5px;line-height:1.55}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--tok-line);padding:7px 6px;text-align:left;vertical-align:top}@media(max-width:900px){.op-grid{grid-template-columns:1fr}pre.code{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}}</style><script>function showLang(btn){var root=btn.closest(".code-tabs").parentElement;root.querySelectorAll(".code-tabs button").forEach(function(b){b.setAttribute("aria-selected",String(b===btn));});root.querySelectorAll(".code-panel").forEach(function(p){p.classList.toggle("is-on",p.getAttribute("data-lang")===btn.getAttribute("data-lang"));});}</script><title>二叉搜索树 · 数据结构 · 嵌入式学习工坊</title><meta name="description" content="BST 插入/查找/删除;C11/Python3 同夹具,删单子与双子(后继替换)。" /></head><body><nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/#cards">课程</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><a class="nav-archive" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><a class="navsearch" href="/search/">搜索 ⌕</a><button type="button" data-theme-toggle>浅色</button><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav><main class="page"><div class="kicker">DATA STRUCTURES · TREE</div><header class="lesson-head"><h1>二叉搜索树:插入、查找、删除</h1><p>目标:用 50/30/70/20/40/60/80 建树,中序得到 20 30 40 50 60 70 80;查 40 成功、65 失败;删除 30(单子)与 50(双子,用后继 60 替换)。</p><p><b>先修:</b>指针/引用、递归。<b>结果:</b>删除 50 后中序 20 40 60 70 80。</p></header>
+<div class="op-grid"><section class="section"><h2>双语言实现</h2><div class="code-tabs" role="tablist"><button type="button" data-lang="c" aria-selected="true" onclick="showLang(this)">C11</button><button type="button" data-lang="py" aria-selected="false" onclick="showLang(this)">Python 3</button></div><div class="code-panel is-on" data-lang="c"><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+typedef struct Node { int key; struct Node *l,*r; } Node;
+static Node *ins(Node *t,int k){
+  if(!t){ t=malloc(sizeof *t); if(!t) exit(2); t-&gt;key=k;t-&gt;l=t-&gt;r=NULL; return t; }
+  if(k&lt;t-&gt;key) t-&gt;l=ins(t-&gt;l,k); else if(k&gt;t-&gt;key) t-&gt;r=ins(t-&gt;r,k);
+  return t;
+}
+static Node *find(Node *t,int k){ while(t&amp;&amp;t-&gt;key!=k) t=k&lt;t-&gt;key?t-&gt;l:t-&gt;r; return t; }
+static Node *minNode(Node *t){ while(t&amp;&amp;t-&gt;l)t=t-&gt;l; return t; }
+static Node *del(Node *t,int k){
+  if(!t) return NULL;
+  if(k&lt;t-&gt;key) t-&gt;l=del(t-&gt;l,k);
+  else if(k&gt;t-&gt;key) t-&gt;r=del(t-&gt;r,k);
+  else {
+    if(!t-&gt;l){ Node *r=t-&gt;r; free(t); return r; }
+    if(!t-&gt;r){ Node *l=t-&gt;l; free(t); return l; }
+    Node *m=minNode(t-&gt;r); t-&gt;key=m-&gt;key; t-&gt;r=del(t-&gt;r,m-&gt;key);
+  }
+  return t;
+}
+static void inorder(Node *t){ if(!t)return; inorder(t-&gt;l); printf(&quot;%d &quot;,t-&gt;key); inorder(t-&gt;r); }
+int main(void){
+  int a[]={50,30,70,20,40,60,80}; Node *root=NULL;
+  for(int i=0;i&lt;7;i++) root=ins(root,a[i]);
+  printf(&quot;inorder:&quot;); inorder(root); printf(&quot;\n&quot;);
+  printf(&quot;find40=%d find65=%d\n&quot;,find(root,40)!=NULL,find(root,65)!=NULL);
+  root=del(root,30); printf(&quot;after-del30:&quot;); inorder(root); printf(&quot;\n&quot;);
+  root=del(root,50); printf(&quot;after-del50:&quot;); inorder(root); printf(&quot;\n&quot;);
+  return 0;
+}
+</pre><p><a href="/ds/labs/ds-c11/08-bst.c" download>下载 C11 源文件</a></p></div><div class="code-panel" data-lang="py"><pre class="code ui-codeblock">class Node:
+    def __init__(self,k): self.key=k; self.l=self.r=None
+def ins(t,k):
+    if not t: return Node(k)
+    if k&lt;t.key: t.l=ins(t.l,k)
+    elif k&gt;t.key: t.r=ins(t.r,k)
+    return t
+def find(t,k):
+    while t and t.key!=k: t=t.l if k&lt;t.key else t.r
+    return t
+def min_node(t):
+    while t and t.l: t=t.l
+    return t
+def delete(t,k):
+    if not t: return None
+    if k&lt;t.key: t.l=delete(t.l,k)
+    elif k&gt;t.key: t.r=delete(t.r,k)
+    else:
+        if not t.l: return t.r
+        if not t.r: return t.l
+        m=min_node(t.r); t.key=m.key; t.r=delete(t.r,m.key)
+    return t
+def inorder(t,out):
+    if t:
+        inorder(t.l,out); out.append(t.key); inorder(t.r,out)
+    return out
+if __name__==&#x27;__main__&#x27;:
+    root=None
+    for k in (50,30,70,20,40,60,80): root=ins(root,k)
+    print(&#x27;inorder:&#x27;,inorder(root,[]))
+    print(&#x27;find40=&#x27;,find(root,40) is not None,&#x27;find65=&#x27;,find(root,65) is not None)
+    root=delete(root,30); out=[];inorder(root,out);print(&#x27;after-del30:&#x27;,out)
+    root=delete(root,50); out=[];inorder(root,out);print(&#x27;after-del50:&#x27;,out)
+</pre><p><a href="/ds/labs/ds-py/bst.py" download>下载 Python 源文件</a></p></div></section>
+<section class="section"><h2>树与结果</h2><pre class="code">        50
+      /    \
+    30      70
+   /  \    /  \
+ 20   40  60   80</pre><table><tr><th>操作</th><th>结果</th></tr><tr><td>中序</td><td>20 30 40 50 60 70 80</td></tr><tr><td>find 40 / 65</td><td>成功 / 失败</td></tr><tr><td>删 30(单子)</td><td>20 40 50 60 70 80</td></tr><tr><td>删 50(双子)</td><td>20 40 60 70 80;后继 60 顶上</td></tr></table><h3>删除三种情况</h3><p>叶子直接摘;只有一个孩子让子树顶替;两个孩子找右子树最小(后继),替换键后删后继。</p></section></div>
+<div class="section"><h2>运行与核对</h2><pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror 08-bst.c -o bst && ./bst
+python3 bst.py</pre><pre class="code ui-codeblock">inorder:20 30 40 50 60 70 80
+find40=1 find65=0
+after-del30:20 40 50 60 70 80
+after-del50:20 40 60 70 80</pre></div><nav class="lesson-foot"><a href="/ds/">回数据结构总站</a><a href="/ds/string/kmp/">相关:KMP</a></nav></main><footer class="site-footer"><div class="footer-inner"><p>数据结构 · 二叉搜索树</p><p><a href="/ds/">回数据结构总站</a></p></div></footer><script src="/shared/theme.js"></script><script>document.querySelectorAll(".code-tabs button").forEach(function(b){b.addEventListener("click",function(){showLang(b);});});</script></body></html>
