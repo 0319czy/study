@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T18:57:16.024Z",
+  "generatedAt": "2026-11-30T19:28:06.316Z",
   "site": "platform",
-  "count": 151,
+  "count": 155,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -1407,6 +1407,106 @@
       "variants": [],
       "summary": "head/tail/留一格;回绕;满/空判定。",
       "search": "环形缓冲 环形缓冲 数据结构 专题 head/tail/留一格;回绕;满/空判定。 环形队列 ring buffer ds"
+    },
+    {
+      "id": "topic:ds.linkedlist.delete",
+      "topicId": "ds.linkedlist.delete",
+      "title": "单链表删除",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "单链表删除",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/linked-list/delete",
+      "aliases": [
+        "单链表删除",
+        "链表删除",
+        "删除节点",
+        "linked delete"
+      ],
+      "wrongQueries": [
+        "链表怎么删",
+        "链表删除要释放吗"
+      ],
+      "variants": [],
+      "summary": "10→20→30→40 删索引 2,deleted=30,前驱 20 跨过 30,释放节点。",
+      "search": "单链表删除 单链表删除 数据结构 专题 10→20→30→40 删索引 2,deleted=30,前驱 20 跨过 30,释放节点。 单链表删除 链表删除 删除节点 linked delete 链表怎么删 链表删除要释放吗 ds"
+    },
+    {
+      "id": "topic:ds.linkedlist.insert",
+      "topicId": "ds.linkedlist.insert",
+      "title": "单链表插入",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "单链表插入",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/linked-list/insert",
+      "aliases": [
+        "单链表插入",
+        "链表插入",
+        "插入 next",
+        "linked insert"
+      ],
+      "wrongQueries": [
+        "链表怎么插",
+        "链表插入改几条next"
+      ],
+      "variants": [],
+      "summary": "10→30→40 在索引 1 插 20;新节点指向 30,前驱指向新节点,遍历 1 步。",
+      "search": "单链表插入 单链表插入 数据结构 专题 10→30→40 在索引 1 插 20;新节点指向 30,前驱指向新节点,遍历 1 步。 单链表插入 链表插入 插入 next linked insert 链表怎么插 链表插入改几条next ds"
+    },
+    {
+      "id": "topic:ds.seqlist.delete",
+      "topicId": "ds.seqlist.delete",
+      "title": "顺序表删除",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "顺序表删除",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/seq-list/delete",
+      "aliases": [
+        "顺序表删除",
+        "线性表删除",
+        "删除 30",
+        "seq delete"
+      ],
+      "wrongQueries": [
+        "线性表删除怎么做",
+        "删除为什么左移"
+      ],
+      "variants": [],
+      "summary": "[10,20,30,40] 删索引 2,deleted=30,左移 40,长度 3,搬运 1 次。",
+      "search": "顺序表删除 顺序表删除 数据结构 专题 [10,20,30,40] 删索引 2,deleted=30,左移 40,长度 3,搬运 1 次。 顺序表删除 线性表删除 删除 30 seq delete 线性表删除怎么做 删除为什么左移 ds"
+    },
+    {
+      "id": "topic:ds.seqlist.insert",
+      "topicId": "ds.seqlist.insert",
+      "title": "顺序表插入",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "顺序表插入",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/seq-list/insert",
+      "aliases": [
+        "顺序表插入",
+        "线性表插入",
+        "插入 20",
+        "seq insert"
+      ],
+      "wrongQueries": [
+        "顺序表怎么插",
+        "插入搬几次"
+      ],
+      "variants": [],
+      "summary": "容量 5、初始 [10,30,40],索引 1 插 20;从后往前搬,长度 4,搬运 2 次。",
+      "search": "顺序表插入 顺序表插入 数据结构 专题 容量 5、初始 [10,30,40],索引 1 插 20;从后往前搬,长度 4,搬运 2 次。 顺序表插入 线性表插入 插入 20 seq insert 顺序表怎么插 插入搬几次 ds"
     },
     {
       "id": "platform:page:edge-ai:home",

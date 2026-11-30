@@ -113,6 +113,130 @@
         "level": "simulated",
         "note": "数据结构 #lab-array 插入/删除演示"
       }
+    },
+    {
+      "topicId": "ds.seqlist.insert",
+      "title": "顺序表插入",
+      "kind": "operation",
+      "summary": "容量 5、初始 [10,30,40],索引 1 插 20;从后往前搬,长度 4,搬运 2 次。",
+      "aliases": [
+        "顺序表插入",
+        "线性表插入",
+        "插入 20",
+        "seq insert"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/seq-list/insert/"
+      ],
+      "section": "顺序表插入",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具;边界满/负/越界"
+      },
+      "wrongQueries": [
+        "顺序表怎么插",
+        "插入搬几次"
+      ]
+    },
+    {
+      "topicId": "ds.seqlist.delete",
+      "title": "顺序表删除",
+      "kind": "operation",
+      "summary": "[10,20,30,40] 删索引 2,deleted=30,左移 40,长度 3,搬运 1 次。",
+      "aliases": [
+        "顺序表删除",
+        "线性表删除",
+        "删除 30",
+        "seq delete"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/seq-list/delete/"
+      ],
+      "section": "顺序表删除",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具;空表/越界不变"
+      },
+      "wrongQueries": [
+        "线性表删除怎么做",
+        "删除为什么左移"
+      ]
+    },
+    {
+      "topicId": "ds.linkedlist.insert",
+      "title": "单链表插入",
+      "kind": "operation",
+      "summary": "10→30→40 在索引 1 插 20;新节点指向 30,前驱指向新节点,遍历 1 步。",
+      "aliases": [
+        "单链表插入",
+        "链表插入",
+        "插入 next",
+        "linked insert"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/linked-list/insert/"
+      ],
+      "section": "单链表插入",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具;空/负/越界"
+      },
+      "wrongQueries": [
+        "链表怎么插",
+        "链表插入改几条next"
+      ]
+    },
+    {
+      "topicId": "ds.linkedlist.delete",
+      "title": "单链表删除",
+      "kind": "operation",
+      "summary": "10→20→30→40 删索引 2,deleted=30,前驱 20 跨过 30,释放节点。",
+      "aliases": [
+        "单链表删除",
+        "链表删除",
+        "删除节点",
+        "linked delete"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/linked-list/delete/"
+      ],
+      "section": "单链表删除",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具;空/越界头不变"
+      },
+      "wrongQueries": [
+        "链表怎么删",
+        "链表删除要释放吗"
+      ]
     }
   ]
 }

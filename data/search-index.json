@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T18:57:16.024Z",
+  "generatedAt": "2026-11-30T19:28:06.316Z",
   "source": "docs/inventory.json + content/topics/*.json",
-  "count": 1109,
+  "count": 1113,
   "moduleCount": 24,
   "shards": true,
   "sites": [
@@ -44,7 +44,7 @@
     {
       "slug": "platform",
       "name": "平台",
-      "count": 151,
+      "count": 155,
       "url": "/data/search-index-platform.json"
     }
   ],
@@ -103,7 +103,7 @@
       "name": "数据结构",
       "href": "/ds/",
       "phase": "foundations",
-      "count": 6
+      "count": 10
     },
     {
       "key": "mcu",
