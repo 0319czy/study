@@ -29,6 +29,15 @@ html[data-theme="light"] .check-q{color:#16211d!important}
 html[data-theme="light"] .check-opt{background:#fff;color:#16211d;border-color:#d8ded6}
 html[data-theme="light"] .check-fb{color:#5c6a63!important}
 </style>
+<style data-nav-mobile-fix="1">
+@media (max-width: 720px) {
+  .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
+  .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
+  .topnav .navlinks { display:none !important; }
+  .topnav .nav-toggle { display:inline-flex !important; }
+  .topnav .navsearch { display:inline-flex !important; }
+}
+</style>
 </head><body>
   <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
 <div class="navlinks"><a href="/">学习工作台</a><a href="/start/">从零起点</a><a href="/route/">学习路线</a><a href="/knowledge/">知识库</a><a href="/labs/">实验室</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div>

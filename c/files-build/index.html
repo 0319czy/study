@@ -77,6 +77,15 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 </style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<style data-nav-mobile-fix="1">
+@media (max-width: 720px) {
+  .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
+  .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
+  .topnav .navlinks { display:none !important; }
+  .topnav .nav-toggle { display:inline-flex !important; }
+  .topnav .navsearch { display:inline-flex !important; }
+}
+</style>
 </head>
 <body>
   <nav class="topnav">
