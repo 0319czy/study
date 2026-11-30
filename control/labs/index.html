@@ -105,7 +105,17 @@
     @media(max-width:700px){.lab-readouts{grid-template-columns:1fr}.lab-task-top{margin-top:14px}.lab-export{margin-left:0}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-  /* WPS mobile lab first screen */
+  /* WPS mobile lab advanced toggle */
+.mobile-adv-toggle{display:none}
+@media (max-width:720px){
+  .mobile-adv-toggle{display:inline-flex;min-height:40px;align-items:center;margin:6px 0 8px;padding:7px 12px;border:1px solid var(--tok-line);border-radius:8px;background:var(--tok-surface);color:var(--tok-text);font:inherit;font-size:12.5px;cursor:pointer}
+  body.lab-adv .lab-shared .lab-ctl label:nth-of-type(2),
+  body.lab-adv .lab-shared .lab-ctl label:nth-of-type(3){display:inline-flex!important}
+  body.lab-adv .lab-shared #g-clock,
+  body.lab-adv .lab-shared #g-fps{display:block!important}
+}
+
+/* WPS mobile lab first screen */
 @media (max-width: 720px) {
   main .lead { display: none; }
   .lab-task-top { display: none; }
@@ -202,6 +212,7 @@
         <span class="lab-num" id="g-clock">t=0.00 s · 固定步长 1/240 s</span>
         <span class="lab-num" id="g-fps">页面自报 0.0 fps(仅参考)</span>
       </div>
+      <button type="button" class="mobile-adv-toggle" aria-expanded="false">高级控制:采样周期/时间窗/时钟</button>
       <p class="lab-note">四组实验共享同一个仿真时钟、控制器采样周期 Ts、曲线时间窗与游标:暂停/单步(50 ms)/复位同时作用于四组,曲线横轴都是同一段时间。基线对照:先点「捕获基线」记录当前这一轮的曲线与指标,再改参数或复位,曲线里的灰色虚线就是基线。<strong>发布验收的帧率以外部 headless Chrome 实测为准,页面自报数字只作调试参考。</strong></p>
     </section>
 
@@ -1211,5 +1222,6 @@ function exportLab(id) {
     })();
   </script>
   <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script data-lab-adv="1">(function(){var b=document.querySelector('.mobile-adv-toggle');if(!b)return;b.addEventListener('click',function(){var on=!document.body.classList.contains('lab-adv');document.body.classList.toggle('lab-adv',on);b.setAttribute('aria-expanded',String(on));b.textContent=on?'收起高级控制':'高级控制:采样周期/时间窗/时钟';});})();</script>
 </body>
 </html>
