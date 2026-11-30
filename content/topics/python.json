@@ -180,12 +180,12 @@
       ],
       "usedBy": [],
       "sourceRefs": [
-        "/python/syntax/#for"
+        "/python/syntax/for/"
       ],
-      "section": "4. for",
+      "section": "Python for:独立知识点页",
       "verified": {
         "level": "principle",
-        "note": "Python 语法课 #for;与 C 同组 [4,8,3] 对照"
+        "note": "Python for 独立页;同组 22/31/29 count=2;旧 /python/syntax/#for 保留"
       }
     }
   ]

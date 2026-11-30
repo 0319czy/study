@@ -149,13 +149,13 @@
         "c.array"
       ],
       "sourceRefs": [
-        "/c/quickstart/#for"
+        "/c/syntax/for/"
       ],
       "verified": {
         "level": "compiled",
-        "note": "C quickstart 第 6 节;for_forms.c 与 GCC 行为"
+        "note": "C for 独立页;22/31/29 阈值 28 实测 count=2;旧 /c/quickstart/#for 保留"
       },
-      "section": "6. for:推荐形式、合法省略与数组遍历",
+      "section": "for 循环:独立知识点页",
       "wrongQueries": [
         "for 怎么写",
         "for 后面三个部分",

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T17:19:55.449Z",
+  "generatedAt": "2026-11-30T18:57:16.024Z",
   "site": "platform",
-  "count": 150,
+  "count": 151,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -217,32 +217,20 @@
       "search": "const 与指针 速查 2:const 修饰哪一层 c 语言 专题 const 修饰其左最近层;const int * 不能改被指值,int *const 不能改指向。 const int * int *const const int * 和 int *const 区别 const 指针怎么读 const 修饰指针还是值 const int * int *const const int *const c"
     },
     {
-      "id": "topic:c.for",
-      "topicId": "c.for",
-      "title": "for 循环",
+      "id": "platform:keyword:topic:for",
+      "title": "for 循环的三部分(keyword)",
       "site": "platform",
       "subject": "c",
       "subjectName": "C 语言",
-      "section": "6. for:推荐形式、合法省略与数组遍历",
-      "type": "topic",
-      "typeName": "专题",
+      "section": "for 循环的三部分(keyword)",
+      "type": "keyword",
+      "typeName": "关键词",
       "route": "/c/quickstart/#for",
-      "aliases": [
-        "for",
-        "for 循环",
-        "循环",
-        "for(;;)",
-        "初始条件步进"
-      ],
-      "wrongQueries": [
-        "for 怎么写",
-        "for 后面三个部分",
-        "for 循环怎么用",
-        "for(;;) 合法吗"
-      ],
+      "aliases": [],
+      "wrongQueries": [],
       "variants": [],
-      "summary": "C 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。",
-      "search": "for 循环 6. for:推荐形式、合法省略与数组遍历 c 语言 专题 c 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。 for for 循环 循环 for(;;) 初始条件步进 for 怎么写 for 后面三个部分 for 循环怎么用 for(;;) 合法吗 c"
+      "summary": "",
+      "search": "for 循环的三部分(keyword) for 循环的三部分(keyword) c 语言 关键词"
     },
     {
       "id": "topic:c.if",
@@ -443,6 +431,34 @@
       "variants": [],
       "summary": "连续同类型元素,下标 0 起;循环遍历时边界写 < 长度,越界是未定义行为。",
       "search": "数组 7. 数组 c 语言 专题 连续同类型元素,下标 0 起;循环遍历时边界写 < 长度,越界是未定义行为。 c"
+    },
+    {
+      "id": "topic:c.for",
+      "topicId": "c.for",
+      "title": "for 循环",
+      "site": "platform",
+      "subject": "c",
+      "subjectName": "C 语言",
+      "section": "for 循环:独立知识点页",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/c/syntax/for",
+      "aliases": [
+        "for",
+        "for 循环",
+        "循环",
+        "for(;;)",
+        "初始条件步进"
+      ],
+      "wrongQueries": [
+        "for 怎么写",
+        "for 后面三个部分",
+        "for 循环怎么用",
+        "for(;;) 合法吗"
+      ],
+      "variants": [],
+      "summary": "C 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。",
+      "search": "for 循环 for 循环:独立知识点页 c 语言 专题 c 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。 for for 循环 循环 for(;;) 初始条件步进 for 怎么写 for 后面三个部分 for 循环怎么用 for(;;) 合法吗 c"
     },
     {
       "id": "platform:page:control:home",
@@ -2673,10 +2689,10 @@
       "site": "platform",
       "subject": "python",
       "subjectName": "Python",
-      "section": "4. for",
+      "section": "Python for:独立知识点页",
       "type": "topic",
       "typeName": "专题",
-      "route": "/python/syntax/#for",
+      "route": "/python/syntax/for",
       "aliases": [
         "for",
         "for 循环",
@@ -2696,7 +2712,7 @@
         "range(start, stop, step)"
       ],
       "summary": "for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。",
-      "search": "python for 循环 4. for python 专题 for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。 for for 循环 循环 range enumerate 列表遍历 python for 怎么写 range 和 enumerate 区别 for 循环越界 for x in xs for i, x in enumerate(xs) range(start, stop, step) python"
+      "search": "python for 循环 python for:独立知识点页 python 专题 for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。 for for 循环 循环 range enumerate 列表遍历 python for 怎么写 range 和 enumerate 区别 for 循环越界 for x in xs for i, x in enumerate(xs) range(start, stop, step) python"
     },
     {
       "id": "platform:lesson:course:robot-sensors",

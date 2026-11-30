@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T17:19:55.449Z",
+  "generatedAt": "2026-11-30T18:57:16.024Z",
   "source": "docs/inventory.json + content/topics/*.json",
-  "count": 1108,
+  "count": 1109,
   "moduleCount": 24,
   "shards": true,
   "sites": [
@@ -44,7 +44,7 @@
     {
       "slug": "platform",
       "name": "平台",
-      "count": 150,
+      "count": 151,
       "url": "/data/search-index-platform.json"
     }
   ],
@@ -68,7 +68,7 @@
       "name": "C 语言",
       "href": "/c/",
       "phase": "foundations",
-      "count": 22
+      "count": 23
     },
     {
       "key": "python",
