@@ -165,3 +165,6 @@ body { margin: 0; background: #080b10; color: #e6edf3; }
   .page .section { overflow-x: auto; max-width: 100%; }
   svg { width: 100% !important; max-width: 100% !important; height: auto !important; }
 }
+
+/* UI: 标题换行平衡,避免孤字 */
+.hero h1, .hero-copy h1, .lesson-hero h1 { text-wrap: balance; }

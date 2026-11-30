@@ -153,3 +153,6 @@ button:disabled, button[aria-disabled="true"], button[aria-busy="true"] {
 @media (max-width: 1279px) {
   #site-course-nav { display: none !important; }
 }
+
+/* UI: 标题换行平衡,避免孤字 */
+.hero h1, .hero-copy h1, .hero-enter h1 { text-wrap: balance; }
