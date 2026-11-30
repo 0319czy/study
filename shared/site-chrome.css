@@ -125,3 +125,17 @@ html:not([data-theme='dark']):not(.dark) body {
   body.has-site-toc #site-toc-panel[hidden] { display:block !important; }
   body.has-site-toc #site-toc-toggle { display:none !important; }
 }
+
+/* UI: 六站共享交互态 */
+button, a.button, a.btn, .btn {
+  transition: border-color .15s, background .15s, color .15s, opacity .15s;
+}
+button:focus-visible, a.button:focus-visible, a.btn:focus-visible, .btn:focus-visible {
+  outline: 3px solid var(--ui-focus, #8BE8EF);
+  outline-offset: 2px;
+}
+button:disabled, button[aria-disabled="true"], button[aria-busy="true"] {
+  opacity: .55; cursor: not-allowed;
+}
+[class*="card"] { border-radius: var(--tok-radius, 12px); }
+[class*="card"]:hover { border-color: var(--tok-brand, #6AE0C4); }
