@@ -105,7 +105,18 @@
     @media(max-width:700px){.lab-readouts{grid-template-columns:1fr}.lab-task-top{margin-top:14px}.lab-export{margin-left:0}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-  /* WPS mobile lab order */
+  /* WPS mobile lab first screen */
+@media (max-width: 720px) {
+  main .lead { display: none; }
+  .lab-task-top { display: none; }
+  .lab-shared .lab-ctl label:nth-of-type(2),
+  .lab-shared .lab-ctl label:nth-of-type(3),
+  .lab-shared #g-clock,
+  .lab-shared #g-fps { display: none !important; }
+  .lab-shared .lab-ctl { gap: 8px; padding: 8px; }
+}
+
+/* WPS mobile lab order */
 @media (max-width: 720px) {
   .lab-card { display: flex; flex-direction: column; }
   .lab-card .lab-head { order: 1; }
