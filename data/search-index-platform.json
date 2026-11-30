@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T19:55:26.292Z",
+  "generatedAt": "2026-11-30T20:01:22.996Z",
   "site": "platform",
-  "count": 161,
+  "count": 162,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -1535,6 +1535,31 @@
       "variants": [],
       "summary": "队头出、队尾进,head/tail/count;回绕时队列满仍拒绝。",
       "search": "循环队列 循环队列 数据结构 专题 队头出、队尾进,head/tail/count;回绕时队列满仍拒绝。 队列 循环队列 fifo enqueue dequeue 回绕 循环队列回绕 队列满怎么判断 ds"
+    },
+    {
+      "id": "topic:ds.binarysearch",
+      "topicId": "ds.binarysearch",
+      "title": "二分查找",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "二分查找",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/search/binary",
+      "aliases": [
+        "二分查找",
+        "折半查找",
+        "binary search",
+        "有序数组查找"
+      ],
+      "wrongQueries": [
+        "二分怎么找",
+        "mid溢出"
+      ],
+      "variants": [],
+      "summary": "有序 [1,3,5,7,9,11];find7=3(3步),find4=-1(3步);空数组-1;lo+(hi-lo)/2。",
+      "search": "二分查找 二分查找 数据结构 专题 有序 [1,3,5,7,9,11];find7=3(3步),find4=-1(3步);空数组-1;lo+(hi-lo)/2。 二分查找 折半查找 binary search 有序数组查找 二分怎么找 mid溢出 ds"
     },
     {
       "id": "topic:ds.seqlist.delete",

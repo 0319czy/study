@@ -428,6 +428,37 @@
         "快排稳定吗",
         "冒泡和插入区别"
       ]
+    },
+    {
+      "topicId": "ds.binarysearch",
+      "title": "二分查找",
+      "kind": "algorithm",
+      "summary": "有序 [1,3,5,7,9,11];find7=3(3步),find4=-1(3步);空数组-1;lo+(hi-lo)/2。",
+      "aliases": [
+        "二分查找",
+        "折半查找",
+        "binary search",
+        "有序数组查找"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/search/binary/"
+      ],
+      "section": "二分查找",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具"
+      },
+      "wrongQueries": [
+        "二分怎么找",
+        "mid溢出"
+      ]
     }
   ]
 }
