@@ -1,3 +1,4 @@
+@import url("/shared/ui.css");
 /* ============================================================
    site-chrome.css — 六站统一平台壳(UI 设计令牌版)
    六站源 main.tsx 运行时加载;平台 inject-nav 同时注入 six-tokens.css(含 tokens.css)。

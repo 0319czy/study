@@ -9,3 +9,6 @@
 .ui-codeblock{background:var(--ui-code)!important;border:1px solid var(--tok-line)!important;border-radius:var(--tok-radius-sm)!important}
 .ui-lesson-nav a{min-height:40px;display:inline-flex;align-items:center}
 .ui-tabs [role="tab"]{min-height:40px}
+/* 六站源码接入后:共享组件尺寸优先级 */
+.ui-btn { min-height: 40px !important; }
+.ui-card { border-radius: var(--tok-radius, 12px) !important; }
