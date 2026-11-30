@@ -201,7 +201,7 @@
       <h3>2.2 完整可运行脚本</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">pendulum_loop.py</span><span class="tags"><span class="pill sim">simulated</span><span class="pill">Python 3.12.3</span></span></div>
-        <pre class="code"><code>#!/usr/bin/env python3
+        <pre class="code ui-codeblock"><code>#!/usr/bin/env python3
 """pendulum_loop.py — 小车倒立摆 LQR 与位置估计的确定性离线复现。
 
 模型与 /control/labs/#pendulum 的小角度模型一致:
@@ -376,7 +376,7 @@ if __name__ == "__main__":
         完整文件在 <code>out/</code> 中;它可用于重画曲线或做离线检查。</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">out/pendulum_default.csv(前 6 行)</span><span class="tags"><span class="pill ok">实测产物</span></span></div>
-        <pre class="code"><code>t_s,theta_rad,theta_dot_rad_s,x_m,x_dot_m_s,u
+        <pre class="code ui-codeblock"><code>t_s,theta_rad,theta_dot_rad_s,x_m,x_dot_m_s,u
 0.004,0.059937,-0.015843,0.000029,0.007128,1.7820
 0.024,0.058819,-0.079342,0.000544,0.037051,1.3231
 0.044,0.056693,-0.121852,0.001562,0.059220,0.9784
@@ -387,7 +387,7 @@ if __name__ == "__main__":
 
     <section class="section" id="steps">
       <h2><span class="num">03</span>步骤</h2>
-      <pre class="code"><code>mkdir -p ~/pendulum-loop &amp;&amp; cd ~/pendulum-loop
+      <pre class="code ui-codeblock"><code>mkdir -p ~/pendulum-loop &amp;&amp; cd ~/pendulum-loop
 # 保存上面的 pendulum_loop.py
 
 python3 pendulum_loop.py
@@ -410,7 +410,7 @@ cat out/pendulum_metrics.csv
       <h3>4.1 终端输出</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">实际终端输出(Python 3.12.3)</span><span class="tags"><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>[pendulum] model: small-angle, g=9.81 L=0.6 M=1.0 dt=0.004; simulated
+        <pre class="code ui-codeblock"><code>[pendulum] model: small-angle, g=9.81 L=0.6 M=1.0 dt=0.004; simulated
 [pendulum] fixed kick: t=0.8s theta_dot += 0.6 rad/s; initial theta=0.06 rad
 [control   ] 默认平衡                   max_th=3.43° max_x=0.433m max_u=4.35 settle=6.77s failed=False final_th=0.33° final_x=-0.03m rms_est_err=None
 [control   ] 角度优先                   max_th=3.43° max_x=0.324m max_u=5.08 settle=7.72s failed=False final_th=0.1° final_x=-0.044m rms_est_err=None
@@ -423,7 +423,7 @@ cat out/pendulum_metrics.csv
       <h3>4.2 指标 CSV</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">out/pendulum_metrics.csv</span><span class="tags"><span class="pill ok">实测产物</span></span></div>
-        <pre class="code"><code>kind,name,noise_sigma,estimator,max_abs_th_deg,max_abs_x_m,max_abs_u,settle_s,failed,final_th_deg,final_x_m,rms_xd_est_err
+        <pre class="code ui-codeblock"><code>kind,name,noise_sigma,estimator,max_abs_th_deg,max_abs_x_m,max_abs_u,settle_s,failed,final_th_deg,final_x_m,rms_xd_est_err
 control,默认平衡,0.0,none,3.43,0.433,4.35,6.77,False,0.33,-0.03,
 control,角度优先,0.0,none,3.43,0.324,5.08,7.72,False,0.1,-0.044,
 estimation,默认 + raw 估计,0.002,raw,3.43,0.433,7.56,6.77,False,0.33,-0.03,0.712

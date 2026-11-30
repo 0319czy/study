@@ -140,8 +140,8 @@ details.qa p{margin:8px 0 0;font-size:14px}
     <section class="first-example" id="first-example" aria-labelledby="first-example-title">
   <h2 id="first-example-title">第一个小例:先跑通一行</h2>
   <p>文件 <code>first.py</code>;预期输出 <code>22</code>。这是本课最小的可运行结果,后面再展开变量、条件和循环。</p>
-  <div class="codeblock"><div class="codehead"><span>first.py</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code">print("22")</pre></div>
-  <pre class="code">python3 first.py</pre>
+  <div class="codeblock"><div class="codehead"><span>first.py</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code ui-codeblock">print("22")</pre></div>
+  <pre class="code ui-codeblock">python3 first.py</pre>
   <p>实际输出:</p><pre class="output">22</pre>
 </section>
     <div class="mobile-toc"><button type="button" data-open-drawer="course">课程目录</button><button type="button" data-open-drawer="page">本页目录</button></div>
@@ -154,13 +154,13 @@ details.qa p{margin:8px 0 0;font-size:14px}
 <h2>1. 变量与类型</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>变量是把值绑定到名字;Python 不需要提前声明类型,运行时值有自己的类型(int/float/str 等)。</td></tr><tr><th>常见形式</th><td><code>x = 7</code>;<code>t = 23.5</code>;<code>unit = "C"</code>;<code>type(x)</code> 查看类型;<code>x = "7"</code> 之后类型就变成 str。</td></tr><tr><th>执行</th><td>赋值时创建或替换绑定;名字只是引用,同一名字可以先后绑定不同类型的值。使用未赋值的名字会抛 <code>NameError</code>。</td></tr><tr><th>正例</th><td>下面的完整程序可直接运行。</td></tr><tr><th>错例</th><td><b>错例:</b>把字符串当数字做算术:<code>x = "7"; print(x + 1)</code> 会抛 <code>TypeError</code>;必须在边界显式 <code>int(x)</code>/<code>float(x)</code>。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-variables.py</code>):</p>
-<pre class="code">x = 7
+<pre class="code ui-codeblock">x = 7
 t = 23.5
 unit = "C"
 
 print(f"x={x} t={t:.1f} unit={unit}")
 print(type(x).__name__, type(t).__name__, type(unit).__name__)</pre>
-<pre class="code">python3 syntax-variables.py</pre>
+<pre class="code ui-codeblock">python3 syntax-variables.py</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">x=7 t=23.5 unit=C
 int float str</pre>
@@ -172,11 +172,11 @@ int float str</pre>
 <h2>2. 表达式</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>表达式由字面量、变量、运算符和函数调用组成,求值得到一个对象。Python 的 <code>/</code> 总是浮点除法,<code>//</code> 才是向下取整除法。</td></tr><tr><th>常见形式</th><td><code>+ - * / // % **</code>;比较 <code>== != &lt; &lt;= &gt; &gt;=</code>;逻辑 <code>and or not</code>;括号改变优先级。</td></tr><tr><th>执行</th><td>按优先级和括号求值;整数 <code>7 // 2</code> 得 3,<code>7 / 2</code> 得 3.5;负数向下取整,和 C 的截断方向不同。</td></tr><tr><th>正例</th><td>下面的完整程序可直接运行。</td></tr><tr><th>错例</th><td><b>错例:</b>把 <code>/</code> 当成整数除法,或把 <code>//</code> 当成四舍五入;<code>//</code> 是向下取整,不是向零截断。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-expressions.py</code>):</p>
-<pre class="code">a, b = 7, 2
+<pre class="code ui-codeblock">a, b = 7, 2
 
 print(a + b, a - b, a * b, a // b)
 print(a % b, a / b)</pre>
-<pre class="code">python3 syntax-expressions.py</pre>
+<pre class="code ui-codeblock">python3 syntax-expressions.py</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">9 5 14 3
 1 3.5</pre>
@@ -188,7 +188,7 @@ print(a % b, a / b)</pre>
 <h2>3. if / elif / else</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>条件分支:条件为真执行对应缩进块;按顺序匹配第一个为真的分支。</td></tr><tr><th>常见形式</th><td><code>if cond:</code>、<code>if cond: ... elif cond2: ... else: ...</code>;条件后必须有冒号,代码块靠缩进。</td></tr><tr><th>执行</th><td>先算条件;真就走 if 块,否则看 elif,最后 else。缩进通常 4 个空格;混用 Tab/空格可能报 <code>IndentationError</code>。</td></tr><tr><th>正例</th><td>下面的完整程序可直接运行。</td></tr><tr><th>错例</th><td><b>错例:</b><code>if temp = 30:</code> 是赋值,语法错误;<code>print</code> 与 <code>if</code> 同缩进会被当成循环外/分支外语句。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-if.py</code>):</p>
-<pre class="code">temp = 23
+<pre class="code ui-codeblock">temp = 23
 
 if temp &gt;= 30:
     print("hot")
@@ -196,7 +196,7 @@ elif temp &gt;= 20:
     print("warm")
 else:
     print("cold")</pre>
-<pre class="code">python3 syntax-if.py</pre>
+<pre class="code ui-codeblock">python3 syntax-if.py</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">warm</pre>
 <details class="qa"><summary>练习 3:把 <code>temp</code> 改成 18 和 30,分别输出什么?</summary><p>18 → <code>cold</code>;30 → <code>hot</code>。</p></details>
@@ -213,7 +213,7 @@ else:
     <tr><th>错例</th><td>把 C 的 <code>for (i=0; i&lt;3; i++)</code> 直接套成 Python 语法错误;或误以为 <code>for temp in temps</code> 会自动给下标。</td></tr>
   </table>
   <p><b>第一个小例:</b>先手算:22 不超、31 超、29 超,预期 <code>count=2</code>。</p>
-  <div class="codeblock"><div class="codehead"><span>syntax-for.py</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code">temps = [22, 31, 29]
+  <div class="codeblock"><div class="codehead"><span>syntax-for.py</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code ui-codeblock">temps = [22, 31, 29]
 threshold = 28
 count = 0
 
@@ -222,7 +222,7 @@ for temp in temps:          # 直接取下一个元素,不是 C 的三段式
         count += 1
 
 print(f"count={count}")     # 预期 2</pre></div>
-  <pre class="code">python3 syntax-for.py</pre>
+  <pre class="code ui-codeblock">python3 syntax-for.py</pre>
   <p><b>实际输出:</b></p>
   <pre class="output">count=2</pre>
   <div class="table-wrap"><table>
@@ -240,7 +240,7 @@ print(f"count={count}")     # 预期 2</pre></div>
 <h2>5. while</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>条件为真就反复执行循环体;适合次数未知、由状态决定的循环。</td></tr><tr><th>常见形式</th><td><code>while condition:</code>;循环变量要在循环外初始化、循环体内推进。</td></tr><tr><th>执行</th><td>每轮先判断条件;真→执行循环体→回到判断。条件一开始就假时,循环体一次也不执行。</td></tr><tr><th>正例</th><td>下面的完整程序可直接运行。</td></tr><tr><th>错例</th><td><b>错例:</b>忘记 <code>i += 1</code>,或在 <code>continue</code> 之前推进变量导致死循环;Python 没有自动递增。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-while.py</code>):</p>
-<pre class="code">values = [4, 8, 3]
+<pre class="code ui-codeblock">values = [4, 8, 3]
 i = 0
 total = 0
 
@@ -249,7 +249,7 @@ while i &lt; len(values):
     i += 1
 
 print(f"sum={total}")</pre>
-<pre class="code">python3 syntax-while.py</pre>
+<pre class="code ui-codeblock">python3 syntax-while.py</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">sum=15</pre>
 <details class="qa"><summary>练习 5:用 while 求 <code>[4, 8, 3]</code> 的乘积。</summary><p><code>prod = 1; i = 0</code>;循环 <code>prod *= values[i]; i += 1</code>;结果 <code>96</code>。</p></details>
@@ -260,7 +260,7 @@ print(f"sum={total}")</pre>
 <h2>6. break / continue</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td><code>break</code> 立即结束整个循环;<code>continue</code> 结束本轮、进入下一轮。</td></tr><tr><th>常见形式</th><td>放在 for/while 循环体内;<code>break</code>/<code>continue</code> 后面的本轮语句不再执行。</td></tr><tr><th>执行</th><td>遇到 break 跳到循环之后;遇到 continue 回到循环的下一轮(先取下一个元素或重新判条件)。</td></tr><tr><th>正例</th><td>下面的完整程序可直接运行。</td></tr><tr><th>错例</th><td><b>错例:</b>在 while 中先 <code>continue</code> 后 <code>i += 1</code>,i 不再增加;把 break/continue 放在循环外是语法错误。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-break-continue.py</code>):</p>
-<pre class="code">values = [4, -1, 8, -5, 0, 3]
+<pre class="code ui-codeblock">values = [4, -1, 8, -5, 0, 3]
 total = 0
 
 for value in values:
@@ -271,7 +271,7 @@ for value in values:
     total += value
 
 print(f"sum={total}")</pre>
-<pre class="code">python3 syntax-break-continue.py</pre>
+<pre class="code ui-codeblock">python3 syntax-break-continue.py</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">sum=12</pre>
 <details class="qa"><summary>练习 6:上面的 values 中,若把 <code>break</code> 改成 <code>continue</code>,sum 是多少?</summary><p>0 被跳过后继续加 3;负数仍被 continue 跳过,sum = 4 − 1 + 8 − 5 + 3 = 9。</p></details>
@@ -282,11 +282,11 @@ print(f"sum={total}")</pre>
 <h2>7. 列表</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>列表是有序、可变的值序列;用下标访问,从 0 开始,也支持负下标和切片。</td></tr><tr><th>常见形式</th><td><code>values = [4, 8, 3]</code>;<code>values[0]</code>;<code>values[-1]</code> 最后一个;<code>values.append(6)</code>;<code>len(values)</code>;<code>values[0:2]</code> 切片。</td></tr><tr><th>执行</th><td>创建时保存元素的引用;append 在尾部追加;下标访问不做越界容忍,<code>values[n]</code> 会抛 <code>IndexError</code>。</td></tr><tr><th>正例</th><td>下面的完整程序可直接运行。</td></tr><tr><th>错例</th><td><b>错例:</b>访问 <code>values[4]</code>(长度为 4 时合法下标只有 0..3),会抛 <code>IndexError</code>;不能用“看起来有值”判断越界。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-lists.py</code>):</p>
-<pre class="code">values = [4, 8, 3]
+<pre class="code ui-codeblock">values = [4, 8, 3]
 values.append(6)
 
 print(values, len(values), values[0], values[-1])</pre>
-<pre class="code">python3 syntax-lists.py</pre>
+<pre class="code ui-codeblock">python3 syntax-lists.py</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">[4, 8, 3, 6] 4 4 6</pre>
 <details class="qa"><summary>练习 7:<code>values = [4, 8, 3]</code>,<code>values[0]</code>、<code>values[-1]</code>、<code>len(values)</code> 分别是什么?</summary><p>4、3、3;负下标 −1 指向最后一个元素。</p></details>
@@ -297,14 +297,14 @@ print(values, len(values), values[0], values[-1])</pre>
 <h2>8. 函数 / 参数 / 返回值</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>函数把操作封装成可复用单元,接收参数并返回结果;没有 return 的函数返回 None。</td></tr><tr><th>常见形式</th><td><code>def name(params):</code> 定义;<code>name(arg)</code> 调用;<code>def f(a, b=2):</code> 默认参数;<code>return value</code> 返回。</td></tr><tr><th>执行</th><td>调用时把实参绑定到形参(局部名字);执行函数体,遇到 return 立即返回;函数内的变量默认是局部变量。</td></tr><tr><th>正例</th><td>下面的完整程序可直接运行。</td></tr><tr><th>错例</th><td><b>错例:</b>函数里只 <code>print</code> 不 <code>return</code>,调用结果就是 <code>None</code>;或把参数当成全局变量修改,容易产生隐藏状态。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-functions.py</code>):</p>
-<pre class="code">def sum_values(values):
+<pre class="code ui-codeblock">def sum_values(values):
     total = 0
     for value in values:
         total += value
     return total
 
 print(f"sum={sum_values([4, 8, 3])}")</pre>
-<pre class="code">python3 syntax-functions.py</pre>
+<pre class="code ui-codeblock">python3 syntax-functions.py</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">sum=15</pre>
 <details class="qa"><summary>练习 8:写 <code>def max3(a, b, c)</code> 返回三个数中最大值;调用 <code>max3(4, 8, 3)</code> 输出什么?</summary><p><code>m = a; if b &gt; m: m = b; if c &gt; m: m = c; return m</code>;输出 8。</p></details>
@@ -315,7 +315,7 @@ print(f"sum={sum_values([4, 8, 3])}")</pre>
   <h2>9. 同一组 [4, 8, 3]:Python for 与 C for</h2>
   <p>同一组数据、同一个目标:逐个打印下标和值。Python 直接遍历列表并用 <code>enumerate</code> 取下标;C 用三段式 for 和数组下标。</p>
   <p><b>Python 3.12.3 版本:</b></p>
-<pre class="code">values = [4, 8, 3]
+<pre class="code ui-codeblock">values = [4, 8, 3]
 
 for i, value in enumerate(values):
     print(f"i={i} value={value}")</pre>
@@ -324,7 +324,7 @@ for i, value in enumerate(values):
 i=1 value=8
 i=2 value=3</pre>
   <p><b>C 版本:</b></p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -364,7 +364,7 @@ i=2 value=3</pre>
   <p>下一步:<a href="/python/start/">Python 入门 CSV 项目</a> · <a href="/python/scripting/">脚本工程化</a> · <a href="/c/syntax/">C 语法</a> · <a href="/python/">Python 学科首页</a></p>
   <p class="muted">证据:本页 Python 程序均在 Python 3.12.3 实际运行;CSV 项目在 <a href="/python/start/">入门课</a>保留,本课不重复改写。</p>
 </div>
-    <nav class="lesson-foot" aria-label="上一节、下一节和练习"><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span><span><a href="/python/start/">下一节:CSV 项目</a> · <a href="#for">练习:超温计数</a></span><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span></nav>
+    <nav class="lesson-foot ui-lesson-nav" aria-label="上一节、下一节和练习"><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span><span><a href="/python/start/">下一节:CSV 项目</a> · <a href="#for">练习:超温计数</a></span><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span></nav>
   </main>
   <aside class="side page-side" aria-label="本页目录">
     <h2>本页目录</h2>
@@ -394,7 +394,7 @@ i=2 value=3</pre>
     var block = btn.closest('.codeblock');
     attach(btn, block ? block.querySelector('pre') : null);
   });
-  // 旧小节代码块只有 <pre class="code">,自动补“复制”,不显示行号。
+  // 旧小节代码块只有 <pre class="code ui-codeblock">,自动补“复制”,不显示行号。
   document.querySelectorAll('pre.code').forEach(function (pre) {
     if (pre.closest('.codeblock')) return;
     var wrap = document.createElement('div');

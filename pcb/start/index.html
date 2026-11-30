@@ -155,7 +155,7 @@
         </svg>
       </div>
       <p style="margin-top:12px">IPC-2221 常用的经验式(宽度单位 mil,面积单位 mil²):</p>
-      <pre class="code">A[mil²] = ( I[A] / ( k · ΔT[℃]^0.44 ) ) ^ (1 / 0.725)
+      <pre class="code ui-codeblock">A[mil²] = ( I[A] / ( k · ΔT[℃]^0.44 ) ) ^ (1 / 0.725)
 W[mil]  = A / ( 1.378 × 铜厚[oz] )          // 1 oz = 1.378 mil = 35 µm
 W[mm]   = W[mil] × 0.0254
 k = 0.048(外层) / 0.024(内层)
@@ -206,7 +206,7 @@ Vdrop = I · R,  P = I² · R,  压降预算常取电源电压的 3%</pre>
         <code>gcc 13.3.0 -O2 -Wall -Wextra -std=c11</code> 编译,0 warning,输出原样贴出。
         计算器采用同一组常数,所以 1A / 1oz / 10℃ / 外层应复现 0.300mm。
       </p>
-      <pre class="code">$ gcc -O2 -Wall -Wextra -std=c11 trace_width.c -o trace_width -lm &amp;&amp; ./trace_width
+      <pre class="code ui-codeblock">$ gcc -O2 -Wall -Wextra -std=c11 trace_width.c -o trace_width -lm &amp;&amp; ./trace_width
 IPC-2221 width check | external k=0.048, 1 oz, dT=10 C
 I(A)   A(mil2)    W(mil)     W(mm)
 0.5    6.26       4.55       0.115
@@ -236,7 +236,7 @@ W=0.40 mm -> R= 25.05 mOhm  Vdrop= 25.05 mV  P= 25.05 mW
 expected: 1 A / 1 oz / 10 C external ~= 0.30 mm</pre>
       <details>
         <summary>展开 trace_width.c 源码(与上面输出逐行对应)</summary>
-        <pre class="code">#include &lt;stdio.h&gt;
+        <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;math.h&gt;
 
 #define OZ_MIL 1.378

@@ -42,7 +42,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <p class="lead">先算清一帧以太网数据的开销,再在本机 127.0.0.1 起一个静态服务器、用 Python 取一次 HTTP 响应,最后学会看「连不上」「很慢」「数据截断」三类真问题。全部实验只在本机回环,不依赖外网或平台后端。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想排查网络问题的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">Linux 命令、基础编程</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">读一次 HTTP 请求/响应,判断状态与正文</p></div></div>
 <!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
   <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
@@ -141,7 +141,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <li>把 <code>urllib.request.urlopen(...)</code> 的端口改成 1(一个几乎不会开的端口),再运行,记录报错类型。</li>
 <li>看脚本打印的 <code>listening</code> 地址;如需浏览器对照,用 <code>--serve</code> 模式打开该地址,Ctrl+C 后确认打印 <code>closed</code>。</li>
 </ol>
-<pre class="code">import threading, http.server, urllib.request, sys
+<pre class="code ui-codeblock">import threading, http.server, urllib.request, sys
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):      # 关掉默认访问日志,输出更干净
@@ -169,7 +169,7 @@ else:
     srv.shutdown()
     print('closed')</pre>
 <p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code">listening http://127.0.0.1:54321/
+<pre class="code ui-codeblock">listening http://127.0.0.1:54321/
 status 200
 content-type text/html
 body-bytes True

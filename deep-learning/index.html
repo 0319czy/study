@@ -42,7 +42,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <p class="lead">先手算一个神经元的前向、损失和反向梯度,再用 20 行纯 Python 走一步梯度下降;最后解释「loss 不降/变 NaN/过拟合」分别该看哪里。所有数值固定、可手算,不下载模型、不联网。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想训练小网络并部署的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">Python、线代/概率基础</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">单神经元前向+反向一步手算</p></div></div>
 <!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
   <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
@@ -142,7 +142,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <li>运行脚本,对照「正常输出」。</li>
 <li>把 <code>lr</code> 从 0.1 改成 0.6,再运行,观察 z2 和 loss2 是否过冲/发散;解释原因。</li>
 </ol>
-<pre class="code">x, w, b, y, lr = [1.0, 2.0], [0.5, -0.25], 0.1, 0.9, 0.1
+<pre class="code ui-codeblock">x, w, b, y, lr = [1.0, 2.0], [0.5, -0.25], 0.1, 0.9, 0.1
 z = sum(xi * wi for xi, wi in zip(x, w)) + b
 out = max(0.0, z)
 loss = (out - y) ** 2
@@ -155,7 +155,7 @@ b2 = b - lr * dl
 z2 = sum(xi * wi for xi, wi in zip(x, w2)) + b2
 print('w2', [round(v, 3) for v in w2], 'b2', round(b2, 3), 'z2', round(z2, 3), 'loss2', round((z2 - y) ** 2, 4))</pre>
 <p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code">z 0.1 out 0.1 loss 0.64
+<pre class="code ui-codeblock">z 0.1 out 0.1 loss 0.64
 grad_w [-1.6, -3.2] grad_b -1.6
 w2 [0.66, 0.07] b2 0.26 z2 1.06 loss2 0.0256</pre>
 <p><b>检查:</b>①z=0.1、loss=0.64;②梯度 [-1.6,-3.2]、b 梯度 -1.6;③更新后 z2=1.06、loss2=0.0256。把 lr 改成 0.6 后,z2 会明显过冲,loss2 可能比 0.64 更大——这就是「学习率太大不收敛」的最小例子。</p>

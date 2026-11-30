@@ -307,7 +307,7 @@
             <div class="btn-row"><button type="button" class="btn" id="dPresetOK">正常:10k/470nF</button><button type="button" class="btn" id="dPresetBad">不足:1k/100nF</button><button type="button" class="btn" id="dPresetSlow">太慢:100k/10µF</button></div>
           </div>
           <div>
-            <div class="canvas-card">
+            <div class="canvas-card ui-card">
               <canvas id="dCanvas" role="img" aria-label="RC 去抖波形:原始电压、滤波电压、门限和采样点"></canvas>
               <div class="canvas-legend"><span><i style="background:#8b9bb0"></i>原始按键</span><span><i style="background:#5eead4"></i>RC 后电压</span><span><i style="background:#fbbf24"></i>0.7VDD 门限</span><span><i style="background:#7dd3fc"></i>每 2ms 采样</span></div>
             </div>
@@ -348,7 +348,7 @@
             <div class="status-line bad" id="sNote">f_s &lt; 2f:采样不足,看到的 5.0Hz 是 45Hz 的混叠结果。</div>
           </div>
           <div>
-            <div class="canvas-card">
+            <div class="canvas-card ui-card">
               <canvas id="sCanvas" role="img" aria-label="采样与混叠波形:真实正弦、采样点和连线"></canvas>
               <div class="canvas-legend"><span><i style="background:#8b9bb0"></i>真实信号</span><span><i style="background:#7dd3fc"></i>采样点</span><span><i style="background:#5eead4"></i>采样点连线(看到的样子)</span></div>
             </div>
@@ -409,7 +409,7 @@
 
       <h3>4.4 可复制代码与真实运行输出</h3>
       <p>把下面代码保存为 <code>sampling_calc.py</code> 运行,输出是本页编写时用 Python 3.12.3 实际跑出的结果。</p>
-      <pre class="code">import math
+      <pre class="code ui-codeblock">import math
 VREF, BITS = 3.3, 12
 LSB = VREF / 2 ** BITS
 print(f"LSB={LSB*1e3:.4f} mV, +/-0.5LSB={0.5*LSB*1e3:.4f} mV")

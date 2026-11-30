@@ -158,17 +158,17 @@
       </table>
 
       <div class="grid" style="margin-top:14px">
-        <div class="card">
+        <div class="card ui-card">
           <div class="t">M2 在整条链路里的位置</div>
           <div class="d">M0 采集(单位/误差)→ M1 通信(帧/超时)→ <b style="color:#5eead4">M2 多任务(本页)</b> → M3 网关(Linux 接收与存储)→ M4 仪表盘 → M5 交付。</div>
           <div class="tagline">M0 → M1 → M2 → M3</div>
         </div>
-        <div class="card">
+        <div class="card ui-card">
           <div class="t">三个任务的分工</div>
           <div class="d">采集:读 ADC、组帧、入队(绝不长时间阻塞);通信:取帧、打包、UART 发送、判定 500ms 超时;心跳:每 500ms 发一帧 0x02,告诉网关"我还活着"。</div>
           <div class="tagline">10ms / 20ms / 500ms</div>
         </div>
-        <div class="card">
+        <div class="card ui-card">
           <div class="t">完成本页的最低标准</div>
           <div class="d">基线时序 0 超期;能解释队列深度不解决速率不匹配;能在实验 C 里复现"忙等 → 看门狗复位"并修好;小测 ≥ 3/4。</div>
           <div class="tagline">simulated → 待实板</div>
@@ -412,7 +412,7 @@
       </p>
 
       <h3><span class="n">3.7</span> 代码骨架(STM32 HAL + FreeRTOS,principle)</h3>
-      <pre class="code"><span class="cm">/* ---- 句柄与帧结构:队列深度 8,元素是整帧,不做零拷贝 ---- */</span>
+      <pre class="code ui-codeblock"><span class="cm">/* ---- 句柄与帧结构:队列深度 8,元素是整帧,不做零拷贝 ---- */</span>
 static TaskHandle_t  hAcq, hComm, hHb;
 static QueueHandle_t qFrame;
 

@@ -114,7 +114,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 执行第一步后状态 1.5,下一时刻重新规划——如果实际增益是 1.2 而不是模型 1.0,滚动轨迹会停在 −0.04 而不是 0:模型偏差变成稳态偏置,而不是靠“继续满幅”越过零点。</p>
 <figure style="margin:14px 0"><div><svg class="fig" viewBox="0 0 720 300" role="img" aria-label="图 1  x0=2、|u|&lt;=0.5 的真实滚动 MPC:模型增益 1.0、实际 1.2 时稳态偏置约 -0.04"><text x="58" y="18" font-size="12" font-weight="600">图 1  x0=2、|u|&lt;=0.5 的真实滚动 MPC:模型增益 1.0、实际 1.2 时稳态偏置约 -0.04</text><line class="grid" x1="58" y1="34.0" x2="700" y2="34.0"/><text x="50" y="38.0" text-anchor="end">1.62</text><line class="grid" x1="58" y1="89.0" x2="700" y2="89.0"/><text x="50" y="93.0" text-anchor="end">1.19</text><line class="grid" x1="58" y1="144.0" x2="700" y2="144.0"/><text x="50" y="148.0" text-anchor="end">0.761</text><line class="grid" x1="58" y1="199.0" x2="700" y2="199.0"/><text x="50" y="203.0" text-anchor="end">0.33</text><line class="grid" x1="58" y1="254.0" x2="700" y2="254.0"/><text x="50" y="258.0" text-anchor="end">-0.102</text><line class="grid" x1="58.0" y1="34" x2="58.0" y2="254"/><text x="58.0" y="270" text-anchor="middle">1</text><line class="grid" x1="218.5" y1="34" x2="218.5" y2="254"/><text x="218.5" y="270" text-anchor="middle">2.25</text><line class="grid" x1="379.0" y1="34" x2="379.0" y2="254"/><text x="379.0" y="270" text-anchor="middle">3.5</text><line class="grid" x1="539.5" y1="34" x2="539.5" y2="254"/><text x="539.5" y="270" text-anchor="middle">4.75</text><line class="grid" x1="700.0" y1="34" x2="700.0" y2="254"/><text x="700.0" y="270" text-anchor="middle">6</text><line class="axis" x1="58" y1="254" x2="700" y2="254"/><line class="axis" x1="58" y1="34" x2="58" y2="254"/><text x="379.0" y="292" text-anchor="middle">滚动步数</text><text x="14" y="144.0" text-anchor="middle" transform="rotate(-90 14 144.0)">状态 x</text><polyline class="curve2" points="58.0,49.7 186.4,113.5 314.8,177.3"/><polyline class="curve" points="58.0,62.5 186.4,139.0 314.8,215.5 443.2,246.1 571.6,246.1 700.0,246.1"/><line class="curve2" x1="66" y1="48" x2="88" y2="48"/><text class="legend" x="94" y="52">首次预测(N=3)</text><line class="curve" x1="66" y1="64" x2="88" y2="64"/><text class="legend" x="94" y="68">实际滚动(g=1.2)</text></svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 1  首次预测与真实滚动的对比。模型增益 1.0、实际 1.2 时,最终停在 −0.04 的偏置。</figcaption></figure>
 <h3>3.2 符号与单位</h3>
-<div class="table-wrap"><table class=""><tr><th>符号</th><th>含义</th><th>单位</th><th>备注</th></tr><tr><td>x_k</td><td>第 k 步状态</td><td>m(标量示例)</td><td>可测/可估</td></tr><tr><td>u_k</td><td>第 k 步输入</td><td>m/步(示例)</td><td>受约束</td></tr><tr><td>N</td><td>预测时域</td><td>步</td><td>本页 3</td></tr><tr><td>Q/R</td><td>状态/输入权重</td><td>—</td><td>本页 Q=1,R=0</td></tr><tr><td>umax</td><td>输入上限</td><td>同 u</td><td>本页 0.5</td></tr><tr><td>代价</td><td>Σ(xᵏ)²</td><td>—</td><td>越小越好</td></tr></table></div><h3>3.3 推导</h3><pre class="code">预测:
+<div class="table-wrap"><table class=""><tr><th>符号</th><th>含义</th><th>单位</th><th>备注</th></tr><tr><td>x_k</td><td>第 k 步状态</td><td>m(标量示例)</td><td>可测/可估</td></tr><tr><td>u_k</td><td>第 k 步输入</td><td>m/步(示例)</td><td>受约束</td></tr><tr><td>N</td><td>预测时域</td><td>步</td><td>本页 3</td></tr><tr><td>Q/R</td><td>状态/输入权重</td><td>—</td><td>本页 Q=1,R=0</td></tr><tr><td>umax</td><td>输入上限</td><td>同 u</td><td>本页 0.5</td></tr><tr><td>代价</td><td>Σ(xᵏ)²</td><td>—</td><td>越小越好</td></tr></table></div><h3>3.3 推导</h3><pre class="code ui-codeblock">预测:
   x_{k+1} = x_k + u_k
   x_{k+2} = x_k + u_k + u_{k+1}
   x_{k+3} = x_k + u_k + u_{k+1} + u_{k+2}
@@ -160,7 +160,7 @@ QP 标准形式(一般情形):
 </div>
 <div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3 + numpy 1.26.4。保存为 <code>mpc.py</code>;用 0.1 网格枚举 N=3 的 11³ 组输入,再演示滚动。</p>
-<div class="code-cap">mpc.py</div><pre class="code">import numpy as np
+<div class="code-cap">mpc.py</div><pre class="code ui-codeblock">import numpy as np
 x0, umax, N = 2.0, 0.5, 3
 grid = np.arange(-umax, umax + 1e-9, 0.1)
 
@@ -183,7 +183,7 @@ for k in range(6):
     u = us[0]
     x = x + 1.2*u          # 实际增益 1.2,模型用 1.0
     print(f"k={k}: 执行 u={u:+.2f} -&gt; x={x:+.3f} (下一步预测 {xs[0]:+.2f})")
-</pre><div class="code-cap">运行</div><pre class="code">$ python3 mpc.py</pre><div class="out"><div class="code-cap">实测输出(本机运行,可复现)</div><pre>首步最优序列 u = [-0.5 -0.5 -0.5]  预测状态 = [1.5 1.  0.5]  代价 = 3.5
+</pre><div class="code-cap">运行</div><pre class="code ui-codeblock">$ python3 mpc.py</pre><div class="out"><div class="code-cap">实测输出(本机运行,可复现)</div><pre>首步最优序列 u = [-0.5 -0.5 -0.5]  预测状态 = [1.5 1.  0.5]  代价 = 3.5
 k=0: 执行 u=-0.50 -&gt; x=+1.400 (下一步预测 +1.50)
 k=1: 执行 u=-0.50 -&gt; x=+0.800 (下一步预测 +0.90)
 k=2: 执行 u=-0.50 -&gt; x=+0.200 (下一步预测 +0.30)

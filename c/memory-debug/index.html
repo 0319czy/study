@@ -136,7 +136,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 </ul></div><h3>3.4 ASan 报错怎么读</h3><div class="table-wrap"><table class=""><tr><th>字段</th><th>含义</th></tr><tr><td>ERROR: AddressSanitizer: heap-use-after-free</td><td>错误类型:访问已释放堆内存</td></tr><tr><td>READ/WRITE of size N</td><td>越界/非法访问的宽度</td></tr><tr><td>#0 ... in main file:line</td><td>第一现场:你的代码行</td></tr><tr><td>#1 ... free/malloc</td><td>这块内存是在哪里分配/释放的</td></tr><tr><td>SUMMARY: ...</td><td>一句话总结与关键文件行</td></tr></table></div></div><details class="qa"><summary>练习 3.3:为什么 <code>free(p)</code> 后 <code>p=NULL</code> 仍然不能证明程序没有 UAF?</summary><p>因为 p 只是众多可能别名中的一个;q、数组元素、结构体字段或回调参数可能仍保存旧地址。ASan 看的是内存是否已释放,不是指针变量是否置空。</p></details><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>gcc 13.3.0 + 内置 AddressSanitizer;Linux x86_64。实验目录 <code>/tmp/c_course_lab/mem</code>。
 编译统一用 <code>-std=c11 -Wall -Wextra -g -O0 -fsanitize=address</code>;修正版用普通 gcc 编译。</p>
-<h3>4.1 先看布局:局部变量、全局变量与堆</h3><div class="code-cap">layout.c</div><pre class="code">#include &lt;stdio.h&gt;
+<h3>4.1 先看布局:局部变量、全局变量与堆</h3><div class="code-cap">layout.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
 int g_data = 7;                 /* .data */
@@ -161,7 +161,7 @@ int main(void)
     free(heap);
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -g -O0 layout.c -o build/layout
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -g -O0 layout.c -o build/layout
 $ ./build/layout</pre><div class="out"><div class="code-cap">实际输出(地址随 ASLR 变化;重点看 栈/堆/静态区 的相对位置)</div><pre>local   = 0x7ffed856f9bc
 g_data  = 0x57a95cdd7010
 g_zero  = 0x57a95cdd7020
@@ -181,7 +181,7 @@ sizeof(int)=4 sizeof(int*)=8
   <defs><marker id="ar1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs>
   <text x="20" y="165" font-size="11">free(p); p = NULL;  → p 变成空指针,但 q 仍保存 0x…10;读 *q 是 heap-use-after-free</text>
 </svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 2  p/q 指向同一对象。置空 p 只改了 p 这一份指针变量;q 仍指向已释放区域。</figcaption></figure>
-<div class="code-cap">uaf_alias.c</div><pre class="code">#include &lt;stdio.h&gt;
+<div class="code-cap">uaf_alias.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
 int main(void)
@@ -202,7 +202,7 @@ int main(void)
     printf("read *q = %d\n", *q);   /* ASan 会在这里报错 */
     return 0;
 }</pre>
-<div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -g -O0 -fsanitize=address uaf_alias.c -o build/uaf_alias
+<div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -g -O0 -fsanitize=address uaf_alias.c -o build/uaf_alias
 $ ./build/uaf_alias</pre>
 <div class="out"><div class="code-cap">实际输出(本机 GCC 13.3.0 / Ubuntu 24.04 x86_64 / AddressSanitizer;地址、PID、PC 每次不同,实验路径随你保存位置变化,行号稳定)</div><pre>==73387==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000010 at pc 0x57355a3483b1 bp 0x7fff95a0d410 sp 0x7fff95a0d400
 READ of size 4 at 0x502000000010 thread T0
@@ -221,7 +221,7 @@ previously allocated by thread T0 here:
 SUMMARY: AddressSanitizer: heap-use-after-free /tmp/course-fix-lab/c/uaf_alias.c:19 in main</pre></div>
 <p class="muted">编译时 GCC 13.3 还会给出一条警告:<code>warning: pointer ‘q’ used after ‘free’ [-Wuse-after-free]</code>,并注明 <code>call to ‘free’ here</code>。所以即使不看 ASan,<code>-Wall -Wextra</code> 也能提示这类别名误用。</p>
 <p><b>为什么“置 NULL”不是修复:</b>置空只改变 <code>p</code> 这一个变量。如果 <code>q</code>、结构体字段、数组元素或回调参数还保存着旧地址,它们仍然悬垂;而代码无法枚举所有别名。真正的修复是<b>所有权与生命周期</b>:谁分配谁释放、释放前所有使用者都已结束、释放后不再通过任何别名访问。若确实需要保留多个别名,应让它们共同受一个所有者管理(如引用计数/句柄),而不是逐个置空猜测。</p>
-<div class="code-cap">uaf_fix.c(只在“所有别名都已知且已用完”时成立)</div><pre class="code">#include &lt;stdio.h&gt;
+<div class="code-cap">uaf_fix.c(只在“所有别名都已知且已用完”时成立)</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
 int main(void)
@@ -242,12 +242,12 @@ int main(void)
     q = NULL;                      /* 仅当能确认所有别名都已失效时才成立 */
     return 0;
 }</pre>
-<pre class="code">$ gcc -std=c11 -Wall -Wextra -g -O0 uaf_fix.c -o build/uaf_fix &amp;&amp; ./build/uaf_fix</pre>
+<pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -g -O0 uaf_fix.c -o build/uaf_fix &amp;&amp; ./build/uaf_fix</pre>
 <pre class="output">before free: *p=42 *q=42
 after free: no alias used again</pre>
 <details class="qa"><summary>练习 4.2:只把 p 置 NULL、不置 q,能通过 ASan 吗?为什么?</summary><p>不能。ASan 依据的是“这块堆内存已经 free”,与保存地址的指针变量名叫什么、是否置空无关;q 仍保存该地址,读 *q 就会报 heap-use-after-free。</p></details>
 <details class="qa"><summary>练习 4.2(进阶):如果 q 是结构体里的字段、或是从函数返回的指针,如何避免 UAF?</summary><p>让所有权边界清楚:释放函数同时使对象不可再达(例如把容器里的指针移除、把句柄置为无效并让所有访问都先校验);或者使用引用计数/句柄表,在最后一个使用者释放时才真正 free。不要依赖“我记得把每个别名都置 NULL”。</p></details>
-<h3>4.3 其他三类错误</h3><p class="muted">以下 ASan/LSan 日志均为本页实验在 Linux x86_64、GCC 13.3.0、AddressSanitizer 下实测节选;地址、PID 每次不同,以错误类型与行号为准。不是伪造的固定输出。</p><div class="code-cap">double_free.c</div><pre class="code">#include &lt;stdio.h&gt;
+<h3>4.3 其他三类错误</h3><p class="muted">以下 ASan/LSan 日志均为本页实验在 Linux x86_64、GCC 13.3.0、AddressSanitizer 下实测节选;地址、PID 每次不同,以错误类型与行号为准。不是伪造的固定输出。</p><div class="code-cap">double_free.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
 int main(void)
@@ -263,7 +263,7 @@ int main(void)
     #0 0x7065582fc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
     #0 0x7065582fd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
 SUMMARY: AddressSanitizer: double-free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52 in free
-</pre></div><div class="code-cap">overflow.c</div><pre class="code">#include &lt;stdio.h&gt;
+</pre></div><div class="code-cap">overflow.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -279,7 +279,7 @@ WRITE of size 4 at 0x7632d0b00030 thread T0
     #0 0x5c7c13910370 in main /tmp/c_course_lab/mem/overflow.c:7
     #0 0x5c7c13910278 in main /tmp/c_course_lab/mem/overflow.c:4
 SUMMARY: AddressSanitizer: stack-buffer-overflow /tmp/c_course_lab/mem/overflow.c:7 in main
-</pre></div><div class="code-cap">leak.c</div><pre class="code">#include &lt;stdio.h&gt;
+</pre></div><div class="code-cap">leak.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
 int main(void)

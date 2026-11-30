@@ -129,7 +129,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <h3>3.2 符号与单位</h3>
 <div class="table-wrap"><table class=""><tr><th>符号</th><th>含义</th><th>单位</th><th>在哪出现</th></tr><tr><td>r</td><td>参考/设定值</td><td>rpm(或 rad/s)</td><td>输入端</td></tr><tr><td>y</td><td>被控输出</td><td>rpm</td><td>传感器测量</td></tr><tr><td>e = r − y</td><td>误差</td><td>rpm</td><td>控制器输入</td></tr><tr><td>u</td><td>控制量(电压/占空比)</td><td>V 或 %</td><td>执行器</td></tr><tr><td>d</td><td>输入侧扰动(负载)</td><td>rpm(折算到输入)</td><td>与 u 相加</td></tr><tr><td>G, K, τ</td><td>对象传递函数、增益、时间常数</td><td>rpm/V, s</td><td>3.4 推导</td></tr><tr><td>Kp</td><td>比例增益</td><td>V/rpm</td><td>控制器</td></tr><tr><td>tr / ts / ess</td><td>上升时间、调节时间、稳态误差</td><td>s / s / rpm</td><td>3.5 算例</td></tr></table></div>
 <h3>3.3 推导:闭环传递函数</h3>
-<pre class="code">y = G(s)·(u + d)         对象:输入 u 与扰动 d 都经过 G
+<pre class="code ui-codeblock">y = G(s)·(u + d)         对象:输入 u 与扰动 d 都经过 G
 u = C(s)·(r − y)         控制器:只用误差 e = r − y
 代入消去 u:
   y = G·(C(r−y) + d)
@@ -168,7 +168,7 @@ document.getElementById('fd-reset').addEventListener('click',function(){K=4;d=0;
 </div>
 <div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3,只用标准库(无需安装 numpy/scipy)。把下面代码保存为 <code>feedback.py</code> 后运行。</p>
-<div class="code-cap">feedback.py</div><pre class="code"># 一阶速度环: G=K/(tau s+1), P 控制 C=Kp
+<div class="code-cap">feedback.py</div><pre class="code ui-codeblock"># 一阶速度环: G=K/(tau s+1), P 控制 C=Kp
 K, tau = 2.0, 0.5          # rpm/V, s
 def sim(Kp, r=1.0, T=3.0, Ts=0.0005):
     y, ys, ts = 0.0, [], []
@@ -188,7 +188,7 @@ for Kp in (1, 4, 10):
 d = 0.2
 print(f"开环 u=0.5V,扰动 d={d}: y={K*(0.5+d):.3f} rpm")
 print(f"闭环 Kp=4,扰动 d={d}: y={8/9 + 2/9*d:.4f} rpm")
-</pre><div class="code-cap">运行</div><pre class="code">$ python3 feedback.py</pre><div class="out"><div class="code-cap">实测输出(本机运行,可复现)</div><pre>Kp= 1: yss=0.6667 rpm  ess=0.3333  tr=0.3655s
+</pre><div class="code-cap">运行</div><pre class="code ui-codeblock">$ python3 feedback.py</pre><div class="out"><div class="code-cap">实测输出(本机运行,可复现)</div><pre>Kp= 1: yss=0.6667 rpm  ess=0.3333  tr=0.3655s
 Kp= 4: yss=0.8889 rpm  ess=0.1111  tr=0.1215s
 Kp=10: yss=0.9524 rpm  ess=0.0476  tr=0.0520s
 开环 u=0.5V,扰动 d=0.2: y=1.400 rpm

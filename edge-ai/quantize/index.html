@@ -162,7 +162,7 @@
           <text x="300" y="158" fill="#8b9bb0" font-size="12">q = clamp(round(x/s)+z, 0, 255);x̂ = s(q−z)</text>
         </svg>
       </div>
-      <pre class="code">x ∈ [min, max](范围必须包含 0)      q ∈ [0, 255]
+      <pre class="code ui-codeblock">x ∈ [min, max](范围必须包含 0)      q ∈ [0, 255]
 s = (max − min) / 255                 z = round(−min / s)
 q = clamp( round(x / s) + z, 0, 255 )
 x̂ = s · (q − z)
@@ -182,7 +182,7 @@ per-channel:每个输出通道一组 s/z(权重常用,能缓解通道间离群�
         <tr><td>算力</td><td>计算时间 ≈ FLOPs × batch / (峰值算力 × 利用率)。INT8 峰值通常是 FP32 的 2×/4×,但取决于芯片与 SIMD。</td><td>拿 datasheet 峰值当实测;忽略算子回退 FP32、padding、非线性与调度开销。</td></tr>
         <tr><td>带宽</td><td>访存时间 ≈ (权重 + 激活 × batch) / 带宽。权重在 batch 内可复用,激活随 batch 线性增长。</td><td>以为 batch 越大越省;batch 增大后激活内存与带宽先撞墙,延迟不一定线性下降。</td></tr>
       </table>
-      <pre class="code">t_compute ≈ FLOPs · B / (TOPS · 1e12 · util)          // 秒
+      <pre class="code ui-codeblock">t_compute ≈ FLOPs · B / (TOPS · 1e12 · util)          // 秒
 t_memory  ≈ (W + A · B) / (BW · 1e9)                  // 秒
 t_est     ≈ max(t_compute, t_memory) + overhead       // 固定开销含调度/前后处理
 
@@ -215,7 +215,7 @@ W = 权重字节,A = 单样本激活字节,B = batch,BW = GB/s,util = 有效利�
         在一个离群值下的误差;③ 按 11,686 参数、200×6 输入、608,384 MAC 估算内存与算力下限。
         本机用 <code>gcc 13.3.0 -O2 -Wall -Wextra -std=c11</code> 编译,0 warning,输出原样贴出。
       </p>
-      <pre class="code">$ gcc -O2 -Wall -Wextra -std=c11 quant_check.c -o quant_check -lm &amp;&amp; ./quant_check
+      <pre class="code ui-codeblock">$ gcc -O2 -Wall -Wextra -std=c11 quant_check.c -o quant_check -lm &amp;&amp; ./quant_check
 A. affine uint8 mapping, clean tensor, scale=0.0101176 zp=127
 float    uint8  dequant   abs_err
 -1.28    0      -1.28494  0.00494
@@ -257,7 +257,7 @@ lower-bound speedup: 2.00x (overhead not included)</pre>
       </p>
       <details>
         <summary>展开 quant_check.c 源码(与上面输出逐行对应)</summary>
-        <pre class="code">#include &lt;stdio.h&gt;
+        <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;math.h&gt;
 #include &lt;stdint.h&gt;
 

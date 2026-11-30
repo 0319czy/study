@@ -189,7 +189,7 @@
       <h3>2.1 模型与指标定义</h3>
       <p>状态用横向误差 <code>e</code>、航向误差 <code>he</code> 和积分项表示;控制量是转向命令
         <code>steer</code>。脚本的更新顺序与实验台一致:</p>
-      <pre class="code"><code>steer = -clamp(kp·e + ki·∫e·dt + kd·he, -0.7, 0.7)
+      <pre class="code ui-codeblock"><code>steer = -clamp(kp·e + ki·∫e·dt + kd·he, -0.7, 0.7)
 he   += steer · speed · dt / 0.9
 e    += speed · sin(he) · dt
 ∫e   += e · dt
@@ -210,7 +210,7 @@ e    += speed · sin(he) · dt
         <code>cases</code> / <code>motors</code> 列表中,修改后重跑即可。</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">car_loop.py</span><span class="tags"><span class="pill sim">simulated</span><span class="pill">Python 3.12.3</span></span></div>
-        <pre class="code"><code>#!/usr/bin/env python3
+        <pre class="code ui-codeblock"><code>#!/usr/bin/env python3
 """car_loop.py — 寻迹小车横向误差模型 + 电机 PI 转速环的确定性离线复现。
 
 模型与 /control/labs/#car 的演示一致(局部误差模型):
@@ -404,7 +404,7 @@ if __name__ == "__main__":
 
     <section class="section" id="steps">
       <h2><span class="num">03</span>步骤</h2>
-      <pre class="code"><code>mkdir -p ~/car-loop &amp;&amp; cd ~/car-loop
+      <pre class="code ui-codeblock"><code>mkdir -p ~/car-loop &amp;&amp; cd ~/car-loop
 # 保存上面的 car_loop.py
 
 python3 car_loop.py
@@ -429,7 +429,7 @@ cat out/motor_metrics.csv
       <h3>4.1 脚本终端输出</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">实际终端输出(Python 3.12.3)</span><span class="tags"><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>[car] model=local lateral-error model; dt default=0.004 s; simulated
+        <pre class="code ui-codeblock"><code>[car] model=local lateral-error model; dt default=0.004 s; simulated
 [car] baseline    kp=1.20 ki=0.10 kd=0.40 speed=1.20 dt=0.004 | lap1=11.52 lap2=23.04 complete=True rms=0.0430 max=0.1556 tail=0.0018 sat=0.00% flips=10
 [car] lab-preset  kp=2.00 ki=0.10 kd=0.35 speed=1.20 dt=0.004 | lap1=11.52 lap2=23.04 complete=True rms=0.0472 max=0.1752 tail=0.0026 sat=0.00% flips=12
 [car] kd-up       kp=2.00 ki=0.10 kd=0.90 speed=1.20 dt=0.004 | lap1=11.52 lap2=23.04 complete=True rms=0.0192 max=0.0908 tail=0.0016 sat=0.00% flips=5
@@ -445,7 +445,7 @@ cat out/motor_metrics.csv
       <h3>4.2 指标 CSV</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">out/car_metrics.csv</span><span class="tags"><span class="pill ok">实测产物</span></span></div>
-        <pre class="code"><code>name,kp,ki,kd,speed,dt,lap1_s,lap2_s,complete_2laps,rms_e_m,max_abs_e_m,tail_rms_e_m,steer_saturation_pct,e_sign_flips,max_abs_steer
+        <pre class="code ui-codeblock"><code>name,kp,ki,kd,speed,dt,lap1_s,lap2_s,complete_2laps,rms_e_m,max_abs_e_m,tail_rms_e_m,steer_saturation_pct,e_sign_flips,max_abs_steer
 baseline,1.2,0.1,0.4,1.2,0.004,11.52,23.04,True,0.043,0.1556,0.0018,0.0,10,0.3
 lab-preset,2.0,0.1,0.35,1.2,0.004,11.52,23.04,True,0.0472,0.1752,0.0026,0.0,12,0.5
 kd-up,2.0,0.1,0.9,1.2,0.004,11.52,23.04,True,0.0192,0.0908,0.0016,0.0,5,0.5
@@ -455,7 +455,7 @@ aggressive,3.5,0.5,0.1,2.4,0.004,5.76,11.52,True,0.0958,0.2305,0.0465,4.4,35,0.7
       </div>
       <div class="codecard">
         <div class="codehead"><span class="fname">out/motor_metrics.csv</span><span class="tags"><span class="pill ok">实测产物</span></span></div>
-        <pre class="code"><code>name,rise_90_s,overshoot_pct,steady_error_rpm,max_abs_u,final_w
+        <pre class="code ui-codeblock"><code>name,rise_90_s,overshoot_pct,steady_error_rpm,max_abs_u,final_w
 motor-pi,0.082,0.0,0.003,48.14,5.999
 motor-p,,0.0,1.0,48.0,5.0
 motor-high-gain,0.028,0.0,0.0,60.0,6.0

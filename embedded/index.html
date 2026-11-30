@@ -78,7 +78,7 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 <p class="lead">从传感器、电源、执行器,到 MCU 与程序、HAL 与外设、中断/RTOS、Linux、通信与界面,最后到调试与交付。这一页不是某一块芯片的教程,而是一张「设备地图」:先知道自己站在哪一层,再决定下一课学什么。ADC 931 与 M1 的 10 字节帧保留为项目与知识链接,不再是初学第一题。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">刚接触嵌入式,想先看清全貌再选方向的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">C 基础、二进制/十六进制;电路与 Linux 可边学边补</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个任务</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">把「采样/排队/传输/显示/报警」放回设备链的对应层</p></div></div>
 <!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
   <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
@@ -329,7 +329,7 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 <tr><td>M5 交付</td><td>命令、版本、原始数据、截图、自检</td><td>L7</td><td><a href="/projects/m5/">M5 交付</a></td></tr>
 </table>
 <details><summary>可复制代码:构造 M1 帧并算发送时间(本地运行,不连硬件)</summary>
-<pre class="code">import struct
+<pre class="code ui-codeblock">import struct
 
 def build(seq, cmd, temp_c, hum_pct):
     data = struct.pack('&lt;hh', int(round(temp_c * 100)), int(round(hum_pct * 100)))
@@ -343,7 +343,7 @@ f = build(1, 1, 23.45, 56.78)
 print('frame', f.hex(' ').upper(), 'len', len(f), 'xor', hex(f[-1]))
 print('uart_ms', round(len(f) * 10 / 115200 * 1000, 3))</pre>
 <p><b>正常输出(Python 3.12.3 实际运行):</b></p>
-<pre class="code">frame AA 55 04 01 01 29 09 2E 16 E3 len 10 xor 0xe3
+<pre class="code ui-codeblock">frame AA 55 04 01 01 29 09 2E 16 E3 len 10 xor 0xe3
 uart_ms 0.868</pre>
 <p class="muted" style="font-size:12.5px">把 DATA 的 2E 改成 2F,XOR 必须重算;接收端校验不过应报 bad xor。完整练习与排障在 M1 项目页。</p>
 </details>

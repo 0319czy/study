@@ -139,7 +139,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <tr><td>顺序</td><td>先写数据、再发布索引;不能让编译器/CPU 调换顺序</td><td><b>否</b></td><td>atomics 的 memory_order、内存屏障、临界区</td></tr>
 <tr><td>临界区</td><td>多步共享状态要么全做、要么不做;互斥/有界关中断</td><td><b>否</b></td><td>MCU 上有界关中断;主机用 mutex/atomic;RTOS 用互斥量/队列</td></tr></table></div>
 <p><b>普通共享变量的保证:</b>既不是 <code>volatile</code> 也不是原子类型时,编译器可以缓存读、可以重排;跨线程/中断的共享访问若没有同步,属于数据竞争(未定义行为)。<code>volatile</code> 只补“每次访问”,原子类型补原子性与部分顺序,临界区把多步操作变成互斥区间。三者不能互相冒充。</p><p><b>原子性不是“看起来一行”:</b>下面两条汇编来自本机 GCC 13.3.0,<code>-O2</code> 实测。普通 <code>volatile uint32_t</code> 的 <code>++</code> 被拆成 load/add/store 三条指令;C11 <code>atomic_fetch_add</code> 变成一条带 <code>lock</code> 前缀的指令(在 x86-64 上):</p>
-<pre class="code">plain_bump:
+<pre class="code ui-codeblock">plain_bump:
     movl    plain_counter(%rip), %eax
     addl    $1, %eax
     movl    %eax, plain_counter(%rip)
@@ -152,7 +152,7 @@ atomic_bump:
 
 <h3 id="sim-reg">3.3 用普通变量模拟寄存器(不 dereference 假地址)</h3>
 <p>真实寄存器地址来自芯片手册,由厂商头文件或 HAL 提供。学习 volatile 时不要写 <code>*(volatile unsigned *)0x40000000</code> 然后在主机上运行——那会访问非法地址。用普通变量模拟“设备会改的寄存器”,既能编译运行,又能观察编译器优化:</p>
-<pre class="code">#include &lt;signal.h&gt;
+<pre class="code ui-codeblock">#include &lt;signal.h&gt;
 #include &lt;stdint.h&gt;
 #include &lt;stdio.h&gt;
 #include &lt;unistd.h&gt;
@@ -184,7 +184,7 @@ int main(void)
 <tr><td>主机 POSIX 信号</td><td><code>SIGALRM</code> 触发 handler,<code>-O2</code> 对照 volatile/非 volatile</td><td>编译器是否会缓存读;volatile 的可见性作用</td><td>MCU 中断优先级/嵌套、真实寄存器时序</td></tr>
 <tr><td>主机“模拟 ISR”</td><td>把 <code>isr_push()</code> 当普通函数依次调用</td><td>SPSC 环形缓冲的容量、满/空、回绕逻辑</td><td>真实中断延迟、并发交错的时序</td></tr>
 <tr><td>目标 MCU ISR</td><td>只给 HAL/中断示意,不编造运行输出</td><td>教学上的代码位置与边界</td><td>未在开发板上验证 → <span class="pill warn">hardware-pending</span></td></tr></table></div>
-<pre class="code">/* 目标 MCU 示意:需按芯片/RTOS 改写,未在本机运行,hardware-pending */
+<pre class="code ui-codeblock">/* 目标 MCU 示意:需按芯片/RTOS 改写,未在本机运行,hardware-pending */
 static volatile uint32_t g_key_events;
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
@@ -212,7 +212,7 @@ __set_PRIMASK(primask);</pre>
 </ul></div></div><details class="qa"><summary>练习 3:volatile 能保证 <code>counter++</code> 不丢更新吗?为什么?</summary><p>不能。<code>counter++</code> 是读-改-写三步(本页实测汇编为 movl/addl/movl),中间可能被中断或多核交错;volatile 只让每步都访问内存,不把三步合成原子操作。需要 C11 atomics 或临界区。</p></details><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>gcc 13.3.0(-O2),Linux x86_64。目录 <code>/tmp/c_course_lab/emb</code>;真实 MCU 未参与(hardware-pending)。</p>
 <h3>4.1 volatile:能退出 vs 死循环(主机 POSIX 信号)</h3>
-<div class="note"><b>平台边界:</b>4.1 用 Linux 的 <code>SIGALRM</code> 模拟异步事件,只用于观察编译器是否缓存读;它不是 MCU 中断,不能用来证明中断优先级、嵌套或寄存器时序。真实 MCU 用法见 3.4 的示意与 <a href="/mcu/">MCU 外设课</a>。</div><div class="code-cap">spin.c</div><pre class="code">#include &lt;signal.h&gt;
+<div class="note"><b>平台边界:</b>4.1 用 Linux 的 <code>SIGALRM</code> 模拟异步事件,只用于观察编译器是否缓存读;它不是 MCU 中断,不能用来证明中断优先级、嵌套或寄存器时序。真实 MCU 用法见 3.4 的示意与 <a href="/mcu/">MCU 外设课</a>。</div><div class="code-cap">spin.c</div><pre class="code ui-codeblock">#include &lt;signal.h&gt;
 #include &lt;stdio.h&gt;
 #include &lt;unistd.h&gt;
 
@@ -232,7 +232,7 @@ int main(void)
     printf("volatile: loop exited after alarm\n");
     return 0;
 }
-</pre><div class="code-cap">spin_no.c</div><pre class="code">#include &lt;signal.h&gt;
+</pre><div class="code-cap">spin_no.c</div><pre class="code ui-codeblock">#include &lt;signal.h&gt;
 #include &lt;stdio.h&gt;
 #include &lt;unistd.h&gt;
 
@@ -252,13 +252,13 @@ int main(void)
     printf("nonvolatile: loop exited (unexpected if compiler hoisted load)\n");
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -O2 -Wall -Wextra spin.c -o build/spin_v
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -O2 -Wall -Wextra spin.c -o build/spin_v
 $ gcc -std=c11 -O2 -Wall -Wextra spin_no.c -o build/spin_no
 $ ./build/spin_v
 $ timeout 2 ./build/spin_no; echo $?</pre><div class="out"><div class="code-cap">实际输出(volatile 正常退出;非 volatile 超时)</div><pre>volatile: loop exited after alarm
 [exit=0]
 
-[exit=124]</pre></div><h3>4.2 环形缓冲:单生产者/单消费者</h3><div class="code-cap">ringbuf.c</div><pre class="code">#include &lt;stdio.h&gt;
+[exit=124]</pre></div><h3>4.2 环形缓冲:单生产者/单消费者</h3><div class="code-cap">ringbuf.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
 #define RB_SIZE 8
@@ -304,7 +304,7 @@ int main(void)
     printf("empty_now=%d\n", rb_pop(&amp;v) == 0);
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O2 ringbuf.c -o build/ringbuf
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -O2 ringbuf.c -o build/ringbuf
 $ ./build/ringbuf</pre><div class="out"><div class="code-cap">实际输出</div><pre>pop[0]=0
 pop[1]=1
 pop[2]=2
@@ -314,7 +314,7 @@ pop[5]=5
 pop[6]=6
 pushed=7 popped=7 drops=13
 empty_now=1
-[exit=0]</pre></div><div class="code-cap">终端</div><pre class="code">$ size build/ringbuf</pre><div class="out"><div class="code-cap">实际输出</div><pre>text	   data	    bss	    dec	    hex	filename
+[exit=0]</pre></div><div class="code-cap">终端</div><pre class="code ui-codeblock">$ size build/ringbuf</pre><div class="out"><div class="code-cap">实际输出</div><pre>text	   data	    bss	    dec	    hex	filename
    1804	    600	     32	   2436	    984	build/ringbuf</pre></div><div class="note">本页把 <code>isr_push</code> 当作“模拟中断服务函数”直接调用;真实 MCU 里由定时器/串口中断调用。volatile 实验用 SIGALRM 信号模拟异步事件,和真实中断的“随时发生”语义接近,但中断优先级/嵌套仍需硬件验证。</div></div><details class="qa"><summary>练习 4:4.1 中 non-volatile 版本为什么在 <code>-O2</code> 下超时,加 <code>-O0</code> 却可能退出?</summary><p>-O0 不把读提到循环外,所以每次仍从内存读;这是优化行为差异,不是程序逻辑正确。-O2 下编译器发现循环里没有可见修改,按抽象机规则可以只读一次,于是永远等不到信号修改。用 volatile 表达“可能被外部修改”的意图。</p></details><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能解释 volatile</td><td>每次访问都从内存读,不被优化掉</td><td>能说明 spin_no 为什么 124</td></tr><tr><td>能写 SPSC 环形缓冲</td><td>head 生产者写、tail 消费者写</td><td>push/pop 不覆盖未读数据</td></tr><tr><td>能算容量</td><td>N=8 → 最多 7</td><td>pushed=7/drops=13 与输出一致</td></tr><tr><td>能区分满/空</td><td>next==tail 为满;head==tail 为空</td><td>empty_now=1</td></tr><tr><td>能说出 ISR 禁忌</td><td>不 printf/malloc/长循环</td><td>至少 2 条</td></tr><tr><td>能指出硬件边界</td><td>未在 MCU 上验证</td><td>承认 hardware-pending</td></tr></table></div></div><details class="qa"><summary>练习 5:环形缓冲 N=8 时最多存 7 个。若改用“计数 count”区分满/空,最多能存几个?两种约定各自换来了什么?</summary><p>用 count 可以存满 8 个,但每次 push/pop 都要同时维护 count(多一个共享状态,需要原子/临界区保护);留一个空位的方案少用一格,换来实现更简单、只靠 head/tail 判满空。选择取决于中断/实时约束与内存。</p></details><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>加了 volatile 仍丢数据</td><td>生产者/消费者速率、缓冲容量、临界区</td><td>容量足够且索引原子时丢包下降</td><td>增大缓冲/降低中断频率/加原子或临界区</td></tr><tr><td>主循环偶尔读到半包</td><td>ISR 与主循环是否共享结构体且无保护</td><td>读到的数据完整或明确丢弃</td><td>用双缓冲/序号/关中断保护</td></tr><tr><td>优化后逻辑失效</td><td>共享变量是否漏 volatile/atomic</td><td>加 volatile 后恢复</td><td>检查所有跨上下文变量</td></tr><tr><td>ISR 里 printf 卡死</td><td>是否调用非异步信号安全函数</td><td>改为置标志/入队,主循环打印</td><td>缩短 ISR,只做搬运</td></tr><tr><td>ringbuf 索引回绕错</td><td>取模 N 是否一致;N 是否 2 的幂</td><td>head/tail 都在 [0,N) 内循环</td><td>统一用 % N 或掩码</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:如果把 ringbuf 的 N 改成 16,连续 push 20 个再 pop,结果是多少?</summary><p>最多存 15 个,丢 5 个:pushed=15,drops=5,pop 出 0..14,empty_now=1。</p></details><details class="qa"><summary>练习 2:为什么 ISR 里不推荐调用 malloc/free?</summary><p>它们可能阻塞、加锁、不可重入;ISR 上下文里调用会破坏实时性甚至死锁。应在主循环分配/释放,ISR 只做搬运动作。</p></details><details class="qa"><summary>练习 3:volatile 能替代原子操作吗?</summary><p>不能。volatile 只保证“每次都访问内存”,不保证复合操作(读-改-写)的原子性;计数器/多字节共享仍需 atomics 或临界区。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
 <h3>8.1 深入:内存屏障、原子与真实中断</h3>
 <p>单核、单生产者/单消费者、索引为单字节且有界时,volatile 常能让这个具体实现工作,但这不是 C 标准保证;多核、DMA、编译器/CPU 重排场景必须使用 C11 atomics、内存屏障或临界区。SPSC 的前提是“只有一个生产者、只有一个消费者”,违反前提就会出错。

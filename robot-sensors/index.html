@@ -42,7 +42,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <p class="lead">先解释「编码器数出来的轮子走了多远」为什么和卷尺差 2%,再手算一次两连杆机械臂的正运动学,最后用 20 行 Python 同时验证「轮速」和「末端坐标」。示例只用手算与本地 Python,不接真机。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想做机器人感知的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">电工电子、三角函数</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">编码器计数换算速度/位移</p></div></div>
 <!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
   <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
@@ -140,7 +140,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <li>运行代码,逐行对照输出。</li>
 <li>把 <code>counts = 2450</code> 改成 <code>2400</code>,再手算一次位移;把 <code>counts_100ms</code> 从 24 改成 25,看误差正负号如何变化。</li>
 </ol>
-<pre class="code">import math
+<pre class="code ui-codeblock">import math
 ppr, quad = 500, 4
 cpr = ppr * quad
 circ = math.pi * 65.0            # 轮径 65 mm
@@ -158,7 +158,7 @@ x = L1 * math.cos(a) + L2 * math.cos(a + b)
 y = L1 * math.sin(a) + L2 * math.sin(a + b)
 print('fk_mm', round(x, 1), round(y, 1))</pre>
 <p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code">cpr 2000 circ_mm 204.2
+<pre class="code ui-codeblock">cpr 2000 circ_mm 204.2
 dist_mm 250.1 speed_mm_s 25.01
 mm_per_count 0.1021
 speed_100ms 24.5 error_pct -2.0

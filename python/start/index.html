@@ -152,10 +152,10 @@
     <section class="section" id="prereq">
       <h2>2. 先修与准备:先确认版本</h2>
       <p>会打开终端、会切换目录即可。先确认 Python 版本,再准备项目目录。</p>
-      <pre class="code"><span class="cmd">$ python3 --version</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 --version</span>
 Python 3.12.3</pre>
       <p>如果输出不是 3.12.x,先装 Python 3.12;本页所有输出都在 3.12.3 下运行。可选虚拟环境(本项目只用标准库,不用也可):</p>
-      <pre class="code">python3 -m venv .venv
+      <pre class="code ui-codeblock">python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python3 --version</pre>
       <details class="answer">
@@ -184,20 +184,20 @@ python3 --version</pre>
 
       <h3>3.1 两种运行方式:REPL 和 <code>.py</code> 文件</h3>
       <p>REPL 适合当场验证一行;真正的程序存成 <code>.py</code> 再运行。先看 REPL:</p>
-      <pre class="code"><span class="cmd">$ python3</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3</span>
 &gt;&gt;&gt; print(2 + 3)
 5
 &gt;&gt;&gt; exit()</pre>
       <p>新建 <code>hello.py</code>,内容只有一行:</p>
-      <pre class="code"># hello.py
+      <pre class="code ui-codeblock"># hello.py
 print("hello python")</pre>
-      <pre class="code"><span class="cmd">$ python3 hello.py</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 hello.py</span>
 hello python</pre>
       <div class="example"><b>区别:</b>REPL 输入一行执行一行,退出即丢;文件可以保存、重复运行、交给别人。后文的项目都是文件形式。</div>
       <details class="answer"><summary>练习 3.1:为什么 <code>python3 hello.py</code> 的当前目录要和 <code>hello.py</code> 一致?</summary><p>因为命令行里的文件名按“当前工作目录”解析;不一致时可以用相对/绝对路径,例如 <code>python3 ~/python-csv/hello.py</code>。</p></details>
 
       <h3>3.2 输入、变量与类型:<code>input</code>/<code>print</code>/<code>float</code></h3>
-      <pre class="code">raw = input("temp_c: ")   # 从标准输入读一行,得到字符串
+      <pre class="code ui-codeblock">raw = input("temp_c: ")   # 从标准输入读一行,得到字符串
 temp = float(raw)          # 字符串 → 浮点数
 print(f"temp={temp:.1f}")  # f-string,保留 1 位小数</pre>
       <pre class="output">temp_c: 23.4
@@ -206,7 +206,7 @@ temp=23.4</pre>
       <details class="answer"><summary>练习 3.2:输入 <code>23</code> 时 <code>temp</code> 是什么类型?为什么 <code>temp + 1</code> 的结果不是字符串拼接?</summary><p><code>float("23")</code> 得到 <code>23.0</code>,类型是 <code>float</code>(浮点数);所以 <code>temp + 1</code> 做数值加法。如果不转换,<code>"23" + 1</code> 会抛 <code>TypeError</code>。</p></details>
 
       <h3>3.3 条件:<code>if</code> / <code>elif</code> / <code>else</code></h3>
-      <pre class="code">temp = 30
+      <pre class="code ui-codeblock">temp = 30
 
 if temp &gt;= 30:
     print("hot")
@@ -219,7 +219,7 @@ else:
       <details class="answer"><summary>练习 3.3:把 <code>temp</code> 改成 25 和 10,分别输出什么?把 <code>&gt;=</code> 误写成 <code>=</code> 会怎样?</summary><p>25 → <code>warm</code>;10 → <code>cold</code>。<code>=</code> 是赋值,<code>if temp = 30</code> 是语法错误(SyntaxError);比较要用 <code>==</code> 或 <code>&gt;=</code> 等。</p></details>
 
       <h3>3.4 循环与列表:<code>for</code> / <code>range</code> / <code>enumerate</code></h3>
-      <pre class="code">temps = [23.1, 24.5, 22.8]
+      <pre class="code ui-codeblock">temps = [23.1, 24.5, 22.8]
 
 for i, t in enumerate(temps):
     mark = "hot" if t &gt;= 24 else "ok"
@@ -234,7 +234,7 @@ n = 3</pre>
       <details class="answer"><summary>练习 3.4:<code>range(1, 5)</code> 产生哪些数?<code>range(0, 10, 3)</code> 呢?</summary><p><code>range(1, 5)</code> → 1,2,3,4(不含 5);<code>range(0, 10, 3)</code> → 0,3,6,9(步长 3,不含 10)。</p></details>
 
       <h3>3.5 函数:参数、返回值、局部变量</h3>
-      <pre class="code">def average(values):
+      <pre class="code ui-codeblock">def average(values):
     return sum(values) / len(values)
 
 temps = [23.1, 24.5, 22.8]
@@ -244,7 +244,7 @@ print(round(average(temps), 2))</pre>
       <details class="answer"><summary>练习 3.5:如果传入空列表 <code>average([])</code> 会怎样?应该怎么防御?</summary><p><code>len([])=0</code>,除以 0 抛 <code>ZeroDivisionError</code>。调用前判空,或让函数抛一个明确的异常/返回 <code>None</code>,并在项目里用“没有有效行”提示;不要静默返回 0 冒充平均值。</p></details>
 
       <h3>3.6 文件、编码与异常</h3>
-      <pre class="code">from pathlib import Path
+      <pre class="code ui-codeblock">from pathlib import Path
 
 path = Path("sensor.csv")
 if not path.exists():
@@ -286,7 +286,7 @@ except ValueError as exc:
       <div class="phenomenon"><b>现象:</b>现在把前面几块拼起来。目标不是“能 print”,而是交给别人一个可以重复运行的文件工具:给定 CSV,它知道怎么跳过坏行、输出什么格式、参数怎么改。</div>
       <div class="flow"><span>sensor.csv</span><b>→</b><span>DictReader</span><b>→</b><span>逐行校验</span><b>→</b><span>有效行统计</span><b>→</b><span>summary.json / summary.csv</span><b>+</b><span>坏行原因</span></div>
       <h3>4.1 输入:8 行数据 + 1 行表头(文件共 9 行)</h3>
-      <pre class="code">timestamp,temp_c,hum_pct
+      <pre class="code ui-codeblock">timestamp,temp_c,hum_pct
 2026-11-29T08:00:00,23.1,55.0
 2026-11-29T08:01:00,23.4,55.5
 2026-11-29T08:02:00,abc,54.0
@@ -304,7 +304,7 @@ except ValueError as exc:
         </table>
       </div>
       <h3>4.2 完整代码 <code>analyze.py</code>(与 src/analyze.py 完全一致,可复制)</h3>
-      <pre class="code">#!/usr/bin/env python3
+      <pre class="code ui-codeblock">#!/usr/bin/env python3
 """读传感器 CSV,统计温湿度,输出 JSON 与 CSV 摘要。
 
 行号约定:文件第 1 行是表头;第 2 行开始是数据行 1。
@@ -439,7 +439,7 @@ def main() -&gt; None:
 if __name__ == "__main__":
     main()</pre>
       <h3>4.3 运行与正常输出</h3>
-      <pre class="code"><span class="cmd">$ python3 analyze.py sensor.csv --json summary.json --csv summary.csv</span></pre>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 analyze.py sensor.csv --json summary.json --csv summary.csv</span></pre>
       <pre class="output">读取: sensor.csv
 总行: 8;有效: 4;坏行: 4;min-temp 过滤: 0
 坏行:
@@ -462,7 +462,7 @@ hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
         </table>
       </div>
       <h3>4.4 输出文件</h3>
-      <pre class="code"><span class="cmd">$ cat summary.json</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ cat summary.json</span>
 {
   "input": "sensor.csv",
   "header_line": 1,
@@ -529,13 +529,13 @@ hum_pct: n=4 min=54.8 max=56.2 mean=55.375 median=55.25
     }
   ]
 }</pre>
-      <pre class="code"><span class="cmd">$ cat summary.csv</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ cat summary.csv</span>
 metric,count,min,max,mean,median
 temp_c,4,22.8,24.2,23.375,23.25
 hum_pct,4,54.8,56.2,55.375,55.25</pre>
       <p>JSON 的 <code>bad_rows</code> 同时保留 <code>file_line</code>(文件第几行,含表头)与 <code>data_row</code>(数据行号);CSV 适合表格软件,JSON 适合后续程序读取。</p>
       <h3>4.5 命令行参数与过滤</h3>
-      <pre class="code"><span class="cmd">$ python3 analyze.py --help</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 analyze.py --help</span>
 usage: analyze.py [-h] [--json JSON] [--csv CSV] [--min-temp MIN_TEMP] input
 
 传感器 CSV → 统计 JSON/CSV
@@ -548,7 +548,7 @@ options:
   --json JSON          统计 JSON 输出
   --csv CSV            统计 CSV 输出
   --min-temp MIN_TEMP  只统计温度不低于该值的行</pre>
-      <pre class="code"><span class="cmd">$ python3 analyze.py sensor.csv --json min.json --csv min.csv --min-temp 23.2</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 analyze.py sensor.csv --json min.json --csv min.csv --min-temp 23.2</span>
 读取: sensor.csv
 总行: 8;有效: 2;坏行: 4;min-temp 过滤: 2
 坏行:
@@ -562,7 +562,7 @@ hum_pct: n=2 min=55.5 max=56.2 mean=55.85 median=55.85
 已写: min.csv</pre>
       <p>预期:<code>--min-temp 23.2</code> 只保留温度 ≥23.2 的 2 行;总行仍是 8,其中 2 行被过滤,4 行坏行不变。</p>
       <h3>4.6 文件不存在时</h3>
-      <pre class="code"><span class="cmd">$ python3 analyze.py no-such.csv</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 analyze.py no-such.csv</span>
 输入文件不存在: no-such.csv</pre>
       <p class="run-note">退出码为 1;错误提示包含文件名。真正写文件前先检查 <code>Path.exists()</code>,比让 Python 抛 traceback 更适合给最终用户。</p>
       <details class="steps">

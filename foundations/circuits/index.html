@@ -880,7 +880,7 @@
               <div class="ro"><div class="k">逻辑电平</div><div class="v ok" id="pinLogic">HIGH (1)</div></div>
               <div class="ro"><div class="k">通过 R 的电流</div><div class="v" id="pinCurrent">0.000 mA</div></div>
             </div>
-            <div class="state-card"><b>风险:</b><span id="pinRisk">低 —— 上拉电阻给出确定高电平。</span></div>
+            <div class="state-card ui-card"><b>风险:</b><span id="pinRisk">低 —— 上拉电阻给出确定高电平。</span></div>
           </div>
           <div class="viz">
             <div class="state-card" style="margin-top:0">
@@ -937,11 +937,11 @@
               <div class="ro"><div class="k">抖动持续(模型)</div><div class="v" id="rcBounce">7.0 ms</div></div>
               <div class="ro"><div class="k">门限穿越次数</div><div class="v" id="rcCross">1</div></div>
             </div>
-            <div class="state-card"><b>去抖完成时刻:</b><span id="rcStable" class="v ok" style="display:inline;font-size:13px">19.0 ms</span><br><span id="rcVerdictText" style="font-size:12.5px">等待计算…</span></div>
+            <div class="state-card ui-card"><b>去抖完成时刻:</b><span id="rcStable" class="v ok" style="display:inline;font-size:13px">19.0 ms</span><br><span id="rcVerdictText" style="font-size:12.5px">等待计算…</span></div>
             <div class="state-card" id="rcNote">提示:τ 很小 → 门限在抖动期间被反复跨越;τ 很大 → 100ms 内都稳定不下来。</div>
           </div>
           <div class="viz">
-            <div class="canvas-card">
+            <div class="canvas-card ui-card">
               <canvas id="rcCanvas" role="img" aria-label="RC 去抖波形:原始抖动与滤波后电压"></canvas>
               <div class="canvas-legend">
                 <span><i class="dash"></i>原始触点(0 / 3.3V)</span>
@@ -996,7 +996,7 @@
             <div class="state-card" id="sigNote">f<sub>s</sub> &lt; 2f:采样不足。看到的 5Hz 是 45Hz 的混叠结果,软件无法还原真实频率。</div>
           </div>
           <div class="viz">
-            <div class="canvas-card">
+            <div class="canvas-card ui-card">
               <canvas id="sigCanvas" role="img" aria-label="采样与混叠波形:真实正弦、采样点与连线"></canvas>
               <div class="canvas-legend">
                 <span><i class="dash"></i>真实信号</span>

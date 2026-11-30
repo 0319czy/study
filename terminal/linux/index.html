@@ -201,7 +201,7 @@ html[data-theme="light"] .banner-warn { color: #6b4e0a; background: #fdf6e3; }
       </p>
       <div class="codecard">
         <div class="codehead"><span class="fname">准备(复制到 Ubuntu 终端)</span><span class="tags"><span class="pill ok">Ubuntu 实测</span></span></div>
-        <pre class="code"><code>mkdir -p ~/terminal-lab/"my logs"
+        <pre class="code ui-codeblock"><code>mkdir -p ~/terminal-lab/"my logs"
 cd ~/terminal-lab/"my logs"
 printf '%s\n' \
   '2026-11-29 10:00:01 INFO boot ok' \
@@ -214,7 +214,7 @@ printf '%s\n' \
       <p>下面是本机实际执行和实际输出;四个 <code>*_exit</code> 是 <code>$?</code> 的值:</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">真实终端记录</span><span class="tags"><span class="pill ok">Ubuntu 实测</span></span></div>
-        <pre class="code"><code>$ pwd
+        <pre class="code ui-codeblock"><code>$ pwd
 /tmp/terminal-lab/my logs
 $ stat -c '%A %s %n' app.log
 -rw-rw-r-- 140 app.log
@@ -254,7 +254,7 @@ grep: missing.log: No such file or directory
       </ul>
       <h3>2.2 提示符不是命令</h3>
       <p>普通用户通常看到 <code>user@host:~$</code>,其中 <code>~</code> 是家目录;<code>$</code> 表示普通用户,<code>#</code> 表示 root。</p>
-      <pre class="code"><code>user@host:~/terminal-lab$ pwd
+      <pre class="code ui-codeblock"><code>user@host:~/terminal-lab$ pwd
 /home/user/terminal-lab
 user@host:~/terminal-lab$ cd "my logs"
 user@host:~/terminal-lab/my logs$ pwd
@@ -276,7 +276,7 @@ user@host:~/terminal-lab/my logs$ pwd
         一行命令一般由“程序 + 选项 + 参数”组成。第一个词是程序;以 <code>-</code> 开头的是短选项,<code>--</code> 开头的是长选项;其余是参数。
         选项顺序通常可换,但参数顺序由程序定义。空格用于分隔;包含空格的值必须用引号包裹。
       </p>
-      <pre class="code"><code>ls -l -a
+      <pre class="code ui-codeblock"><code>ls -l -a
 ls -la                    # 合并短选项,效果同上一行
 grep -n "ERROR" app.log   # -n 显示行号;"ERROR" 是模式
 grep --help | head -5     # 看帮助,不要一页一页翻完
@@ -304,7 +304,7 @@ man grep                  # 手册;按 q 退出,按 / 搜索</code></pre>
       </table>
       <div class="codecard">
         <div class="codehead"><span class="fname">引号、通配符与文件操作的真实记录</span><span class="tags"><span class="pill ok">Ubuntu 实测</span></span></div>
-        <pre class="code"><code>$ touch one.log "two words.log"; ls *.log
+        <pre class="code ui-codeblock"><code>$ touch one.log "two words.log"; ls *.log
 one.log
 two words.log
 $ printf "%s\n" *.log
@@ -347,7 +347,7 @@ $ cd "my logs"; pwd; cd ..; pwd
       <h3>5.1 权限:r/w/x 与 chmod</h3>
       <p><code>ls -l</code> 的第一列如 <code>-rw-r--r--</code>:文件类型 + 属主/属组/其他人三组 r/w/x。
         <code>chmod 600 file</code> 只给属主读写;<code>644</code> 给属主读写、其他人只读。<code>chmod 777</code> 是最宽权限,不应作为排障默认手段。</p>
-      <pre class="code"><code>stat -c '%A %s %n' app.log
+      <pre class="code ui-codeblock"><code>stat -c '%A %s %n' app.log
 chmod 600 app.log
 stat -c '%A %n' app.log
 chmod 644 app.log</code></pre>
@@ -358,7 +358,7 @@ chmod 644 app.log</code></pre>
         <code>PATH</code> 决定 shell 去哪里找命令;修改 PATH 要保留原值,不要覆盖。</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">进程、信号、环境与管道(真实记录)</span><span class="tags"><span class="pill ok">Ubuntu 实测</span></span></div>
-        <pre class="code"><code>$ sleep 30 &amp;
+        <pre class="code ui-codeblock"><code>$ sleep 30 &amp;
 $ ps -o pid,ppid,stat,comm -p $!
     PID    PPID STAT COMMAND
  360904  360877 S    sleep
@@ -388,7 +388,7 @@ $ printf "INFO\nERROR\nERROR\n" | grep -c ERROR
         <tr><td><code>&lt;</code></td><td>把文件接到 stdin</td><td><code>wc -l &lt; app.log</code></td></tr>
         <tr><td><code>|</code></td><td>前一个的 stdout 给后一个 stdin</td><td><code>cat app.log | grep ERROR</code></td></tr>
       </table>
-      <pre class="code"><code>grep -c ERROR app.log                 # 统计匹配行数
+      <pre class="code ui-codeblock"><code>grep -c ERROR app.log                 # 统计匹配行数
 head -2 app.log                       # 前两行
 tail -2 app.log                       # 后两行
 sort app.log | uniq -c | head          # 排序后统计重复(示例)
@@ -404,7 +404,7 @@ wc -l app.log                          # 行数</code></pre>
         <code>set -euo pipefail</code> 让未定义变量、失败命令和管道失败更早暴露;但它不是“所有错误自动恢复”,仍要设计分支和错误信息。</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">hello.sh</span><span class="tags"><span class="pill ok">Ubuntu 实测</span></span></div>
-        <pre class="code"><code>#!/usr/bin/env bash
+        <pre class="code ui-codeblock"><code>#!/usr/bin/env bash
 set -euo pipefail
 
 name="${1:-world}"
@@ -413,7 +413,7 @@ echo "hello, ${name}"
       </div>
       <div class="codecard">
         <div class="codehead"><span class="fname">运行与退出码(真实记录)</span><span class="tags"><span class="pill ok">Ubuntu 实测</span></span></div>
-        <pre class="code"><code>$ cat hello.sh
+        <pre class="code ui-codeblock"><code>$ cat hello.sh
 #!/usr/bin/env bash
 set -euo pipefail
 

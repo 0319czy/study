@@ -147,7 +147,7 @@
     <section class="section" id="prereq">
       <h2>2. 先修:会函数、文件与异常</h2>
       <p>需要先完成 <a href="/python/start/">Python 入门</a>,尤其是列表字典、函数、<code>with open</code>、<code>try/except</code>。先确认环境:</p>
-      <pre class="code"><span class="cmd">$ python3 --version</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 --version</span>
 Python 3.12.3
 <span class="cmd">$ python3 -m pytest --version</span>
 pytest 7.4.4</pre>
@@ -209,7 +209,7 @@ pytest 7.4.4</pre>
       <h3>3.3 现象:换一个输入文件就要改代码</h3>
       <div class="phenomenon"><b>现象:</b>脚本里写死 <code>sensor.csv</code> 和 <code>clean.csv</code>,换目录/换日期就要改源码;别人也不知道有哪些参数。</div>
       <p>argparse 把输入、输出和过滤阈值变成命令行参数,并自动生成帮助。实际 <code>--help</code> 输出:</p>
-      <pre class="code"><span class="cmd">$ python3 clean_sensor.py --help</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 clean_sensor.py --help</span>
 usage: clean_sensor.py [-h] [--out OUT] [--report REPORT]
                        [--min-temp MIN_TEMP]
                        input
@@ -237,7 +237,7 @@ options:
       <h3>3.4 现象:改一行清洗规则,不知道有没有弄坏别的</h3>
       <div class="phenomenon"><b>现象:</b>把温度上限从 125 改到 100,手工测试只试了正常行,没发现 126°C 仍被放进 clean.csv。没有测试就只能靠运气。</div>
       <p>pytest 的最小结构是“安排输入 → 调用函数 → 断言结果”。用参数化覆盖多种坏行,测试函数保持短小:</p>
-      <pre class="code">from clean_sensor import clean_row
+      <pre class="code ui-codeblock">from clean_sensor import clean_row
 
 def test_valid_row():
     record, reason = clean_row({"timestamp": "t1", "temp_c": "23.1", "hum_pct": "55"})
@@ -256,14 +256,14 @@ def test_valid_row():
 
       <h3>3.5 可选:requests 需要联网;离线替代怎么读</h3>
       <div class="warnbox"><b>网络边界:</b>下面的 requests 示例<b>需要联网</b>且需要 <code>pip install requests</code>;本课没有执行它,不作为验收依据。核心清洗与 pytest 不需要网络。</div>
-      <pre class="code"># 可选:需要联网 + pip install requests;本课程未执行此段
+      <pre class="code ui-codeblock"># 可选:需要联网 + pip install requests;本课程未执行此段
 import requests
 
 r = requests.get("https://httpbin.org/json", timeout=5)
 r.raise_for_status()
 print(r.json())</pre>
       <p>如果没有网络,把接口响应保存成 <code>response.json</code>,再用标准库离线解析;这条路径不需要 requests:</p>
-      <pre class="code">import json
+      <pre class="code ui-codeblock">import json
 from pathlib import Path
 
 data = json.loads(Path("response.json").read_text(encoding="utf-8"))
@@ -276,7 +276,7 @@ print(data.get("slideshow", {}).get("title", "(no title)"))</pre>
       <h2>4. 综合项目:clean_sensor.py + pytest</h2>
       <div class="flow"><span>sensor.csv</span><b>→</b><span>clean_row</span><b>→</b><span>clean.csv</span><b>+</b><span>bad_rows.json</span><b>→</b><span>pytest</span><b>→</b><span>6 passed</span></div>
       <h3>4.1 输入 CSV(与入门课同一份)</h3>
-      <pre class="code">timestamp,temp_c,hum_pct
+      <pre class="code ui-codeblock">timestamp,temp_c,hum_pct
 2026-11-29T08:00:00,23.1,55.0
 2026-11-29T08:01:00,23.4,55.5
 2026-11-29T08:02:00,abc,54.0
@@ -286,7 +286,7 @@ print(data.get("slideshow", {}).get("title", "(no title)"))</pre>
 2026-11-29T08:06:00,24.2,56.2
 2026-11-29T08:07:00,22.8,54.8</pre>
       <h3>4.2 <code>clean_sensor.py</code>(完整可复制)</h3>
-      <pre class="code">#!/usr/bin/env python3
+      <pre class="code ui-codeblock">#!/usr/bin/env python3
 """清洗传感器 CSV:保留合法行,输出干净 CSV 与坏行报告。
 运行时仅需 Python 3.12 标准库;测试需要 pytest。"""
 from __future__ import annotations
@@ -377,7 +377,7 @@ def main() -&gt; None:
 if __name__ == "__main__":
     main()</pre>
       <h3>4.3 <code>test_clean_sensor.py</code>(完整可复制)</h3>
-      <pre class="code">import pytest
+      <pre class="code ui-codeblock">import pytest
 
 from clean_sensor import clean_row
 
@@ -408,7 +408,7 @@ def test_missing_column_key():
     assert record is None
     assert "hum_pct" in reason</pre>
       <h3>4.4 运行 CLI 与正常输出</h3>
-      <pre class="code"><span class="cmd">$ python3 clean_sensor.py ../data/sensor.csv --out clean.csv --report bad_rows.json</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 clean_sensor.py ../data/sensor.csv --out clean.csv --report bad_rows.json</span>
 输入: ../data/sensor.csv
 保留: 4 行;丢弃: 4 行;min-temp 过滤: 0 行
   第 4 行: temp_c 不是数字: 'abc'
@@ -417,13 +417,13 @@ def test_missing_column_key():
   第 7 行: temp_c 超出 -40..125: 126.0
 写出: clean.csv
 写出: bad_rows.json</pre>
-      <pre class="code"><span class="cmd">$ cat clean.csv</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ cat clean.csv</span>
 timestamp,temp_c,hum_pct
 2026-11-29T08:00:00,23.1,55.0
 2026-11-29T08:01:00,23.4,55.5
 2026-11-29T08:06:00,24.2,56.2
 2026-11-29T08:07:00,22.8,54.8</pre>
-      <pre class="code"><span class="cmd">$ cat bad_rows.json</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ cat bad_rows.json</span>
 {
   "input": "../data/sensor.csv",
   "kept": 4,
@@ -470,11 +470,11 @@ timestamp,temp_c,hum_pct
 }</pre>
       <p><b>怎么读:</b><code>kept=4</code> 表示 4 行合法数据进入 clean.csv;<code>dropped=4</code> 表示 4 行坏数据进入 bad_rows.json;<code>filtered=0</code> 表示没有因为 <code>--min-temp</code> 被过滤。坏行里保留原始 <code>row</code>,方便回查 CSV。</p>
       <h3>4.5 跑测试</h3>
-      <pre class="code"><span class="cmd">$ python3 -m pytest -q</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 -m pytest -q</span>
 ......                                                                   [100%]
 6 passed in 0.01s</pre>
       <h3>4.6 阈值过滤与文件不存在</h3>
-      <pre class="code"><span class="cmd">$ python3 clean_sensor.py ../data/sensor.csv --out clean2.csv --report bad2.json --min-temp 23.5</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 clean_sensor.py ../data/sensor.csv --out clean2.csv --report bad2.json --min-temp 23.5</span>
 输入: ../data/sensor.csv
 保留: 1 行;丢弃: 4 行;min-temp 过滤: 3 行
   第 4 行: temp_c 不是数字: 'abc'
@@ -483,11 +483,11 @@ timestamp,temp_c,hum_pct
   第 7 行: temp_c 超出 -40..125: 126.0
 写出: clean2.csv
 写出: bad2.json</pre>
-      <pre class="code"><span class="cmd">$ python3 clean_sensor.py no-such.csv</span>
+      <pre class="code ui-codeblock"><span class="cmd">$ python3 clean_sensor.py no-such.csv</span>
 输入文件不存在: no-such.csv</pre>
       <p>预期:<code>--min-temp 23.5</code> 保留 1 行(24.2),丢弃 4 行坏行,过滤 3 行合法但低于阈值的行。文件不存在时 exit 1,给出明确路径。</p>
       <h3>4.7 依赖文件</h3>
-      <pre class="code"># requirements-dev.txt(仅测试需要;运行时无第三方依赖)
+      <pre class="code ui-codeblock"># requirements-dev.txt(仅测试需要;运行时无第三方依赖)
 pytest==7.4.4</pre>
       <details class="steps">
         <summary>跟做步骤与检查(展开)</summary>

@@ -42,7 +42,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <p class="lead">先看一个真实现象:空载分压输出 3.84 V,接上 1 kΩ 负载却掉到 0.91 V。用欧姆定律和戴维南等效算清原因,再用 15 行 Python 复算一遍,最后知道电阻为什么会发热、220 V 为什么不能带电操作。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想打电工/电路底子的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">初中电学、三角函数</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">手算分压,再用负载核对 3.837V/0.914V</p></div></div>
 <!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
   <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
@@ -144,7 +144,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <li>运行脚本,对照「正常输出」。</li>
 <li>把 RL 从 1 kΩ 改成 100 kΩ,再算一次带载电压,解释为什么接近空载。</li>
 </ol>
-<pre class="code">Vs, R1, R2, RL = 12.0, 10e3, 4.7e3, 1e3
+<pre class="code ui-codeblock">Vs, R1, R2, RL = 12.0, 10e3, 4.7e3, 1e3
 def vout(r2):
     return Vs * r2 / (R1 + r2)
 print('no_load_V', round(vout(R2), 3))
@@ -156,7 +156,7 @@ print('tau_s', tau, '1tau_V', round(5 * (1 - 2.718281828459045 ** -1), 3), '5tau
 i = (5 - 2) / 330
 print('led_mA', round(i * 1000, 2), 'R_W', round(i * i * 330, 4), 'led_W', round(2 * i, 4))</pre>
 <p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code">no_load_V 3.837
+<pre class="code ui-codeblock">no_load_V 3.837
 parallel_R2_RL 824.6 loaded_V 0.914
 tau_s 1.0 1tau_V 3.161 5tau_V 4.966
 led_mA 9.09 R_W 0.0273 led_W 0.0182</pre>

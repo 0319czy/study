@@ -478,7 +478,7 @@
           结果作为 1 字节附在末尾。
         </p>
         <p>示例帧的逐字节链(每一步都能手算):</p>
-        <pre class="code">AA ^ 55 = FF
+        <pre class="code ui-codeblock">AA ^ 55 = FF
 FF ^ 04 = FB
 FB ^ 01 = FA
 FA ^ 01 = FB
@@ -708,7 +708,7 @@ F5 ^ 16 = E3   ← XOR = 0xE3,追加到帧尾</pre>
           与构造器完全同规则:先拼 <code>AA … DATA</code>,对这段异或得到 XOR,再追加到帧尾。
           该骨架未在实物上编译运行(属 <span class="ev h">hardware-pending</span>),编译前请按你的工程确认 <code>huart1</code> 与时钟。
         </p>
-        <pre class="code">/* 发送一帧 0x01 传感器数据:t100 / h100 均以 0.01 为单位 */
+        <pre class="code ui-codeblock">/* 发送一帧 0x01 传感器数据:t100 / h100 均以 0.01 为单位 */
 void proto_send_sensor(int16_t t100, uint16_t h100, uint8_t seq)
 {
     uint8_t  f[10];

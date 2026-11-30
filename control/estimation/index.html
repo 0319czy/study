@@ -113,7 +113,7 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 初始 P<sub>0</sub>=1、x̂<sub>0</sub>=0。测量序列波动 ±0.27,而滤波估计的波动明显更小,且 P 快速收敛到 0.0156。</p>
 <figure style="margin:14px 0"><div><svg class="fig" viewBox="0 0 720 300" role="img" aria-label="图 1  一维卡尔曼滤波:测量噪声被平滑,后 4 步估计误差明显小于原始测量"><text x="58" y="18" font-size="12" font-weight="600">图 1  一维卡尔曼滤波:测量噪声被平滑,后 4 步估计误差明显小于原始测量</text><line class="grid" x1="58" y1="34.0" x2="700" y2="34.0"/><text x="50" y="38.0" text-anchor="end">0.239</text><line class="grid" x1="58" y1="89.0" x2="700" y2="89.0"/><text x="50" y="93.0" text-anchor="end">0.107</text><line class="grid" x1="58" y1="144.0" x2="700" y2="144.0"/><text x="50" y="148.0" text-anchor="end">-0.0255</text><line class="grid" x1="58" y1="199.0" x2="700" y2="199.0"/><text x="50" y="203.0" text-anchor="end">-0.158</text><line class="grid" x1="58" y1="254.0" x2="700" y2="254.0"/><text x="50" y="258.0" text-anchor="end">-0.29</text><line class="grid" x1="58.0" y1="34" x2="58.0" y2="254"/><text x="58.0" y="270" text-anchor="middle">1</text><line class="grid" x1="218.5" y1="34" x2="218.5" y2="254"/><text x="218.5" y="270" text-anchor="middle">2.75</text><line class="grid" x1="379.0" y1="34" x2="379.0" y2="254"/><text x="379.0" y="270" text-anchor="middle">4.5</text><line class="grid" x1="539.5" y1="34" x2="539.5" y2="254"/><text x="539.5" y="270" text-anchor="middle">6.25</text><line class="grid" x1="700.0" y1="34" x2="700.0" y2="254"/><text x="700.0" y="270" text-anchor="middle">8</text><line class="axis" x1="58" y1="254" x2="700" y2="254"/><line class="axis" x1="58" y1="34" x2="58" y2="254"/><text x="379.0" y="292" text-anchor="middle">采样序号 k</text><text x="14" y="144.0" text-anchor="middle" transform="rotate(-90 14 144.0)">位置 (m)</text><polyline class="curve3" points="58.0,133.4 149.7,144.8 241.4,163.7 333.1,161.2 424.9,181.7 516.6,161.3 608.3,156.9 700.0,158.1"/><polyline class="curve4" points="58.0,108.5 149.7,218.8 241.4,246.1 333.1,49.7 424.9,233.3 516.6,131.6 608.3,234.3 700.0,100.3"/><polyline class="curve" points="58.0,109.5 149.7,169.4 241.4,203.4 333.1,140.5 424.9,177.3 516.6,159.4 608.3,188.7 700.0,154.1"/><line class="curve3" x1="66" y1="48" x2="88" y2="48"/><text class="legend" x="94" y="52">真实 x</text><line class="curve4" x1="66" y1="64" x2="88" y2="64"/><text class="legend" x="94" y="68">测量 z</text><line class="curve" x1="66" y1="80" x2="88" y2="80"/><text class="legend" x="94" y="84">估计 x-hat</text></svg></div><figcaption class="muted" style="font-size:12.5px;margin-top:6px">图 1  真实状态、带噪测量与卡尔曼估计。前几步估计滞后,随后稳定在真实值附近。</figcaption></figure>
 <h3>3.2 符号与单位</h3>
-<div class="table-wrap"><table class=""><tr><th>符号</th><th>含义</th><th>单位</th><th>备注</th></tr><tr><td>x, x̂</td><td>真实状态、估计</td><td>m(或无量纲)</td><td>标量示例</td></tr><tr><td>z</td><td>测量</td><td>m</td><td>带噪</td></tr><tr><td>Q</td><td>过程噪声方差</td><td>m²</td><td>模型/扰动不确定</td></tr><tr><td>R</td><td>测量噪声方差</td><td>m²</td><td>传感器噪声</td></tr><tr><td>P</td><td>估计误差协方差</td><td>m²</td><td>越小越确定</td></tr><tr><td>K</td><td>卡尔曼增益</td><td>无量纲</td><td>P⁻/(P⁻+R)</td></tr></table></div><h3>3.3 推导</h3><pre class="code">预测(priori):
+<div class="table-wrap"><table class=""><tr><th>符号</th><th>含义</th><th>单位</th><th>备注</th></tr><tr><td>x, x̂</td><td>真实状态、估计</td><td>m(或无量纲)</td><td>标量示例</td></tr><tr><td>z</td><td>测量</td><td>m</td><td>带噪</td></tr><tr><td>Q</td><td>过程噪声方差</td><td>m²</td><td>模型/扰动不确定</td></tr><tr><td>R</td><td>测量噪声方差</td><td>m²</td><td>传感器噪声</td></tr><tr><td>P</td><td>估计误差协方差</td><td>m²</td><td>越小越确定</td></tr><tr><td>K</td><td>卡尔曼增益</td><td>无量纲</td><td>P⁻/(P⁻+R)</td></tr></table></div><h3>3.3 推导</h3><pre class="code ui-codeblock">预测(priori):
   x̂⁻_k = A x̂_{k−1} + B u_{k−1}
   P⁻_k  = A P_{k−1} Aᵀ + Q
 
@@ -163,7 +163,7 @@ LQG:
 </div>
 <div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>Python 3.12.3,标准库即可。保存为 <code>estimation.py</code>;输入是本页固定的 8 个测量值,便于复现。</p>
-<div class="code-cap">estimation.py</div><pre class="code">import math
+<div class="code-cap">estimation.py</div><pre class="code ui-codeblock">import math
 Q, R = 0.01, 0.04                    # 过程/测量噪声方差
 z = [0.0599,-0.2054,-0.2711,0.2013,-0.2401,0.0044,-0.2425,0.0797]
 xhat, P = 0.0, 1.0
@@ -175,7 +175,7 @@ for k, zk in enumerate(z, 1):
     print(f"k={k}: z={zk:+.4f}  xhat={xhat:+.4f}  P={P:.5f}  K={Kg:.4f}")
 Pm=(Q+math.sqrt(Q*Q+4*Q*R))/2
 print(f"稳态: K={Pm/(Pm+R):.4f}  P={Pm*R/(Pm+R):.5f}")
-</pre><div class="code-cap">运行</div><pre class="code">$ python3 estimation.py</pre><div class="out"><div class="code-cap">实测输出(本机运行,可复现)</div><pre>k=1: z=+0.0599  xhat=+0.0576  P=0.03848  K=0.9619
+</pre><div class="code-cap">运行</div><pre class="code ui-codeblock">$ python3 estimation.py</pre><div class="out"><div class="code-cap">实测输出(本机运行,可复现)</div><pre>k=1: z=+0.0599  xhat=+0.0576  P=0.03848  K=0.9619
 k=2: z=-0.2054  xhat=-0.0865  P=0.02192  K=0.5479
 k=3: z=-0.2711  xhat=-0.1684  P=0.01775  K=0.4438
 k=4: z=+0.2013  xhat=-0.0170  P=0.01638  K=0.4096

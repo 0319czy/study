@@ -143,10 +143,10 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <tr><td>读一位</td><td><code>(ctrl &gt;&gt; n) &amp; 1u</code></td><td>得到 0/1,不改原值</td></tr></table></div>
 <p><b>规则:</b>用无符号类型和 <code>1u</code> 生成掩码;移位数 <code>n</code> 必须在 <code>0..位宽−1</code> 内;<code>1u &lt;&lt; n</code> 只生成一位,多位字段要另写掩码;整数提升会让 <code>uint8_t</code> 先变成 <code>int</code>,所以清位后强转回 <code>uint8_t</code>。完整可运行程序与实测输出在 <a href="#bm-run">4.2 位掩码</a>,入门版一步一步的 8 格演示在 <a href="/c/quickstart/#bits">C 快速台阶 · 位掩码</a>。</p>
 <div class="note"><b>平台边界:</b>寄存器映射在真实工程里通常写成 <code>*(volatile uint32_t *)0x40021000 |= mask;</code>,地址来自芯片手册,必须用厂商头文件/HAL 提供的定义;在主机上直接 dereference 假地址会崩溃。本页所有位运算都在普通 <code>uint8_t</code> 变量上完成,不接真实寄存器;volatile、ISR 与临界区在 <a href="/c/embedded/">嵌入式 C</a> 展开。</div>
-<details class="qa"><summary>练习 3.3:从 <code>0xA5</code> 出发,置位 bit3、清位 bit1、翻转 bit0,结果是多少?再读 bit6。</summary><p><code>0xA5</code>=1010 0101;置 bit3 → 1010 1101=<code>0xAD</code>;清 bit1(原本已是 0)→ 仍是 <code>0xAD</code>;翻转 bit0 → 1010 1100=<code>0xAC</code>;读 bit6=(0xAC&gt;&gt;6)&amp;1=0(1010 1100 的 bit6=0)。注意每一步只动目标位。</p></details><h3>3.4 算例:union 看字节序</h3><pre class="code">union U { uint32_t u; uint8_t b[4]; } u = { .u = 0x11223344u };
+<details class="qa"><summary>练习 3.3:从 <code>0xA5</code> 出发,置位 bit3、清位 bit1、翻转 bit0,结果是多少?再读 bit6。</summary><p><code>0xA5</code>=1010 0101;置 bit3 → 1010 1101=<code>0xAD</code>;清 bit1(原本已是 0)→ 仍是 <code>0xAD</code>;翻转 bit0 → 1010 1100=<code>0xAC</code>;读 bit6=(0xAC&gt;&gt;6)&amp;1=0(1010 1100 的 bit6=0)。注意每一步只动目标位。</p></details><h3>3.4 算例:union 看字节序</h3><pre class="code ui-codeblock">union U { uint32_t u; uint8_t b[4]; } u = { .u = 0x11223344u };
 /* x86-64 小端:地址低位存低字节 → 44 33 22 11 */</pre></div><details class="qa"><summary>练习 3:0x08 与 0x0A 的 bit3、bit1 分别是什么?清位 bit3 后是多少?</summary><p>0x08=0000 1000:bit3=1、bit1=0;0x0A=0000 1010:bit3=1、bit1=1。清 bit3:0x0A &amp; ~0x08 = 0x02(0000 0010)。</p></details><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>gcc 13.3.0,Linux x86_64。实验目录 <code>/tmp/c_course_lab/struct</code>;命令与输出为真实执行记录。</p>
-<h3>4.1 结构体布局与 union</h3><div class="code-cap">layout.c</div><pre class="code">#include &lt;stdio.h&gt;
+<h3>4.1 结构体布局与 union</h3><div class="code-cap">layout.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stddef.h&gt;
 #include &lt;stdint.h&gt;
 
@@ -183,14 +183,14 @@ int main(void)
     printf("union bytes: %02X %02X %02X %02X\n", u.b[0], u.b[1], u.b[2], u.b[3]);
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -o build/layout layout.c
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -o build/layout layout.c
 $ ./build/layout</pre><div class="out"><div class="code-cap">实际输出</div><pre>sizeof(struct A)=12  offsetof(c)=0 i=4 s=8
 sizeof(struct B)=8  offsetof(i)=0 c=4 s=6
 sizeof(struct C)=4  offsetof(a)=0 b=1 c=2
 sizeof(struct P)=5  offsetof(c)=0 i=1
 sizeof(union U)=4 sizeof(struct Flags)=8
 union bytes: 44 33 22 11
-</pre></div><h3 id="bm-run">4.2 位掩码</h3><div class="code-cap">bitmask.c</div><pre class="code">#include &lt;stdio.h&gt;
+</pre></div><h3 id="bm-run">4.2 位掩码</h3><div class="code-cap">bitmask.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
 static void show(const char *tag, uint8_t v)
@@ -215,7 +215,7 @@ int main(void)
            (unsigned)((ctrl &gt;&gt; 3) &amp; 1u), (unsigned)((ctrl &gt;&gt; 1) &amp; 1u));
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -o build/bitmask bitmask.c
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -o build/bitmask bitmask.c
 $ ./build/bitmask</pre><div class="out"><div class="code-cap">实际输出</div><pre>set bit3     0x08  00001000
 set bit1     0x0A  00001010
 clear bit1   0x08  00001000

@@ -392,7 +392,7 @@
             <div class="status-line ok" id="fStatus">低频:输出几乎等于输入。</div>
           </div>
           <div class="viz">
-            <div class="canvas-card">
+            <div class="canvas-card ui-card">
               <canvas id="fCanvas" role="img" aria-label="RC 低通输入输出波形,横轴毫秒,纵轴伏"></canvas>
               <div class="canvas-legend"><span><i style="background:#7dd3fc"></i>输入 1Vpp</span><span><i style="background:#5eead4"></i>输出</span></div>
             </div>
@@ -462,7 +462,7 @@
 
       <h3>4.4 可复制代码与真实运行输出</h3>
       <p>下面代码把 3.2/3.4/3.5 的算例写成可复现脚本。输出是本页编写时用 Python 3.12.3 实际运行的结果,不是手填。</p>
-      <pre class="code">import math
+      <pre class="code ui-codeblock">import math
 VCC, R1, R2, RC, RE, beta, VBE = 12.0, 47e3, 10e3, 4.7e3, 1e3, 100.0, 0.7
 VBB = VCC * R2 / (R1 + R2)
 RB = R1 * R2 / (R1 + R2)

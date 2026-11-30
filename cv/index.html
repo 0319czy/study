@@ -51,7 +51,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <p class="lead">先在一张 5×5 的固定灰度图上手算阈值与均值滤波,再用 20 行纯 Python 复算;最后算一次针孔相机成像尺寸,知道「像素」和「毫米」怎么通过标定连起来。示例不装 OpenCV 也能跑。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想做图像处理/机器视觉的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">Python、矩阵基础</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">5×5 图阈值:逐像素数前景点</p></div></div>
 <!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
   <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
@@ -168,7 +168,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <li>运行脚本,对照「正常输出」。</li>
 <li>把阈值 128 改成 100,重新手算白点总数;解释为什么背景开始被算成前景。</li>
 </ol>
-<pre class="code">img = [
+<pre class="code ui-codeblock">img = [
     [10, 20, 30, 40, 50],
     [60, 70, 80, 90, 100],
     [110, 120, 130, 140, 150],
@@ -181,7 +181,7 @@ patch = [img[r][c] for r in range(1, 4) for c in range(1, 4)]
 print('center_mean', round(sum(patch) / len(patch), 1))
 print('pinhole_px', round(800 * 100 / 500, 1))</pre>
 <p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code">row_counts [0, 0, 3, 5, 5] total 13
+<pre class="code ui-codeblock">row_counts [0, 0, 3, 5, 5] total 13
 center_mean 130.0
 pinhole_px 160.0</pre>
 <p><b>检查:</b>①row_counts 必须是 [0,0,3,5,5];②total=13;③center_mean=130.0;④pinhole_px=160.0。把阈值改成 100 后,total 应变成 17(第 2 行的 110、120 也变白,再加 4 个)——如果数字对不上,先检查 <code>&gt;=</code> 和行列下标。</p>

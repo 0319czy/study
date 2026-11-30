@@ -60,7 +60,7 @@
   <div class="section" id="layout">
     <h2>1. 先决定文件放在哪</h2>
     <p>每节都从一个独立 <code>.c</code> 文件开始。不要把所有例子粘进一个文件,否则变量名和 <code>main</code> 会互相冲突。建议在终端里建一个固定目录:</p>
-    <pre class="code">mkdir -p ~/c-notes
+    <pre class="code ui-codeblock">mkdir -p ~/c-notes
 cd ~/c-notes</pre>
     <p>本站把每个例子的完整源码也放在 <code>/c/quickstart/examples/</code>,可以下载后对照。后文每个完整程序 <code>X.c</code> 都保存到 <code>~/c-notes/X.c</code>;文件名和页面小节一一对应。</p>
     <div class="table-wrap"><table class="filemap">
@@ -81,7 +81,7 @@ cd ~/c-notes</pre>
   <div class="section" id="hello">
     <h2>2. 第一行程序:保存、编译、运行</h2>
     <p>新建 <code>hello.c</code>,逐字输入(文件位置:<code>~/c-notes/hello.c</code>):</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -90,10 +90,10 @@ int main(void)
     return 0;
 }</pre>
     <p>编译并运行:</p>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror hello.c -o hello
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror hello.c -o hello
 ./hello</pre>
     <p><b>实际输出(GCC 13.3.0):</b></p>
-    <pre class="code">hello from GCC 13.3.0</pre>
+    <pre class="code ui-codeblock">hello from GCC 13.3.0</pre>
     <p>逐行:<code>#include &lt;stdio.h&gt;</code> 把 <code>printf</code> 的声明带进来;<code>int main(void)</code> 是程序入口;<code>printf</code> 打印;<code>return 0</code> 表示正常结束。分号结束语句,花括号包住函数体。</p>
     <p><b>故意做错:</b>删掉 <code>printf</code> 行末的分号再编译,会看到类似 <code>error: expected ';' before 'return'</code> 的诊断;读第一个 error 和行号,补回分号即可。若把 <code>#include</code> 删掉,则会出现 <code>implicit declaration of function 'printf'</code>——这告诉你“声明从哪来”。</p>
     <details class="qa"><summary>练习 2:把输出改成只打印 <code>hello</code>,再编译运行;为什么仍然需要 <code>return 0;</code>?</summary><p>把格式串改成 <code>"hello\n"</code> 即可。<code>return 0;</code> 向操作系统报告进程退出状态 0(成功);没有它,<code>main</code> 也会隐式返回 0,但显式写出更清楚,也便于和 shell 的 <code>$?</code> 对照。</p></details>
@@ -102,7 +102,7 @@ int main(void)
   <div class="section" id="vars">
     <h2>3. 变量、声明、初始化与表达式</h2>
     <p>完整文件 <code>vars.c</code>:</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -117,10 +117,10 @@ int main(void)
     return 0;
 }</pre>
     <p>编译与运行:</p>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror vars.c -o vars
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror vars.c -o vars
 ./vars</pre>
     <p><b>实际输出:</b></p>
-    <pre class="code">n=3 sum=7
+    <pre class="code ui-codeblock">n=3 sum=7
 ratio=1.50
 n&gt;2? 1</pre>
     <p><code>=</code> 是赋值,<code>==</code> 才是比较。声明告诉编译器类型和名字;初始化在声明时给值;赋值可以发生在后面。类型不同,<code>printf</code> 的格式也不同:<code>%d</code> 对应 <code>int</code>,<code>%f</code> 对应 <code>double</code>。格式写错可能直接崩溃或打印错值,编译器警告要当回事。</p>
@@ -130,7 +130,7 @@ n&gt;2? 1</pre>
   <div class="section" id="if">
     <h2>4. if / else:让程序做选择</h2>
     <p>完整文件 <code>if_else.c</code>:</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -153,10 +153,10 @@ int main(void)
     return 0;
 }</pre>
     <p>编译运行:</p>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror if_else.c -o if_else
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror if_else.c -o if_else
 ./if_else</pre>
     <p><b>实际输出:</b></p>
-    <pre class="code">hot: 30
+    <pre class="code ui-codeblock">hot: 30
 grade=pass</pre>
     <p>规则:条件为真(非 0)执行 if 分支,否则执行 else;<code>else if</code> 按顺序匹配第一个为真的分支;花括号在只有一条语句时可省,但初学建议永远写,避免“else 配错 if”。<code>&amp;&amp;</code> 和 <code>||</code> 是短路逻辑:<code>a != NULL &amp;&amp; a-&gt;x</code> 先看左边,左边假就不再算右边。</p>
     <details class="qa"><summary>练习 4:把 <code>score</code> 改成 59 和 90,分别输出什么?为什么不能写成 <code>if (60 &lt;= score &lt; 90)</code>?</summary><p>59 输出 <code>grade=fail</code>;90 输出 <code>grade=A</code>。C 里 <code>60 &lt;= score &lt; 90</code> 先算 <code>60 &lt;= score</code> 得到 0 或 1,再和 90 比较,结果几乎总是真;要写 <code>score &gt;= 60 &amp;&amp; score &lt; 90</code>。</p></details>
@@ -165,7 +165,7 @@ grade=pass</pre>
   <div class="section" id="while">
     <h2>5. while、break 与 continue</h2>
     <p>先看“条件满足就一直做”的循环,完整文件 <code>while_sum.c</code>:</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -180,13 +180,13 @@ int main(void)
     printf("sum 1..%d = %d\n", n, sum);
     return 0;
 }</pre>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror while_sum.c -o while_sum
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror while_sum.c -o while_sum
 ./while_sum</pre>
     <p><b>实际输出:</b></p>
-    <pre class="code">sum 1..5 = 15</pre>
+    <pre class="code ui-codeblock">sum 1..5 = 15</pre>
     <p>while 先判断再执行;循环变量必须在循环体里推进(这里是 <code>++i</code>),否则会死循环。</p>
     <p>再看 <code>break</code> 和 <code>continue</code>,完整文件 <code>break_continue.c</code>:</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -205,10 +205,10 @@ int main(void)
     printf("sum=%d\n", sum);
     return 0;
 }</pre>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror break_continue.c -o break_continue
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror break_continue.c -o break_continue
 ./break_continue</pre>
     <p><b>实际输出:</b></p>
-    <pre class="code">sum=12</pre>
+    <pre class="code ui-codeblock">sum=12</pre>
     <p><code>continue</code> 只结束本轮,回到循环条件;<code>break</code> 直接结束整个循环。本例先跳过 <code>-1</code> 和 <code>-5</code>,到 0 时 break,所以只累加 4 和 8。注意:如果在 while 里 <code>continue</code> 前忘了推进 <code>i</code>,会死循环。</p>
     <details class="qa"><summary>练习 5:去掉 <code>break</code> 那一行,输出变成多少?如果去掉 <code>continue</code> 呢?</summary><p>去掉 <code>break</code> 会继续累加 9 和 12,sum=33。去掉 <code>continue</code> 会把负数也加进去:4−1+8−5=6,到 0 仍 break,sum=6。先手算再运行核对。</p></details>
   </div>
@@ -225,7 +225,7 @@ int main(void)
       <tr><td><code>for (int i = 0; i &lt; n; )</code></td><td>✅</td><td>省略推进,循环体里必须自己改 <code>i</code></td></tr>
     </table></div>
     <p>省略条件时条件恒真,不代表“只能 break”。下面函数用 <code>return</code> 退出,同样是合法的 for 省略形式:</p>
-    <pre class="code">static int first_negative(const int *a, int n)
+    <pre class="code ui-codeblock">static int first_negative(const int *a, int n)
 {
     for (int i = 0; ; ++i) {
         if (i &gt;= n) return -1;   /* return 退出恒真循环 */
@@ -233,7 +233,7 @@ int main(void)
     }
 }</pre>
     <p>完整文件 <code>for_forms.c</code>:</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -259,14 +259,14 @@ int main(void)
     return 0;
 }</pre>
     <p>严格选项下编译并运行(<code>-Wpedantic -Werror</code> 也没有报警):</p>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror for_forms.c -o for_forms
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror for_forms.c -o for_forms
 ./for_forms</pre>
     <p><b>实际输出:</b></p>
-    <pre class="code">recommended: 10
+    <pre class="code ui-codeblock">recommended: 10
 empty control: j=3
 omit init/step: k=2</pre>
     <p>接着是数组遍历。数组下标从 0 开始;安全写法是 <code>i &lt; n</code>。若写 <code>i &lt;= n</code>,当 <code>i == n</code> 时会读取 <code>a[n]</code>,超出数组范围——练习 6 用 3 元素数组给出执行表,错例只编译、不运行。完整文件 <code>array_traversal.c</code>:</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -284,10 +284,10 @@ int main(void)
     printf("hot=%d\n", hot);
     return 0;
 }</pre>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror array_traversal.c -o array_traversal
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror array_traversal.c -o array_traversal
 ./array_traversal</pre>
     <p><b>实际输出:</b></p>
-    <pre class="code">temps[0]=29
+    <pre class="code ui-codeblock">temps[0]=29
 temps[1]=30 hot
 temps[2]=31 hot
 temps[3]=-2
@@ -305,7 +305,7 @@ hot=3</pre>
         <tr><td>4</td><td>3</td><td><b>false → 条件失败,循环结束</b></td><td><b>true → 执行循环体</b></td><td><b>不读取 temps[3]</b></td><td><b>读取 temps[3],越界</b></td></tr>
       </table></div>
       <p>正例完整程序:</p>
-      <pre class="code">#include &lt;stdio.h&gt;
+      <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -317,14 +317,14 @@ int main(void)
     }
     return 0;
 }</pre>
-      <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror bounds_ok.c -o bounds_ok
+      <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror bounds_ok.c -o bounds_ok
 ./bounds_ok</pre>
       <p><b>实际输出(GCC 13.3.0):</b>第 3 次读完 temps[2] 后 i 变成 3,<code>3 &lt; 3</code> 为假,循环结束,从未读取 temps[3]。</p>
-      <pre class="code">temps[0]=10
+      <pre class="code ui-codeblock">temps[0]=10
 temps[1]=20
 temps[2]=30</pre>
       <p>错例(只编译,不运行):把条件改成 <code>i &lt;= n</code>。第 4 次尝试时 i=3,条件仍为真,访问 temps[3]——数组范围之外。</p>
-      <pre class="code">#include &lt;stdio.h&gt;
+      <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -336,7 +336,7 @@ int main(void)
     }
     return 0;
 }</pre>
-      <pre class="code"># 只做编译,不执行 ./bounds_bad
+      <pre class="code ui-codeblock"># 只做编译,不执行 ./bounds_bad
 gcc -std=c11 -Wall -Wextra -Wpedantic -Werror bounds_bad.c -o bounds_bad
 # 实测:默认优化级别编译通过,没有诊断——这不代表安全
 gcc -std=c11 -O2 -Wall -Wextra bounds_bad.c -o bounds_bad_o2
@@ -352,7 +352,7 @@ gcc -std=c11 -O2 -Wall -Wextra bounds_bad.c -o bounds_bad_o2
   <div class="section" id="func">
     <h2>7. 函数:参数、返回值与“传长度”</h2>
     <p>完整文件 <code>function_add.c</code>:</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 static int add(int a, int b)
 {
@@ -379,10 +379,10 @@ int main(void)
     printf("hot=%d\n", count_hot(temps, n, 30));
     return 0;
 }</pre>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror function_add.c -o function_add
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror function_add.c -o function_add
 ./function_add</pre>
     <p><b>实际输出:</b></p>
-    <pre class="code">add(2,3)=5
+    <pre class="code ui-codeblock">add(2,3)=5
 hot=3</pre>
     <p><code>int add(int a, int b)</code> 的参数按值传递,函数里改 <code>a</code> 不影响调用者;<code>count_hot</code> 接收 <code>const int *values</code> 和 <code>count</code>,因为数组作参数会退化为指针,必须另传长度。<code>static</code> 在这里表示“只在本翻译单元可见”,不是“静态变量”。函数返回类型和参数类型要匹配;不写返回值、参数类型写错,编译器会给出诊断。</p>
     <details class="qa"><summary>练习 7:写一个 <code>int max3(int a,int b,int c)</code>,返回三个数中最大者;调用 <code>max3(3,9,5)</code> 应输出什么?</summary><p>示例答案:<code>int max3(int a,int b,int c){int m=a; if(b&gt;m)m=b; if(c&gt;m)m=c; return m;}</code>;输出 <code>max3(3,9,5)=9</code>。重点是:先假设第一个最大,再逐个比较;返回类型是 int。</p></details>
@@ -399,7 +399,7 @@ hot=3</pre>
       <tr><td>链接</td><td><code>gcc hello.o -o hello</code></td><td><code>hello</code></td><td>15,960 B</td><td>可执行文件,已接入启动代码和 libc</td></tr>
     </table></div>
     <p>关键观察(实测):</p>
-    <pre class="code">$ file hello.o
+    <pre class="code ui-codeblock">$ file hello.o
 hello.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
 
 $ nm hello.o
@@ -424,18 +424,18 @@ hello from GCC 13.3.0</pre>
       <tr><td><code>-O2</code></td><td>编译 hello</td><td>可执行 15,968 B;运行输出相同,优化后不适合按源码行单步</td></tr>
     </table></div>
     <p>警告样例(真实输出节选):</p>
-    <pre class="code">$ gcc -std=c11 -Wall -Wextra flags_warn.c -o flags_warn
+    <pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra flags_warn.c -o flags_warn
 flags_warn.c:8:28: warning: format ‘%d’ expects argument of type ‘int’,
  but argument 2 has type ‘double’ [-Wformat=]
 flags_warn.c:5:9: warning: unused variable ‘unused’ [-Wunused-variable]</pre>
     <p>加上 <code>-Werror</code> 后同一份源码:</p>
-    <pre class="code">$ gcc -std=c11 -Wall -Wextra -Werror flags_warn.c -o flags_warn
+    <pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -Werror flags_warn.c -o flags_warn
 flags_warn.c:8:28: error: format ‘%d’ expects argument of type ‘int’ ...
 flags_warn.c:5:9: error: unused variable ‘unused’ [-Werror=unused-variable]
 cc1: all warnings being treated as errors
 [exit=1]</pre>
     <p>再比较 <code>-Wall</code> 与 <code>-Wextra</code> 的差别:源码 <code>static unsigned clamp(unsigned value){ if (value &lt; 0) return 0; ... }</code>。只开 <code>-Wall</code> 没有提示;加 <code>-Wextra</code> 才有:</p>
-    <pre class="code">flags_extra.c:5:15: warning: comparison of unsigned expression in ‘&lt; 0’ is always false [-Wtype-limits]</pre>
+    <pre class="code ui-codeblock">flags_extra.c:5:15: warning: comparison of unsigned expression in ‘&lt; 0’ is always false [-Wtype-limits]</pre>
     <p>推荐日常:学习/开发用 <code>-std=c11 -Wall -Wextra -Wpedantic -O0 -g</code>;提交/CI 加 <code>-Werror</code>;发布性能版用 <code>-O2</code>。优化会改变可调试性和二进制大小,但不应改变程序的可观察行为;如果 <code>-O2</code> 后行为变了,优先查未定义行为(越界、悬垂指针、数据竞争)。</p>
     <details class="qa"><summary>练习 9:为什么 CI 里常用 <code>-Werror</code>?它会让“能跑”的程序变得不能跑吗?</summary><p>CI 用 <code>-Werror</code> 防止新警告被忽略、逐步积累成噪声;它确实会让“有警告的代码”编译失败,这是有意的门禁—先修警告再合并。警告不是运行错误,但很多警告指向真实 bug(格式串、未初始化、类型不匹配)。</p></details>
   </div>
@@ -471,7 +471,7 @@ cc1: all warnings being treated as errors
       <tr><td>读一位</td><td><code>((ctrl &gt;&gt; n) &amp; 1u)</code></td><td>得到 0 或 1,不改变原值</td></tr>
     </table></div>
     <p>完整文件 <code>bitmask.c</code>(打印每一步的 8 个格子):</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
 static void show_reg(const char *step, uint8_t value)
@@ -505,10 +505,10 @@ int main(void)
            (unsigned)((ctrl &gt;&gt; 1) &amp; 1u));
     return 0;
 }</pre>
-    <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror bitmask.c -o bitmask
+    <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror bitmask.c -o bitmask
 ./bitmask</pre>
     <p><b>实际输出:</b></p>
-    <pre class="code">start            0x00  00000000  (bit7..bit0)
+    <pre class="code ui-codeblock">start            0x00  00000000  (bit7..bit0)
 set bit3         0x08  00001000  (bit7..bit0)
 set bit1         0x0A  00001010  (bit7..bit0)
 clear bit1       0x08  00001000  (bit7..bit0)
@@ -544,7 +544,7 @@ read bit3=0 bit1=0</pre>
   <div class="section" id="static">
     <h2>速查 1:static 的三种位置</h2>
     <p>局部静态对象只初始化一次、跨调用保留,但名字仍只在函数体内可见;文件范围的 <code>static</code> 表示内部链接,别的 <code>.c</code> 看不到;函数前的 <code>static</code> 让函数只在本翻译单元可用。</p>
-    <pre class="code">#include &lt;stdio.h&gt;
+    <pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 static unsigned count_persistent(void)
 {
@@ -566,7 +566,7 @@ int main(void)
     return 0;
 }</pre>
     <p><b>实际输出(左列持续累加,右列每次都是 1):</b></p>
-    <pre class="code">1 1
+    <pre class="code ui-codeblock">1 1
 2 1
 3 1</pre>
     <details class="qa"><summary>练习:把局部 <code>static</code> 去掉,输出是什么?为什么?</summary><p>每次调用都重新初始化为 0,输出三行 1。局部静态对象的存储期是整个程序,初始化只发生一次;普通局部变量每次进入函数都重新建立。</p></details>
@@ -575,7 +575,7 @@ int main(void)
   <div class="section" id="const">
     <h2>速查 2:const 修饰哪一层</h2>
     <p>从右往左读,<code>const</code> 修饰它左边最近的东西:</p>
-    <pre class="code">const int *p;             /* 不能通过 p 改被指值;p 可改指向 */
+    <pre class="code ui-codeblock">const int *p;             /* 不能通过 p 改被指值;p 可改指向 */
 int *const q = &amp;x;        /* q 指向固定;可通过 q 改值 */
 const int *const r = &amp;x;  /* 两者都禁止 */</pre>
     <p>写错会得到编译诊断:先读第一个 error,再看是“assignment of read-only”还是“read-only variable”。</p>
@@ -584,7 +584,7 @@ const int *const r = &amp;x;  /* 两者都禁止 */</pre>
 
   <div class="section" id="sizeof">
     <h2 id="shift">速查 3:sizeof 与 &gt;&gt;</h2>
-    <pre class="code">int a[5];
+    <pre class="code ui-codeblock">int a[5];
 printf("%zu\n", sizeof a / sizeof a[0]);  /* 5 */
 printf("%d\n", 8 &gt;&gt; 1);                 /* 4 */</pre>
     <p>数组名在定义处可用 <code>sizeof</code> 求总字节;作为函数参数会退化成指针,那时 <code>sizeof</code> 得到的是指针大小,必须另传长度。<code>&gt;&gt;</code> 是右移,低位被移出;移位数不要超过类型位宽,右移负数或超宽移位属于实现定义/未定义行为,初学先用无符号数。</p>
@@ -594,7 +594,7 @@ printf("%d\n", 8 &gt;&gt; 1);                 /* 4 */</pre>
   <div class="section" id="volatile">
     <h2>速查 4:volatile 只解决“每次真读”</h2>
     <p>硬件寄存器、中断/信号里会改的变量,编译器不能把它缓存在寄存器里;用 <code>volatile</code> 告诉编译器每次访问都去内存读/写。下面是<b>用普通变量模拟寄存器</b>的完整例子,不 dereference 假地址:</p>
-    <pre class="code">#include &lt;signal.h&gt;
+    <pre class="code ui-codeblock">#include &lt;signal.h&gt;
 #include &lt;stdint.h&gt;
 #include &lt;stdio.h&gt;
 #include &lt;unistd.h&gt;

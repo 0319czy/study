@@ -271,20 +271,20 @@
       <h2><span class="sec-no">02</span>前置知识</h2>
       <p>这一页假设你已经在 M0 见过温湿度读数,在 Linux 用户态课里写过 <code>read</code> 与 <code>termios</code>。下面三块是直接前置。</p>
       <div class="mini-grid">
-        <div class="mini-card">
+        <div class="mini-card ui-card">
           <h3>termios 与 tty</h3>
           <p>串口是 <code>/dev/ttyUSB0</code>(USB 转串口)或 <code>/dev/ttyACM0</code>(CDC)。打开用 <code>O_RDWR | O_NOCTTY</code>,
             用 <code>cfmakeraw</code> 关行规程,<code>CS8</code>、清 <code>PARENB</code>/<code>CSTOPB</code>、<code>B115200</code>,
             <code>VMIN=0</code> 配合 <code>VTIME=5</code> 得到 500 ms 读超时。</p>
           <p><a href="/linux-user/start/">复习:Linux 用户态入门 →</a></p>
         </div>
-        <div class="mini-card">
+        <div class="mini-card ui-card">
           <h3>UART 与字节序</h3>
           <p>线路上先发起始位,数据位 LSB 先出,最后停止位;这是<strong>位序</strong>。协议里的“温度 int16 LE”是<strong>字节序</strong>:
             低字节在前。两者不是一回事,混起来会把 26.50 °C 读成别的数。</p>
           <p><a href="/mcu/">复习:MCU 与外设 →</a></p>
         </div>
-        <div class="mini-card">
+        <div class="mini-card ui-card">
           <h3>M0 的单位与定点</h3>
           <p>协议把温度乘以 100 后放进 int16,湿度乘以 100 后放进 uint16,避免浮点传输。
             解析时先还原整数,再除以 100;负温度要用有符号解释,不能按 uint16 读。</p>
@@ -459,25 +459,25 @@ XOR = AA ^ 55 ^ LEN ^ SEQ ^ CMD ^ DATA[0] ^ ... ^ DATA[LEN-1]
 
       <h3>3.5 时间戳、守护、日志与保留</h3>
       <div class="mini-grid">
-        <div class="mini-card">
+        <div class="mini-card ui-card">
           <h3>时间戳</h3>
           <p>帧内没有时间字段,时间戳只能由网关在 <code>read</code> 返回时打。用 <code>CLOCK_REALTIME</code> 记墙钟,
             用 <code>CLOCK_MONOTONIC</code> 判断 500 ms 超时,避免 NTP 回拨把超时判断弄乱。</p>
           <p>存储用 UTC(带 <code>Z</code>)或带偏移的 ISO 8601;显示时再转本地时区。批量补写要用“接收时刻”,不是“处理时刻”。</p>
         </div>
-        <div class="mini-card">
+        <div class="mini-card ui-card">
           <h3>进程守护</h3>
           <p>用 systemd 管进程:<code>Restart=always</code>、<code>RestartSec=2</code>、固定 <code>User/Group</code>、
             <code>WorkingDirectory</code> 指向数据目录。不要用 <code>nohup</code> 当守护方案。</p>
           <p>启动前确认串口设备路径稳定:优先 <code>/dev/serial/by-id/</code>,不要硬编码 <code>ttyUSB0</code>。</p>
         </div>
-        <div class="mini-card">
+        <div class="mini-card ui-card">
           <h3>日志</h3>
           <p>日志记录“启动、设备打开、错误帧计数、写盘错误、重连”,不要为每一帧写一行(量太大)。
             错误行带 SEQ 与帧 hex,方便复现。</p>
           <p>用 logrotate 按天轮转、压缩、保留 14 天;或直接写 journald,用 <code>journalctl -u</code> 查。</p>
         </div>
-        <div class="mini-card">
+        <div class="mini-card ui-card">
           <h3>数据保留</h3>
           <p>按天分文件(<code>data/2026-11-27.csv</code>)或按时间删 SQLite 行。先归档再删除,保留期写进运维文档。</p>
           <p>删除大量行后 <code>VACUUM</code> 成本高,安排在低峰;更稳的是按天分表/分文件,直接丢旧分区。</p>
@@ -1232,7 +1232,7 @@ SEARCH readings USING INDEX idx_readings_ts_temp (ts&gt;?)</code></pre>
           <div class="d">如果温度/湿度换算还不稳,回到 M0 重新核对 ×100 定点、int16 符号与采样周期。M3 的解析器默认这些约定已经成立。</div>
           <div class="go">进入 /projects/collect/ →</div>
         </a>
-        <div class="next-card pending">
+        <div class="next-card pending ui-card">
           <div class="t">M4 展示:网页仪表盘 <span class="pill pending">待建</span></div>
           <div class="d">M4 需要实时值、历史曲线与设备状态,数据源就是本页的查询层与表结构。它尚未建设,本页不提供假链接,也不把规划写成已完成。</div>
           <div class="go">状态:待建 · 规划中</div>

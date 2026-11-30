@@ -61,11 +61,11 @@
       <h2>3. 原理与图示</h2>
       <p>C 的内存布局:栈(函数局部变量、向下增长)、堆(malloc/free)、全局/静态区、只读段。数组作为函数参数时退化为指针,<code>sizeof</code> 只在定义处有效。</p>
       <p>结构体对齐:成员按最大对齐数补齐,<code>sizeof(struct)</code> 可能大于成员之和;调整成员顺序可减小体积。</p>
-      <p><code>const</code> 修饰的是"只读视图",不保证底层不被改;<code>volatile</code> 告诉编译器"每次都要真正读写",用于硬件寄存器与中断共享变量。</p>      <pre class="code">struct reading { uint32_t seq; int16_t temp; uint8_t hum; };  /* 4+2+1+1 补齐 = 8 */</pre>
+      <p><code>const</code> 修饰的是"只读视图",不保证底层不被改;<code>volatile</code> 告诉编译器"每次都要真正读写",用于硬件寄存器与中断共享变量。</p>      <pre class="code ui-codeblock">struct reading { uint32_t seq; int16_t temp; uint8_t hum; };  /* 4+2+1+1 补齐 = 8 */</pre>
     </div>
     <div class="section">
       <h2>4. 操作实验</h2>
-      <ol><li>把下面三段程序分别保存为 <code>oob.c</code>、<code>dangling.c</code>、<code>uninit.c</code>。</li><li>用 <code>gcc -g -fsanitize=address -o /tmp/x oob.c</code> 编译并运行,记录 ASan 报告的"错误类型 + 文件:行号"。</li><li>用 <code>gdb /tmp/x</code> 的 <code>bt</code> 查看调用栈;修复后重新编译运行,确认报告消失。</li><li>把三次对比写进错题本或 /archive/ 的笔记。</li></ol>      <pre class="code">/* oob.c */
+      <ol><li>把下面三段程序分别保存为 <code>oob.c</code>、<code>dangling.c</code>、<code>uninit.c</code>。</li><li>用 <code>gcc -g -fsanitize=address -o /tmp/x oob.c</code> 编译并运行,记录 ASan 报告的"错误类型 + 文件:行号"。</li><li>用 <code>gdb /tmp/x</code> 的 <code>bt</code> 查看调用栈;修复后重新编译运行,确认报告消失。</li><li>把三次对比写进错题本或 /archive/ 的笔记。</li></ol>      <pre class="code ui-codeblock">/* oob.c */
 #include &lt;stdlib.h&gt;
 int main(void) { int *p = malloc(4 * sizeof(int)); p[4] = 1; free(p); return 0; }
 /* dangling.c */

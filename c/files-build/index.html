@@ -134,14 +134,14 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <li><b>判据:</b>数值与页内输出逐字符一致;错误文本类别一致(gcc 版本不同措辞可能略有差异)。</li>
 </ul></div></div><div class="section" id="sec-4"><h2>4. 操作实验</h2>
 <p><b>工具:</b>gcc 13.3.0、GNU Make 4.3、GNU binutils;Linux x86_64。目录 <code>/tmp/c_course_lab/files</code>。</p>
-<h3>4.1 带坏行的 CSV</h3><div class="code-cap">data.csv</div><pre class="code">t,raw
+<h3>4.1 带坏行的 CSV</h3><div class="code-cap">data.csv</div><pre class="code ui-codeblock">t,raw
 0,512
 1,515
 2,
 3,520
 x,oops
 5,530
-</pre><div class="code-cap">parse.c</div><pre class="code">#include &lt;stdio.h&gt;
+</pre><div class="code-cap">parse.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
 int main(int argc, char **argv)
@@ -171,7 +171,7 @@ int main(int argc, char **argv)
            total, valid, bad, valid ? (double)raw_sum / valid : 0.0);
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O2 parse.c -o build/parse
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -O2 parse.c -o build/parse
 $ ./build/parse data.csv
 $ ./build/parse no_such.csv</pre><div class="out"><div class="code-cap">实际输出(先正常文件,再缺失文件)</div><pre>skip bad line 1: t,raw
 skip bad line 4: 2,
@@ -180,7 +180,7 @@ total=7 valid=4 bad=3 mean_raw=519.25
 [exit=0]
 
 no_such.csv: No such file or directory
-[exit=1]</pre></div><h3>4.2 多文件工程:声明与定义分家</h3><div class="code-cap">sensor.h</div><pre class="code">#ifndef SENSOR_H
+[exit=1]</pre></div><h3>4.2 多文件工程:声明与定义分家</h3><div class="code-cap">sensor.h</div><pre class="code ui-codeblock">#ifndef SENSOR_H
 #define SENSOR_H
 
 #include &lt;stdint.h&gt;
@@ -191,7 +191,7 @@ uint8_t sensor_scale(uint16_t raw);
 uint16_t sensor_pack(uint16_t raw);
 
 #endif
-</pre><div class="code-cap">sensor.c</div><pre class="code">#include "sensor.h"
+</pre><div class="code-cap">sensor.c</div><pre class="code ui-codeblock">#include "sensor.h"
 
 uint8_t sensor_scale(uint16_t raw)
 {
@@ -205,7 +205,7 @@ uint16_t sensor_pack(uint16_t raw)
     if (raw &gt; 4095u) v |= (uint16_t)(1u &lt;&lt; 8);
     return v;
 }
-</pre><div class="code-cap">main.c</div><pre class="code">#include &lt;stdio.h&gt;
+</pre><div class="code-cap">main.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include "sensor.h"
 
 int main(void)
@@ -218,33 +218,33 @@ int main(void)
     }
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O2 -c sensor.c -o build/sensor.o
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -O2 -c sensor.c -o build/sensor.o
 $ gcc -std=c11 -Wall -Wextra -O2 -c main.c -o build/main.o
 $ gcc build/main.o build/sensor.o -o build/app && ./build/app</pre><div class="out"><div class="code-cap">实际输出</div><pre>raw=   0 scale=  0 overflow=0 packed=0x0000
 raw= 512 scale= 32 overflow=0 packed=0x0020
 raw=2048 scale=128 overflow=0 packed=0x0080
 raw=4095 scale=255 overflow=0 packed=0x00FF
 raw=5000 scale=255 overflow=1 packed=0x01FF
-[exit=0]</pre></div><h3>4.3 两个失败示例(正反例)</h3><p><b>反例 1:只链接 main.o</b>——调用方有符号,定义方没参与链接。</p><div class="code-cap">终端</div><pre class="code">$ gcc build/main.o -o build/app_bad</pre><div class="out"><div class="code-cap">实际输出</div><pre>/usr/bin/ld: build/main.o: in function `main':
+[exit=0]</pre></div><h3>4.3 两个失败示例(正反例)</h3><p><b>反例 1:只链接 main.o</b>——调用方有符号,定义方没参与链接。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc build/main.o -o build/app_bad</pre><div class="out"><div class="code-cap">实际输出</div><pre>/usr/bin/ld: build/main.o: in function `main':
 main.c:(.text.startup+0x52): undefined reference to `sensor_pack'
 collect2: error: ld returned 1 exit status
-[exit=1]</pre></div><p><b>反例 2:重复定义</b>——dup.c 里又定义了一次 sensor_scale。</p><div class="code-cap">dup.c</div><pre class="code">#include "sensor.h"
+[exit=1]</pre></div><p><b>反例 2:重复定义</b>——dup.c 里又定义了一次 sensor_scale。</p><div class="code-cap">dup.c</div><pre class="code ui-codeblock">#include "sensor.h"
 
 /* 错误示例:同一个外部符号被定义了两次 */
 uint8_t sensor_scale(uint16_t raw)
 {
     return (uint8_t)(raw / 16u);
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O2 -c dup.c -o build/dup.o
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -O2 -c dup.c -o build/dup.o
 $ gcc build/main.o build/sensor.o build/dup.o -o build/app_dup</pre><div class="out"><div class="code-cap">实际输出</div><pre>/usr/bin/ld: build/dup.o: in function `sensor_scale':
 dup.c:(.text+0x0): multiple definition of `sensor_scale'; build/sensor.o:sensor.c:(.text+0x0): first defined here
 collect2: error: ld returned 1 exit status
-[exit=1]</pre></div><p><b>符号检查:</b>nm main.o 中 sensor_pack 是 U(未定义),链好之后在 app 中变成 T。</p><div class="code-cap">终端</div><pre class="code">$ nm build/main.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>0000000000000000 r .LC0
+[exit=1]</pre></div><p><b>符号检查:</b>nm main.o 中 sensor_pack 是 U(未定义),链好之后在 app 中变成 T。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ nm build/main.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>0000000000000000 r .LC0
 0000000000000000 r .LC1
 0000000000000000 T main
                  U __printf_chk
                  U sensor_pack
-                 U __stack_chk_fail</pre></div><h3>4.4 Makefile 一次构建</h3><div class="code-cap">Makefile</div><pre class="code">CC := gcc
+                 U __stack_chk_fail</pre></div><h3>4.4 Makefile 一次构建</h3><div class="code-cap">Makefile</div><pre class="code ui-codeblock">CC := gcc
 CFLAGS := -std=c11 -Wall -Wextra -O2
 
 app: main.o sensor.o
@@ -258,7 +258,7 @@ sensor.o: sensor.c sensor.h
 
 clean:
 	rm -f main.o sensor.o app
-</pre><div class="code-cap">终端</div><pre class="code">$ make clean
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ make clean
 $ make
 $ ./app</pre><div class="out"><div class="code-cap">实际输出</div><pre>gcc -std=c11 -Wall -Wextra -O2 -c main.c -o main.o
 gcc -std=c11 -Wall -Wextra -O2 -c sensor.c -o sensor.o

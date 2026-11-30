@@ -42,7 +42,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <p class="lead">两个传感器测同一个距离,一个说 1.02 m、一个说 0.98 m,该信谁?先手算一次一维卡尔曼更新,再做时间对齐,最后用 20 行 Python 验证「融合后方差一定变小」。示例只用固定记录与本地计算,不接模型、不联网。</p>
 <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想做多传感器融合的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">概率、ROS 基础</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">一维卡尔曼:融合带噪位置与速度</p></div></div>
 <!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
   <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
@@ -136,7 +136,7 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <li>运行脚本,逐行对照「正常输出」。</li>
 <li>把测量方差 0.01 改成 0.16,再算 K;解释为什么这时更信先验。</li>
 </ol>
-<pre class="code">prior_m, prior_v = 1.00, 0.04
+<pre class="code ui-codeblock">prior_m, prior_v = 1.00, 0.04
 meas_m, meas_v = 0.90, 0.01
 K = prior_v / (prior_v + meas_v)
 post_m = prior_m + K * (meas_m - prior_m)
@@ -147,7 +147,7 @@ fused = (1.02 * w1 + 0.98 * w2) / (w1 + w2)
 print('fused_m', round(fused, 4))
 print('aligned_m', round(1.00 + (1.10 - 1.00) * (130 - 100) / (150 - 100), 3))</pre>
 <p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code">K 0.8 post_m 0.92 post_v 0.008
+<pre class="code ui-codeblock">K 0.8 post_m 0.92 post_v 0.008
 fused_m 0.988
 aligned_m 1.06</pre>
 <p><b>检查:</b>①K=0.8、post_m=0.92、post_v=0.008;②fused_m=0.988;③aligned_m=1.06。把 meas_v 改成 0.16 后 K 应变成 0.2——测量越不准,越信先验。</p>

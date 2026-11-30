@@ -231,7 +231,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
       </p>
       <div class="codecard">
         <div class="codehead"><span class="fname">当前目录与文件大小（本机实测）</span><span class="tags"><span class="pill ok">实测</span></span></div>
-        <pre class="code"><code>$ pwd
+        <pre class="code ui-codeblock"><code>$ pwd
 /tmp/linux-user-basics
 $ stat -c "%A %s %n" sample.txt
 -rw-r--r-- 10 sample.txt
@@ -272,7 +272,7 @@ lrwx------ 1 czy czy 64 Nov 29 17:31 2 -&gt; /dev/pts/4
       </figure>
       <div class="codecard">
         <div class="codehead"><span class="fname">进程与 fd 实测（第二个终端/脚本中运行）</span><span class="tags"><span class="pill ok">实测</span></span></div>
-        <pre class="code"><code>$ sleep 5 &amp;
+        <pre class="code ui-codeblock"><code>$ sleep 5 &amp;
 $ ps -o pid,ppid,stat,comm -p $!
     PID    PPID STAT COMMAND
   74416   74408 S    sleep
@@ -305,7 +305,7 @@ exit=143
       <h3>3.4 完整小程序：file_basics.c</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">file_basics.c（本页实测）</span><span class="tags"><span class="pill ok">compiled · gcc 13.3.0</span></span></div>
-        <pre class="code"><code>/* file_basics.c — 演示当前目录、文件描述符、open/read/write/close 的返回值 */
+        <pre class="code ui-codeblock"><code>/* file_basics.c — 演示当前目录、文件描述符、open/read/write/close 的返回值 */
 #define _POSIX_C_SOURCE 200809L
 #include &lt;errno.h&gt;
 #include &lt;fcntl.h&gt;
@@ -354,7 +354,7 @@ int main(void)
       </div>
       <div class="codecard">
         <div class="codehead"><span class="fname">编译、运行与真实输出</span><span class="tags"><span class="pill ok">实测</span></span></div>
-        <pre class="code"><code>$ gcc -Wall -Wextra -O2 -o file_basics file_basics.c
+        <pre class="code ui-codeblock"><code>$ gcc -Wall -Wextra -O2 -o file_basics file_basics.c
 (无警告,退出码 0)
 $ ./file_basics
 [cwd] /tmp/linux-user-basics
@@ -383,7 +383,7 @@ $ ./file_basics
       <p>以下命令均在普通用户下运行。先在自己的目录里做，不要用 <code>sudo</code> 写系统路径。</p>
       <div class="box">
         <h3>实验 A：确认当前目录、进程和 fd</h3>
-        <pre class="code"><code>mkdir -p ~/linux-user-basics
+        <pre class="code ui-codeblock"><code>mkdir -p ~/linux-user-basics
 cd ~/linux-user-basics
 pwd
 printf 'ABCDEFGHIJ' &gt; sample.txt

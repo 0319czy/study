@@ -68,12 +68,12 @@
     <div class="section">
       <h2>2. 两种入口(成果必须区分)</h2>
       <div class="grid">
-        <div class="card">
+        <div class="card ui-card">
           <div class="t">无开发板:教学模拟</div>
           <div class="d">用下面的 ADC 模拟器与样例数据完成 M0 的全部计算与检查项。成果标注"模拟验证"。</div>
           <div class="tagline">simulated</div>
         </div>
-        <div class="card">
+        <div class="card ui-card">
           <div class="t">有开发板:实物验证</div>
           <div class="d">按接线表接好传感器,烧录 HAL 采集程序,用串口打印原始值,记录 3 组数据。成果标注"已硬件验证"并写明型号与版本。</div>
           <div class="tagline">hardware(待你实测)</div>
@@ -91,7 +91,7 @@
         <tr><td>采样周期</td><td>10 ms(100 Hz)</td><td>与任务周期一致,避免抖动</td></tr>
         <tr><td>传感器分压</td><td>Vout = Vin × R2/(R1+R2)</td><td>注意阻抗匹配,ADC 输入阻抗有限</td></tr>
       </table>
-      <pre class="code">接线(无板模式跳过;有板模式按下表):
+      <pre class="code ui-codeblock">接线(无板模式跳过;有板模式按下表):
 STM32F103 3V3  → 传感器 VCC
 STM32F103 GND  → 传感器 GND
 PA0 (ADC1_IN0) → 传感器信号输出
@@ -123,7 +123,7 @@ PA0 (ADC1_IN0) → 传感器信号输出
 
     <div class="section">
       <h2>5. 代码骨架(STM32 HAL,principle)</h2>
-      <pre class="code">uint32_t adc_read(uint32_t ch)
+      <pre class="code ui-codeblock">uint32_t adc_read(uint32_t ch)
 {
     ADC_ChannelConfTypeDef sConfig = {0};
     sConfig.Channel = ch;

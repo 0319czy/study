@@ -61,12 +61,12 @@
       <h2>3. 原理与图示</h2>
       <p>机械按键在按下/松开瞬间会抖动 1–20ms。硬件去抖用 RC 低通(τ=RC),软件去抖用"连续 N 次采样一致才确认"。</p>
       <p>ADC 量化误差 = 满量程 / 2^位数 / 2;例如 12 位、3.3V 量程,理论分辨率约 0.4mV,但噪声与参考电压误差会让实际误差更大。</p>
-      <p>采样定理:采样率至少是信号最高频率的 2 倍;工程上通常取 5–10 倍。</p>      <pre class="code">去抖时间常数:τ = R × C
+      <p>采样定理:采样率至少是信号最高频率的 2 倍;工程上通常取 5–10 倍。</p>      <pre class="code ui-codeblock">去抖时间常数:τ = R × C
 示例:R = 10kΩ, C = 100nF → τ = 1ms;确认时间取 5τ ≈ 5ms</pre>
     </div>
     <div class="section">
       <h2>4. 操作实验</h2>
-      <ol><li>打开 <a href="/projects/collect/">M0 采集</a>,把模拟器采样率设为 1kHz,阈值设为 20℃,记录 30 个点。</li><li>计算:若按键抖动 8ms,软件去抖每 2ms 采样一次,至少需要连续几次一致?</li><li>用 12 位 ADC、3.3V 量程,计算 1LSB 对应电压与 25℃ 附近 0.1℃ 需要的位数。</li><li>把参数与结论写进 /archive/ 的笔记。</li></ol>      <pre class="code">去抖次数 = ceil(抖动时间 / 采样间隔) + 1
+      <ol><li>打开 <a href="/projects/collect/">M0 采集</a>,把模拟器采样率设为 1kHz,阈值设为 20℃,记录 30 个点。</li><li>计算:若按键抖动 8ms,软件去抖每 2ms 采样一次,至少需要连续几次一致?</li><li>用 12 位 ADC、3.3V 量程,计算 1LSB 对应电压与 25℃ 附近 0.1℃ 需要的位数。</li><li>把参数与结论写进 /archive/ 的笔记。</li></ol>      <pre class="code ui-codeblock">去抖次数 = ceil(抖动时间 / 采样间隔) + 1
 = ceil(8ms / 2ms) + 1 = 5 次</pre>
     </div>
     <div class="section">

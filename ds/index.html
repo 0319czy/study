@@ -189,7 +189,7 @@ html[data-theme="light"] .demo-btn.wrong { border-color:#b91c1c !important; colo
   <div class="brief"><span class="lbl">第一个例子</span><p><a href="#lab-complexity">同一任务在 n=10/100/1000 下的操作数</a>;再进入线性表固定夹具。</p></div>
 </div>
     <!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
   <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
@@ -251,7 +251,7 @@ html[data-theme="light"] .demo-btn.wrong { border-color:#b91c1c !important; colo
 </div>
 <details><summary>练习 1:逻辑结构与物理结构有什么区别?顺序表和链表分别属于哪一种?</summary><p>逻辑结构描述元素之间是集合、线性、树还是图关系;物理结构描述在内存中如何存放(连续顺序或链式指针)。顺序表和链表都能实现“线性表”这一逻辑结构,区别在物理实现:顺序表用连续存储、支持 O(1) 下标访问但插删要搬移;链表用指针连接、已知结点插删 O(1) 但找第 k 个要 O(k)。</p></details>
 <details><summary>C11 可编译示例:ADT 与结构体封装</summary>
-<pre class="code">/* 01-adt.c:Book 只通过 init/print 暴露操作 */
+<pre class="code ui-codeblock">/* 01-adt.c:Book 只通过 init/print 暴露操作 */
 #include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 
@@ -277,7 +277,7 @@ int main(void) {
     return 0;
 }</pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 01-adt.c -o 01-adt &amp;&amp; ./01-adt</code></p>
-<pre class="code">Book: 大话数据结构, 456 页</pre>
+<pre class="code ui-codeblock">Book: 大话数据结构, 456 页</pre>
 <p><a href="/ds/labs/ds-c11/01-adt.c">下载 01-adt.c</a> · 映射:绪论“术语与 ADT”。</p>
 </details>
 </section>
@@ -313,7 +313,7 @@ int main(void) {
 <h3>2.3 空间复杂度与常见误区</h3>
 <p>空间复杂度同样用大 O 描述额外内存:原地排序 O(1);归并排序需要 O(n) 临时数组;递归深度 O(n) 也要计入。常见误区:①只看最好情况;②把常数当增长趋势;③忽略数据分布(哈希冲突、快排基准)导致的退化。工程上还要看缓存局部性和实际常数。</p>
 <details><summary>C11 可编译示例:同一任务的四种操作计数</summary>
-<pre class="code">/* 02-algo-count.c:输出 n=10/100/1000 的 1、log2 n、n、n^2 计数 */
+<pre class="code ui-codeblock">/* 02-algo-count.c:输出 n=10/100/1000 的 1、log2 n、n、n^2 计数 */
 #include &lt;stdio.h&gt;
 static long count_n(long n){long c=0;for(long i=0;i&lt;n;i++)c++;return c;}
 static long count_n2(long n){long c=0;for(long i=0;i&lt;n;i++)for(long j=0;j&lt;n;j++)c++;return c;}
@@ -326,7 +326,7 @@ int main(void){
     return 0;
 }</pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 02-algo-count.c -o 02-algo-count &amp;&amp; ./02-algo-count</code></p>
-<pre class="code">n=10: O(1)=1 O(log n)=4 O(n)=10 O(n^2)=100
+<pre class="code ui-codeblock">n=10: O(1)=1 O(log n)=4 O(n)=10 O(n^2)=100
 n=100: O(1)=1 O(log n)=7 O(n)=100 O(n^2)=10000
 n=1000: O(1)=1 O(log n)=10 O(n)=1000 O(n^2)=1000000</pre>
 <p><a href="/ds/labs/ds-c11/02-algo-count.c">下载 02-algo-count.c</a> · 映射:算法“渐近/时间/空间”。</p>
@@ -402,7 +402,7 @@ n=1000: O(1)=1 O(log n)=10 O(n)=1000 O(n^2)=1000000</pre>
 </div>
 <details><summary>练习 3-1:固定夹具的每步移动、长度、返回值各是多少?最终数组是什么?</summary><p>初始 <code>[10,30,40]</code>,length=3,cap=5。插入索引 1 值 20:先把 40 从 2 移到 3(移动 1),再把 30 从 1 移到 2(移动 2),写入 20,length=4,返回 1;数组 <code>[10,20,30,40]</code>。删除下标 2:先读出返回值 30,把 40 从 3 移到 2(移动 1),length=3,返回状态 1;最终 <code>[10,20,40]</code>。越界插入返回 0 且不移动;容量满时返回 0 且 length 不变。</p></details>
 <details><summary>C11 可编译实现:固定夹具(完整文件可下载)</summary>
-<pre class="code">/* 03-seqlist.c — 第 3 章固定夹具:容量 5,[10,30,40] 在索引 1 插 20,
+<pre class="code ui-codeblock">/* 03-seqlist.c — 第 3 章固定夹具:容量 5,[10,30,40] 在索引 1 插 20,
  * 再删除下标 2,得到 [10,20,40];逐步打印移动次数、长度与返回值。
  * 编译:gcc -std=c11 -Wall -Wextra -Wpedantic 03-seqlist.c -o 03-seqlist
  */
@@ -467,7 +467,7 @@ int main(void) {
 }
 </pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 03-seqlist.c -o 03-seqlist &amp;&amp; ./03-seqlist</code></p>
-<pre class="code">初始: [10, 30, 40] len=3 cap=5
+<pre class="code ui-codeblock">初始: [10, 30, 40] len=3 cap=5
 insert index=1 value=20: ret=1 moves=2
 插入后: [10, 20, 30, 40] len=4 cap=5
 delete index=2: ret=1 value=30 moves=1
@@ -509,7 +509,7 @@ delete index=2: ret=1 value=30 moves=1
   <div id="stkStage" class="demo-stage"></div>
   <p class="demo-status" id="stkStatus"></p>
 </div>
-<pre class="code">def is_balanced(s):
+<pre class="code ui-codeblock">def is_balanced(s):
     pairs = {')': '(', ']': '['}
     st = []
     for ch in s:
@@ -570,7 +570,7 @@ delete index=2: ret=1 value=30 moves=1
 <details><summary>练习 4-2:cap=6、head=4、tail=4 时 used 是多少?再入队 1 个后 head 和 used 各是多少?如果要求容量真正放满 6 个,怎么改?</summary><p>used=(4−4+6)%6=0,队列为空。入队后 head=(4+1)%6=5,used=(5−4+6)%6=1。要放满 6 个:不再用“留一格”判满,额外维护 count 变量,入队 count++、出队 count--,满的条件是 count==cap;代价是多维护一个计数。</p></details>
 <h4>4.7 C11 可编译实现:括号匹配 + 循环队列</h4>
 <details><summary>C11 完整代码、编译命令与输出</summary>
-<pre class="code">/* 04-stack-queue.c — 第 4 章:括号匹配 + 循环队列空/满。
+<pre class="code ui-codeblock">/* 04-stack-queue.c — 第 4 章:括号匹配 + 循环队列空/满。
  * 编译:gcc -std=c11 -Wall -Wextra -Wpedantic 04-stack-queue.c -o 04-stack-queue
  */
 #include &lt;stdio.h&gt;
@@ -637,7 +637,7 @@ int main(void) {
 }
 </pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 04-stack-queue.c -o 04-stack-queue &amp;&amp; ./04-stack-queue</code></p>
-<pre class="code">balanced((a+b)*[c-d])=1
+<pre class="code ui-codeblock">balanced((a+b)*[c-d])=1
 balanced(([a+b)])=0
 push 1/2/3 = 1/1/0 (cap=3 最多 2 个)
 pop ok=1 value=1</pre>
@@ -672,7 +672,7 @@ pop ok=1 value=1</pre>
   <div id="strStage" class="demo-stage"></div>
   <p class="demo-status" id="strStatus"></p>
 </div>
-<pre class="code">def build_next(p):
+<pre class="code ui-codeblock">def build_next(p):
     """LPS/前缀函数:next[i] = p[:i+1] 的最长相等真前后缀长度(0 基)"""
     nxt = [0] * len(p)
     k = 0
@@ -729,7 +729,7 @@ print(build_next('ABABC'))         # [0, 0, 1, 2, 0]</pre>
 <p>朴素的 LPS/next 在失配时可能把模式移到“相同字符”上,下一轮必然再失配。改进做法是 <b>nextval</b>:当 <code>p[j] == p[next[j]]</code> 时令 <code>nextval[j] = nextval[next[j]]</code>,否则 <code>nextval[j] = next[j]</code>,从而跳过必然失败的比较。例:模式 <code>AAAA</code> 的 LPS 是 <code>[0,1,2,3]</code>,nextval 为 <code>[0,0,0,0]</code>;模式 <code>ABABC</code> 的 LPS 是 <code>[0,0,1,2,0]</code>。注意:不同教材的 next 可能从 −1 开始或用 nextval,本页统一用 0 基 LPS,引用时必须写清约定,不能混用。</p>
 <h4>5.4 C11 可编译实现:朴素与 KMP 同口径计数</h4>
 <details><summary>C11 完整代码、编译命令与输出</summary>
-<pre class="code">/* 05-string.c — 第 5 章:朴素匹配与 KMP 的固定夹具计数。
+<pre class="code ui-codeblock">/* 05-string.c — 第 5 章:朴素匹配与 KMP 的固定夹具计数。
  * 编译:gcc -std=c11 -Wall -Wextra -Wpedantic 05-string.c -o 05-string
  */
 #include &lt;stdio.h&gt;
@@ -802,7 +802,7 @@ int main(void) {
 }
 </pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 05-string.c -o 05-string &amp;&amp; ./05-string</code></p>
-<pre class="code">next/LPS: 0 0 1 2 0
+<pre class="code ui-codeblock">next/LPS: 0 0 1 2 0
 naive: index=2 comps=11
 kmp: index=2 comps=8</pre>
 <p><a href="/ds/labs/ds-c11/05-string.c">下载 05-string.c</a> · 映射:串“朴素/KMP/比较次数与下标”。</p>
@@ -840,7 +840,7 @@ kmp: index=2 comps=8</pre>
   <p class="demo-log" id="treeSeq"></p>
   <p class="demo-status" id="treeStatus"></p>
 </div>
-<pre class="code">def preorder(node, out):
+<pre class="code ui-codeblock">def preorder(node, out):
     if node is None:
         return
     out.append(node.value)      # 根
@@ -886,7 +886,7 @@ kmp: index=2 comps=8</pre>
 <details><summary>练习 6-4:为什么哈夫曼编码是前缀码?如果给 6 个符号等长编码,码长最少几位?本例省了多少位?</summary><p>因为字符只放在叶子结点,任何叶子都不会是另一个叶子的祖先,所以一个编码不可能是另一个编码的前缀。6 个符号等长编码需要 ⌈log₂6⌉=3 位。等长总长 (12+9+8+6+5+4)×3=132 位;哈夫曼 WPL=111 位,省 21 位(约 15.9%)。频率分布越不均匀,哈夫曼优势越大;若所有频次相同,哈夫曼退化为等长编码。</p></details>
 <h4>6.7 C11 可编译实现:二叉排序树建立与四种遍历</h4>
 <details><summary>C11 完整代码、编译命令与输出</summary>
-<pre class="code">/* 06-tree.c — 第 6 章:二叉搜索树插入、建立与四种遍历(数组层序队列)。
+<pre class="code ui-codeblock">/* 06-tree.c — 第 6 章:二叉搜索树插入、建立与四种遍历(数组层序队列)。
  * 编译:gcc -std=c11 -Wall -Wextra -Wpedantic 06-tree.c -o 06-tree
  */
 #include &lt;stdio.h&gt;
@@ -970,7 +970,7 @@ int main(void) {
 }
 </pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 06-tree.c -o 06-tree &amp;&amp; ./06-tree</code></p>
-<pre class="code">pre:  8 4 2 6 12 10 14
+<pre class="code ui-codeblock">pre:  8 4 2 6 12 10 14
 in:   2 4 6 8 10 12 14
 post: 2 6 4 10 14 12 8
 level:8 4 12 2 6 10 14</pre>
@@ -1011,7 +1011,7 @@ level:8 4 12 2 6 10 14</pre>
 <p><b>关键路径的例子:</b>活动网 AOE:A→B 3 天、A→C 2 天、B→D 4 天、C→D 2 天、D→E 3 天。各事件最早开始:A=0、B=3、C=2、D=max(3+4, 2+2)=7、E=10;从终点反推最迟开始并算时间余量,余量为 0 的活动组成关键路径 <b>A→B→D→E</b>,总工期 10 天。缩短非关键路径上的 C 不会缩短总工期。</p>
 <h4>7.5 C11 可编译实现:邻接矩阵 DFS/BFS + Dijkstra</h4>
 <details><summary>C11 完整代码、编译命令与输出</summary>
-<pre class="code">/* 07-graph.c — 第 7 章:邻接矩阵 DFS/BFS 与 Dijkstra(A→F=13)。
+<pre class="code ui-codeblock">/* 07-graph.c — 第 7 章:邻接矩阵 DFS/BFS 与 Dijkstra(A→F=13)。
  * 编译:gcc -std=c11 -Wall -Wextra -Wpedantic 07-graph.c -o 07-graph
  */
 #include &lt;stdio.h&gt;
@@ -1105,7 +1105,7 @@ int main(void) {
 }
 </pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 07-graph.c -o 07-graph &amp;&amp; ./07-graph</code></p>
-<pre class="code">DFS: A C E F D B
+<pre class="code ui-codeblock">DFS: A C E F D B
 BFS: A B C D E F
 Dijkstra A->F = 13</pre>
 <p><a href="/ds/labs/ds-c11/07-graph.c">下载 07-graph.c</a> · 映射:图“DFS/BFS/Dijkstra”;MST/拓扑/关键路径见本节文字与演示。</p>
@@ -1139,7 +1139,7 @@ Dijkstra A->F = 13</pre>
 <details><summary>练习 8-1:10 个元素的有序表,二分最多比较几次?哈希表装载因子 0.8、100 个桶装了多少个元素?为什么需要扩容?</summary><p>2⁴=16≥11(10 个元素 + 1 个失败位置),最多 4 次比较。装载因子 0.8×100=80 个元素。扩容是因为 α 越大,冲突概率越高,链地址法桶链变长、开放定址探测次数增加,平均查找从 O(1) 退化;常见 0.75 左右扩容,并把所有键重新散列到新桶。</p></details>
 <h4>8.5 C11 可编译实现:二分查找 + 二叉排序树</h4>
 <details><summary>C11 完整代码、编译命令与输出</summary>
-<pre class="code">/* 08-search.c — 第 8 章:有序表二分查找 + 二叉排序树查找。
+<pre class="code ui-codeblock">/* 08-search.c — 第 8 章:有序表二分查找 + 二叉排序树查找。
  * 编译:gcc -std=c11 -Wall -Wextra -Wpedantic 08-search.c -o 08-search
  */
 #include &lt;stdio.h&gt;
@@ -1203,7 +1203,7 @@ int main(void) {
 }
 </pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 08-search.c -o 08-search &amp;&amp; ./08-search</code></p>
-<pre class="code">binary 23: index=5 comps=3
+<pre class="code ui-codeblock">binary 23: index=5 comps=3
 binary 40: index=-1 comps=4
 bst 23: found=1 comps=4
 bst 40: found=0 comps=1</pre>
@@ -1250,7 +1250,7 @@ bst 40: found=0 comps=1</pre>
 <p>稳定排序保持相等元素的相对次序:冒泡、插入、归并稳定;选择、希尔、快排、堆排通常不稳定。退化要看输入:快排对已排序且固定选末元素会退化为 O(n²),可用随机基准/三数取中;插入排序对基本有序的输入接近 O(n);归并需要 O(n) 辅助空间但最坏仍是 O(n log n)。工程选择:小数组用插入,要求稳定用归并,内存紧用堆排,平均性能用快排并防退化。</p>
 <h4>9.4 C11 可编译实现:冒泡/插入/快排与 3a/3b 稳定性</h4>
 <details><summary>C11 完整代码、编译命令与输出</summary>
-<pre class="code">/* 09-sort.c — 第 9 章:冒泡/插入/快速排序与稳定性观察(3a/3b)。
+<pre class="code ui-codeblock">/* 09-sort.c — 第 9 章:冒泡/插入/快速排序与稳定性观察(3a/3b)。
  * 编译:gcc -std=c11 -Wall -Wextra -Wpedantic 09-sort.c -o 09-sort
  */
 #include &lt;stdio.h&gt;
@@ -1334,7 +1334,7 @@ int main(void) {
 }
 </pre>
 <p>命令:<code>gcc -std=c11 -Wall -Wextra -Wpedantic 09-sort.c -o 09-sort &amp;&amp; ./09-sort</code></p>
-<pre class="code">bubble: comps=28 swaps=13
+<pre class="code ui-codeblock">bubble: comps=28 swaps=13
 bubble: 1, 2, 3a, 3b, 5, 7, 8, 9
 insertion: comps=18 moves=13
 insertion: 1, 2, 3a, 3b, 5, 7, 8, 9

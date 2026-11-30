@@ -200,7 +200,7 @@
         校验是“<code>DATA,...</code> 载荷(不含 <code>$</code> 和 <code>*</code>)逐字节 XOR”的两位大写十六进制。</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">relay_frames.txt(固定夹具,10 行)</span><span class="tags"><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>$DATA,1,T=24.5,H=58.2,P=1013*5F
+        <pre class="code ui-codeblock"><code>$DATA,1,T=24.5,H=58.2,P=1013*5F
 $DATA,2,T=24.7,H=58.0,P=1013*5C
 $DATA,91,T=24.6,H=58.1,P=1013*00
 $DATA,3,T=24.9,H=57.8,P=1012*55
@@ -226,7 +226,7 @@ $DATA,6,T=24.8,H=57.9,P=1011*53
         本页在 gcc 13.3.0 上零警告。它是后续 Python 回放前的“第一道闸门”。</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">frame_check.c</span><span class="tags"><span class="pill ok">compiled</span><span class="pill">gcc 13.3.0</span></span></div>
-        <pre class="code"><code>/* frame_check.c — 校验 M0 采样夹具中的合法帧与坏帧
+        <pre class="code ui-codeblock"><code>/* frame_check.c — 校验 M0 采样夹具中的合法帧与坏帧
  * 编译: gcc -Wall -Wextra -O2 -o frame_check frame_check.c
  * 运行: ./frame_check relay_frames.txt
  * 协议: $DATA,&lt;seq&gt;,T=&lt;温度&gt;,H=&lt;湿度&gt;,P=&lt;气压&gt;*&lt;XOR 校验,2 位十六进制&gt;
@@ -330,7 +330,7 @@ int main(int argc, char **argv)
         <code>manifest.json</code>。所有路径都在当前目录,不访问网络。</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">relay_pipeline.py</span><span class="tags"><span class="pill ok">Python 3.12.3</span><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>#!/usr/bin/env python3
+        <pre class="code ui-codeblock"><code>#!/usr/bin/env python3
 """relay_pipeline.py — 把固定串口夹具回放为 M3 CSV、M4 SVG 图和 M5 证据清单。
 
 输入: relay_frames.txt(每行一帧,可含合法帧与坏帧)
@@ -563,7 +563,7 @@ if __name__ == "__main__":
     <section class="section" id="steps">
       <h2><span class="num">03</span>步骤</h2>
       <p>在普通用户下建一个临时目录,把 02 节的三段内容分别保存为文件,然后按顺序执行。</p>
-      <pre class="code"><code>mkdir -p ~/relay-loop &amp;&amp; cd ~/relay-loop
+      <pre class="code ui-codeblock"><code>mkdir -p ~/relay-loop &amp;&amp; cd ~/relay-loop
 # 保存 relay_frames.txt / frame_check.c / relay_pipeline.py
 
 # 1) 编译 C 检查器(应无警告)
@@ -602,7 +602,7 @@ sha256sum out/replay.csv</code></pre>
       <h3>4.1 C 端:合法帧通过,坏帧带原因拒绝</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">实际终端输出</span><span class="tags"><span class="pill ok">实测</span></span></div>
-        <pre class="code"><code>$ gcc -Wall -Wextra -O2 -o frame_check frame_check.c
+        <pre class="code ui-codeblock"><code>$ gcc -Wall -Wextra -O2 -o frame_check frame_check.c
 (无警告,退出码 0)
 $ ./frame_check relay_frames.txt
 [line  1] OK     seq=1 T=24.5 H=58.2 P=1013
@@ -622,7 +622,7 @@ $ ./frame_check relay_frames.txt
       <h3>4.2 Python 端:同一夹具回放为 6 条记录</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">实际终端输出</span><span class="tags"><span class="pill ok">实测</span><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>$ python3 relay_pipeline.py --input relay_frames.txt --out out
+        <pre class="code ui-codeblock"><code>$ python3 relay_pipeline.py --input relay_frames.txt --out out
 [relay] input=relay_frames.txt lines=10
 [relay] valid=6 rejected=4
 [relay] reject_reasons=bad-number=1 checksum-mismatch=1 truncated=1 unknown-type=1
@@ -639,7 +639,7 @@ $ sha256sum out/replay.csv
       <h3>4.3 M3:replay.csv 与 rejected.csv</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">out/replay.csv</span><span class="tags"><span class="pill ok">实测产物</span></span></div>
-        <pre class="code"><code>seq,time_s,temp_c,hum_pct,pres_hpa
+        <pre class="code ui-codeblock"><code>seq,time_s,temp_c,hum_pct,pres_hpa
 1,1.0,24.5,58.2,1013
 2,2.0,24.7,58.0,1013
 3,3.0,24.9,57.8,1012
@@ -650,7 +650,7 @@ $ sha256sum out/replay.csv
       </div>
       <div class="codecard">
         <div class="codehead"><span class="fname">out/rejected.csv</span><span class="tags"><span class="pill ok">实测产物</span></span></div>
-        <pre class="code"><code>line,reason,raw
+        <pre class="code ui-codeblock"><code>line,reason,raw
 3,checksum-mismatch,"$DATA,91,T=24.6,H=58.1,P=1013*00"
 5,truncated,"$DATA,92,T=25.0,H=57.4"
 7,unknown-type,"$STAT,93,uptime=120*06"
@@ -686,7 +686,7 @@ $ sha256sum out/replay.csv
       <h3>4.5 M5:summary.json 与 manifest.json</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">out/summary.json</span><span class="tags"><span class="pill ok">实测产物</span></span></div>
-        <pre class="code"><code>{
+        <pre class="code ui-codeblock"><code>{
   "input": "relay_frames.txt",
   "sample_interval_s": 1.0,
   "lines": 10,
@@ -719,7 +719,7 @@ $ sha256sum out/replay.csv
       </div>
       <div class="codecard">
         <div class="codehead"><span class="fname">out/manifest.json</span><span class="tags"><span class="pill ok">实测产物</span><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>{
+        <pre class="code ui-codeblock"><code>{
   "stage": "M5",
   "generated_at": "2026-11-28T23:54:32+0800",
   "input": {

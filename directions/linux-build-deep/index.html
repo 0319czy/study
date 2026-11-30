@@ -62,13 +62,13 @@
       <h2>3. 原理与图示</h2>
       <p>Buildroot 流水线:配置 → 下载 → 工具链 → 内核/DTB → rootfs → 镜像。产物在 <code>output/&lt;board&gt;/images/</code>。</p>
       <p>启动链:BootROM → SPL/U-Boot → 内核 → 挂载 rootfs → init。DTB 描述硬件,内核与 DTB 必须匹配。</p>
-      <p>rootfs 最小集:/init(或 systemd)、/dev、/proc、/sys、/etc;串口控制台需要 getty 与正确的 console 参数。</p>      <pre class="code">make stm32mp157c_dk2_defconfig
+      <p>rootfs 最小集:/init(或 systemd)、/dev、/proc、/sys、/etc;串口控制台需要 getty 与正确的 console 参数。</p>      <pre class="code ui-codeblock">make stm32mp157c_dk2_defconfig
 make linux-rebuild all
 ls output/stm32mp1/images/   # zImage, stm32mp157c-dk2.dtb, rootfs.ext2</pre>
     </div>
     <div class="section">
       <h2>4. 操作实验</h2>
-      <ol><li>在 /directions/linux-build/ 的模拟器里选目标板与工具链,生成命令并检查架构/前缀一致性。</li><li>按命令清单执行(可在 QEMU 环境):Buildroot 配置 → 内核/DTB → rootfs → 镜像。</li><li>用 file/readelf 核对产物架构;用串口日志确认启动到 login。</li><li>记录:产物路径、镜像大小、启动日志关键行、耗时。</li></ol>      <pre class="code">file output/stm32mp1/images/zImage
+      <ol><li>在 /directions/linux-build/ 的模拟器里选目标板与工具链,生成命令并检查架构/前缀一致性。</li><li>按命令清单执行(可在 QEMU 环境):Buildroot 配置 → 内核/DTB → rootfs → 镜像。</li><li>用 file/readelf 核对产物架构;用串口日志确认启动到 login。</li><li>记录:产物路径、镜像大小、启动日志关键行、耗时。</li></ol>      <pre class="code ui-codeblock">file output/stm32mp1/images/zImage
 readelf -h output/stm32mp1/images/rootfs.ext2 2&gt;/dev/null || true
 # 串口:115200 8N1,看到 "Welcome to Buildroot" 即成功</pre>
     </div>

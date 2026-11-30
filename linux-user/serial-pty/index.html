@@ -295,12 +295,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
     <section class="section" id="experiment">
       <h2><span class="sec-no">04</span>操作实验</h2>
       <p>本实验需要两个终端。先建目录、保存代码并编译；然后按 A/B 顺序操作。</p>
-      <pre class="code"><code>mkdir -p ~/linux-user-serial &amp;&amp; cd ~/linux-user-serial
+      <pre class="code ui-codeblock"><code>mkdir -p ~/linux-user-serial &amp;&amp; cd ~/linux-user-serial
 # 保存 4.1 的 read_frame.c、pty_source.py、run_pty_demo.py
 gcc -Wall -Wextra -O2 -o read_frame read_frame.c</code></pre>
       <div class="codecard">
         <div class="codehead"><span class="fname">编译输出（本机实测）</span><span class="tags"><span class="pill ok">compiled</span></span></div>
-        <pre class="code"><code>$ gcc -Wall -Wextra -O2 -o read_frame read_frame.c
+        <pre class="code ui-codeblock"><code>$ gcc -Wall -Wextra -O2 -o read_frame read_frame.c
 (无警告,退出码 0)
 </code></pre>
       </div>
@@ -322,7 +322,7 @@ gcc -Wall -Wextra -O2 -o read_frame read_frame.c</code></pre>
           <h3>终端 A 实际输出（发送方）</h3>
           <div class="codecard">
             <div class="codehead"><span class="fname">终端 A</span><span class="tags"><span class="pill sim">PTY simulated</span></span></div>
-            <pre class="code"><code>$ python3 pty_source.py
+            <pre class="code ui-codeblock"><code>$ python3 pty_source.py
 SLAVE=/dev/pts/4
 在终端 B 运行: ./read_frame /dev/pts/4
 终端 B 准备好后,回到本终端按 Enter 发送 3 字节……
@@ -337,7 +337,7 @@ TX 7 bytes: 01 01 29 09 2E 16 E3
           <h3>终端 B 实际输出（接收方）</h3>
           <div class="codecard">
             <div class="codehead"><span class="fname">终端 B</span><span class="tags"><span class="pill ok">compiled</span><span class="pill sim">simulated</span></span></div>
-            <pre class="code"><code>$ ./read_frame /dev/pts/4
+            <pre class="code ui-codeblock"><code>$ ./read_frame /dev/pts/4
 read#1 -&gt; 3  bytes: AA 55 04
 read#2 -&gt; 7  bytes: 01 01 29 09 2E 16 E3
 frame: AA 55 04 01 01 29 09 2E 16 E3
@@ -355,7 +355,7 @@ read#3 -&gt; 0  (0: EOF/对端关闭)
       <p>如果暂时只有一个终端，用 <code>run_pty_demo.py</code> 创建 pty、启动子进程并自动发送同样的夹具;</p>
       <div class="codecard">
         <div class="codehead"><span class="fname">一键复现实际输出</span><span class="tags"><span class="pill ok">compiled</span><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>$ python3 run_pty_demo.py
+        <pre class="code ui-codeblock"><code>$ python3 run_pty_demo.py
 [demo] slave=/dev/pts/4
 [demo] tx 3: AA 55 04
 [demo] tx 7: 01 01 29 09 2E 16 E3
@@ -389,7 +389,7 @@ read#3 -&gt; 0  (0: EOF/对端关闭)
       <h3>4.4 完整代码</h3>
       <div class="codecard">
         <div class="codehead"><span class="fname">read_frame.c</span><span class="tags"><span class="pill ok">compiled · gcc 13.3.0</span></span></div>
-        <pre class="code"><code>/* read_frame.c — 从 PTY slave 按 3+7 字节读取 M1 传感器帧
+        <pre class="code ui-codeblock"><code>/* read_frame.c — 从 PTY slave 按 3+7 字节读取 M1 传感器帧
  * 编译: gcc -Wall -Wextra -O2 -o read_frame read_frame.c
  * 运行: ./read_frame /dev/pts/N
  */
@@ -471,7 +471,7 @@ int main(int argc, char **argv)
       </div>
       <div class="codecard">
         <div class="codehead"><span class="fname">pty_source.py</span><span class="tags"><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>#!/usr/bin/env python3
+        <pre class="code ui-codeblock"><code>#!/usr/bin/env python3
 """pty_source.py — 创建 PTY 主/从,在终端 A 中按 Enter 后发送 3+7 字节夹具。"""
 import argparse
 import os
@@ -510,7 +510,7 @@ if __name__ == "__main__":
       </div>
       <div class="codecard">
         <div class="codehead"><span class="fname">run_pty_demo.py</span><span class="tags"><span class="pill ok">Python 3.12.3</span><span class="pill sim">simulated</span></span></div>
-        <pre class="code"><code>#!/usr/bin/env python3
+        <pre class="code ui-codeblock"><code>#!/usr/bin/env python3
 """run_pty_demo.py — 一键复现:开 PTY,起 C 读者,发 3+7,按顺序关闭。"""
 import os, pty, subprocess, sys, time
 FIXTURE = bytes.fromhex("AA 55 04 01 01 29 09 2E 16 E3")

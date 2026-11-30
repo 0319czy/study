@@ -136,16 +136,16 @@ html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
 <p><b>工具:</b>gcc 13.3.0(Ubuntu 24.04)、GNU gdb 15.1、Linux x86_64。实验目录 <code>/tmp/c_course_lab/start</code>;
 下面每条命令都真实执行过,输出直接取自终端记录。</p>
 <h3>4.1 第一个程序:编译并运行</h3>
-<div class="code-cap">hello.c</div><pre class="code">#include &lt;stdio.h&gt;
+<div class="code-cap">hello.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
     printf("hello, 1kni4r\n");
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O0 -g hello.c -o build/hello
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -O0 -g hello.c -o build/hello
 $ ./build/hello</pre><div class="out"><div class="code-cap">实际输出</div><pre>hello, 1kni4r
-[exit=0]</pre></div><h3>4.2 带数组与循环的程序</h3><div class="code-cap">stats.c</div><pre class="code">#include &lt;stdio.h&gt;
+[exit=0]</pre></div><h3>4.2 带数组与循环的程序</h3><div class="code-cap">stats.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 #include &lt;stddef.h&gt;
 
 int main(void)
@@ -163,8 +163,8 @@ int main(void)
            n, sum, min, max, (double)sum / (double)n);
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O0 -g stats.c -o build/stats
-$ ./build/stats</pre><div class="out"><div class="code-cap">实际输出</div><pre>n=8 sum=31 min=1 max=9 mean=3.88</pre></div><h3>4.3 分开看四个阶段</h3><div class="code-cap">终端</div><pre class="code">$ gcc -E stats.c -o build/stats.i && wc -l build/stats.i
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -O0 -g stats.c -o build/stats
+$ ./build/stats</pre><div class="out"><div class="code-cap">实际输出</div><pre>n=8 sum=31 min=1 max=9 mean=3.88</pre></div><h3>4.3 分开看四个阶段</h3><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -E stats.c -o build/stats.i && wc -l build/stats.i
 $ gcc -S stats.c -o build/stats.s && wc -l build/stats.s
 $ gcc -c stats.c -o build/stats.o && file build/stats.o
 $ nm build/stats.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>842 build/stats.i
@@ -173,15 +173,15 @@ build/stats.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not strippe
 
 0000000000000000 T main
                  U printf
-                 U __stack_chk_fail</pre></div><h3>4.4 五个可复现错误与修正</h3><p><b>(1) 少分号:</b>编译命令与真实报错如下,补上分号即可。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -c oops_semicolon.c -o /tmp/x.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>oops_semicolon.c: In function ‘main’:
+                 U __stack_chk_fail</pre></div><h3>4.4 五个可复现错误与修正</h3><p><b>(1) 少分号:</b>编译命令与真实报错如下,补上分号即可。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -c oops_semicolon.c -o /tmp/x.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>oops_semicolon.c: In function ‘main’:
 oops_semicolon.c:5:34: error: expected ‘;’ before ‘return’
     5 |     printf("missing semicolon\n")
       |                                  ^
       |                                  ;
     6 |     return 0;
       |     ~~~~~~                        
-[exit=1]</pre></div><p><b>修正并验证:</b>补上分号后编译运行。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra oops_semicolon_fixed.c -o build/oops_semicolon_fixed && ./build/oops_semicolon_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok
-semicolon fixed</pre></div><p><b>(2) 缺 &lt;stdio.h&gt;:</b>默认只是警告并生成可执行文件;加 <code>-Werror=implicit-function-declaration</code> 后变成错误。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -c oops_header.c -o /tmp/y.o
+[exit=1]</pre></div><p><b>修正并验证:</b>补上分号后编译运行。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra oops_semicolon_fixed.c -o build/oops_semicolon_fixed && ./build/oops_semicolon_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok
+semicolon fixed</pre></div><p><b>(2) 缺 &lt;stdio.h&gt;:</b>默认只是警告并生成可执行文件;加 <code>-Werror=implicit-function-declaration</code> 后变成错误。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -c oops_header.c -o /tmp/y.o
 $ gcc -std=c11 -Wall -Wextra -Werror=implicit-function-declaration -c oops_header.c -o /tmp/y.o</pre><div class="out"><div class="code-cap">实际输出(两段)</div><pre>oops_header.c: In function ‘main’:
 oops_header.c:3:5: warning: implicit declaration of function ‘printf’ [-Wimplicit-function-declaration]
     3 |     printf("no stdio.h\n");
@@ -207,19 +207,19 @@ oops_header.c:3:5: warning: incompatible implicit declaration of built-in functi
       |     ^~~~~~
 oops_header.c:3:5: note: include ‘&lt;stdio.h&gt;’ or provide a declaration of ‘printf’
 cc1: some warnings being treated as errors
-[exit=1]</pre></div><p><b>修正并验证:</b>包含 &lt;stdio.h&gt; 后,用 -Werror 重编译并运行。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -Werror=implicit-function-declaration oops_header_fixed.c -o build/oops_header_fixed && ./build/oops_header_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok (-Werror)
-stdio included</pre></div><p><b>(3) 头文件不存在:</b>把不存在的 config.h 换成真实存在的头文件,或补上该文件。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -c missing_header.c -o /tmp/z.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>missing_header.c:1:10: fatal error: config.h: 没有那个文件或目录
+[exit=1]</pre></div><p><b>修正并验证:</b>包含 &lt;stdio.h&gt; 后,用 -Werror 重编译并运行。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -Werror=implicit-function-declaration oops_header_fixed.c -o build/oops_header_fixed && ./build/oops_header_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok (-Werror)
+stdio included</pre></div><p><b>(3) 头文件不存在:</b>把不存在的 config.h 换成真实存在的头文件,或补上该文件。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -c missing_header.c -o /tmp/z.o</pre><div class="out"><div class="code-cap">实际输出</div><pre>missing_header.c:1:10: fatal error: config.h: 没有那个文件或目录
     1 | #include "config.h"
       |          ^~~~~~~~~~
 compilation terminated.
-[exit=1]</pre></div><p><b>修正并验证:</b>补一个真实存在的 config.h,再编译运行。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra missing_header_fixed.c -o build/missing_header_fixed && ./build/missing_header_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>header found, config version=1</pre></div><p><b>(4) 链接缺定义:</b>只链 main 的 .o,链接器找不到 helper_add;把 helper.c 一起编进来即可。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -c oops_link.c -o build/oops_link.o
+[exit=1]</pre></div><p><b>修正并验证:</b>补一个真实存在的 config.h,再编译运行。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra missing_header_fixed.c -o build/missing_header_fixed && ./build/missing_header_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>header found, config version=1</pre></div><p><b>(4) 链接缺定义:</b>只链 main 的 .o,链接器找不到 helper_add;把 helper.c 一起编进来即可。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -c oops_link.c -o build/oops_link.o
 $ gcc build/oops_link.o -o build/oops_link
 $ gcc -std=c11 -Wall -Wextra build/oops_link.o helper.c -o build/oops_link && ./build/oops_link</pre><div class="out"><div class="code-cap">实际输出(先失败,后成功)</div><pre>/usr/bin/ld: build/oops_link.o: in function `main':
 oops_link.c:(.text+0x13): undefined reference to `helper_add'
 collect2: error: ld returned 1 exit status
 [exit=1]
 
-5</pre></div><p><b>(5) 格式化输出类型不匹配:</b><code>%d</code> 配 double 是未定义行为;编译器给警告,运行结果不可信。修正为 <code>%f</code>。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -c oops_printf.c -o /tmp/w.o
+5</pre></div><p><b>(5) 格式化输出类型不匹配:</b><code>%d</code> 配 double 是未定义行为;编译器给警告,运行结果不可信。修正为 <code>%f</code>。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -c oops_printf.c -o /tmp/w.o
 $ gcc -std=c11 -Wall -Wextra oops_printf.c -o build/oops_printf && ./build/oops_printf</pre><div class="out"><div class="code-cap">实际输出(警告 + 运行结果)</div><pre>oops_printf.c: In function ‘main’:
 oops_printf.c:6:27: warning: format ‘%d’ expects argument of type ‘int’, but argument 2 has type ‘double’ [-Wformat=]
     6 |     printf("x with %%d = %d\n", x);
@@ -230,8 +230,8 @@ oops_printf.c:6:27: warning: format ‘%d’ expects argument of type ‘int’,
 [exit=0]
 
 x with %d = 270608632
-[exit=0]</pre></div><p><b>修正并验证:</b>把 %d 改成 %.2f,警告消失、输出可读。</p><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra oops_printf_fixed.c -o build/oops_printf_fixed && ./build/oops_printf_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok (no warning)
-x = 1.50</pre></div><h3>4.5 段错误与 gdb</h3><div class="code-cap">oops_segv.c</div><pre class="code">#include &lt;stdio.h&gt;
+[exit=0]</pre></div><p><b>修正并验证:</b>把 %d 改成 %.2f,警告消失、输出可读。</p><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra oops_printf_fixed.c -o build/oops_printf_fixed && ./build/oops_printf_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>compile ok (no warning)
+x = 1.50</pre></div><h3>4.5 段错误与 gdb</h3><div class="code-cap">oops_segv.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -240,7 +240,7 @@ int main(void)
     *p = 42;
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O0 -g oops_segv.c -o build/oops_segv
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -O0 -g oops_segv.c -o build/oops_segv
 $ ./build/oops_segv
 $ gdb -q -batch -ex run -ex bt -ex 'p p' ./build/oops_segv</pre><div class="out"><div class="code-cap">实际输出(先运行,再 gdb)</div><pre>bash: 第 129 行： 99592 段错误               （核心已转储） ./build/oops_segv
 [exit=139]
@@ -252,7 +252,7 @@ Program received signal SIGSEGV, Segmentation fault.
 0x0000555555555170 in main () at oops_segv.c:7
 7	    *p = 42;
 #0  0x0000555555555170 in main () at oops_segv.c:7
-$1 = (int *) 0x0</pre></div><p><b>修正:</b>让指针指向有效变量,而不是 NULL。</p><div class="code-cap">oops_segv_fixed.c</div><pre class="code">#include &lt;stdio.h&gt;
+$1 = (int *) 0x0</pre></div><p><b>修正:</b>让指针指向有效变量,而不是 NULL。</p><div class="code-cap">oops_segv_fixed.c</div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -261,7 +261,7 @@ int main(void)
     printf("value=%d\n", *p);
     return 0;
 }
-</pre><div class="code-cap">终端</div><pre class="code">$ gcc -std=c11 -Wall -Wextra -O0 -g oops_segv_fixed.c -o build/oops_segv_fixed && ./build/oops_segv_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>value=42</pre></div></div><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能跑通 hello / stats</td><td>hello, 1kni4r;n=8 sum=31 ... mean=3.88</td><td>两条命令退出码 0,输出逐字符一致</td></tr><tr><td>能说出四阶段产物</td><td>.i / .s / .o / 可执行文件</td><td>能指出 nm 中 U 与 T 的含义</td></tr><tr><td>能复现并修好少分号</td><td>expected ';' before 'return'</td><td>补分号后编译无错误</td></tr><tr><td>能解释 undefined reference</td><td>链接器缺 helper_add 的定义</td><td>把 helper.c 加入链接后输出 5</td></tr><tr><td>能用 gdb 定位崩溃</td><td>oops_segv.c:7、p=0x0</td><td>能把 NULL 改为有效地址后跑通</td></tr><tr><td>能识别格式化错误</td><td>%d 配 double 的警告与不可信输出</td><td>能改成 %f 并解释为什么</td></tr></table></div></div><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>gcc: command not found</td><td>PATH、是否装 build-essential</td><td>gcc --version 有输出</td><td>按 /tools/ 安装;或改用容器/在线环境</td></tr><tr><td>报错里的行号对不上</td><td>是否编辑了磁盘上的另一个同名文件;是否用 -o 覆盖</td><td>gcc 报的文件路径与你的 pwd 一致</td><td>用绝对路径编译;ls -l 看时间戳</td></tr><tr><td>保存成 hello.c.txt</td><td>编辑器默认扩展名/隐藏后缀</td><td>ls 显示 hello.c</td><td>重命名;或编译时指定真实文件名</td></tr><tr><td>gdb 没有行号</td><td>编译是否带 -g、是否 -O0</td><td>bt 显示文件:行号</td><td>加 -g -O0 重新编译</td></tr><tr><td>错误文本与页面不完全一致</td><td>gcc 版本/locale 不同</td><td>错误类别一致(语法/链接/格式)</td><td>对照 3.3 的类别,不要只背字符串</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:把 hello.c 的 main 返回类型写成 void 会怎样?</summary><p>C11 下 main 必须是 int(或等价形式);写 void main 在 gcc 13 会警告/报错。修正:改回 int main(void),并 return 0。</p></details><details class="qa"><summary>练习 2:为什么只编译不链接时, nm 显示 printf 是 U?</summary><p>U 表示 undefined,当前 .o 只有调用、没有定义;printf 的定义在 C 库里,由链接器在最后一步解析。</p></details><details class="qa"><summary>练习 3:加 -Werror 会带来什么变化?</summary><p>所有警告变错误,编译在第一个警告处失败。好处是避免带病代码;代价是需要逐条修警告,适合 CI 或最终构建。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
+</pre><div class="code-cap">终端</div><pre class="code ui-codeblock">$ gcc -std=c11 -Wall -Wextra -O0 -g oops_segv_fixed.c -o build/oops_segv_fixed && ./build/oops_segv_fixed</pre><div class="out"><div class="code-cap">实际输出</div><pre>value=42</pre></div></div><div class="section" id="sec-5"><h2>5. 结果检查</h2><div class="table-wrap"><table class=""><tr><th>检查项</th><th>预期</th><th>怎么判定</th></tr><tr><td>能跑通 hello / stats</td><td>hello, 1kni4r;n=8 sum=31 ... mean=3.88</td><td>两条命令退出码 0,输出逐字符一致</td></tr><tr><td>能说出四阶段产物</td><td>.i / .s / .o / 可执行文件</td><td>能指出 nm 中 U 与 T 的含义</td></tr><tr><td>能复现并修好少分号</td><td>expected ';' before 'return'</td><td>补分号后编译无错误</td></tr><tr><td>能解释 undefined reference</td><td>链接器缺 helper_add 的定义</td><td>把 helper.c 加入链接后输出 5</td></tr><tr><td>能用 gdb 定位崩溃</td><td>oops_segv.c:7、p=0x0</td><td>能把 NULL 改为有效地址后跑通</td></tr><tr><td>能识别格式化错误</td><td>%d 配 double 的警告与不可信输出</td><td>能改成 %f 并解释为什么</td></tr></table></div></div><div class="section" id="sec-6"><h2>6. 故障排查</h2><div class="table-wrap"><table class=""><tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr><tr><td>gcc: command not found</td><td>PATH、是否装 build-essential</td><td>gcc --version 有输出</td><td>按 /tools/ 安装;或改用容器/在线环境</td></tr><tr><td>报错里的行号对不上</td><td>是否编辑了磁盘上的另一个同名文件;是否用 -o 覆盖</td><td>gcc 报的文件路径与你的 pwd 一致</td><td>用绝对路径编译;ls -l 看时间戳</td></tr><tr><td>保存成 hello.c.txt</td><td>编辑器默认扩展名/隐藏后缀</td><td>ls 显示 hello.c</td><td>重命名;或编译时指定真实文件名</td></tr><tr><td>gdb 没有行号</td><td>编译是否带 -g、是否 -O0</td><td>bt 显示文件:行号</td><td>加 -g -O0 重新编译</td></tr><tr><td>错误文本与页面不完全一致</td><td>gcc 版本/locale 不同</td><td>错误类别一致(语法/链接/格式)</td><td>对照 3.3 的类别,不要只背字符串</td></tr></table></div><h3>6.2 练习(答案折叠)</h3><details class="qa"><summary>练习 1:把 hello.c 的 main 返回类型写成 void 会怎样?</summary><p>C11 下 main 必须是 int(或等价形式);写 void main 在 gcc 13 会警告/报错。修正:改回 int main(void),并 return 0。</p></details><details class="qa"><summary>练习 2:为什么只编译不链接时, nm 显示 printf 是 U?</summary><p>U 表示 undefined,当前 .o 只有调用、没有定义;printf 的定义在 C 库里,由链接器在最后一步解析。</p></details><details class="qa"><summary>练习 3:加 -Werror 会带来什么变化?</summary><p>所有警告变错误,编译在第一个警告处失败。好处是避免带病代码;代价是需要逐条修警告,适合 CI 或最终构建。</p></details></div><div class="section" id="sec-7"><h2>7. 小测</h2><p class="muted">点选选项即时判分;答错会标出正确项并给出解释。每题只判一次,想重做请刷新页面。</p><div id="quiz"></div></div><div class="section" id="sec-8"><h2>8. 下一步</h2>
 <h3>8.1 深入:从“能跑”到“可信”</h3>
 <p>本课的命令刻意加了 <code>-Wall -Wextra -O0 -g</code>:警告全开、优化关闭、调试信息保留。发布构建常用 <code>-O2</code>,
 但优化会让变量被重排、内联,调试更困难;所以“调试用 -O0,发布用 -O2”是常见分工。还可以加 <code>-fsanitize=address,undefined</code>

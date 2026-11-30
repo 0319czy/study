@@ -1,0 +1,11 @@
+/* 共享 UI 组件(平台页;由 ui-classes 脚本附加类名) */
+.ui-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:var(--tok-radius-sm);border:1px solid var(--tok-line);font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.ui-btn:hover{border-color:var(--tok-brand);color:var(--tok-brand)}
+.ui-btn:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ui-btn:disabled,.ui-btn[aria-disabled="true"],button[aria-busy="true"]{opacity:.55;cursor:not-allowed;pointer-events:none}
+.ui-card{transition:border-color .15s,transform .15s,box-shadow .15s}
+.ui-card:hover{border-color:var(--tok-brand)}
+.ui-card:focus-within{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ui-codeblock{background:var(--ui-code)!important;border:1px solid var(--tok-line)!important;border-radius:var(--tok-radius-sm)!important}
+.ui-lesson-nav a{min-height:40px;display:inline-flex;align-items:center}
+.ui-tabs [role="tab"]{min-height:40px}

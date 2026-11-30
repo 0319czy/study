@@ -140,14 +140,14 @@ details.qa p{margin:8px 0 0;font-size:14px}
     <section class="first-example" id="first-example" aria-labelledby="first-example-title">
   <h2 id="first-example-title">第一个小例:先跑通一行</h2>
   <p>文件 <code>first.c</code>;预期输出 <code>22</code>。这是本课最小的可运行结果,后面再展开变量、条件和循环。</p>
-  <div class="codeblock"><div class="codehead"><span>first.c</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code">#include &lt;stdio.h&gt;
+  <div class="codeblock"><div class="codehead"><span>first.c</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
     printf("22\n");
     return 0;
 }</pre></div>
-  <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror first.c -o first && ./first</pre>
+  <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror first.c -o first && ./first</pre>
   <p>实际输出:</p><pre class="output">22</pre>
 </section>
     <div class="mobile-toc"><button type="button" data-open-drawer="course">课程目录</button><button type="button" data-open-drawer="page">本页目录</button></div>
@@ -160,7 +160,7 @@ int main(void)
 <h2>1. 变量</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>变量是“有名字、有类型、能保存值”的存储位置。C 要求先声明类型,编译器按类型分配空间;名字只是你访问它的方式。</td></tr><tr><th>常见形式</th><td><code>int x = 7;</code> 声明并初始化;<code>double t = 23.5;</code> 小数;<code>const char *unit = "C";</code> 字符串指针;<code>x = 8;</code> 之后再赋值。</td></tr><tr><th>执行</th><td>执行到声明时创建对象;初始化把值写进去;之后每次赋值替换当前值。局部变量不初始化就读取,是未定义行为,不是“默认 0”。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b><code>int x;</code> 后直接 <code>printf("%d", x);</code> 读取未初始化值——任何结果都不可靠;<code>int x = ;</code> 则直接是语法错误。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-variables.c</code>):</p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -171,7 +171,7 @@ int main(void)
     printf("x=%d t=%.1f unit=%s\n", x, t, unit);
     return 0;
 }</pre>
-<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-variables.c -o syntax-variables && ./syntax-variables</pre>
+<pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-variables.c -o syntax-variables && ./syntax-variables</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">x=7 t=23.5 unit=C</pre>
 <details class="qa"><summary>练习 1:把 <code>x</code> 改成 8,再打印 <code>x * 2</code>,输出是什么?</summary><p>声明并初始化 <code>int x = 8;</code>,输出 <code>16</code>。变量类型是 int,乘法仍是 int。</p></details>
@@ -182,7 +182,7 @@ int main(void)
 <h2>2. 表达式</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>表达式由变量、常量、运算符和函数调用组成,求值后得到一个值。C 的整数除法会截断小数;有符号整数溢出是未定义行为。</td></tr><tr><th>常见形式</th><td><code>a + b</code>、<code>a - b</code>、<code>a * b</code>、<code>a / b</code>、<code>a % b</code>;比较 <code>== != &lt; &lt;= &gt; &gt;=</code>;逻辑 <code>&amp;&amp; || !</code>;赋值 <code>=</code>。</td></tr><tr><th>执行</th><td>先按优先级和括号求子表达式,再做运算;整数 <code>7 / 2</code> 得 3,想要小数必须至少一边转成 <code>double</code>。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>以为 <code>7 / 2</code> 得到 3.5。C 的 int/int 做整数除法,结果是 3;要 <code>7 / 2.0</code> 或 <code>(double)7 / 2</code>。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-expressions.c</code>):</p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -192,7 +192,7 @@ int main(void)
     printf("%d %.1f\n", a % b, (double)a / b);
     return 0;
 }</pre>
-<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-expressions.c -o syntax-expressions && ./syntax-expressions</pre>
+<pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-expressions.c -o syntax-expressions && ./syntax-expressions</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">9 5 14 3
 1 3.5</pre>
@@ -204,7 +204,7 @@ int main(void)
 <h2>3. if / else if / else</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>条件分支:条件为真(非 0)执行对应代码块;按顺序匹配第一个为真的分支。</td></tr><tr><th>常见形式</th><td><code>if (cond) { ... }</code>、<code>if (cond) { ... } else { ... }</code>、<code>if ... else if ... else ...</code>;条件用比较/逻辑表达式。</td></tr><tr><th>执行</th><td>先算条件;真就执行 if 块,假就跳到 else if / else。花括号在只有一条语句时可省,但初学建议始终写,避免悬挂 else。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b><code>if (temp = 30)</code> 是赋值不是比较;<code>if (60 &lt;= score &lt; 90)</code> 会先得到 0/1 再与 90 比较,几乎总是真。要写 <code>temp == 30</code> 与 <code>score &gt;= 60 &amp;&amp; score &lt; 90</code>。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-if.c</code>):</p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -219,7 +219,7 @@ int main(void)
     }
     return 0;
 }</pre>
-<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-if.c -o syntax-if && ./syntax-if</pre>
+<pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-if.c -o syntax-if && ./syntax-if</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">warm</pre>
 <details class="qa"><summary>练习 3:把 <code>temp</code> 改成 18 和 30,分别输出什么?</summary><p>18 → <code>cold</code>;30 → <code>hot</code>。条件从上到下匹配:30 先命中第一个分支。</p></details>
@@ -236,7 +236,7 @@ int main(void)
     <tr><th>错例</th><td>把条件写成 <code>i &lt;= 3</code>,第 4 次会读取 <code>temps[3]</code>——数组外内存。错例只做安全说明,不运行。</td></tr>
   </table>
   <p><b>第一个小例:</b>三个读数与阈值 <code>28</code>;先手算:22 不超、31 超、29 超,预期 <code>count=2</code>。</p>
-  <div class="codeblock"><div class="codehead"><span>syntax-for.c</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code">#include &lt;stdio.h&gt;
+  <div class="codeblock"><div class="codehead"><span>syntax-for.c</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -253,7 +253,7 @@ int main(void)
     return 0;
 }</pre></div>
   <p>编译运行:</p>
-  <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-for.c -o syntax-for
+  <pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-for.c -o syntax-for
 ./syntax-for</pre>
   <p><b>实际输出:</b></p>
   <pre class="output">count=2</pre>
@@ -273,7 +273,7 @@ int main(void)
 <h2>5. while</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>条件为真就反复执行循环体;适合次数未知、由状态决定的循环。</td></tr><tr><th>常见形式</th><td><code>while (condition) { ... }</code>;循环变量要在循环外初始化、循环体内更新,否则可能死循环。</td></tr><tr><th>执行</th><td>每轮先判断条件;真→执行循环体→回到判断。条件一开始就假时,循环体一次也不执行。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>在 while 里忘记 <code>++i</code>,或 <code>continue</code> 放在 <code>++i</code> 之前,条件永远为真,程序死循环。不要运行这种例子,先核对循环变量是否每轮推进。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-while.c</code>):</p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -287,7 +287,7 @@ int main(void)
     printf("sum=%d\n", sum);
     return 0;
 }</pre>
-<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-while.c -o syntax-while && ./syntax-while</pre>
+<pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-while.c -o syntax-while && ./syntax-while</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">sum=15</pre>
 <details class="qa"><summary>练习 5:用 while 求 <code>[4, 8, 3]</code> 的乘积。</summary><p><code>prod = 1; i = 0; while (i &lt; 3) { prod *= values[i]; ++i; }</code>,结果 <code>96</code>。</p></details>
@@ -298,7 +298,7 @@ int main(void)
 <h2>6. break / continue</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td><code>break</code> 立即结束整个循环;<code>continue</code> 结束本轮、直接进入下一轮判断/步进。</td></tr><tr><th>常见形式</th><td>放在 for/while/do-while 循环体内;<code>break;</code> 和 <code>continue;</code> 后面不要跟本轮还要执行的语句。</td></tr><tr><th>执行</th><td>遇到 break 跳到循环之后;遇到 continue 跳到循环的“下一轮”(for 会先执行步进,while 会先回到条件判断)。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>在 while 中先 <code>continue</code>、后 <code>++i</code>,导致 i 永远不增加;或把 break/continue 用在 if 外面(语法错误)。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-break-continue.c</code>):</p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -313,7 +313,7 @@ int main(void)
     printf("sum=%d\n", sum);
     return 0;
 }</pre>
-<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-break-continue.c -o syntax-break-continue && ./syntax-break-continue</pre>
+<pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-break-continue.c -o syntax-break-continue && ./syntax-break-continue</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">sum=12</pre>
 <details class="qa"><summary>练习 6:上面的 values 中,若把 <code>break</code> 改成 <code>continue</code>,sum 是多少?</summary><p>0 被跳过后继续加 3,sum = 4 − 1 + 8 − 5 + 3 = 9(注意 −1、−5 仍被 continue 跳过;0 不再 break)。</p></details>
@@ -324,7 +324,7 @@ int main(void)
 <h2>7. 数组</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>数组是一段连续存放、类型相同的元素;用下标访问,下标从 0 开始。</td></tr><tr><th>常见形式</th><td><code>int a[3] = {4, 8, 3};</code>;<code>a[0]</code> 是第一个元素;<code>sizeof a / sizeof a[0]</code> 是元素个数(仅在数组定义处可靠)。</td></tr><tr><th>执行</th><td>创建时确定长度;访问 <code>a[i]</code> 不会自动检查范围。<code>i</code> 必须满足 <code>0 &lt;= i &lt; n</code>;越界是未定义行为。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>访问 <code>a[3]</code> 或循环写 <code>i &lt;= n</code>。数组外内存可能“能读”,但结果不可依赖,也可能崩溃;见 <a href="/c/quickstart/#for">练习 6 的执行表</a>。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-arrays.c</code>):</p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -334,7 +334,7 @@ int main(void)
            a[0], a[1], a[2], sizeof a / sizeof a[0]);
     return 0;
 }</pre>
-<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-arrays.c -o syntax-arrays && ./syntax-arrays</pre>
+<pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-arrays.c -o syntax-arrays && ./syntax-arrays</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">4 8 3 len=3</pre>
 <details class="qa"><summary>练习 7:<code>int a[3] = {4, 8, 3};</code> 中 <code>a[0]</code>、<code>a[2]</code> 和元素个数分别是什么?</summary><p><code>a[0]=4</code>,<code>a[2]=3</code>,元素个数 3;合法下标是 0、1、2。</p></details>
@@ -345,7 +345,7 @@ int main(void)
 <h2>8. 函数 / 参数 / 返回值</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>函数把一段操作命名,接收参数、返回一个结果。参数按值传递;数组作参数会退化成指针,必须另传长度。</td></tr><tr><th>常见形式</th><td><code>int add(int a, int b) { return a + b; }</code>;调用 <code>add(2, 3)</code>;<code>return</code> 把值交给调用者,没有 return 的函数返回 void。</td></tr><tr><th>执行</th><td>调用时先算实参,再进入函数体;形参是局部副本;遇到 return 立即结束函数并带回值。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b>函数声明返回 <code>int</code> 却漏写 <code>return</code>(调用者读到未定义值);数组参数只传 <code>values</code> 不传长度,函数里无法知道元素个数。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-functions.c</code>):</p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 static int sum_values(const int *values, int n)
 {
@@ -362,7 +362,7 @@ int main(void)
     printf("sum=%d\n", sum_values(values, 3));
     return 0;
 }</pre>
-<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-functions.c -o syntax-functions && ./syntax-functions</pre>
+<pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-functions.c -o syntax-functions && ./syntax-functions</pre>
 <p><b>实际输出:</b></p>
 <pre class="output">sum=15</pre>
 <details class="qa"><summary>练习 8:写一个 <code>int max3(int a, int b, int c)</code>,返回最大值;调用 <code>max3(4, 8, 3)</code> 输出什么?</summary><p>先令 m=a;若 b&gt;m 则 m=b;若 c&gt;m 则 m=c;return m。调用输出 8。</p></details>
@@ -373,7 +373,7 @@ int main(void)
   <h2>9. 同一组 [4, 8, 3]:C for 与 Python for</h2>
   <p>同一组数据、同一个目标:逐个打印下标和值。C 用三段式 for;Python 直接遍历列表(或用 enumerate 取下标)。</p>
   <p><b>C 版本:</b></p>
-<pre class="code">#include &lt;stdio.h&gt;
+<pre class="code ui-codeblock">#include &lt;stdio.h&gt;
 
 int main(void)
 {
@@ -389,7 +389,7 @@ int main(void)
 i=1 value=8
 i=2 value=3</pre>
   <p><b>Python 3.12.3 版本:</b></p>
-<pre class="code">values = [4, 8, 3]
+<pre class="code ui-codeblock">values = [4, 8, 3]
 
 for i, value in enumerate(values):
     print(f"i={i} value={value}")</pre>
@@ -421,7 +421,7 @@ i=2 value=3</pre>
   <p>下一步:<a href="/c/quickstart/">快速台阶</a>(10 分钟速览)· <a href="/python/syntax/">Python 语法</a> · <a href="/c/memory-debug/">指针与内存</a> · <a href="/c/struct-bit/">结构体与位运算</a></p>
   <p class="muted">证据:本页 C 程序均在 GCC 13.3.0 / Linux x86_64 实际编译运行;未接开发板,硬件相关见各专题页的 hardware-pending。</p>
 </div>
-    <nav class="lesson-foot" aria-label="上一节、下一节和练习"><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span><span><a href="/c/quickstart/">下一节:快速台阶</a> · <a href="#for">练习:超温计数</a></span><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span></nav>
+    <nav class="lesson-foot ui-lesson-nav" aria-label="上一节、下一节和练习"><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span><span><a href="/c/quickstart/">下一节:快速台阶</a> · <a href="#for">练习:超温计数</a></span><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span></nav>
   </main>
   <aside class="side page-side" aria-label="本页目录">
     <h2>本页目录</h2>
@@ -451,7 +451,7 @@ i=2 value=3</pre>
     var block = btn.closest('.codeblock');
     attach(btn, block ? block.querySelector('pre') : null);
   });
-  // 旧小节代码块只有 <pre class="code">,自动补“复制”,不显示行号。
+  // 旧小节代码块只有 <pre class="code ui-codeblock">,自动补“复制”,不显示行号。
   document.querySelectorAll('pre.code').forEach(function (pre) {
     if (pre.closest('.codeblock')) return;
     var wrap = document.createElement('div');
