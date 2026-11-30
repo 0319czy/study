@@ -139,3 +139,17 @@ button:disabled, button[aria-disabled="true"], button[aria-busy="true"] {
 }
 [class*="card"] { border-radius: var(--tok-radius, 12px); }
 [class*="card"]:hover { border-color: var(--tok-brand, #6AE0C4); }
+
+/* UI: 六站桌面左侧本站导航(三栏近似) */
+@media (min-width: 1280px) {
+  body.has-course-nav { padding-left: 200px; padding-right: 200px; }
+  body.has-course-nav main { max-width: 760px !important; margin-left:auto !important; margin-right:auto !important; }
+  #site-course-nav { position:fixed; left:24px; top:150px; bottom:32px; width:180px; overflow:auto; background:var(--tok-surface,#141f29); border:1px solid var(--tok-line,#668392); border-radius:12px; padding:10px 12px; z-index:40; font-size:12.5px; }
+  #site-course-nav b { display:block; color:var(--tok-muted,#9eb1be); margin-bottom:6px; font-weight:600; }
+  #site-course-nav a { display:block; color:var(--tok-text,#e7eef2); text-decoration:none; padding:5px 4px; border-left:2px solid transparent; }
+  #site-course-nav a:hover { color:var(--tok-brand,#6ae0c4); border-left-color:var(--tok-brand,#6ae0c4); }
+}
+
+@media (max-width: 1279px) {
+  #site-course-nav { display: none !important; }
+}
