@@ -3,259 +3,205 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="C 语言六门课:正式语法(变量/表达式/if/for/while/数组/函数)、快速台阶、指针内存与调试、结构体位运算、文件多文件构建、嵌入式 C;全部示例 gcc 13.3.0 实测。" />
-<title>C 语言:从入门到能写嵌入式工程 · 1kni4r.top</title>
-<link rel="stylesheet" href="/shared/site.css" />
-<style>
-/* 本页只补布局与图表样式;颜色变量由 /shared/site.css 与 /shared/platform-light.css 提供 */
-.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
-.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
-.lesson-meta .chip b{color:inherit;font-weight:600}
-html[data-theme="light"] .lesson-meta .chip{border-color:#d8ded6;color:#5c6a63}
-.section{scroll-margin-top:76px}
-.section h3{font-size:15.5px;margin:20px 0 8px}
-.section h4{font-size:14px;margin:16px 0 6px;color:#c7d3df}
-html[data-theme="light"] .section h4{color:#33404a}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.box{border:1px solid #26323f;border-radius:12px;padding:14px 16px;background:rgba(15,21,29,.55);margin:12px 0}
-html[data-theme="light"] .box{background:#fff;border-color:#d8ded6}
-.box h4{margin:0 0 8px;font-size:14.5px;color:#5eead4}
-html[data-theme="light"] .box h4{color:#0f766e}
-.note{border-left:3px solid #5eead4;background:rgba(94,234,212,.06);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
-html[data-theme="light"] .note{border-left-color:#0f766e;background:#e7f4f0}
-.warnbox{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
-html[data-theme="light"] .warnbox{border-left-color:#a16207;background:#fdf6e3}
-pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7;tab-size:2}
-html[data-theme="light"] pre.code{background:#f1f4ee;border-color:#d8ded6;color:#16211d}
-.code-cap{font-size:12px;color:#8b9bb0;margin:10px 0 4px;font-family:ui-monospace,Menlo,monospace}
-html[data-theme="light"] .code-cap{color:#5c6a63}
-.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
-html[data-theme="light"] .out{border-left-color:#0f766e;background:#eef8f5}
-.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
-.table-wrap{overflow-x:auto;margin:12px 0}
-.section table th:first-child,.section table td:first-child{white-space:nowrap}
-.page p,.page li,.page td,.page th,.page dd{overflow-wrap:anywhere;word-break:break-word}
-.table-wrap{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
-@media (max-width:720px){.section table th:first-child,.section table td:first-child{white-space:normal}}
-.table-wrap table{margin:0}
-.fig{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
-html[data-theme="light"] .fig{background:#fff;border-color:#d8ded6}
-.fig text{fill:currentColor;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif}
-.fig .axis{stroke:currentColor;stroke-opacity:.35;stroke-width:1}
-.fig .grid{stroke:currentColor;stroke-opacity:.14;stroke-width:1}
-.fig .curve{stroke:#5eead4;fill:none;stroke-width:2}
-.fig .curve2{stroke:#7dd3fc;fill:none;stroke-width:2}
-.fig .curve3{stroke:#fbbf24;fill:none;stroke-width:2;stroke-dasharray:5 4}
-.fig .curve4{stroke:#f87171;fill:none;stroke-width:2;stroke-dasharray:3 3}
-.fig .marker{stroke:#f87171;stroke-opacity:.6;stroke-width:1;stroke-dasharray:4 4}
-.fig .legend{font-size:10.5px}
-html[data-theme="light"] .fig .curve{stroke:#0f766e}
-html[data-theme="light"] .fig .curve2{stroke:#0369a1}
-html[data-theme="light"] .fig .curve3{stroke:#a16207}
-html[data-theme="light"] .fig .curve4{stroke:#b91c1c}
-details.qa{border:1px solid #26323f;border-radius:10px;padding:10px 14px;margin:10px 0;background:rgba(15,21,29,.35)}
-html[data-theme="light"] details.qa{background:#fff;border-color:#d8ded6}
-details.qa summary{cursor:pointer;color:#5eead4;font-size:13.5px;line-height:1.8}
-html[data-theme="light"] details.qa summary{color:#0f766e}
-details.qa p,details.qa ul{margin:8px 0 2px;line-height:1.8;font-size:13.5px}
-.q{margin:0 0 16px}
-.q .stem{font-size:14px;margin:0 0 7px;line-height:1.8}
-.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer;line-height:1.6}
-html[data-theme="light"] .q .opt{background:#fff;color:#16211d;border-color:#d8ded6}
-.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}
-.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}
-html[data-theme="light"] .q .opt.right{border-color:rgba(15,118,110,.5);background:#e7f4f0;color:#0b5c56}
-html[data-theme="light"] .q .opt.wrong{border-color:rgba(185,28,28,.4);background:#fdeceb;color:#b91c1c}
-.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.75}
-.q .explain.show{display:block}
-html[data-theme="light"] .q .explain{color:#5c6a63}
-.steps{counter-reset:step;list-style:none;padding:0;margin:10px 0}
-.steps>li{position:relative;padding:0 0 0 34px;margin:12px 0;line-height:1.8}
-.steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;border:1px solid #5eead4;color:#5eead4;font-size:12px;display:flex;align-items:center;justify-content:center}
-html[data-theme="light"] .steps>li:before{border-color:#0f766e;color:#0f766e}
-@media (max-width:720px){.fig{max-width:100%}}
-<style data-viewtabs="1">
-.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
-.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
-.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
-.view-panels{margin:10px 0 4px}
-.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
-.view-panel h2{margin:0 0 8px;font-size:17px}
-.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
-.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
-.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
-html.js .view-panel:not(.is-active){display:none}
-html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
-html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
-html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
-html[data-theme="light"] .view-panel p{color:#33404a!important}
-</style>
-</style>
-<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<meta name="description" content="C 语言学科主页:正式语法、快速台阶、工程工具、指针内存、结构体位运算、文件构建与嵌入式 C;按教材章组可点课节,进度续学。" />
+<title>C 语言 · 嵌入式学习工坊</title>
+<link rel="stylesheet" href="/shared/tokens.css" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<style>
+:root { --subject-max: 1120px; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--tok-bg); color: var(--tok-text); font-family: var(--tok-font-sans); font-size: 17px; line-height: 1.72; }
+a { color: var(--tok-brand-strong); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 50; background: var(--tok-surface); color: var(--tok-text); padding: 10px 14px; border-radius: var(--tok-radius-sm); }
+.skip:focus { top: 12px; }
+.topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--tok-surface) 94%, transparent); border-bottom: 1px solid var(--tok-line); backdrop-filter: blur(8px); }
+.topbar-inner { max-width: var(--subject-max); margin: 0 auto; padding: 9px 24px; display: flex; align-items: center; gap: 18px; }
+.brand { font-weight: 700; color: var(--tok-text); text-decoration: none; white-space: nowrap; }
+.brand i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tok-brand); margin-right: 8px; }
+.topnav { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 14px; }
+.topnav a { color: var(--tok-muted); text-decoration: none; padding: 5px 2px; }
+.topnav a:hover, .topnav a[aria-current="page"] { color: var(--tok-brand-strong); border-bottom: 2px solid var(--tok-brand); }
+.theme-btn { border: 1px solid var(--tok-line); background: var(--tok-surface); color: var(--tok-text); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+main { max-width: var(--subject-max); margin: 0 auto; padding: 20px 24px 56px; }
+.hero { min-height: 180px; max-height: 260px; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 20px 22px; background: var(--tok-surface); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); }
+.hero-copy { min-width: 0; }
+.kicker { font-size: 12.5px; font-family: var(--tok-font-mono); color: var(--tok-brand-strong); letter-spacing: .04em; text-transform: uppercase; }
+h1 { margin: 5px 0 6px; font-size: clamp(27px, 3vw, 36px); line-height: 1.16; letter-spacing: -.01em; }
+.hero-summary { margin: 0; color: var(--tok-muted); font-size: 14.5px; line-height: 1.6; max-width: 65ch; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--tok-muted); }
+.hero-meta b { color: var(--tok-text); font-weight: 600; }
+.hero-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 190px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: var(--tok-radius-sm); padding: 8px 13px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--tok-brand); color: var(--ui-on-accent); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; border-color: var(--tok-line); color: var(--tok-text); }
+.continue { display: none; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--tok-brand); background: var(--tok-brand-soft); border-radius: var(--tok-radius-sm); font-size: 13.5px; line-height: 1.5; }
+.continue a { font-weight: 650; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 0; border-bottom: 1px solid var(--tok-line); }
+.tab { appearance: none; border: 0; background: transparent; color: var(--tok-muted); font: inherit; font-size: 14.5px; padding: 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--tok-text); border-bottom-color: var(--tok-brand); font-weight: 700; }
+.panel { display: none; padding-top: 18px; }
+.panel.active { display: block; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.section-title h2 { margin: 0; font-size: 21px; }
+.section-title p { margin: 0; color: var(--tok-muted); font-size: 13px; }
+.path { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.path li { border: 1px solid var(--tok-line); background: var(--tok-surface); border-radius: var(--tok-radius-sm); padding: 12px 14px 12px 48px; position: relative; font-size: 14px; line-height: 1.65; }
+.path li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 14px; top: 12px; color: var(--tok-brand-strong); font-family: var(--tok-font-mono); font-size: 13px; }
+.path b { color: var(--tok-text); }
+.course-group { margin: 18px 0 0; }
+.course-group h3 { margin: 0 0 7px; font-size: 15.5px; color: var(--tok-text); }
+.course-group h3 span { color: var(--tok-muted); font-weight: 400; font-size: 13px; }
+.course-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 22px; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); text-decoration: none; margin: 7px 0; }
+.course-row:hover { border-color: var(--tok-brand); background: var(--tok-surface-2); }
+.course-row .no { font-family: var(--tok-font-mono); color: var(--tok-brand-strong); font-size: 14px; }
+.course-row .main b { display: block; font-size: 15.5px; line-height: 1.4; }
+.course-row .main small { display: block; margin-top: 2px; color: var(--tok-muted); font-size: 12.5px; line-height: 1.5; }
+.course-row .status { font-size: 12px; color: var(--tok-muted); border: 1px solid var(--tok-line); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.course-row .status.done { color: var(--tok-success); border-color: var(--tok-success); background: var(--tok-brand-soft); }
+.course-row .arrow { color: var(--tok-muted); font-size: 18px; }
+.practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 12px; }
+.practice { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); padding: 14px; }
+.practice h3 { margin: 0 0 5px; font-size: 15px; }
+.practice p { margin: 0 0 8px; color: var(--tok-muted); font-size: 13px; line-height: 1.65; }
+.practice a { font-weight: 600; font-size: 13.5px; }
+.foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--tok-line); color: var(--tok-muted); font-size: 12.5px; line-height: 1.8; }
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; max-height: none; min-height: 0; }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; }
+  .hero-actions .btn { flex: 1 1 150px; }
+  .topnav { display: none; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  main { padding: 14px 14px 40px; }
+  .hero { padding: 13px 14px; gap: 12px; }
+  .hero-summary { font-size: 14px; line-height: 1.5; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tab { white-space: nowrap; }
+  .course-row { grid-template-columns: 34px minmax(0,1fr) auto; }
+  .course-row .arrow { display: none; }
+  .course-row .status { grid-column: 2; justify-self: start; }
+}
+html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
+</style>
 </head>
 <body>
-  <nav class="topnav">
-    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
-    <div class="navlinks">
-      <a href="/">学习工作台</a><a href="/start/">从零起点</a>
-      <a href="/route/">学习路线</a>
-      <a href="/knowledge/">知识库</a>
-      <a href="/labs/">实验室</a>
-      <a href="/projects/">项目实战</a>
-      <a href="/tools/">工具与资料</a>
-    </div>
-    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
-    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
-    <a class="navsearch" href="/search/">搜索 ⌕</a>
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="/"><i></i>嵌入式学习工坊</a>
+  <nav class="topnav" aria-label="主导航">
+    <a href="/c/" aria-current="page">C 语言</a>
+    <a href="/python/" >Python</a>
+    <a href="/terminal/">终端</a>
+    <a href="/search/">搜索</a>
   </nav>
-<main class="page">
-<div class="kicker">SUBJECT · C 语言</div>
-<h1>C 语言:从入门到能写嵌入式工程</h1><p style="margin:14px 0"><a href="/c/syntax/" style="display:inline-block;background:#5eead4;color:#06231f;border-radius:8px;padding:8px 14px;font-weight:700;text-decoration:none">从零开始:正式语法课 →</a> <a href="/c/quickstart/" style="display:inline-block;border:1px solid #5eead4;color:#5eead4;border-radius:8px;padding:8px 12px;font-weight:700;text-decoration:none">10 分钟快速台阶 →</a> <span class="muted">先逐词学语法,再跑通第一行。</span></p>
-<p class="lead">六门课从正式语法(变量/表达式/if/for/while/break/continue/数组/函数)开始,再依次到快速台阶、指针与内存调试、结构体与位操作、文件与多文件工程,最后进入
-volatile / 中断 / 环形缓冲的嵌入式 C。每课都有可复制的命令、真实终端输出、排障与折叠练习;不接后端,不依赖模型 API。</p>
-<div id="continue-c" style="display:none;margin:12px 0;padding:10px 12px;border:1px solid rgba(94,234,212,.45);border-radius:10px;background:rgba(94,234,212,.06);font-size:13px"><b style="color:#5eead4">继续上次:</b><a id="continue-c-link" href="/c/syntax/"></a></div>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">零基础想系统学 C 的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">无;会开机、用终端即可</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">变量、if 与 [4,8,3] 遍历</p></div></div>
-<!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs" role="tablist" aria-label="本站学习视图">
-  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
-  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
-  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
-</nav>
-<div class="view-panels">
-  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
-    <h2>从零开始</h2>
-    <p>先逐词学语法,再按六门课顺序学;想先跑通一行可直接进快速台阶。</p><a class="view-cta" href="/c/syntax/">第一个任务:变量、if 与 [4,8,3] 遍历 →</a><p class="muted">先修:无;会开机、用终端即可。</p>
+  <button type="button" class="theme-btn" data-theme-toggle aria-pressed="true">浅色</button>
+</div></header>
+<main id="main">
+  <section class="hero" aria-labelledby="subject-title">
+    <div class="hero-copy">
+      <div class="kicker">SUBJECT · C 语言</div>
+      <h1 id="subject-title">C 语言:从读懂一行到写出嵌入式工程</h1>
+      <p class="hero-summary"><b>学完能做什么:</b>读懂、编译和调试 C 程序,并写嵌入式外设、队列和内存相关代码。</p>
+      <div class="hero-meta"><span>先修:<b>无;会终端即可</b></span><span>首课:<b>变量与类型</b></span><span>7 个课节 · 6 章</span></div>
+      <div class="continue" id="continue"><b>继续上次:</b><a id="continue-link" href="/c/syntax/#variables">变量与类型</a></div>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/c/syntax/#variables">开始学习 →</a>
+      <a class="btn btn-ghost" href="#catalog" data-tab-link="topics">浏览课程目录</a>
+    </div>
   </section>
-  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
-    <h2>按目录查知识</h2>
-    <p>按课程目录进入;每课都有可复制命令与真实输出。</p><ul><li><a href="/c/start/">C 与工程工具</a></li><li><a href="/c/memory-debug/">指针、内存与调试</a></li><li><a href="/c/struct-bit/">结构体、位运算与寄存器</a></li><li><a href="/c/files-build/">文件、多文件与构建</a></li><li><a href="/c/embedded/">嵌入式 C</a></li></ul><p class="muted">关键词目录:<a href="#topics">本站关键词目录</a> · 术语:<a href="/c/glossary/">术语表</a></p>
-  </section>
-  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
-    <h2>动手和排障</h2>
-    <p>本站可做的排障与练习。</p><ul><li><a href="/c/embedded/">嵌入式 C:volatile、中断安全与环形缓冲</a></li><li><a href="/c/quickstart/">5 类编译/链接/调试错误与修正</a></li><li><a href="/c/glossary/">术语表与速查</a></li></ul>
-    <p class="muted">全站实验(额外入口):<a href="/labs/">实验室</a></p>
-  </section>
-</div>
-<!-- VIEWTABS:END -->
-<div class="lesson-meta">
-  <span class="chip">6 门课 · 8 段结构</span>
-  <span class="chip">工具:gcc 13.3.0 · gdb 15.1 · make 4.3</span>
-  <span class="chip">证据:principle + compiled</span>
-  <span class="chip">嵌入式:<span class="pill warn">hardware-pending</span></span>
-</div>
 
-<div class="section">
-  <h2>六门课(按顺序学)</h2>
-  <p class="lead">每门课都保留“可跟做”的结构:目标与先修 → 现象 → 具体算例 → 可复制命令与真实输出 → 排障 → 折叠练习 → 下一步。
-  全部 C 代码用 gcc 13.3.0 实测;嵌入式页的硬件部分标 hardware-pending。</p>
-  <div class="grid">
-<a class="card" href="/c/syntax/"><div class="tagline">入门 01</div><div class="t">C11 基础语法(正式课)</div><div class="d">变量、表达式、if、for、while、break/continue、数组、函数;逐词含义、执行、正例/错例和练习。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:无</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能独立写出 [4,8,3] 的 C 遍历并解释 i&lt;n 边界</div></a><a class="card" href="/c/start/"><div class="tagline">入门 02</div><div class="t">C 与工程工具</div><div class="d">写、编译、运行、调试;5 类真实错误与修正。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:无(会用终端即可)</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能复现并修好 5 个编译/链接/调试错误</div></a><a class="card" href="/c/memory-debug/"><div class="tagline">进阶 03</div><div class="t">指针、内存与调试</div><div class="d">栈/堆、指针生命周期、ASan 四类内存错误。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:C 与工程工具</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能用 ASan 定位并修好 UAF/double free/泄漏/越界</div></a><a class="card" href="/c/struct-bit/"><div class="tagline">核心 04</div><div class="t">结构体、位运算与寄存器</div><div class="d">sizeof/offsetof、对齐、位域、union、位掩码。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:C 与工程工具、指针内存</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能实测布局并写出寄存器位操作</div></a><a class="card" href="/c/files-build/"><div class="tagline">核心 05</div><div class="t">文件、多文件与构建</div><div class="d">标准 I/O、坏行处理、链接错误、Makefile。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:入门 + 结构体/位运算</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能修好 undefined reference 与 multiple definition</div></a><a class="card" href="/c/embedded/"><div class="tagline">核心 06</div><div class="t">嵌入式 C</div><div class="d">volatile、中断安全、SPSC 环形缓冲、内存段。</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">先修:多文件构建、指针内存</div><div class="d" style="color:inherit;opacity:.75;font-size:12px">完成判据:能复现 volatile 差异并写不覆盖的环形缓冲</div></a>
+  <div class="tabs" role="tablist" aria-label="学科页面视图">
+    <button class="tab" role="tab" id="tab-start" aria-selected="true" aria-controls="panel-start" data-tab="start">开始学习</button>
+    <button class="tab" role="tab" id="tab-topics" aria-selected="false" aria-controls="panel-topics" tabindex="-1" data-tab="topics">目录</button>
+    <button class="tab" role="tab" id="tab-practice" aria-selected="false" aria-controls="panel-practice" tabindex="-1" data-tab="practice">练习与排障</button>
   </div>
-</div>
-<div class="section">
-  <h2>怎么学:一条可执行的顺序</h2>
-  <table>
-    <tr><th>步骤</th><th>课程</th><th>做完能做什么</th><th>检查方式</th></tr>
-    <tr><td>1</td><td><a href="/c/syntax/">C11 基础语法(正式课)</a></td><td>变量、表达式、if、for、while、数组、函数</td><td>能独立写出 [4,8,3] 遍历并解释 i&lt;n 边界</td></tr>
-    <tr><td>2</td><td><a href="/c/start/">C 与工程工具</a></td><td>写、编译、运行、用 gdb 定位崩溃</td><td>修好 5 类错误,hello/stats 输出一致</td></tr>
-    <tr><td>3</td><td><a href="/c/memory-debug/">指针、内存与调试</a></td><td>管理指针生命周期,用 ASan 找内存错误</td><td>UAF/double free/泄漏/越界四类都复现并修好</td></tr>
-    <tr><td>4</td><td><a href="/c/struct-bit/">结构体、位运算与寄存器</a></td><td>实测布局,写位掩码与寄存器映射</td><td>sizeof/offsetof 与页面表格一致</td></tr>
-    <tr><td>5</td><td><a href="/c/files-build/">文件、多文件与构建</a></td><td>读带坏行的 CSV,拆分工程并构建</td><td>parse 统计正确;链接错误能修;make 能跑</td></tr>
-    <tr><td>6</td><td><a href="/c/embedded/">嵌入式 C</a></td><td>volatile 与中断共享状态、环形缓冲</td><td>volatile 退出 vs timeout 124;N=8 缓冲 7 收 13 丢</td></tr>
-  </table>
-</div>
-<div class="section">
-  <h2>先修、证据与工具</h2>
-  <table>
-    <tr><th>项</th><th>说明</th></tr>
-    <tr><td>先修</td><td>无硬性前置;会开机、会用终端即可。第 2–6 门课各自在前面课程基础上递进。</td></tr>
-    <tr><td>工具</td><td>gcc 13.3.0(Ubuntu 13.3.0-6ubuntu2~24.04.1)、GNU gdb 15.1、GNU Make 4.3、binutils;Linux x86-64 实测。</td></tr>
-    <tr><td>证据</td><td><span class="pill ok">compiled</span> 所有 C 示例均在本机编译运行并贴出真实输出;<span class="pill warn">hardware-pending</span> 嵌入式页未连接真实 MCU。</td></tr>
-    <tr><td>旧地址</td><td><a href="/foundations/c/">/foundations/c/</a> 与 <a href="/foundations/c-advanced/">/foundations/c-advanced/</a> 继续可用;本站 <code>/c/</code> 为六门课主入口(正式语法课 + 快速台阶)。</td></tr>
-    <tr><td>下一步</td><td><a href="/mcu/">MCU 与外设</a> · <a href="/foundations/linux-user/">Linux 用户态</a> · <a href="/projects/collect/">项目 M0</a> · <a href="/route/">学习路线</a></td></tr>
-  </table>
-</div>
 
-<div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/c/quickstart/#static">static</a></td><td>局部静态跨调用保留;文件范围限制链接;函数前限制可见文件。</td></tr><tr><td><a href="/c/quickstart/#const">const 与指针</a></td><td>const 修饰其左最近层;const int * 不能改被指值,int *const 不能改指向。</td></tr><tr><td><a href="/c/quickstart/#sizeof">sizeof 与数组长度</a></td><td>定义处数组名可用 sizeof 求总字节;函数参数退化指针后不可。</td></tr><tr><td><a href="/c/quickstart/#shift">>> 右移</a></td><td>右移丢低位;移位位数不得超类型位宽。</td></tr><tr><td><a href="/c/quickstart/#for">for 循环</a></td><td>初始化、继续条件、每轮变化三部分;边界用 < 而不是 <= 防越界。</td></tr><tr><td><a href="/c/quickstart/#volatile">volatile</a></td><td>每次访问都读写内存;不保证原子性,不替代临界区。</td></tr><tr><td><a href="/c/embedded/">环形缓冲</a></td><td>用留一格判满,head/tail 回绕;中断与主循环共享需临界区。</td></tr><tr><td><a href="/c/quickstart/">作用域</a></td><td>名字在程序里可见的范围;块作用域/文件作用域/函数原型。</td></tr><tr><td><a href="/c/quickstart/">存储期</a></td><td>自动/静态/动态;static 对象跨调用保留,自动对象每次重建。</td></tr><tr><td><a href="/c/quickstart/">指针</a></td><td>保存地址;解引用、空指针、悬垂指针;传指针可改外部对象。</td></tr><tr><td><a href="/c/quickstart/">数组</a></td><td>连续同类型元素,下标 0 起;越界未定义。</td></tr><tr><td><a href="/c/quickstart/">整数类型</a></td><td>int/unsigned 位宽与溢出;移位位数不得超位宽。</td></tr><tr><td><a href="/c/quickstart/">表达式</a></td><td>运算符优先级、类型转换、副作用;表达式有值,语句以分号结束。</td></tr></table></div></div>
+  <section class="panel active" id="panel-start" role="tabpanel" aria-labelledby="tab-start" data-panel="start">
+    <div class="section-title"><h2>从这一课开始</h2><p>先做完第一个小例,再按顺序学。</p></div>
+    <ol class="path"><li><b><a href="/c/syntax/">C11 基础语法</a></b> — 变量、表达式、if、for、while、数组、函数;每词有可运行例和练习。</li><li><b><a href="/c/quickstart/">快速台阶</a></b> — 10 分钟跑通 hello;需要时再补编译四阶段、位掩码和边界。</li><li><b><a href="/c/start/">C 与工程工具</a></b> — 编译、链接、gdb 和五类真实错误。</li><li><b><a href="/c/syntax/#for">第一个任务</a></b> — 用 [22,31,29] 数出大于 28 的读数,预期 2;再做阈值 29 变式。</li></ol>
+    <div class="section-title" style="margin-top:24px"><h2>本机进度</h2><p>只读取真实记录的完成项,访问页面不算完成。</p></div>
+    <div id="progress-summary" style="border:1px solid var(--tok-line);border-radius:var(--tok-radius-sm);padding:12px 14px;background:var(--tok-surface);font-size:13.5px;color:var(--tok-muted)">正在读取进度…</div>
+  </section>
+
+  <section class="panel" id="panel-topics" role="tabpanel" aria-labelledby="tab-topics" data-panel="topics">
+    <div class="section-title"><h2>课程目录</h2><p>按教材章组;每行是一个可打开的课节。</p></div>
+    <div class="course-group"><h3>第 1 章 · 基础语法 <span>从变量、表达式到 for/while 和函数;先建立可运行的语法地图。</span></h3><a class="course-row" href="/c/syntax/" data-course="c:syntax"><span class="no">01</span><span class="main"><b>C11 基础语法</b><small>任务:变量、if、for、while、数组、函数;逐词可运行 + 练习</small></span><span class="status" data-status-for="c:syntax">可开始</span><span class="arrow" aria-hidden="true">→</span></a><a class="course-row" href="/c/quickstart/" data-course="c:quickstart"><span class="no">02</span><span class="main"><b>C 快速台阶</b><small>任务:10 分钟跑通 hello;if/for/函数、编译四阶段与位掩码</small></span><span class="status" data-status-for="c:quickstart">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 2 章 · C 与工程工具 <span>把源文件变成可执行文件,并用 gdb 定位第一现场。</span></h3><a class="course-row" href="/c/start/" data-course="c:start"><span class="no">03</span><span class="main"><b>C 与工程工具</b><small>任务:编译、链接、运行、调试与 5 类真实错误</small></span><span class="status" data-status-for="c:start">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 3 章 · 指针、内存与调试 <span>画清对象、地址、指针和生命周期,再用 ASan 定位。</span></h3><a class="course-row" href="/c/memory-debug/" data-course="c:memory-debug"><span class="no">04</span><span class="main"><b>指针、内存与调试</b><small>任务:p/q 别名、UAF、double free、泄漏、越界与 ASan</small></span><span class="status" data-status-for="c:memory-debug">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 4 章 · 结构体与位运算 <span>从 sizeof/对齐到寄存器位掩码。</span></h3><a class="course-row" href="/c/struct-bit/" data-course="c:struct-bit"><span class="no">05</span><span class="main"><b>结构体、位运算与寄存器</b><small>任务:sizeof/offsetof、对齐、位域、union、位掩码</small></span><span class="status" data-status-for="c:struct-bit">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 5 章 · 文件与构建 <span>标准 I/O、坏行处理、多文件和 Make。</span></h3><a class="course-row" href="/c/files-build/" data-course=""><span class="no">06</span><span class="main"><b>文件、多文件与构建</b><small>任务:读写 CSV、链接错误、Makefile 与增量构建</small></span><span class="status">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 6 章 · 嵌入式 C <span>volatile、ISR 与环形缓冲的平台边界。</span></h3><a class="course-row" href="/c/embedded/" data-course="c:embedded"><span class="no">07</span><span class="main"><b>嵌入式 C</b><small>任务:volatile、原子性、临界区、顺序、SPSC 环形缓冲</small></span><span class="status" data-status-for="c:embedded">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div>
+  </section>
+
+  <section class="panel" id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" data-panel="practice">
+    <div class="section-title"><h2>练习与排障</h2><p>先做一个小任务,遇到错误再按现象查。</p></div>
+    <div class="practice-grid"><div class="practice"><h3>边界题:for 的 i&lt;n / i&lt;=n</h3><p>先预测再改代码;正例不读 a[n],错例只做安全说明。</p><a href="/c/quickstart/#for">打开边界练习 →</a></div><div class="practice"><h3>超温计数:for 与阈值</h3><p>22/31/29 °C,阈值 28 严格大于,预期 2;再做阈值 29 的变式。</p><a href="/c/syntax/#for">打开 for 课 →</a></div><div class="practice"><h3>内存错误:ASan 四类</h3><p>UAF/double free/泄漏/越界,先看错误再修。</p><a href="/c/memory-debug/">打开指针与内存 →</a></div><div class="practice"><h3>术语与排障索引</h3><p>按关键词查 static/const/volatile/指针等。</p><a href="/c/glossary/">打开 C 术语 →</a></div></div>
+  </section>
+
+  <div class="foot">C 语言 · 更新 2026-11-30 · 例子用 GCC 13.3.0 实测;嵌入式硬件部分标 hardware-pending。</div>
 </main>
-<script data-viewtabs="1">
-(function(){
-  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
-  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
-  if(!tabs.length||!panels.length)return;
-  document.documentElement.classList.add('js');
-  var VIEWS=['start','topics','practice'];
-  function pick(){
-    try{
-      var q=new URLSearchParams(location.search);
-      var v=q.get('view');
-      if(VIEWS.indexOf(v)<0){
-        var h=location.hash.replace('#','');
-        if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
-      }
-      return VIEWS.indexOf(v)>=0?v:'start';
-    }catch(e){return 'start';}
-  }
-  function setActive(v,push){
-    tabs.forEach(function(t){
-      var on=t.getAttribute('data-view')===v;
-      t.setAttribute('aria-selected',String(on));
-      t.tabIndex=on?0:-1;
-      t.classList.toggle('active',on);
-    });
-    panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
-    var url=location.pathname+'?view='+v;
-    try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
-  }
-  tabs.forEach(function(t){
-    t.addEventListener('click',function(e){
-      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-      e.preventDefault();
-      setActive(t.getAttribute('data-view'),true);
-      t.focus();
-    });
-    t.addEventListener('keydown',function(e){
-      var idx=tabs.indexOf(t),next=-1;
-      if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
-      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
-      else if(e.key==='Home')next=0;
-      else if(e.key==='End')next=tabs.length-1;
-      else return;
-      e.preventDefault();
-      var nt=tabs[next];
-      nt.focus();
-      setActive(nt.getAttribute('data-view'),true);
-    });
-  });
-  window.addEventListener('popstate',function(){setActive(pick(),false);});
-  window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
-  setActive(pick(),false);
-})();
-</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <script>
 (function () {
   var KEY = '1kni4r-progress-v1';
-  var box = document.getElementById('continue-c');
-  var link = document.getElementById('continue-c-link');
-  if (!box || !link) return;
-  function render() {
-    var p = null;
-    try { p = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    if (p && p.task === 'c' && p.href) {
-      box.style.display = '';
-      link.href = p.href;
-      link.textContent = '继续:' + (p.lesson || 'C 课程') + ' →';
-    } else {
-      box.style.display = 'none';
+  var TASK = 'c';
+  var PREFIX = 'c:';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function setTab(name, push) {
+    if (!tabs.some(function (t) { return t.getAttribute('data-tab') === name; })) name = 'start';
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === name)); t.tabIndex = t.getAttribute('data-tab') === name ? 0 : -1; });
+    panels.forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === name); });
+    if (push) {
+      try { var u = new URL(location.href); u.searchParams.set('view', name); history.replaceState(null, '', u); } catch (e) {}
     }
   }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { setTab(t.getAttribute('data-tab'), true); });
+    t.addEventListener('keydown', function (e) {
+      var idx = tabs.indexOf(t), next = -1;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next >= 0) { e.preventDefault(); tabs[next].focus(); setTab(tabs[next].getAttribute('data-tab'), true); }
+    });
+  });
+  document.querySelectorAll('[data-tab-link]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); setTab(a.getAttribute('data-tab-link'), true); var t = document.getElementById('tab-' + a.getAttribute('data-tab-link')); if (t) t.focus(); });
+  });
+  function render() {
+    var p = load();
+    var list = p && Array.isArray(p.completed) ? p.completed.filter(function (e) { return e && typeof e.lessonId === 'string' && e.lessonId.indexOf(PREFIX) === 0; }) : [];
+    var done = list.map(function (e) { return e.lessonId; });
+    document.querySelectorAll('[data-status-for]').forEach(function (el) {
+      var id = el.getAttribute('data-status-for');
+      var ok = done.indexOf(id) >= 0;
+      el.textContent = ok ? '已记录' : '可开始';
+      el.classList.toggle('done', ok);
+    });
+    var box = document.getElementById('continue');
+    var link = document.getElementById('continue-link');
+    if (p && p.task === TASK && p.href && link) {
+      box.style.display = 'block';
+      link.href = p.href;
+      link.textContent = p.lesson ? p.lesson + ' →' : '继续上次 →';
+    } else if (box) {
+      box.style.display = 'none';
+    }
+    var summary = document.getElementById('progress-summary');
+    if (summary) {
+      if (!p || !list.length) summary.textContent = '本机还没有完成记录。先打开「' + '变量与类型' + '」做出第一个可运行结果;完成后再回来,这里会显示可续学位置。';
+      else summary.textContent = '本机已记录 ' + list.length + ' 项:' + list.map(function (e) { return e.label || e.lessonId; }).join('、') + '。首页顶部「继续上次」会回到最后记录的精确锚点。';
+    }
+  }
+  var q = new URLSearchParams(location.search).get('view');
+  setTab(q || 'start', false);
   window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
   window.addEventListener('pageshow', render);
   render();
 })();
 </script>
-<script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

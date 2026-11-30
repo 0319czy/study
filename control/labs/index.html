@@ -6,6 +6,7 @@
   <meta name="description" content="控制理论交互实验:寻迹小车 PID、倒立摆 LQR、电机转速与状态观测器。四组实验共用时钟、采样周期与时间轴,支持播放/暂停/单步/复位/基线对照,曲线含图例、单位、目标值与输入标注。" />
   <title>控制实验:寻迹小车 PID / 倒立摆 LQR / 电机 / 观测器 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="stylesheet" href="/shared/tokens.css" />
   <style>
     :root {
       --lab-line: #1f2b38;
@@ -60,6 +61,50 @@
     .lab-details code, .lab-note code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--lab-ink); background: rgba(94, 234, 212, 0.08); padding: 0 3px; border-radius: 4px; }
     html[data-theme="light"] .lab-details code, html[data-theme="light"] .lab-note code { background: #eef1ea; }
     .lab-shared .lab-num { display: inline-block; margin-left: 4px; }
+
+    /* UI 2026-11-30:语义令牌 + 任务/读数/阶段工具栏 */
+    :root{
+      --lab-line:var(--tok-line);--lab-panel:var(--tok-surface);--lab-ink:var(--tok-text);
+      --lab-muted:var(--tok-muted);--lab-accent:var(--tok-brand);--lab-warn:var(--tok-accent);--lab-err:var(--tok-danger);
+    }
+    html[data-theme="light"]{
+      --lab-line:var(--tok-line);--lab-panel:var(--tok-surface);--lab-ink:var(--tok-text);
+      --lab-muted:var(--tok-muted);--lab-accent:var(--tok-brand);--lab-warn:var(--tok-accent);--lab-err:var(--tok-danger);
+    }
+    body{background:var(--tok-bg);color:var(--tok-text)}
+    .page{max-width:1280px}
+    .lab-shared,.lab-card{background:var(--tok-surface);border-color:var(--tok-line);box-shadow:var(--tok-shadow)}
+    .lab-fig canvas{background:var(--ui-code);border-color:var(--tok-line)}
+    .lab-ctl button,.lab-ctl select{min-height:44px;border-color:var(--tok-line);background:var(--tok-surface);color:var(--tok-text)}
+    .lab-ctl button.on{background:var(--tok-brand);color:var(--ui-on-accent);border-color:var(--tok-brand)}
+    .lab-ctl button:hover,.lab-ctl select:hover{border-color:var(--tok-brand)}
+    .lab-ctl input[type="range"]{accent-color:var(--tok-brand);min-height:28px}
+    .lab-ctl label{min-height:44px}
+    .lab-export{min-height:38px!important;padding:6px 11px!important;font-size:12.5px!important;border:1px solid var(--tok-line);border-radius:8px;background:var(--tok-surface);color:var(--tok-text);cursor:pointer;margin-left:auto}
+    .lab-export:hover{border-color:var(--tok-brand)}
+    .lab-num{color:var(--tok-brand)}
+    .lab-note,.lab-status,.lab-fig figcaption{color:var(--tok-muted)}
+    .lab-task-top{border:1px solid var(--tok-line);border-left:4px solid var(--tok-brand);background:var(--tok-surface);border-radius:0 12px 12px 0;padding:12px 16px;margin:18px 0 0;color:var(--tok-text);font-size:14px;line-height:1.8}
+    .lab-task-top p{margin:3px 0}
+    .lab-task{border:1px solid var(--tok-line);border-radius:11px;padding:12px 14px;margin:12px 0 4px;background:var(--tok-surface-2)}
+    .lab-task .k{font-size:11.5px;letter-spacing:.08em;color:var(--tok-muted);margin:0 0 3px}
+    .lab-task .t{font-size:15px;font-weight:700;margin:0 0 4px;color:var(--tok-text)}
+    .lab-task .goal{font-size:13px;line-height:1.75;color:var(--tok-muted);margin:0}
+    .lab-readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+    .lab-readouts .r{border:1px solid var(--tok-line);border-radius:9px;padding:8px 10px;background:var(--tok-surface);min-width:0}
+    .lab-readouts .rk{display:block;font-size:11.5px;color:var(--tok-muted);margin-bottom:3px}
+    .lab-readouts strong{font-family:var(--tok-font-mono);font-size:15px;color:var(--tok-text);font-weight:700;word-break:break-word}
+    .lab-readouts .ru{font-size:11px;color:var(--tok-muted);margin-left:3px}
+    .lab-advanced{margin:6px 0;border:1px dashed var(--tok-line);border-radius:9px;padding:6px 10px;flex-basis:100%}
+    .lab-advanced summary{cursor:pointer;color:var(--tok-brand);font-size:12.5px;min-height:32px;display:flex;align-items:center}
+    .lab-advanced .adv-body{display:flex;flex-wrap:wrap;gap:9px 15px;padding:4px 0 2px}
+    .lab-back{font-size:13.5px;margin:26px 0 0;color:var(--tok-muted)}
+    .lab-back a{margin-right:14px}
+    a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+    .lab-card.scene-active{border-color:var(--tok-brand);box-shadow:0 0 0 2px var(--tok-brand),var(--tok-shadow)}
+    @media(max-width:700px){.lab-readouts{grid-template-columns:1fr}.lab-task-top{margin-top:14px}.lab-export{margin-left:0}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
   </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -84,6 +129,7 @@
     <div class="kicker">CONTROL · LABS</div>
     <h1>控制实验:四组对象,一条时间轴</h1>
     <p class="lead">寻迹小车(PID)、小车倒立摆(LQR)、电机转速(反馈/开环)与状态观测器(只测位置估计速度)共用同一套仿真时钟、控制器采样周期、时间窗与游标。动画和波形来自同一份轨迹;支持播放、暂停、单步、复位和基线对照。全部为确定性浏览器仿真,不是实物验证。</p>
+    <div class="lab-task-top" role="note"><p><strong>任务</strong>:先选场景,用同一仿真时钟完成「播放/暂停 → 单步 → 捕获基线 → 改一项参数 → 再比较 → 导出」。</p><p><strong>可测目标</strong>:每个实验下方给一条可复现的判据;所有曲线/读数来自同一快照,暂停单步时动画与波形同步。</p></div>
 
     <section class="lab-shared" aria-label="共享实验控制台">
       <div class="lab-head">
@@ -94,6 +140,14 @@
         <button id="g-play" class="on" type="button" aria-pressed="true">暂停</button>
         <button id="g-step" type="button" title="单步推进 50 ms 仿真时间">单步 50 ms</button>
         <button id="g-reset" type="button">全部复位</button>
+        <label>场景
+          <select id="g-scene" aria-label="选择实验场景">
+            <option value="car">寻迹小车</option>
+            <option value="pendulum">倒立摆</option>
+            <option value="motor">电机转速</option>
+            <option value="observer">状态观测器</option>
+          </select>
+        </label>
         <button id="g-base" type="button">捕获基线</button>
         <button id="g-base-toggle" class="on" type="button" aria-pressed="true">基线对照:开</button>
         <label>采样周期 Ts
@@ -119,7 +173,8 @@
     </section>
 
     <section class="lab-card" id="car">
-      <div class="lab-head"><h2>实验 1 · 寻迹小车(PID)</h2><span class="lab-pill ok" id="car-badge">正常</span></div>
+      <div class="lab-head"><h2>实验 1 · 寻迹小车(PID)</h2><span class="lab-pill ok" id="car-badge">正常</span><button type="button" class="lab-export" data-export="car" aria-label="导出car本轮参数与时间序列">导出本轮 JSON</button></div></div>
+      <div class="lab-task"><p class="k">任务</p><p class="t">让小车从固定初始偏差回到黑线</p><p class="goal">可测目标:10 s 内横向误差 RMS 比初始偏差至少回落 50%,峰值误差不增大,且没有持续转向饱和。</p></div>
       <div class="lab-ctl">
         <label>预设
           <select id="car-preset">
@@ -129,12 +184,15 @@
             <option value="custom">自定义(手动拖滑块)</option>
           </select>
         </label>
+        <label>Kd(先调这一项)<input id="car-kd" type="range" min="0" max="1.5" step="0.05" value="0.35" /><span class="lab-num" id="car-kd-v">0.35</span></label>
+        <details class="lab-advanced"><summary>高级参数:Kp、Ki、车速、初始偏置</summary><div class="adv-body">
         <label>Kp <input id="car-kp" type="range" min="0" max="4" step="0.05" value="2" /><span class="lab-num" id="car-kp-v">2.00</span></label>
         <label>Ki <input id="car-ki" type="range" min="0" max="1.5" step="0.05" value="0.1" /><span class="lab-num" id="car-ki-v">0.10</span></label>
-        <label>Kd <input id="car-kd" type="range" min="0" max="1.5" step="0.05" value="0.35" /><span class="lab-num" id="car-kd-v">0.35</span></label>
         <label>车速 v <input id="car-speed" type="range" min="0.5" max="3" step="0.1" value="1.2" /><span class="lab-num" id="car-speed-v">1.20</span><span class="lab-note">m/s</span></label>
         <label>初始偏置 e₀ <input id="car-e0" type="range" min="0" max="0.6" step="0.05" value="0.25" /><span class="lab-num" id="car-e0-v">0.25</span><span class="lab-note">m</span></label>
+        </div></details>
       </div>
+      <div class="lab-readouts" aria-label="关键读数"><div class="r"><span class="rk">横向误差 RMS</span><strong id="car-r1">--</strong><span class="ru">m</span></div><div class="r"><span class="rk">峰值误差</span><strong id="car-r2">--</strong><span class="ru">m</span></div><div class="r"><span class="rk">状态</span><strong id="car-r3">--</strong><span class="ru"></span></div></div>
       <div class="lab-grid">
         <figure class="lab-fig">
           <canvas id="car-anim" class="anim" role="img" aria-label="寻迹小车动画:参考路线、实际轨迹、车头前进方向与丢线状态"></canvas>
@@ -150,7 +208,8 @@
     </section>
 
     <section class="lab-card" id="pendulum">
-      <div class="lab-head"><h2>实验 2 · 小车倒立摆(LQR)</h2><span class="lab-pill ok" id="pen-badge">正常</span></div>
+      <div class="lab-head"><h2>实验 2 · 小车倒立摆(LQR)</h2><span class="lab-pill ok" id="pen-badge">正常</span><button type="button" class="lab-export" data-export="pendulum" aria-label="导出pendulum本轮参数与时间序列">导出本轮 JSON</button></div></div>
+      <div class="lab-task"><p class="k">任务</p><p class="t">从同一初始角释放并施加同一扰动</p><p class="goal">可测目标:8 s 内摆角回到 ±3°、小车位置不超过 ±0.35 m 且不触发越界;比较两组 LQR 预设与控制限幅。</p></div>
       <div class="lab-ctl">
         <label>Q/R 预设
           <select id="pen-qr">
@@ -160,9 +219,10 @@
           </select>
         </label>
         <label>初始角 θ₀ <input id="pen-th0" type="range" min="0" max="45" step="1" value="3" /><span class="lab-num" id="pen-th0-v">3°</span></label>
-        <label>控制限幅 |u| <input id="pen-umax" type="range" min="2" max="20" step="1" value="12" /><span class="lab-num" id="pen-umax-v">12 N</span></label>
+        <details class="lab-advanced"><summary>高级参数:控制限幅</summary><div class="adv-body"><label>控制限幅 |u| <input id="pen-umax" type="range" min="2" max="20" step="1" value="12" /><span class="lab-num" id="pen-umax-v">12 N</span></label></div></details>
         <button id="pen-kick" type="button">扰动 +0.6 rad/s</button>
       </div>
+      <div class="lab-readouts" aria-label="关键读数"><div class="r"><span class="rk">峰值摆角</span><strong id="pen-r1">--</strong><span class="ru">°</span></div><div class="r"><span class="rk">角度 RMS</span><strong id="pen-r2">--</strong><span class="ru">°</span></div><div class="r"><span class="rk">车位置</span><strong id="pen-r3">--</strong><span class="ru">m</span></div></div>
       <div class="lab-grid">
         <figure class="lab-fig">
           <canvas id="pen-anim" class="anim" role="img" aria-label="小车倒立摆动画:小车、摆杆、轨道限位与扰动"></canvas>
@@ -185,7 +245,8 @@
     </section>
 
     <section class="lab-card" id="motor">
-      <div class="lab-head"><h2>实验 3 · 电机转速(反馈 / 开环对照)</h2><span class="lab-pill ok" id="motor-badge">反馈</span></div>
+      <div class="lab-head"><h2>实验 3 · 电机转速(反馈 / 开环对照)</h2><span class="lab-pill ok" id="motor-badge">反馈</span><button type="button" class="lab-export" data-export="motor" aria-label="导出motor本轮参数与时间序列">导出本轮 JSON</button></div></div>
+      <div class="lab-task"><p class="k">任务</p><p class="t">在负载阶跃下比较开环与反馈</p><p class="goal">可测目标:阶跃后 3 s 转速误差 RMS 低于开环,且控制量不持续饱和(±60);同参考、同负载、同 Ts。</p></div>
       <div class="lab-ctl">
         <label>预设
           <select id="motor-preset">
@@ -195,12 +256,15 @@
             <option value="custom">自定义(手动拖滑块)</option>
           </select>
         </label>
+        <label>负载(先调这一项)<input id="motor-load" type="range" min="0" max="8" step="0.5" value="0" /><span class="lab-num" id="motor-load-v">0.0</span></label>
+        <details class="lab-advanced"><summary>高级参数:参考转速、Kp、Ki</summary><div class="adv-body">
         <label>参考转速 ref <input id="motor-ref" type="range" min="0" max="10" step="0.1" value="6" /><span class="lab-num" id="motor-ref-v">6.0</span></label>
         <label>Kp <input id="motor-kp" type="range" min="0" max="20" step="0.5" value="8" /><span class="lab-num" id="motor-kp-v">8.0</span></label>
         <label>Ki <input id="motor-ki" type="range" min="0" max="40" step="1" value="12" /><span class="lab-num" id="motor-ki-v">12</span></label>
-        <label>负载 <input id="motor-load" type="range" min="0" max="8" step="0.5" value="0" /><span class="lab-num" id="motor-load-v">0.0</span></label>
+        </div></details>
         <button id="motor-kick" type="button">负载阶跃 +6</button>
       </div>
+      <div class="lab-readouts" aria-label="关键读数"><div class="r"><span class="rk">近 3 s 误差 RMS</span><strong id="motor-r1">--</strong><span class="ru"></span></div><div class="r"><span class="rk">实际转速 ω</span><strong id="motor-r2">--</strong><span class="ru"></span></div><div class="r"><span class="rk">控制量 u</span><strong id="motor-r3">--</strong><span class="ru"></span></div></div>
       <div class="lab-grid">
         <figure class="lab-fig">
           <canvas id="motor-anim" class="anim" role="img" aria-label="电机转子动画:实际转速与参考转速"></canvas>
@@ -216,7 +280,8 @@
     </section>
 
     <section class="lab-card" id="observer">
-      <div class="lab-head"><h2>实验 4 · 状态观测器(只测位置,估计速度)</h2><span class="lab-pill ok" id="obs-badge">无噪</span></div>
+      <div class="lab-head"><h2>实验 4 · 状态观测器(只测位置,估计速度)</h2><span class="lab-pill ok" id="obs-badge">无噪</span><button type="button" class="lab-export" data-export="observer" aria-label="导出observer本轮参数与时间序列">导出本轮 JSON</button></div></div>
+      <div class="lab-task"><p class="k">任务</p><p class="t">只测位置,估计速度并比较噪声</p><p class="goal">可测目标:同一噪声下位置误差 RMS ≤0.05 m、速度估计不发散;比较 L1 与 σ 改变后的误差/延迟。</p></div>
       <div class="lab-ctl">
         <label>预设
           <select id="obs-preset">
@@ -226,10 +291,11 @@
             <option value="custom">自定义(手动拖滑块)</option>
           </select>
         </label>
-        <label>观测量增益 L₁ <input id="obs-l" type="range" min="0.1" max="0.8" step="0.05" value="0.4" /><span class="lab-num" id="obs-l-v">0.40</span></label>
+        <details class="lab-advanced"><summary>高级参数:观测量增益 L₁</summary><div class="adv-body"><label>观测量增益 L₁ <input id="obs-l" type="range" min="0.1" max="0.8" step="0.05" value="0.4" /><span class="lab-num" id="obs-l-v">0.40</span></label></div></details>
         <label>测量噪声 σ <input id="obs-noise" type="range" min="0" max="0.05" step="0.005" value="0" /><span class="lab-num" id="obs-noise-v">0.000</span><span class="lab-note">m</span></label>
         <button id="obs-kick" type="button">真实位置 +0.10 m</button>
       </div>
+      <div class="lab-readouts" aria-label="关键读数"><div class="r"><span class="rk">位置误差 RMS</span><strong id="obs-r1">--</strong><span class="ru">m</span></div><div class="r"><span class="rk">当前 |e|</span><strong id="obs-r2">--</strong><span class="ru">m</span></div><div class="r"><span class="rk">速度估计 v̂</span><strong id="obs-r3">--</strong><span class="ru">m/s</span></div></div>
       <div class="lab-grid">
         <figure class="lab-fig">
           <canvas id="obs-anim" class="anim" role="img" aria-label="状态观测器动画:真实位置、估计位置与测量点"></canvas>
@@ -245,6 +311,7 @@
     </section>
 
     <p class="lab-note" style="margin-top:22px">本页为确定性浏览器仿真,不是实物验证;页面自报帧率仅供参考,发布验收的帧率由外部 headless Chrome 实测(见交付记录)。</p>
+      <p class="lab-back"><a href="/control/">← 控制理论</a><a href="/projects/hardware/">实体项目</a><a href="/control/labs/">本页顶部</a></p>
   </main>
 
   <script>
@@ -256,6 +323,26 @@
       var SIM = { t: 0, running: true, Ts: 1 / 120, window: 12, acc: 0, ctrlAcc: 0, last: 0, waveAcc: 0, dirty: true, fps: 0 };
       var BASE = { data: null, show: true, label: '' };
       var COL = { bg: '#f7f8f5', grid: '#e2e7df', axis: '#c6cfc6', ink: '#16211d', muted: '#5c6a63', a: '#0f766e', b: '#c2410c', c: '#b91c1c', limit: '#a16207', base: '#8a978f', meas: '#94a3b8' };
+      function todoToken(name, fallback) {
+        try {
+          var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+          return v || fallback;
+        } catch (e) { return fallback; }
+      }
+      function syncCanvasColors() {
+        var dark = document.documentElement.dataset.theme === 'dark';
+        COL.bg = todoToken('--ui-code', dark ? '#0B1117' : '#EAF1F4');
+        COL.grid = dark ? '#223041' : '#d9e2da';
+        COL.axis = todoToken('--tok-line', dark ? '#668392' : '#647982');
+        COL.ink = todoToken('--tok-text', dark ? '#E7EEF2' : '#1A2630');
+        COL.muted = todoToken('--tok-muted', dark ? '#9EB1BE' : '#52636A');
+        COL.a = todoToken('--tok-brand', dark ? '#6AE0C4' : '#17685B');
+        COL.b = todoToken('--tok-accent', dark ? '#FFCA85' : '#8A4B13');
+        COL.c = todoToken('--tok-danger', dark ? '#F87171' : '#b91c1c');
+        COL.limit = todoToken('--tok-warning', dark ? '#FFCA85' : '#8A4B13');
+        COL.base = todoToken('--tok-muted', dark ? '#8BA3B0' : '#647982');
+        COL.meas = dark ? '#94a3b8' : '#64748b';
+      }
 
       function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
       function fmt(v, d) { return Number(v).toFixed(d); }
@@ -754,9 +841,36 @@
       }
       // 交互触发的重绘:连离屏画布也一起画,避免暂停/离屏时看不到更新(滚动到可见时由 IO 再补一次)
       function redrawAll() { FORCE = true; drawAnims(); drawWaves(); FORCE = false; SIM.dirty = true; }
+      function motorRecentRms() {
+        var recent = 0, rn = 0;
+        for (var i = motor.hist.length - 1; i >= 0; i -= 1) {
+          if (motor.hist[i].t < SIM.t - 3) break;
+          var de = motor.ref - motor.hist[i].w; recent += de * de; rn += 1;
+        }
+        return rn ? Math.sqrt(recent / rn) : Math.abs(motor.ref - motor.w);
+      }
+      function setReadout(id, value) { var el = $(id); if (el) el.textContent = value; }
+      function updateReadouts() {
+        var carRms = car.stats.n ? Math.sqrt(car.stats.sum / car.stats.n) : 0;
+        setReadout('car-r1', fmt(carRms, 3));
+        setReadout('car-r2', fmt(car.stats.max, 3));
+        setReadout('car-r3', car.drop ? '丢线' : (car.sat ? '饱和' : '线上'));
+        var penRms = pen.stats.n ? Math.sqrt(pen.stats.sum / pen.stats.n) * 180 / Math.PI : 0;
+        setReadout('pen-r1', fmt(pen.stats.max * 180 / Math.PI, 1));
+        setReadout('pen-r2', fmt(penRms, 2));
+        setReadout('pen-r3', fmt(pen.x, 2));
+        setReadout('motor-r1', fmt(motorRecentRms(), 2));
+        setReadout('motor-r2', fmt(motor.w, 2));
+        setReadout('motor-r3', fmt(motor.u, 1));
+        var obsRms = obs.stats.n ? Math.sqrt(obs.stats.sum / obs.stats.n) : 0;
+        setReadout('obs-r1', fmt(obsRms, 3));
+        setReadout('obs-r2', fmt(Math.abs(obs.x - obs.xh), 3));
+        setReadout('obs-r3', fmt(obs.vh, 2));
+      }
       function updateStatus(now, force) {
         if (!force && now - (updateStatus.last || 0) < 150) return;
         updateStatus.last = now;
+        updateReadouts();
         $('g-clock').textContent = 't=' + fmt(SIM.t, 2) + ' s · 固定步长 1/240 s';
         $('g-fps').textContent = '页面自报 ' + fmt(SIM.fps, 1) + ' fps(仅参考)';
         $('g-mode').textContent = SIM.running ? '运行中' : '已暂停';
@@ -967,8 +1081,50 @@
         b.addEventListener('click', resetAll);
       });
 
+function exportLab(id) {
+        var canonical = id === 'pendulum' ? 'pen' : (id === 'observer' ? 'obs' : id);
+        var lab = { car: car, pen: pen, motor: motor, obs: obs }[canonical];
+        if (!lab) return;
+        var params = {}, initial = {};
+        if (canonical === 'car') {
+          params = { kp: car.kp, ki: car.ki, kd: car.kd, speed: car.speed };
+          initial = { e0: car.e0 };
+        } else if (canonical === 'pen') {
+          params = { qr: pen.qr, gains: PEN_GAINS[pen.qr], umax: pen.umax };
+          initial = { th0_deg: pen.th0, theta_rad: pen.th0 * Math.PI / 180, x: 0, xd: 0 };
+        } else if (canonical === 'motor') {
+          params = { ref: motor.ref, kp: motor.kp, ki: motor.ki, openLoop: motor.openLoop };
+          initial = { w: 0, load: motor.baseLoad, Ts: SIM.Ts };
+        } else if (canonical === 'obs') {
+          params = { L1: obs.L1, noise: obs.noise, seed: obs.seed };
+          initial = { x: 0.3, v: 0, xh: 0, vh: 0, seed0: 12345 };
+        }
+        var keys = Object.keys(lab.hist[0] || { t: 0 });
+        var payload = {
+          schema: 'control-labs-export-v1', experiment: canonical, exportedAt: new Date().toISOString(),
+          time: { fixedStep: FIXED_DT, samplePeriod: SIM.Ts, window: SIM.window, t: SIM.t },
+          parameters: params, initial: initial,
+          series: lab.hist.map(function (row) { var o = {}; keys.forEach(function (k) { o[k] = row[k]; }); return o; })
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'labs-' + canonical + '-' + Date.now() + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-export]'), function (b) {
+        b.addEventListener('click', function () { exportLab(b.getAttribute('data-export')); });
+      });
+      var sceneSel = $('g-scene');
+      if (sceneSel) sceneSel.addEventListener('change', function () {
+        var target = $(this.value); if (!target) return;
+        ['car', 'pendulum', 'motor', 'observer'].forEach(function (id) { var el = $(id); if (el) el.classList.toggle('scene-active', el === target); });
+        target.scrollIntoView({ block: 'start' });
+      });
+
       // 主题切换后重绘(画布颜色固定为浅底,边框/文字由 CSS 变量控制)
-      var themeObs = new MutationObserver(function () { redrawAll(); });
+      var themeObs = new MutationObserver(function () { syncCanvasColors(); redrawAll(); });
       themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
       // 画布可见性:离屏不绘制
@@ -1012,6 +1168,7 @@
       }
 
       // 初始化
+      syncCanvasColors();
       car.reset(); pen.reset(); motor.reset(); obs.reset();
       setRunning(true);
       SIM.last = performance.now();

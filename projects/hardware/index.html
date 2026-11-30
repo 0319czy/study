@@ -1,1 +1,159 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>实体项目 · 嵌入式学习工坊</title><link rel="stylesheet" href="/shared/site.css" /></head><body><nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/">学习工作台</a><a href="/projects/">项目实战</a><a href="/tools/">工具与资料</a></div></nav><main class="page"><div class="kicker">HARDWARE PROJECTS</div><h1>实体项目库</h1><p class="lead">六个可跟做的实体项目:先看目标、BOM、接线与代码,再按验收清单推进。没有实物证据的项标 hardware-pending;动画与无板夹具作为先修。</p><div class="section"><table><tr><th>项目</th><th>内容</th><th>状态</th></tr><tr><td><a href="/projects/hardware/sensor-monitor/">sensor-monitor</a></td><td>目标/BOM/接线/代码/调试/验收</td><td><span class="pill warn">hardware-pending</span></td></tr><tr><td><a href="/projects/hardware/line-follower/">line-follower</a></td><td>目标/BOM/接线/代码/调试/验收</td><td><span class="pill warn">hardware-pending</span></td></tr><tr><td><a href="/projects/hardware/inverted-pendulum/">inverted-pendulum</a></td><td>目标/BOM/接线/代码/调试/验收</td><td><span class="pill warn">hardware-pending</span></td></tr><tr><td><a href="/projects/hardware/linux-bringup/">linux-bringup</a></td><td>目标/BOM/接线/代码/调试/验收</td><td><span class="pill warn">hardware-pending</span></td></tr><tr><td><a href="/projects/hardware/sensor-pcb/">sensor-pcb</a></td><td>目标/BOM/接线/代码/调试/验收</td><td><span class="pill warn">hardware-pending</span></td></tr><tr><td><a href="/projects/hardware/imu-gesture/">imu-gesture</a></td><td>目标/BOM/接线/代码/调试/验收</td><td><span class="pill warn">hardware-pending</span></td></tr></table></div><p class="muted">下载与夹具见各页;目标固件/CAD/Gerber/镜像/模型待补的项已页内明确标注。</p></main></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="六个实体项目:BOM、接线、样本预演、实物验收、M0–M5 与证据边界。hardware-pending 如实标注。" />
+<title>实体项目库 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/site.css" />
+<link rel="stylesheet" href="/shared/tokens.css" />
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<style>
+:root{color-scheme:dark light}
+*{box-sizing:border-box}
+html{background:var(--tok-bg)}
+body{background:var(--tok-bg);color:var(--tok-text);font-family:var(--tok-font-sans)}
+a{color:var(--tok-brand)}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px;border-radius:6px}
+.topnav{background:var(--tok-surface);border-bottom:1px solid var(--tok-line);color:var(--tok-text)}
+.topnav .brand,.topnav a{color:var(--tok-text)}
+.topnav a.active{color:var(--tok-brand)}
+.topnav .brand-dot{background:var(--tok-brand)}
+.page{max-width:1280px;margin:0 auto;padding:24px 32px 64px}
+@media(max-width:1023px){.page{padding:20px 24px 48px}}
+@media(max-width:640px){.page{padding:16px 16px 40px}}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--tok-muted);margin:8px 0 8px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.18;margin:0 0 12px;color:var(--tok-text)}
+h2{font-size:clamp(22px,2.5vw,27px);line-height:1.3;color:var(--tok-text)}
+h3{font-size:17px;color:var(--tok-text)}
+.muted{color:var(--tok-muted)}
+.lead{color:var(--tok-muted);font-size:16px;line-height:1.75;max-width:78ch}
+.pill,.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.6;padding:3px 10px;border-radius:999px;border:1px solid var(--tok-line);color:var(--tok-muted)}
+.pill.pend,.tag.pend{color:var(--tok-accent);border-color:var(--tok-accent);background:var(--tok-accent-soft)}
+.pill.ok,.tag.ok{color:var(--tok-brand);border-color:var(--tok-brand);background:var(--tok-brand-soft)}
+.breadcrumb{font-size:13px;color:var(--tok-muted);margin:0 0 14px}
+.breadcrumb a{color:var(--tok-muted)}
+.detail-hero{border:1px solid var(--tok-line);background:var(--tok-surface);border-radius:16px;padding:28px;box-shadow:var(--tok-shadow);margin:0 0 22px}
+.detail-hero h1{margin-top:10px}
+.hero-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.fact{border:1px solid var(--tok-line);border-radius:12px;padding:11px 12px;background:var(--tok-surface-2);min-width:0}
+.fact .k{font-size:11.5px;color:var(--tok-muted);margin-bottom:4px}
+.fact .v{font-size:13.5px;line-height:1.6;word-break:break-word}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--tok-line);background:var(--tok-surface);color:var(--tok-text);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--tok-brand);color:var(--ui-on-accent);border-color:var(--tok-brand);font-weight:700}
+.btn:hover{border-color:var(--tok-brand)}
+.proj-section{border-top:1px solid var(--tok-line);padding:24px 0;margin:0}
+.proj-section h2{margin:0 0 12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tok-line);border-radius:12px;margin:14px 0;background:var(--tok-surface)}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.7}
+.table-wrap th,.table-wrap td{padding:10px 12px;border-bottom:1px solid var(--tok-line);text-align:left;vertical-align:top;color:var(--tok-text)}
+.table-wrap th{background:var(--tok-surface-2);font-size:12.5px;color:var(--tok-muted)}
+.table-wrap tr:last-child td{border-bottom:0}
+pre.code,.codebox{background:var(--ui-code);color:var(--tok-text);border:1px solid var(--tok-line);border-radius:10px;padding:14px;overflow:auto;font-family:var(--tok-font-mono);font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.note{border-left:3px solid var(--tok-accent);background:var(--tok-accent-soft);padding:11px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8;color:var(--tok-text)}
+.out{border-left:3px solid var(--tok-brand);background:var(--tok-brand-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.out pre{margin:0;background:transparent;border:0;color:var(--tok-text)}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--tok-line);border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.7;background:var(--tok-surface)}
+.checklist input{margin-top:4px;accent-color:var(--tok-brand)}
+.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid var(--tok-line);border-radius:12px;background:var(--ui-code);margin:12px 0;color:var(--tok-text)}
+.svg text{fill:currentColor;font-size:11px;font-family:var(--tok-font-sans)}
+.svg .axis{stroke:currentColor;stroke-opacity:.5}
+code{font-family:var(--tok-font-mono);font-size:12.5px;color:var(--tok-text);background:var(--tok-surface-2);padding:1px 4px;border-radius:4px}
+@media(max-width:900px){.hero-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-hero{padding:22px}}
+@media(max-width:560px){.hero-facts{grid-template-columns:1fr}.detail-hero{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style><style>
+.projects-intro{border:1px solid var(--tok-line);background:var(--tok-surface);border-radius:16px;padding:24px;margin:0 0 20px;box-shadow:var(--tok-shadow)}
+.branch-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 26px}
+.branch{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--tok-line);border-radius:12px;padding:14px 16px;background:var(--tok-surface);color:var(--tok-text);text-decoration:none}
+.branch:hover{border-color:var(--tok-brand)}
+.branch .b-ico{flex:0 0 auto;width:36px;height:36px;border-radius:9px;background:var(--tok-brand-soft);color:var(--tok-brand);display:grid;place-items:center;font-weight:800}
+.branch .t{display:block;font-weight:700;margin-bottom:3px}
+.branch .d{display:block;font-size:12.5px;color:var(--tok-muted);line-height:1.7}
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pcard{display:flex;flex-direction:column;border:1px solid var(--tok-line);border-radius:16px;background:var(--tok-surface);overflow:hidden;color:var(--tok-text);text-decoration:none;box-shadow:var(--tok-shadow);transition:transform .15s ease,border-color .15s ease}
+.pcard:hover{transform:translateY(-3px);border-color:var(--tok-brand)}
+.pcard:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+.thumb{display:block;aspect-ratio:4/3;background:var(--ui-code);border-bottom:1px solid var(--tok-line);overflow:hidden}
+.thumb svg{display:block;width:100%;height:100%}
+.pbody{display:flex;flex-direction:column;gap:8px;padding:16px;flex:1}
+.pbody h3{margin:0;font-size:18px;line-height:1.35;color:var(--tok-text)}
+.pbody .deliverable{font-size:13px;color:var(--tok-text);line-height:1.65}
+.pbody .equip{font-size:12.5px;color:var(--tok-muted);line-height:1.6}
+.pbody .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:8px}
+@media(max-width:1024px){.pcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.pcards{grid-template-columns:1fr}.branch-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+  <div class="navlinks">
+    <a href="/">学习工作台</a><a href="/start/">从零起点</a>
+    <a href="/route/">学习路线</a><a href="/knowledge/">知识库</a>
+    <a href="/labs/">实验室</a><a class="active" href="/projects/">项目实战</a>
+    <a href="/tools/">工具与资料</a>
+  </div>
+  <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+  <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+  <a class="navsearch" href="/search/">搜索 ⌕</a>
+</nav>
+<main class="page">
+<div class="kicker">HARDWARE PROJECTS · 实体项目库</div><h1>六个实体项目,一张可扫读的施工图</h1><p class="lead">先看项目图、产物和设备条件,再决定走哪条路。每张卡进入完整施工页:BOM/接线、样本预演、实物验收、M0–M5、下载与证据边界。没有实物证据的项统一标 hardware-pending。</p><div class="branch-row"><a class="branch" href="/projects/relay/"><span class="b-ico">S</span><span><span class="t">无板 · 样本预演</span><span class="d">用 relay/car-loop/pendulum-loop 夹具先跑数据契约与参数对照;不能当实物验收。</span></span></a><a class="branch" href="/projects/hardware/sensor-monitor/"><span class="b-ico">H</span><span><span class="t">有板 · 实物验收</span><span class="d">按 BOM 与接线施工,记录板号、固件、测量和日志;缺证据保持待补。</span></span></a></div><h2 style="margin:10px 0 6px">六个项目</h2>
+<div class="pcards"><a class="pcard" href="/projects/hardware/sensor-monitor/">
+  <span class="thumb"><svg viewBox="0 0 400 300" role="img" aria-label="原创示意图:STM32 与 SHT30、USB-TTL、电位器 ADC 的连接"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="var(--tok-muted)"/></marker></defs><text x="18" y="24" font-size="11" fill="var(--tok-muted)" letter-spacing="1">SENSOR / MCU / UART</text><rect x="30" y="105" width="112" height="64" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="86.0" y="134.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">STM32</text><text x="86.0" y="150.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">F103RCT6</text><rect x="180" y="48" width="96" height="58" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="228.0" y="74.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">SHT30</text><text x="228.0" y="90.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">I2C 温湿度</text><rect x="180" y="168" width="96" height="58" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="228.0" y="194.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">USB-TTL</text><text x="228.0" y="210.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">3.3V 串口</text><rect x="310" y="105" width="64" height="64" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="342.0" y="134.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">RV1</text><text x="342.0" y="150.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">ADC 支线</text><line x1="142" y1="130" x2="178" y2="86" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="142" y1="145" x2="178" y2="190" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="276" y1="130" x2="308" y2="130" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/></svg></span>
+  <div class="pbody">
+    <h3>多传感器采集与监控</h3>
+    <p class="deliverable">产物:串口原始日志、温湿度 CSV、验收记录</p>
+    <p class="equip">设备:STM32F103RCT6 · SHT30 · USB-TTL</p>
+    <div class="meta"><span class="tag pend">hardware-pending</span><span class="tag">实体施工页</span></div>
+  </div>
+</a><a class="pcard" href="/projects/hardware/line-follower/">
+  <span class="thumb"><svg viewBox="0 0 400 300" role="img" aria-label="原创示意图:寻迹传感器、TB6612、双电机与黑线"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="var(--tok-muted)"/></marker></defs><text x="18" y="24" font-size="11" fill="var(--tok-muted)" letter-spacing="1">TRACK / SENSOR / MOTOR</text><path d="M20 215 C110 110,250 300,380 160" fill="none" stroke="var(--tok-line)" stroke-width="18" stroke-linecap="round"/><path d="M20 215 C110 110,250 300,380 160" fill="none" stroke="var(--ui-code)" stroke-width="10" stroke-linecap="round"/><path d="M20 215 C110 110,250 300,380 160" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/><rect x="166" y="126" width="70" height="42" rx="7" fill="none" stroke="var(--tok-brand)" stroke-width="2"/><circle cx="178" cy="177" r="9" fill="none" stroke="currentColor"/><circle cx="226" cy="177" r="9" fill="none" stroke="currentColor"/><line x1="160" y1="196" x2="238" y2="196" stroke="var(--tok-accent)" stroke-width="3"/><line x1="160" y1="196" x2="160" y2="208" stroke="var(--tok-accent)" stroke-width="3"/><line x1="176" y1="196" x2="176" y2="208" stroke="var(--tok-accent)" stroke-width="3"/><line x1="192" y1="196" x2="192" y2="208" stroke="var(--tok-accent)" stroke-width="3"/><line x1="208" y1="196" x2="208" y2="208" stroke="var(--tok-accent)" stroke-width="3"/><line x1="224" y1="196" x2="224" y2="208" stroke="var(--tok-accent)" stroke-width="3"/><line x1="238" y1="196" x2="238" y2="208" stroke="var(--tok-accent)" stroke-width="3"/><rect x="292" y="42" width="88" height="52" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="336.0" y="65.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">TB6612</text><text x="336.0" y="81.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">电机驱动</text><rect x="292" y="112" width="88" height="52" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="336.0" y="135.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">N20 ×2</text><text x="336.0" y="151.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">差速</text><line x1="236" y1="147" x2="290" y2="80" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="236" y1="150" x2="290" y2="138" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/></svg></span>
+  <div class="pbody">
+    <h3>寻迹小车</h3>
+    <p class="deliverable">产物:传感器标定表、误差/饱和记录、完赛日志</p>
+    <p class="equip">设备:STM32F103RCT6 · 5 路循迹 · TB6612 · N20</p>
+    <div class="meta"><span class="tag pend">hardware-pending</span><span class="tag">实体施工页</span></div>
+  </div>
+</a><a class="pcard" href="/projects/hardware/inverted-pendulum/">
+  <span class="thumb"><svg viewBox="0 0 400 300" role="img" aria-label="原创示意图:导轨、小车、摆杆、编码器与限位"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="var(--tok-muted)"/></marker></defs><text x="18" y="24" font-size="11" fill="var(--tok-muted)" letter-spacing="1">RAIL / CART / PENDULUM</text><line x1="28" y1="230" x2="372" y2="230" stroke="currentColor" stroke-width="4"/><rect x="168" y="202" width="64" height="24" rx="5" fill="none" stroke="var(--tok-brand)" stroke-width="2"/><line x1="200" y1="202" x2="232" y2="106" stroke="var(--tok-accent)" stroke-width="4"/><circle cx="232" cy="106" r="9" fill="none" stroke="var(--tok-accent)" stroke-width="3"/><path d="M200 174 A42 42 0 0 0 232 148" fill="none" stroke="var(--tok-muted)" stroke-dasharray="3 4"/><text x="238" y="154" font-size="11" fill="var(--tok-muted)">θ</text><rect x="28" y="216" width="16" height="28" fill="none" stroke="var(--tok-accent)"/><rect x="356" y="216" width="16" height="28" fill="none" stroke="var(--tok-accent)"/><text x="26" y="210" font-size="9" fill="var(--tok-muted)">限位</text><text x="352" y="210" font-size="9" fill="var(--tok-muted)">限位</text><rect x="28" y="52" width="94" height="56" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="75.0" y="77.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">编码器</text><text x="75.0" y="93.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">角度/位置</text><rect x="286" y="52" width="86" height="56" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="329.0" y="77.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">LQR</text><text x="329.0" y="93.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">u = −Kx</text><line x1="122" y1="80" x2="166" y2="80" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="232" y1="80" x2="284" y2="80" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/></svg></span>
+  <div class="pbody">
+    <h3>倒立摆</h3>
+    <p class="deliverable">产物:台架标定、LQR/估计对照、实机日志</p>
+    <p class="equip">设备:STM32F103RCT6 · 步进/编码器 · 限位/急停</p>
+    <div class="meta"><span class="tag pend">hardware-pending</span><span class="tag">实体施工页</span></div>
+  </div>
+</a><a class="pcard" href="/projects/hardware/linux-bringup/">
+  <span class="thumb"><svg viewBox="0 0 400 300" role="img" aria-label="原创示意图:Linux 板、SD 卡、串口与网络启动链"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="var(--tok-muted)"/></marker></defs><text x="18" y="24" font-size="11" fill="var(--tok-muted)" letter-spacing="1">BOARD / BOOT / NETWORK</text><rect x="24" y="58" width="104" height="74" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="76.0" y="92.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">Linux 板</text><text x="76.0" y="108.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">Orange Pi / RPi</text><rect x="24" y="170" width="104" height="56" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="76.0" y="195.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">microSD</text><text x="76.0" y="211.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">镜像 / rootfs</text><rect x="168" y="58" width="104" height="74" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="220.0" y="92.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">USB-TTL</text><text x="220.0" y="108.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">3.3V 串口</text><rect x="312" y="58" width="62" height="74" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="343.0" y="92.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">网络</text><text x="343.0" y="108.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">eth/Wi-Fi</text><line x1="128" y1="95" x2="166" y2="95" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="272" y1="95" x2="310" y2="95" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="76" y1="168" x2="76" y2="134" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><text x="168" y="168" font-size="10" fill="var(--tok-muted)">U-Boot / kernel / DTB</text><line x1="168" y1="182" x2="370" y2="182" stroke="var(--tok-line)"/><text x="168" y="200" font-size="10" fill="currentColor">[OK] boot · [OK] eth0 · [OK] gateway</text></svg></span>
+  <div class="pbody">
+    <h3>嵌入式 Linux 启动</h3>
+    <p class="deliverable">产物:镜像/DTB、串口启动日志、网关恢复记录</p>
+    <p class="equip">设备:Orange Pi / Raspberry Pi / Linux PC(替代)</p>
+    <div class="meta"><span class="tag pend">hardware-pending</span><span class="tag">实体施工页</span></div>
+  </div>
+</a><a class="pcard" href="/projects/hardware/sensor-pcb/">
+  <span class="thumb"><svg viewBox="0 0 400 300" role="img" aria-label="原创示意图:USB-C、LDO、STM32、SHT30 与测试点"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="var(--tok-muted)"/></marker></defs><text x="18" y="24" font-size="11" fill="var(--tok-muted)" letter-spacing="1">SCHEMATIC / PCB / POWER</text><rect x="26" y="52" width="348" height="196" rx="12" fill="none" stroke="var(--tok-line)" stroke-width="2"/><rect x="52" y="82" width="90" height="62" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="97.0" y="110.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">USB-C</text><text x="97.0" y="126.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">5V / CC</text><rect x="168" y="82" width="90" height="62" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="213.0" y="110.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">LDO</text><text x="213.0" y="126.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">3.3V</text><rect x="282" y="82" width="66" height="62" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="315.0" y="110.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">MCU</text><text x="315.0" y="126.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">F103</text><rect x="282" y="176" width="66" height="48" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="315.0" y="197.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">SHT30</text><text x="315.0" y="213.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">I2C</text><line x1="142" y1="113" x2="166" y2="113" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="258" y1="113" x2="280" y2="113" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="315" y1="144" x2="315" y2="174" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><circle cx="70" cy="186" r="5" fill="var(--tok-brand)"/><circle cx="90" cy="186" r="5" fill="var(--tok-brand)"/><circle cx="110" cy="186" r="5" fill="var(--tok-brand)"/><text x="70" y="216" font-size="9" fill="var(--tok-muted)">测试点 3V3/GND/SDA/SCL</text><text x="52" y="70" font-size="10" fill="var(--tok-accent)">2-layer · 1.6mm · 低压上电</text></svg></span>
+  <div class="pbody">
+    <h3>STM32 传感器 PCB</h3>
+    <p class="deliverable">产物:原理图、BOM、Gerber、首板上电记录</p>
+    <p class="equip">设备:STM32F103 · SHT30 · USB-C · 3.3V LDO</p>
+    <div class="meta"><span class="tag pend">hardware-pending</span><span class="tag">实体施工页</span></div>
+  </div>
+</a><a class="pcard" href="/projects/hardware/imu-gesture/">
+  <span class="thumb"><svg viewBox="0 0 400 300" role="img" aria-label="原创示意图:IMU、滑窗、1D-CNN 与手势波形"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="var(--tok-muted)"/></marker></defs><text x="18" y="24" font-size="11" fill="var(--tok-muted)" letter-spacing="1">IMU / WINDOW / CLASS</text><rect x="40" y="70" width="86" height="62" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="2"/><text x="83" y="96" text-anchor="middle" font-weight="700" font-size="12">IMU</text><text x="83" y="112" text-anchor="middle" font-size="9" fill="var(--tok-muted)">acc / gyro</text><line x1="83" y1="132" x2="83" y2="168" stroke="var(--tok-muted)"/><text x="58" y="182" font-size="9" fill="var(--tok-muted)">固定方向</text><rect x="170" y="72" width="84" height="56" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="212.0" y="97.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">窗口</text><text x="212.0" y="113.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">50 点</text><rect x="286" y="72" width="84" height="56" rx="8" fill="none" stroke="var(--tok-brand)" stroke-width="1.6"/><text x="328.0" y="97.0" text-anchor="middle" font-weight="700" font-size="12" fill="currentColor">1D-CNN</text><text x="328.0" y="113.0" text-anchor="middle" font-size="9" fill="var(--tok-muted)">int8</text><line x1="126" y1="100" x2="168" y2="100" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><line x1="254" y1="100" x2="284" y2="100" stroke="var(--tok-muted)" stroke-width="1.4" marker-end="url(#a)"/><path d="M40 224 L60 210 L78 226 L96 206 L114 222 L132 212 L150 224" fill="none" stroke="var(--tok-accent)" stroke-width="2"/><path d="M170 224 L190 210 L208 226 L226 206 L244 222 L262 212 L280 224" fill="none" stroke="var(--tok-brand)" stroke-width="2"/><text x="40" y="252" font-size="9" fill="var(--tok-muted)">手势窗口 / 负样本 / 延迟预算</text></svg></span>
+  <div class="pbody">
+    <h3>IMU 手势识别</h3>
+    <p class="deliverable">产物:数据集、量化模型、板端延迟/内存记录</p>
+    <p class="equip">设备:MPU6050 / ICM-20602 · STM32/ESP32</p>
+    <div class="meta"><span class="tag pend">hardware-pending</span><span class="tag">实体施工页</span></div>
+  </div>
+</a></div><div class="proj-footer" style="margin-top:24px"><p>旧动画/无板页仍可进入:<a href="/control/labs/#car">寻迹动画</a> · <a href="/control/labs/#pendulum">倒立摆动画</a> · <a href="/projects/car-loop/">car-loop</a> · <a href="/projects/pendulum-loop/">pendulum-loop</a>。它们只作先修,不是实体页。</p><p><a href="/projects/">← 项目实战</a> · <a href="/tools/">工具与资料</a></p></div>
+</main>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+</body>
+</html>

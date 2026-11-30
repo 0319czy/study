@@ -51,6 +51,18 @@ html[data-theme="light"] .fit-strip b { color:#0f766e !important; }
 html[data-theme="light"] .fit-strip .muted { color:#33404a !important; }
 html[data-theme="light"] .three-doors a { color:#33404a !important; border-color:#d8ded6 !important; }
 html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; border-color:#0f766e !important; }
+    /* ===== subject hub: original tokens only ===== */
+    .hub-brief { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0; }
+    .hub-brief .hb { min-width:0; padding:12px 14px; border:1px solid var(--tok-line); border-radius:var(--tok-radius); background:var(--tok-surface); color:var(--tok-text); }
+    .hub-brief .hb > span { display:block; margin-bottom:5px; color:var(--tok-brand); font:700 11px/1.4 var(--tok-font-mono); letter-spacing:.05em; }
+    .hub-brief .hb b { display:block; font-size:14px; line-height:1.5; }
+    .hub-brief .hb p { margin:0; color:var(--tok-muted); font-size:12.5px; line-height:1.65; }
+    .hub-brief .hb a { color:var(--tok-brand); font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+    @media (max-width:900px) { .hub-brief { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:560px) { .hub-brief { grid-template-columns:1fr; } }
+    .hub-brief :focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+
+</style>
 <style data-viewtabs="1">
 .view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
@@ -67,7 +79,6 @@ html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8d
 html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
 html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
 html[data-theme="light"] .view-panel p{color:#33404a!important}
-</style>
 </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -95,7 +106,12 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
       本学科从「在空台上接一个与门、点亮一盏灯」开始,不是先做全加器自检。之后按教材主线补数制、布尔代数与卡诺图、门符号与电平、组合逻辑、触发器与计数器;
       第二个实验课再做按键去抖、采样与 ADC 接口。两门课都按「先看现象 → 算一组具体数字 → 动手跟做 → 排障」组织。
     </p>
-    <div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想搞懂逻辑门/触发器/时序,或要补数字电路基础的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">无;会二进制更好,第 2 章会补</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">空台接一个 AND 门:4/4 行真值表由你亲手搭出</p></div></div>
+    <div class="hub-brief" aria-label="学科首屏">
+      <div class="hb"><span>题目</span><b>数字电路:先接门,再搭到时序系统</b></div>
+      <div class="hb"><span>学完能做什么</span><p>从空台接出 AND 并让真值表 4/4 一致,再搭半加器、全加器、D 触发器和模 10 计数器;能判断电平、时序和计数器边界。</p></div>
+      <div class="hb"><span>先修</span><p>无硬性先修;会二进制位权更顺。搭建台键盘与触屏都能完成。</p></div>
+      <div class="hb"><span>第一个实验</span><p><a href="/digital/start/#lab-gate">空台接一个 AND 门,4/4 行真值表 →</a></p></div>
+    </div>
     <!-- VIEWTABS:BEGIN -->
 <nav class="view-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>

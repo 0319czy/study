@@ -6,47 +6,96 @@
 <meta name="description" content="STM32F103 + SHT30 传感器 PCB 实体页:BOM/替代、电源与 I2C 设计、装配/上电顺序、ERC/DRC 与上板验收、hardware-pending 边界。" />
 <title>STM32 传感器 PCB(实体) · 实体项目 · 1kni4r.top</title>
 <link rel="stylesheet" href="/shared/site.css" />
-<style>
-.box{border:1px solid #1e2a38;border-radius:14px;padding:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(19,27,37,.9),rgba(12,17,24,.9))}
-.box h3{margin:0 0 10px;font-size:16px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
-.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
-.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #1e2a38;color:#8b9bb0}
-.pill.ok{color:#5eead4;border-color:rgba(94,234,212,.25)}
-.pill.warn{color:#fbbf24;border-color:rgba(251,191,36,.25)}
-.pill.pend{color:#f87171;border-color:rgba(248,113,113,.3)}
-.muted{color:#8b9bb0}
-.lead{color:#8b9bb0;font-size:15px;line-height:1.8;max-width:820px}
-pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}
-.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
-.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
-.note{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
-.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.checklist li{display:flex;gap:8px;align-items:flex-start;border:1px solid #1e2a38;border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.7;background:rgba(15,21,29,.35)}
-.checklist input{margin-top:4px}
-.table-wrap{overflow-x:auto;margin:12px 0}
-.table-wrap table{margin:0}
-.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
-.svg text{fill:currentColor;font-size:11px;font-family:-apple-system,"Noto Sans SC",sans-serif}
-.svg .axis{stroke:currentColor;stroke-opacity:.5}
-.bad{color:#f87171}
-code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
-@media(max-width:720px){.lesson-meta .chip{font-size:11.5px}}
-</style>
+<link rel="stylesheet" href="/shared/tokens.css" />
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<style>
+:root{color-scheme:dark light}
+*{box-sizing:border-box}
+html{background:var(--tok-bg)}
+body{background:var(--tok-bg);color:var(--tok-text);font-family:var(--tok-font-sans)}
+a{color:var(--tok-brand)}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px;border-radius:6px}
+.topnav{background:var(--tok-surface);border-bottom:1px solid var(--tok-line);color:var(--tok-text)}
+.topnav .brand,.topnav a{color:var(--tok-text)}
+.topnav a.active{color:var(--tok-brand)}
+.topnav .brand-dot{background:var(--tok-brand)}
+.page{max-width:1280px;margin:0 auto;padding:24px 32px 64px}
+@media(max-width:1023px){.page{padding:20px 24px 48px}}
+@media(max-width:640px){.page{padding:16px 16px 40px}}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--tok-muted);margin:8px 0 8px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.18;margin:0 0 12px;color:var(--tok-text)}
+h2{font-size:clamp(22px,2.5vw,27px);line-height:1.3;color:var(--tok-text)}
+h3{font-size:17px;color:var(--tok-text)}
+.muted{color:var(--tok-muted)}
+.lead{color:var(--tok-muted);font-size:16px;line-height:1.75;max-width:78ch}
+.pill,.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.6;padding:3px 10px;border-radius:999px;border:1px solid var(--tok-line);color:var(--tok-muted)}
+.pill.pend,.tag.pend{color:var(--tok-accent);border-color:var(--tok-accent);background:var(--tok-accent-soft)}
+.pill.ok,.tag.ok{color:var(--tok-brand);border-color:var(--tok-brand);background:var(--tok-brand-soft)}
+.breadcrumb{font-size:13px;color:var(--tok-muted);margin:0 0 14px}
+.breadcrumb a{color:var(--tok-muted)}
+.detail-hero{border:1px solid var(--tok-line);background:var(--tok-surface);border-radius:16px;padding:28px;box-shadow:var(--tok-shadow);margin:0 0 22px}
+.detail-hero h1{margin-top:10px}
+.hero-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.fact{border:1px solid var(--tok-line);border-radius:12px;padding:11px 12px;background:var(--tok-surface-2);min-width:0}
+.fact .k{font-size:11.5px;color:var(--tok-muted);margin-bottom:4px}
+.fact .v{font-size:13.5px;line-height:1.6;word-break:break-word}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--tok-line);background:var(--tok-surface);color:var(--tok-text);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--tok-brand);color:var(--ui-on-accent);border-color:var(--tok-brand);font-weight:700}
+.btn:hover{border-color:var(--tok-brand)}
+.proj-section{border-top:1px solid var(--tok-line);padding:24px 0;margin:0}
+.proj-section h2{margin:0 0 12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tok-line);border-radius:12px;margin:14px 0;background:var(--tok-surface)}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.7}
+.table-wrap th,.table-wrap td{padding:10px 12px;border-bottom:1px solid var(--tok-line);text-align:left;vertical-align:top;color:var(--tok-text)}
+.table-wrap th{background:var(--tok-surface-2);font-size:12.5px;color:var(--tok-muted)}
+.table-wrap tr:last-child td{border-bottom:0}
+pre.code,.codebox{background:var(--ui-code);color:var(--tok-text);border:1px solid var(--tok-line);border-radius:10px;padding:14px;overflow:auto;font-family:var(--tok-font-mono);font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.note{border-left:3px solid var(--tok-accent);background:var(--tok-accent-soft);padding:11px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8;color:var(--tok-text)}
+.out{border-left:3px solid var(--tok-brand);background:var(--tok-brand-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.out pre{margin:0;background:transparent;border:0;color:var(--tok-text)}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--tok-line);border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.7;background:var(--tok-surface)}
+.checklist input{margin-top:4px;accent-color:var(--tok-brand)}
+.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid var(--tok-line);border-radius:12px;background:var(--ui-code);margin:12px 0;color:var(--tok-text)}
+.svg text{fill:currentColor;font-size:11px;font-family:var(--tok-font-sans)}
+.svg .axis{stroke:currentColor;stroke-opacity:.5}
+code{font-family:var(--tok-font-mono);font-size:12.5px;color:var(--tok-text);background:var(--tok-surface-2);padding:1px 4px;border-radius:4px}
+@media(max-width:900px){.hero-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-hero{padding:22px}}
+@media(max-width:560px){.hero-facts{grid-template-columns:1fr}.detail-hero{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style><style>
+.stage-bar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px;padding:6px;border:1px solid var(--tok-line);border-radius:12px;background:var(--tok-surface-2);width:fit-content;max-width:100%}
+.stage-tab{min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--tok-muted);font:inherit;font-size:14px;cursor:pointer}
+.stage-tab[aria-selected="true"]{background:var(--tok-surface);color:var(--tok-brand);border-color:var(--tok-line);font-weight:700;box-shadow:var(--tok-shadow)}
+.stage-panel[hidden]{display:none}
+.stage-panel{border:1px solid var(--tok-line);border-radius:14px;padding:18px;background:var(--tok-surface);margin:0 0 18px}
+.sample-contract{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.sample-contract .cell{border:1px solid var(--tok-line);border-radius:10px;padding:10px 12px;background:var(--tok-surface-2)}
+.sample-contract .k{font-size:11.5px;color:var(--tok-muted);margin-bottom:4px}
+.sample-contract .v{font-size:13px;line-height:1.65;word-break:break-word}
+.evidence-banner{border:1px solid var(--tok-accent);background:var(--tok-accent-soft);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.8}
+.m0-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.m0-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--tok-line);border-radius:11px;padding:12px 13px;background:var(--tok-surface);text-decoration:none;color:var(--tok-text)}
+.m0-card:hover{border-color:var(--tok-brand)}
+.m0-card .s{font-size:11.5px;color:var(--tok-muted);letter-spacing:.04em}
+.m0-card .t{font-weight:700;font-size:14px}
+.m0-card .d{font-size:12px;color:var(--tok-muted);line-height:1.6}
+.related{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:13.5px}
+.proj-footer{border-top:1px solid var(--tok-line);padding-top:18px;margin-top:8px;font-size:13.5px;color:var(--tok-muted)}
+@media(max-width:800px){.sample-contract{grid-template-columns:repeat(2,minmax(0,1fr))}.m0-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sample-contract,.m0-grid{grid-template-columns:1fr}.stage-tab{flex:1 1 auto}.detail-hero{overflow-wrap:anywhere}}
+</style>
 </head>
 <body>
 <nav class="topnav">
   <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
   <div class="navlinks">
     <a href="/">学习工作台</a><a href="/start/">从零起点</a>
-    <a href="/route/">学习路线</a>
-    <a href="/knowledge/">知识库</a>
-    <a href="/labs/">实验室</a>
-    <a class="active" href="/projects/">项目实战</a>
+    <a href="/route/">学习路线</a><a href="/knowledge/">知识库</a>
+    <a href="/labs/">实验室</a><a class="active" href="/projects/">项目实战</a>
     <a href="/tools/">工具与资料</a>
   </div>
   <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
@@ -54,25 +103,72 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
   <a class="navsearch" href="/search/">搜索 ⌕</a>
 </nav>
 <main class="page">
-<div class="kicker">实体项目 · 硬件设计</div>
-<h1>STM32 传感器 PCB(实体)</h1>
-<p class="lead">把面包板方案落成可打样的 2 层板:先固定电源、I2C 上拉、USB-C CC 与测试点,再谈布局美观。本页给设计检查与首板上电判据;KiCad/Gerber 待补。</p>
-<div class="lesson-meta"><span class="chip">目标:STM32F103 + SHT30</span><span class="chip">证据:principle + hardware-pending</span><span class="chip">KiCad/Gerber:待补</span><span class="chip">首板:未打样/未上电</span></div>
-<div class="section" id="sec-1"><h2>1. 目标、前置与产物</h2><div class="table-wrap"><table><tr><th>项</th><th>内容</th></tr><tr><td>目标</td><td>把 STM32F103 + SHT30 + USB-C/5V 供电做成一块可打样、可低压上电、可 I2C 读数的 2 层传感器小板;完成原理图/PCB/DRC/DFM 检查与上电顺序。</td></tr><tr><td>前置</td><td><a href="/pcb/check/">PCB 检查清单</a> · <a href="/projects/hardware/sensor-monitor/">传感器监控实体</a> · <a href="/digital/start/">数字电路</a> · <a href="/c/struct-bit/">结构体/位运算</a></td></tr><tr><td>产物</td><td>原理图 PDF · BOM · PCB 布局/Gerber(待补) · DRC/DFM 报告 · 低压上电记录 · I2C 扫描日志</td></tr><tr><td>下载</td><td>已有 /pcb/check/ 检查清单;KiCad 工程、Gerber、BOM 待补,本轮未生成</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 设计规则 + <span class="pill pend">hardware-pending</span> 实物(未打样/未上电)</td></tr></table></div><div class="note"><b>证据边界:</b>没有 KiCad 源文件、Gerber、打样板、上电照片或 I2C 日志;不得把“设计完成”写成“板子已验证”。</div></div><div class="section" id="sec-2"><h2>2. BOM 与替代</h2><div class="table-wrap"><table><tr><th>物料</th><th>建议规格</th><th>数量</th><th>替代/注意</th></tr><tr><td>U1 MCU</td><td>STM32F103C8T6(TSSOP48)或模块</td><td>1</td><td>同系列;注意 5V 容忍与引脚数</td></tr><tr><td>U2 传感器</td><td>SHT30-DIS(DFN-8)或模块</td><td>1</td><td>模块可先用排针验证;裸片注意回流</td></tr><tr><td>U3 LDO</td><td>3.3V/300mA 低静态电流</td><td>1</td><td>输入 5V;算功耗与压差</td></tr><tr><td>USB-C</td><td>16Pin 母座(带 CC 电阻)</td><td>1</td><td>或 5V 排针;CC1/CC2 各 5.1k 下拉</td></tr><tr><td>电容</td><td>100nF×4 + 10µF×2 + 1µF</td><td>若干</td><td>MCU/传感器就近去耦</td></tr><tr><td>I2C 上拉</td><td>4.7kΩ</td><td>2</td><td>SHT30 模块可能自带;裸片必须</td></tr><tr><td>ESD/TVS</td><td>USB 数据/电源 TVS</td><td>若干</td><td>低成本可先省略但需说明风险</td></tr><tr><td>测试点</td><td>3V3/GND/SDA/SCL/UART</td><td>若干</td><td>上电与调试必需</td></tr></table></div><div class="note">替代条件:换封装/换传感器要重画封装并核对数据手册;USB-C 没有 CC 电阻可能不被充电器识别。</div></div><div class="section" id="sec-3"><h2>3. 接线 / 装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  传感器小板电源与信号框图"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  传感器小板电源与信号框图</text><rect x="18" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="76" y="66" text-anchor="middle" font-weight="600">USB-C 5V</text><text x="76" y="82" text-anchor="middle" font-size="9">输入/CC</text><line class="axis" x1="134" y1="69" x2="170" y2="69" marker-end="url(#a)"/><rect x="170" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="228" y="66" text-anchor="middle" font-weight="600">LDO 3.3V</text><text x="228" y="82" text-anchor="middle" font-size="9">电源</text><line class="axis" x1="286" y1="69" x2="322" y2="69" marker-end="url(#a)"/><rect x="322" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="380" y="66" text-anchor="middle" font-weight="600">STM32F103</text><text x="380" y="82" text-anchor="middle" font-size="9">MCU</text><line class="axis" x1="438" y1="69" x2="474" y2="69" marker-end="url(#a)"/><rect x="474" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="532" y="66" text-anchor="middle" font-weight="600">SHT30</text><text x="532" y="82" text-anchor="middle" font-size="9">I2C</text><line class="axis" x1="590" y1="69" x2="626" y2="69" marker-end="url(#a)"/><rect x="626" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="684" y="66" text-anchor="middle" font-weight="600">调试排针</text><text x="684" y="82" text-anchor="middle" font-size="9">UART/测试点</text></svg><div class="table-wrap"><table><tr><th>网络</th><th>连接</th><th>设计要点</th></tr><tr><td>VBUS(5V)</td><td>USB-C VBUS → LDO IN</td><td>加 TVS/保险;注意 USB 反灌</td></tr><tr><td>3V3</td><td>LDO OUT → MCU/SHT30/上拉</td><td>去耦 100nF 就近;测点</td></tr><tr><td>GND</td><td>整板地平面</td><td>I2C/传感器地短;USB 屏蔽可选</td></tr><tr><td>SCL/SDA</td><td>MCU PB6/PB7 ↔ SHT30</td><td>4.7k 上拉;走线短;远离电机</td></tr><tr><td>UART</td><td>PA9/PA10 → 测试点/排针</td><td>3.3V;预留 GND</td></tr><tr><td>CC1/CC2</td><td>USB-C CC → 5.1k 下拉</td><td>否则可能不供电</td></tr><tr><td>BOOT0/NRST</td><td>排针/按键</td><td>预留烧录与恢复</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配/上电步骤(待实物执行)</p><pre class="code">装配/上电顺序(待实物):
+<div class="breadcrumb"><a href="/projects/">项目实战</a> / <a href="/projects/hardware/">实体项目</a> / STM32 传感器 PCB(实体)</div>
+<header class="detail-hero">
+  <div class="hero-row"><span class="pill pend">hardware-pending</span><span class="pill">实体施工页</span><span class="pill pend">样本预演待补</span></div>
+  <h1>STM32 传感器 PCB(实体)</h1>
+  <p class="lead">把面包板方案落成可打样的 2 层板:先固定电源、I2C 上拉、USB-C CC 与测试点,再谈布局美观。本页给设计检查与首板上电判据;KiCad/Gerber 待补。</p>
+  <div class="hero-facts">
+    <div class="fact"><div class="k">状态</div><div class="v">方案已给出;实物未验证、未烧录、未测量</div></div>
+    <div class="fact"><div class="k">设备条件</div><div class="v">目标:STM32F103 + SHT30</div></div>
+    <div class="fact"><div class="k">成果/产物</div><div class="v">原理图 PDF · BOM · PCB 布局/Gerber(待补) · DRC/DFM 报告 · 低压上电记录 · I2C 扫描日志</div></div>
+    <div class="fact"><div class="k">证据边界</div><div class="v">principle + simulated + hardware-pending;下载物待补处明确标注</div></div>
+  </div>
+  <div class="hero-actions"><a class="btn primary" href="#prepare">开始准备(BOM)</a><a class="btn" href="#wiring">查看接线</a><a class="btn" href="#downloads">下载与证据</a></div>
+  <p class="muted" style="font-size:13px;margin:14px 0 0">前置:<a href="/pcb/check/">PCB 检查清单</a> · <a href="/projects/hardware/sensor-monitor/">传感器监控实体</a> · <a href="/digital/start/">数字电路</a> · <a href="/c/struct-bit/">结构体/位运算</a></p>
+</header><section class="proj-section" id="wiring"><h2>1. 方向性接线、引脚与装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  传感器小板电源与信号框图"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  传感器小板电源与信号框图</text><rect x="18" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="76" y="66" text-anchor="middle" font-weight="600">USB-C 5V</text><text x="76" y="82" text-anchor="middle" font-size="9">输入/CC</text><line class="axis" x1="134" y1="69" x2="170" y2="69" marker-end="url(#a)"/><rect x="170" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="228" y="66" text-anchor="middle" font-weight="600">LDO 3.3V</text><text x="228" y="82" text-anchor="middle" font-size="9">电源</text><line class="axis" x1="286" y1="69" x2="322" y2="69" marker-end="url(#a)"/><rect x="322" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="380" y="66" text-anchor="middle" font-weight="600">STM32F103</text><text x="380" y="82" text-anchor="middle" font-size="9">MCU</text><line class="axis" x1="438" y1="69" x2="474" y2="69" marker-end="url(#a)"/><rect x="474" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="532" y="66" text-anchor="middle" font-weight="600">SHT30</text><text x="532" y="82" text-anchor="middle" font-size="9">I2C</text><line class="axis" x1="590" y1="69" x2="626" y2="69" marker-end="url(#a)"/><rect x="626" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="684" y="66" text-anchor="middle" font-weight="600">调试排针</text><text x="684" y="82" text-anchor="middle" font-size="9">UART/测试点</text></svg><div class="table-wrap"><table><tr><th>网络</th><th>连接</th><th>设计要点</th></tr><tr><td>VBUS(5V)</td><td>USB-C VBUS → LDO IN</td><td>加 TVS/保险;注意 USB 反灌</td></tr><tr><td>3V3</td><td>LDO OUT → MCU/SHT30/上拉</td><td>去耦 100nF 就近;测点</td></tr><tr><td>GND</td><td>整板地平面</td><td>I2C/传感器地短;USB 屏蔽可选</td></tr><tr><td>SCL/SDA</td><td>MCU PB6/PB7 ↔ SHT30</td><td>4.7k 上拉;走线短;远离电机</td></tr><tr><td>UART</td><td>PA9/PA10 → 测试点/排针</td><td>3.3V;预留 GND</td></tr><tr><td>CC1/CC2</td><td>USB-C CC → 5.1k 下拉</td><td>否则可能不供电</td></tr><tr><td>BOOT0/NRST</td><td>排针/按键</td><td>预留烧录与恢复</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配/上电步骤(待实物执行)</p><pre class="code">装配/上电顺序(待实物):
 1) 原理图 ERC:电源/地/未连接/上拉/CC 电阻全部清零。
 2) PCB DRC:线宽/间距/过孔/丝印;DFM 检查板边与阻焊。
 3) 打样前核对 BOM 封装与极性;SHT30 方向/开口。
 4) 收到板:目视/短路检查;3V3 对 GND 电阻。
 5) 限流 50mA 上电,先测 3.3V;再插 USB-C 测 5V。
 6) 烧录测试固件;I2C 扫描到 0x44/0x45;读温湿度。
-7) 记录板号、批次、电源、电流、I2C 日志与异常。</pre><div class="note">低压上电也要限流;USB-C 正反插、CC 电阻、LDO 发热是常见首板问题。</div></div><div class="section" id="sec-4"><h2>4. 固件 / 代码入口</h2><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态</th></tr><tr><td>PCB 检查清单</td><td>原理图/布局/DRC/DFM/上电检查</td><td><a href="/pcb/check/">/pcb/check/</a></td></tr><tr><td>传感器固件</td><td>与 sensor-monitor 共用 SHT30/UART 逻辑</td><td><a href="/projects/hardware/sensor-monitor/">sensor-monitor 实体页</a></td></tr><tr><td>KiCad 工程</td><td>原理图/PCB/封装</td><td>待补:未提供,不伪造 Gerber</td></tr><tr><td>BOM/坐标文件</td><td>打样与贴片</td><td>待补:未提供</td></tr></table></div><div class="note">固件与 PCB 必须同源:板上的 I2C 引脚、上拉、传感器地址要与固件一致;换板要重跑 I2C 扫描。</div></div><div class="section" id="sec-5"><h2>5. 编译与运行步骤</h2>
-<h3>5.1 设计检查(待补工程,本轮未运行)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">EDA 检查入口(待补)</p><pre class="code"># 待补 KiCad 工程后执行(当前无文件,不能直接运行)
+7) 记录板号、批次、电源、电流、I2C 日志与异常。</pre><div class="note">低压上电也要限流;USB-C 正反插、CC 电阻、LDO 发热是常见首板问题。</div></section><section class="proj-section" id="prepare"><h2>2. 开始准备:BOM 与替代</h2><div class="table-wrap"><table><tr><th>物料</th><th>建议规格</th><th>数量</th><th>替代/注意</th></tr><tr><td>U1 MCU</td><td>STM32F103C8T6(TSSOP48)或模块</td><td>1</td><td>同系列;注意 5V 容忍与引脚数</td></tr><tr><td>U2 传感器</td><td>SHT30-DIS(DFN-8)或模块</td><td>1</td><td>模块可先用排针验证;裸片注意回流</td></tr><tr><td>U3 LDO</td><td>3.3V/300mA 低静态电流</td><td>1</td><td>输入 5V;算功耗与压差</td></tr><tr><td>USB-C</td><td>16Pin 母座(带 CC 电阻)</td><td>1</td><td>或 5V 排针;CC1/CC2 各 5.1k 下拉</td></tr><tr><td>电容</td><td>100nF×4 + 10µF×2 + 1µF</td><td>若干</td><td>MCU/传感器就近去耦</td></tr><tr><td>I2C 上拉</td><td>4.7kΩ</td><td>2</td><td>SHT30 模块可能自带;裸片必须</td></tr><tr><td>ESD/TVS</td><td>USB 数据/电源 TVS</td><td>若干</td><td>低成本可先省略但需说明风险</td></tr><tr><td>测试点</td><td>3V3/GND/SDA/SCL/UART</td><td>若干</td><td>上电与调试必需</td></tr></table></div><div class="note">替代条件:换封装/换传感器要重画封装并核对数据手册;USB-C 没有 CC 电阻可能不被充电器识别。</div></section><div class="stage-bar" role="tablist" aria-label="项目阶段">
+  <button class="stage-tab" type="button" role="tab" id="tab-sample" aria-selected="true" aria-controls="stage-sample" data-stage-tab="sample">1 样本预演</button>
+  <button class="stage-tab" type="button" role="tab" id="tab-physical" aria-selected="false" aria-controls="stage-physical" data-stage-tab="physical">2 实物验收</button>
+</div>
+<section class="stage-panel" id="stage-sample" role="tabpanel" aria-labelledby="tab-sample" data-stage-panel="sample">
+  <h3>样本预演:数据来源、单位、格式与预期输出</h3>
+  <div class="sample-contract"><div class="cell"><div class="k">数据来源</div><div class="v">KiCad 工程/Gerber 待补</div></div><div class="cell"><div class="k">单位/量程</div><div class="v">电源 V/A、I2C 地址、DRC 计数</div></div><div class="cell"><div class="k">数据格式</div><div class="v">ERC/DRC 报告 + 上电记录</div></div><div class="cell"><div class="k">预期输出</div><div class="v">待补:没有工程文件,不伪造 ERC/DRC 输出</div></div></div>
+  <div class="note">样本预演只证明数据契约/夹具可用(<span class="pill">simulated</span>),不证明实物测量。仿真/夹具输出不能被当作硬件日志。</div>
+  <h3>代码入口</h3><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态</th></tr><tr><td>PCB 检查清单</td><td>原理图/布局/DRC/DFM/上电检查</td><td><a href="/pcb/check/">/pcb/check/</a></td></tr><tr><td>传感器固件</td><td>与 sensor-monitor 共用 SHT30/UART 逻辑</td><td><a href="/projects/hardware/sensor-monitor/">sensor-monitor 实体页</a></td></tr><tr><td>KiCad 工程</td><td>原理图/PCB/封装</td><td>待补:未提供,不伪造 Gerber</td></tr><tr><td>BOM/坐标文件</td><td>打样与贴片</td><td>待补:未提供</td></tr></table></div><div class="note">固件与 PCB 必须同源:板上的 I2C 引脚、上拉、传感器地址要与固件一致;换板要重跑 I2C 扫描。</div>
+  <h3>运行步骤与预期输出</h3><h3>5.1 设计检查(待补工程,本轮未运行)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">EDA 检查入口(待补)</p><pre class="code"># 待补 KiCad 工程后执行(当前无文件,不能直接运行)
 kicad-cli sch erc sensor-board.kicad_sch -o erc.rpt
 kicad-cli pcb drc sensor-board.kicad_pcb -o drc.rpt
 # 生成 Gerber/BOM/坐标文件并归档</pre>
 <h3>5.2 上电与 I2C 自检(待实物)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">上板检查(待实物)</p><pre class="code"># 限流 50mA,先测 3.3V;烧录后
 i2cdetect -y 1          # 预期看到 0x44 或 0x45
-# 读温湿度并与参照表比对;记录原始字节与 CRC</pre><div class="note">本轮没有 KiCad 文件、Gerber 或打样板,因此没有 ERC/DRC 输出、没有上电电流或 I2C 日志。</div></div><div class="section" id="sec-6"><h2>6. 坏数据与故障排查</h2><div class="table-wrap"><table><tr><th>现象</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>USB-C 不供电</td><td>CC1/CC2 5.1k、VBUS、LDO 输入</td><td>5V 到 LDO;3.3V 正常</td><td>补 CC 电阻/换线;限流测</td></tr><tr><td>3.3V 偏低/发热</td><td>LDO 压差/负载、短路</td><td>3.3V±5%,电流在预算内</td><td>断电测短路;算功耗/换 LDO</td></tr><tr><td>I2C NACK</td><td>上拉、地址、焊接、地</td><td>扫描到 0x44/0x45</td><td>查上拉/虚焊;换模块对照</td></tr><tr><td>温湿度跳变</td><td>传感器开口/热源/CRC</td><td>静止时读数稳定;CRC 正确</td><td>远离热源;读原始值复算</td></tr><tr><td>板子一插就掉电</td><td>VBUS 电容、TVS、短路</td><td>限流电源不触发</td><td>分段上电;查锡桥</td></tr><tr><td>丝印/封装错</td><td>BOM 与封装库、极性</td><td>实物与封装一一对应</td><td>改库重打;不要飞线掩盖</td></tr></table></div><div class="note">坏数据规则:I2C 读失败、CRC 错、温湿度越界都拒绝;上电异常先限流断电,不能反复上电试。</div></div><div class="section" id="sec-7"><h2>7. 验收清单(待实物)</h2><ul class="checklist"><li><input type="checkbox" /> <span>原理图 ERC 0 错误;PCB DRC 0 错误;DFM 检查通过</span></li><li><input type="checkbox" /> <span>BOM/封装/极性/CC 电阻/上拉逐项核对</span></li><li><input type="checkbox" /> <span>Gerber/坐标文件/BOM 有版本与 sha256;能复现打样</span></li><li><input type="checkbox" /> <span>首板限流上电,3.3V/5V/电流记录;无短路/过热</span></li><li><input type="checkbox" /> <span>I2C 扫描到传感器地址;温湿度与参照一致</span></li><li><input type="checkbox" /> <span>UART/测试点可烧录、可观测;BOOT0/NRST 可用</span></li><li><input type="checkbox" /> <span>异常与未验证项(EMC/ESD/长期稳定性)写明</span></li><li><input type="checkbox" /> <span>板号、批次、测试日期、日志/照片归档</span></li></ul></div><div class="section" id="sec-8"><h2>8. 证据边界与下载</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/pcb/check/">/pcb/check/ 检查清单</a></td><td>原理图/布局/DRC/DFM 验收项</td><td>已上线</td></tr><tr><td><a href="/projects/hardware/sensor-monitor/">sensor-monitor 实体页</a></td><td>同源传感器固件/接线</td><td>已上线(方案)</td></tr><tr><td>KiCad 工程/Gerber/BOM.csv</td><td>可打样文件</td><td>待补:未提供,不伪造</td></tr><tr><td>首板上电/I2C 日志/照片</td><td>硬件证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 设计规则 + <span class="pill pend">hardware-pending</span> 实物(未打样/未上电)。没有 ERC/DRC 输出、Gerber 或首板记录,不声称 PCB 已验证。</div><p class="muted">相关:<a href="/pcb/">PCB 设计</a> · <a href="/projects/hardware/imu-gesture/">IMU 手势</a> · <a href="/projects/m5/">M5 交付</a></p></div>
+# 读温湿度并与参照表比对;记录原始字节与 CRC</pre><div class="note">本轮没有 KiCad 文件、Gerber 或打样板,因此没有 ERC/DRC 输出、没有上电电流或 I2C 日志。</div>
+</section>
+<section class="stage-panel" id="stage-physical" role="tabpanel" aria-labelledby="tab-physical" data-stage-panel="physical">
+  <h3>实物验收:先排障,再逐项记录</h3>
+  <div class="evidence-banner"><strong>hardware-pending:</strong>以下勾选与日志必须在真实板卡/台架上完成,并记录板号、固件版本、测量与时间。本页没有声明已通过;缺证据的项保持待补。</div>
+  <h3>坏数据与故障排查</h3><div class="table-wrap"><table><tr><th>现象</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>USB-C 不供电</td><td>CC1/CC2 5.1k、VBUS、LDO 输入</td><td>5V 到 LDO;3.3V 正常</td><td>补 CC 电阻/换线;限流测</td></tr><tr><td>3.3V 偏低/发热</td><td>LDO 压差/负载、短路</td><td>3.3V±5%,电流在预算内</td><td>断电测短路;算功耗/换 LDO</td></tr><tr><td>I2C NACK</td><td>上拉、地址、焊接、地</td><td>扫描到 0x44/0x45</td><td>查上拉/虚焊;换模块对照</td></tr><tr><td>温湿度跳变</td><td>传感器开口/热源/CRC</td><td>静止时读数稳定;CRC 正确</td><td>远离热源;读原始值复算</td></tr><tr><td>板子一插就掉电</td><td>VBUS 电容、TVS、短路</td><td>限流电源不触发</td><td>分段上电;查锡桥</td></tr><tr><td>丝印/封装错</td><td>BOM 与封装库、极性</td><td>实物与封装一一对应</td><td>改库重打;不要飞线掩盖</td></tr></table></div><div class="note">坏数据规则:I2C 读失败、CRC 错、温湿度越界都拒绝;上电异常先限流断电,不能反复上电试。</div>
+  <h3>验收清单(待实物)</h3><ul class="checklist"><li><input type="checkbox" /> <span>原理图 ERC 0 错误;PCB DRC 0 错误;DFM 检查通过</span></li><li><input type="checkbox" /> <span>BOM/封装/极性/CC 电阻/上拉逐项核对</span></li><li><input type="checkbox" /> <span>Gerber/坐标文件/BOM 有版本与 sha256;能复现打样</span></li><li><input type="checkbox" /> <span>首板限流上电,3.3V/5V/电流记录;无短路/过热</span></li><li><input type="checkbox" /> <span>I2C 扫描到传感器地址;温湿度与参照一致</span></li><li><input type="checkbox" /> <span>UART/测试点可烧录、可观测;BOOT0/NRST 可用</span></li><li><input type="checkbox" /> <span>异常与未验证项(EMC/ESD/长期稳定性)写明</span></li><li><input type="checkbox" /> <span>板号、批次、测试日期、日志/照片归档</span></li></ul>
+</section><section class="proj-section" id="m0m5"><h2>3. M0–M5 步骤</h2><p class="muted" style="font-size:13.5px;line-height:1.75">本页是实体施工入口;下面六段是主链路与交付物,可按项目实际裁剪,但不能用模拟结果冒充对应阶段的实物证据。</p><div class="m0-grid"><a class="m0-card" href="/projects/collect/"><span class="s">M0 采集</span><span class="t">传感器读数、单位、采样周期</span><span class="d">采集原始值与标定记录</span></a><a class="m0-card" href="/projects/m1/"><span class="s">M1 通信</span><span class="t">串口帧、错误帧、超时</span><span class="d">协议帧与坏帧日志</span></a><a class="m0-card" href="/projects/m2/"><span class="s">M2 多任务</span><span class="t">采集/通信/显示不阻塞</span><span class="d">任务周期与优先级记录</span></a><a class="m0-card" href="/projects/m3/"><span class="s">M3 网关</span><span class="t">Linux 接收、存储、查询</span><span class="d">CSV/SQLite 与查询结果</span></a><a class="m0-card" href="/projects/m4/"><span class="s">M4 展示</span><span class="t">实时值、曲线、状态</span><span class="d">仪表盘截图与导出</span></a><a class="m0-card" href="/projects/m5/"><span class="s">M5 交付</span><span class="t">证据包、版本、故障表</span><span class="d">manifest、日志、验收单</span></a></div></section><section class="proj-section" id="downloads"><h2>4. 下载、预期输出与证据边界</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/pcb/check/">/pcb/check/ 检查清单</a></td><td>原理图/布局/DRC/DFM 验收项</td><td>已上线</td></tr><tr><td><a href="/projects/hardware/sensor-monitor/">sensor-monitor 实体页</a></td><td>同源传感器固件/接线</td><td>已上线(方案)</td></tr><tr><td>KiCad 工程/Gerber/BOM.csv</td><td>可打样文件</td><td>待补:未提供,不伪造</td></tr><tr><td>首板上电/I2C 日志/照片</td><td>硬件证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 设计规则 + <span class="pill pend">hardware-pending</span> 实物(未打样/未上电)。没有 ERC/DRC 输出、Gerber 或首板记录,不声称 PCB 已验证。</div><p class="muted">相关:<a href="/pcb/">PCB 设计</a> · <a href="/projects/hardware/imu-gesture/">IMU 手势</a> · <a href="/projects/m5/">M5 交付</a></p></section><div class="proj-footer"><div class="related"><a href="/projects/hardware/">← 返回实体项目库</a><a href="/projects/">项目实战</a><a href="/control/labs/">控制实验</a><a href="/projects/m5/">M5 交付</a></div><p style="margin-top:10px">本页为原创施工与验收材料;没有实物照片/日志的结论保持 hardware-pending。</p></div><script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-stage-tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-stage-panel]'));
+  if(!tabs.length) return;
+  function select(name, focus){
+    tabs.forEach(function(t){ var on=t.getAttribute('data-stage-tab')===name; t.setAttribute('aria-selected',on?'true':'false'); t.tabIndex=on?0:-1; if(on&&focus)t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.getAttribute('data-stage-panel')!==name; });
+  }
+  tabs.forEach(function(t, i){
+    t.tabIndex = i===0?0:-1;
+    t.addEventListener('click', function(){ select(t.getAttribute('data-stage-tab'), false); });
+    t.addEventListener('keydown', function(e){
+      var k=e.key; var idx=tabs.indexOf(t); var next=null;
+      if(k==='ArrowRight'||k==='ArrowDown') next=tabs[(idx+1)%tabs.length];
+      if(k==='ArrowLeft'||k==='ArrowUp') next=tabs[(idx-1+tabs.length)%tabs.length];
+      if(k==='Home') next=tabs[0]; if(k==='End') next=tabs[tabs.length-1];
+      if(next){ e.preventDefault(); select(next.getAttribute('data-stage-tab'), true); }
+    });
+  });
+  select(location.hash==='#stage-physical'?'physical':'sample', false);
+  window.addEventListener('hashchange', function(){ if(location.hash==='#stage-physical') select('physical', false); if(location.hash==='#stage-sample') select('sample', false); });
+})();
+</script>
 </main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>

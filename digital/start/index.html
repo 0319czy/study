@@ -253,6 +253,66 @@
     html[data-theme="light"] .gate-truth-wrap th { background:#eef1ea !important; color:#16211d !important; }
     @media (max-width: 880px) { .lab-grid { grid-template-columns:1fr; } .fault-body { grid-template-columns:1fr; } .gate-columns { grid-template-columns:1fr; } }
     @media (max-width: 720px) { .page { padding-left:16px; padding-right:16px; } .readouts { grid-template-columns:1fr 1fr; } .table-wrap table { min-width:0; } .table-wrap th, .table-wrap td { padding:8px 7px; } }
+
+    /* ===== UI shell: 阅读壳 / 首屏 / 搭建台三栏 (tokens only) ===== */
+    .reading-shell-on .page { max-width: 1240px; }
+    .reading-shell-on .lesson-body > .toc { display: none; }
+    .reading-toc-toggle { display: none; align-items: center; gap: 7px; margin: 10px 0 2px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); font: inherit; font-size: 13px; cursor: pointer; }
+    .reading-shell-on .reading-toc-toggle { display: inline-flex; }
+    .lesson-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr) 180px; gap: 24px; align-items: start; }
+    .reading-rail { position: sticky; top: 74px; max-height: calc(100vh - 90px); overflow: auto; padding: 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius); background: var(--tok-surface); color: var(--tok-text); box-shadow: var(--tok-shadow); }
+    .reading-rail h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; color: var(--tok-muted); font-family: var(--tok-font-mono); font-weight: 700; }
+    .reading-rail a { display: block; padding: 6px 7px; margin: 1px 0; border-left: 2px solid transparent; border-radius: 6px; color: var(--tok-muted); text-decoration: none; font-size: 12.5px; line-height: 1.45; }
+    .reading-rail a:hover { color: var(--tok-text); background: var(--tok-surface-2); }
+    .reading-rail a[aria-current="location"] { color: var(--tok-brand); border-left-color: var(--tok-brand); background: var(--tok-brand-soft); font-weight: 700; }
+    .reading-rail a .n { display: inline-block; min-width: 2em; color: var(--tok-brand); font-family: var(--tok-font-mono); font-size: 11px; }
+    .lesson-body { min-width: 0; max-width: 760px; }
+    .lesson-body > .breadcrumb { margin-top: 2px; }
+    .reading-drawer[hidden] { display: none; }
+    .reading-drawer { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: flex-start; background: rgba(8, 11, 16, .62); padding: 16px; }
+    .reading-drawer-panel { width: min(92vw, 430px); max-height: calc(100vh - 32px); overflow: auto; background: var(--tok-surface); color: var(--tok-text); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); padding: 16px; }
+    .reading-drawer-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+    .reading-drawer-head h3 { margin:0; font-size:16px; }
+    .reading-drawer-close { min-width:44px; min-height:44px; border:1px solid var(--tok-line); background:var(--tok-surface); color:var(--tok-text); border-radius:var(--tok-radius-sm); cursor:pointer; font:inherit; }
+    .reading-drawer .reading-rail { position:static; max-height:none; box-shadow:none; border:0; padding:8px 0; background:transparent; }
+    .reading-drawer .reading-rail + .reading-rail { border-top:1px solid var(--tok-line); margin-top:10px; padding-top:14px; }
+    body.reading-drawer-open { overflow: hidden; }
+    .reading-toc-toggle:focus-visible, .reading-drawer-close:focus-visible, .reading-rail a:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+    .lesson-brief { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0 4px; }
+    .lesson-brief .brief { min-width:0; padding:11px 13px; border:1px solid var(--tok-line); border-radius:var(--tok-radius); background:var(--tok-surface); color:var(--tok-text); }
+    .lesson-brief .lbl { display:block; margin-bottom:4px; color:var(--tok-brand); font:700 11px/1.4 var(--tok-font-mono); letter-spacing:.05em; }
+    .lesson-brief b, .lesson-brief p { display:block; margin:0; font-size:13px; line-height:1.65; color:var(--tok-text); }
+    .lesson-brief p { color:var(--tok-muted); }
+    .lesson-brief a { color:var(--tok-brand); text-decoration:underline; text-underline-offset:2px; }
+    @media (min-width:1280px) { .reading-shell-on .reading-toc-toggle { display:none; } }
+    .lesson-body .section, .lesson-body section[id] { scroll-margin-top:82px; }
+    @media (max-width:1279px) { .reading-shell-on .page { max-width:1080px; } .lesson-shell { grid-template-columns:190px minmax(0,1fr); } .page-rail { display:none; } }
+    @media (max-width:1023px) { .lesson-shell { grid-template-columns:minmax(0,1fr); gap:0; } .course-rail { display:none; } .lesson-body { max-width:none; } .reading-toc-toggle { display:inline-flex; } }
+    @media (max-width:900px) { .lesson-brief { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:560px) { .lesson-brief { grid-template-columns:1fr; } .reading-drawer { padding:8px; } .reading-drawer-panel { width:100%; max-height:calc(100vh - 16px); } }
+
+
+    body .code, body pre.code { background:var(--ui-code); border-color:var(--tok-line); color:var(--tok-text); }
+    html[data-theme="light"] body .code, html[data-theme="light"] body pre.code { background:var(--ui-code) !important; border-color:var(--tok-line) !important; color:var(--tok-text) !important; }
+    html[data-theme="light"] body .gate-stage { background:var(--ui-code) !important; border-color:var(--tok-line) !important; }
+
+    .gate-lab :is(button,[tabindex]):focus-visible, .reading-toc-toggle:focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+    /* ===== 搭建台:顶部工具栏 + 画布优先 + 参数/读数侧栏 ===== */
+    .gate-lab { display:grid; grid-template-columns:minmax(0,1fr) 240px; grid-template-areas:"head head" "goal goal" "palette palette" "toolbar toolbar" "stage sidehead" "stage status" "stage wire" "stage columns" "tasks tasks"; gap:10px 16px; align-items:start; }
+    .gate-lab > .lab-head { grid-area:head; margin-bottom:0; }
+    .gate-lab > .lab-goal { grid-area:goal; margin:0; }
+    .gate-lab > .gate-palette { grid-area:palette; margin:0; }
+    .gate-lab > .gate-toolbar { grid-area:toolbar; margin:0; padding-bottom:10px; border-bottom:1px solid var(--tok-line); }
+    .gate-lab > .gate-side-title { grid-area:sidehead; margin:2px 0 0; padding:6px 2px; color:var(--tok-muted); font:700 11px/1.4 var(--tok-font-mono); letter-spacing:.08em; border-bottom:1px solid var(--tok-line); }
+    .gate-lab > .gate-status { grid-area:status; margin:0; }
+    .gate-lab > .gate-wire-panel { grid-area:wire; margin:0; }
+    .gate-lab > .gate-stage { grid-area:stage; margin:0; min-height:380px; align-self:stretch; background:var(--ui-code); border-color:var(--tok-line); }
+    .gate-lab > .gate-columns { grid-area:columns; display:grid; grid-template-columns:1fr; gap:10px; margin:0; }
+    .gate-lab > .gate-tasks { grid-area:tasks; margin:0; }
+    .gate-lab .gate-truth-wrap { overflow-x:auto; }
+    .gate-lab .gate-truth-wrap table { min-width:0; }
+    @media (max-width:1023px) { .gate-lab { grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "goal" "palette" "toolbar" "stage" "sidehead" "status" "wire" "columns" "tasks"; } .gate-lab > .gate-stage { min-height:0; } }
+    @media (max-width:640px) { .gate-lab > .gate-columns { grid-template-columns:1fr; } }
   </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -285,6 +345,12 @@
       先别背公式:第一件事是在空台上接出你的第一个与门,点亮一个输出灯。然后才回到数制与布尔代数,
       再把半加器、全加器、触发器和计数器一步步搭出来。每个结论都配一个可以自己动手验证的输入。
     </p>
+    <div class="lesson-brief" aria-label="本课首屏">
+      <div class="brief"><span class="lbl">题目</span><b>数字电路:从接一个逻辑门到时序系统</b></div>
+      <div class="brief"><span class="lbl">学完能做什么</span><p>从空台接出 AND 并让真值表 4/4 一致,再搭半加器、全加器、D 触发器和模 10 计数器;能读懂电平、时序与计数器边界。</p></div>
+      <div class="brief"><span class="lbl">先修</span><p>无硬性先修;会二进制位权更顺,第 2 章会补。键盘/触屏都能完成搭建台。</p></div>
+      <div class="brief"><span class="lbl">第一个例子</span><p><a href="#lab-gate">在空台接一个 AND 门,点亮输出灯</a>;先看现象,再回到真值表。</p></div>
+    </div>
     <div class="meta-row">
       <span class="chip">课程 <b>digital:logic-timing</b></span>
       <span class="chip">预计 <b>120 分钟</b></span>
@@ -373,6 +439,7 @@
           <button type="button" class="btn" id="gateReset">复位空台</button>
         </div>
 
+        <p class="gate-side-title">状态 / 接线 / 读数</p>
         <div class="gate-status" id="gateStatus" role="status" aria-live="polite">空台:点「输入开关」,再点画布上的一个空格放置。</div>
 
         <div class="gate-wire-panel" id="gateWirePanel" aria-label="键盘与触屏接线面板">
@@ -1449,6 +1516,108 @@ if (same &gt;= 2 &amp;&amp; stable != raw) {      // 连续 2 次(约 20ms)一�
   var qs=document.getElementById('quizStatus');
   if(qs){var lastq='';new MutationObserver(function(){var t=qs.textContent||'';var m=t.match(/正确\s*(\d+)/);if(m&&parseInt(m[1],10)>0&&t!==lastq){lastq=t;save('/digital/start/#quiz','数字电路测验');}}).observe(qs,{childList:true,subtree:true,characterData:true});}
 })();</script>
+<script>
+(function(){
+  var main=document.querySelector('main.page'); if(!main) return;
+  var toc=main.querySelector('.toc'); if(!toc) return;
+  var links=[].slice.call(toc.querySelectorAll('a')); if(links.length<3) return;
+  var shell=document.createElement('div'); shell.className='lesson-shell';
+  var left=document.createElement('aside'); left.className='reading-rail course-rail'; left.setAttribute('aria-label','课程章序');
+  var body=document.createElement('div'); body.className='lesson-body';
+  var right=document.createElement('aside'); right.className='reading-rail page-rail'; right.setAttribute('aria-label','本页目录');
+  while(main.firstChild) body.appendChild(main.firstChild);
+  main.appendChild(shell); shell.appendChild(left); shell.appendChild(body); shell.appendChild(right);
+  function addTitle(el,text){var h=document.createElement('h4');h.textContent=text;el.appendChild(h);}
+  function list(container){
+    var ul=document.createElement('nav'); ul.className='reading-list';
+    links.forEach(function(src){
+      var a=document.createElement('a'); a.href=src.getAttribute('href');
+      var n=src.querySelector('b'); var t=src.querySelector('span');
+      if(n){var s1=document.createElement('span');s1.className='n';s1.textContent=n.textContent;a.appendChild(s1);}
+      a.appendChild(document.createTextNode(t?t.textContent:src.textContent.trim()));
+      a.setAttribute('data-href',src.getAttribute('href'));
+      container.appendChild(a);
+    });
+    return ul;
+  }
+  addTitle(left,'课程章序'); list(left);
+  addTitle(right,'本页目录'); list(right);
+  function bindRail(root){
+    [].slice.call(root.querySelectorAll('a[data-href]')).forEach(function(a){
+      a.addEventListener('click',function(e){
+        var href=a.getAttribute('href'); if(!href||href.charAt(0)!=='#')return;
+        var target=document.getElementById(href.slice(1)); if(!target)return;
+        e.preventDefault();
+        try{history.pushState(null,'',href);}catch(err){location.hash=href;}
+        target.setAttribute('tabindex','-1'); target.scrollIntoView({block:'start'}); target.focus({preventScroll:true});
+      });
+    });
+  }
+  bindRail(left); bindRail(right);
+  var toggle=document.createElement('button');
+  toggle.type='button'; toggle.className='reading-toc-toggle'; toggle.id='readingTocToggle';
+  toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-controls','readingDrawer');
+  toggle.textContent='☰ 目录 / 章节';
+  body.insertBefore(toggle, body.firstChild);
+
+  var drawer=document.createElement('div'); drawer.className='reading-drawer'; drawer.id='readingDrawer';
+  drawer.hidden=true; drawer.setAttribute('role','dialog'); drawer.setAttribute('aria-modal','true'); drawer.setAttribute('aria-label','课程章序与本页目录');
+  var panel=document.createElement('div'); panel.className='reading-drawer-panel';
+  var head=document.createElement('div'); head.className='reading-drawer-head';
+  var h3=document.createElement('h3'); h3.textContent='课程章序 / 本页目录';
+  var close=document.createElement('button'); close.type='button'; close.className='reading-drawer-close'; close.setAttribute('aria-label','关闭目录'); close.textContent='关闭';
+  head.appendChild(h3); head.appendChild(close); panel.appendChild(head);
+  var dLeft=document.createElement('div'); dLeft.className='reading-rail';
+  var dRight=document.createElement('div'); dRight.className='reading-rail';
+  addTitle(dLeft,'课程章序'); list(dLeft);
+  addTitle(dRight,'本页目录'); list(dRight);
+  panel.appendChild(dLeft); panel.appendChild(dRight); drawer.appendChild(panel); body.appendChild(drawer);
+  document.documentElement.classList.add('reading-shell-on');
+
+  function allRailLinks(){return [].slice.call(document.querySelectorAll('.reading-rail a[data-href]'));}
+  function highlight(){
+    var current=null;
+    links.forEach(function(src){
+      var el=document.getElementById(src.getAttribute('href').slice(1)); if(!el) return;
+      if(el.getBoundingClientRect().top<=100) current=src.getAttribute('href');
+    });
+    allRailLinks().forEach(function(a){ if(a.getAttribute('data-href')===current) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); });
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;highlight();});},{passive:true});
+  highlight();
+
+  var lastFocus=null;
+  function focusables(){return [].slice.call(panel.querySelectorAll('a[href],button')).filter(function(el){return el.offsetParent!==null;});}
+  function open(){
+    lastFocus=(document.activeElement&&document.activeElement!==document.body)?document.activeElement:toggle; drawer.hidden=false; toggle.setAttribute('aria-expanded','true');
+    document.body.classList.add('reading-drawer-open'); close.focus();
+  }
+  function shut(){
+    drawer.hidden=true; toggle.setAttribute('aria-expanded','false'); document.body.classList.remove('reading-drawer-open');
+    if(lastFocus&&lastFocus.focus) lastFocus.focus();
+  }
+  toggle.addEventListener('click',open); close.addEventListener('click',shut);
+  drawer.addEventListener('click',function(e){if(e.target===drawer) shut();});
+  [].slice.call(drawer.querySelectorAll('a')).forEach(function(a){a.addEventListener('click',function(e){
+    var href=a.getAttribute('href'); if(!href||href.charAt(0)!=='#')return;
+    var target=document.getElementById(href.slice(1)); if(!target)return;
+    e.preventDefault();
+    drawer.hidden=true;toggle.setAttribute('aria-expanded','false');document.body.classList.remove('reading-drawer-open');
+    try{history.pushState(null,'',href);}catch(err){location.hash=href;}
+    target.setAttribute('tabindex','-1'); target.scrollIntoView({block:'start'}); target.focus({preventScroll:true});
+  });});
+  document.addEventListener('keydown',function(e){
+    if(drawer.hidden) return;
+    if(e.key==='Escape'){e.preventDefault();shut();return;}
+    if(e.key!=='Tab') return;
+    var f=focusables(); if(!f.length) return;
+    var first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  });
+})();
+</script>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

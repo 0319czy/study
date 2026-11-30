@@ -1,0 +1,1 @@
+import{r as n}from"./index-Bw6quTYR.js";function f(r,e){const[s,a]=n.useState(()=>{if(typeof window>"u")return e;try{const t=window.localStorage.getItem(r);return t===null?e:JSON.parse(t)}catch{return e}}),c=n.useCallback(t=>{a(u=>{const o=typeof t=="function"?t(u):t;try{window.localStorage.setItem(r,JSON.stringify(o))}catch{}return o})},[r]);return[s,c]}export{f as u};

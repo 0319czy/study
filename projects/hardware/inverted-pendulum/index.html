@@ -6,47 +6,96 @@
 <meta name="description" content="倒立摆实体施工页:BOM/替代、台架/编码器/限位/急停接线、LQR 与估计夹具、故障排查、验收清单与 hardware-pending 边界。" />
 <title>倒立摆(实体) · 实体项目 · 1kni4r.top</title>
 <link rel="stylesheet" href="/shared/site.css" />
-<style>
-.box{border:1px solid #1e2a38;border-radius:14px;padding:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(19,27,37,.9),rgba(12,17,24,.9))}
-.box h3{margin:0 0 10px;font-size:16px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
-.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
-.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #1e2a38;color:#8b9bb0}
-.pill.ok{color:#5eead4;border-color:rgba(94,234,212,.25)}
-.pill.warn{color:#fbbf24;border-color:rgba(251,191,36,.25)}
-.pill.pend{color:#f87171;border-color:rgba(248,113,113,.3)}
-.muted{color:#8b9bb0}
-.lead{color:#8b9bb0;font-size:15px;line-height:1.8;max-width:820px}
-pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}
-.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
-.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
-.note{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
-.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.checklist li{display:flex;gap:8px;align-items:flex-start;border:1px solid #1e2a38;border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.7;background:rgba(15,21,29,.35)}
-.checklist input{margin-top:4px}
-.table-wrap{overflow-x:auto;margin:12px 0}
-.table-wrap table{margin:0}
-.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
-.svg text{fill:currentColor;font-size:11px;font-family:-apple-system,"Noto Sans SC",sans-serif}
-.svg .axis{stroke:currentColor;stroke-opacity:.5}
-.bad{color:#f87171}
-code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
-@media(max-width:720px){.lesson-meta .chip{font-size:11.5px}}
-</style>
+<link rel="stylesheet" href="/shared/tokens.css" />
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<style>
+:root{color-scheme:dark light}
+*{box-sizing:border-box}
+html{background:var(--tok-bg)}
+body{background:var(--tok-bg);color:var(--tok-text);font-family:var(--tok-font-sans)}
+a{color:var(--tok-brand)}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px;border-radius:6px}
+.topnav{background:var(--tok-surface);border-bottom:1px solid var(--tok-line);color:var(--tok-text)}
+.topnav .brand,.topnav a{color:var(--tok-text)}
+.topnav a.active{color:var(--tok-brand)}
+.topnav .brand-dot{background:var(--tok-brand)}
+.page{max-width:1280px;margin:0 auto;padding:24px 32px 64px}
+@media(max-width:1023px){.page{padding:20px 24px 48px}}
+@media(max-width:640px){.page{padding:16px 16px 40px}}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--tok-muted);margin:8px 0 8px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.18;margin:0 0 12px;color:var(--tok-text)}
+h2{font-size:clamp(22px,2.5vw,27px);line-height:1.3;color:var(--tok-text)}
+h3{font-size:17px;color:var(--tok-text)}
+.muted{color:var(--tok-muted)}
+.lead{color:var(--tok-muted);font-size:16px;line-height:1.75;max-width:78ch}
+.pill,.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.6;padding:3px 10px;border-radius:999px;border:1px solid var(--tok-line);color:var(--tok-muted)}
+.pill.pend,.tag.pend{color:var(--tok-accent);border-color:var(--tok-accent);background:var(--tok-accent-soft)}
+.pill.ok,.tag.ok{color:var(--tok-brand);border-color:var(--tok-brand);background:var(--tok-brand-soft)}
+.breadcrumb{font-size:13px;color:var(--tok-muted);margin:0 0 14px}
+.breadcrumb a{color:var(--tok-muted)}
+.detail-hero{border:1px solid var(--tok-line);background:var(--tok-surface);border-radius:16px;padding:28px;box-shadow:var(--tok-shadow);margin:0 0 22px}
+.detail-hero h1{margin-top:10px}
+.hero-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.fact{border:1px solid var(--tok-line);border-radius:12px;padding:11px 12px;background:var(--tok-surface-2);min-width:0}
+.fact .k{font-size:11.5px;color:var(--tok-muted);margin-bottom:4px}
+.fact .v{font-size:13.5px;line-height:1.6;word-break:break-word}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--tok-line);background:var(--tok-surface);color:var(--tok-text);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--tok-brand);color:var(--ui-on-accent);border-color:var(--tok-brand);font-weight:700}
+.btn:hover{border-color:var(--tok-brand)}
+.proj-section{border-top:1px solid var(--tok-line);padding:24px 0;margin:0}
+.proj-section h2{margin:0 0 12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tok-line);border-radius:12px;margin:14px 0;background:var(--tok-surface)}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.7}
+.table-wrap th,.table-wrap td{padding:10px 12px;border-bottom:1px solid var(--tok-line);text-align:left;vertical-align:top;color:var(--tok-text)}
+.table-wrap th{background:var(--tok-surface-2);font-size:12.5px;color:var(--tok-muted)}
+.table-wrap tr:last-child td{border-bottom:0}
+pre.code,.codebox{background:var(--ui-code);color:var(--tok-text);border:1px solid var(--tok-line);border-radius:10px;padding:14px;overflow:auto;font-family:var(--tok-font-mono);font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.note{border-left:3px solid var(--tok-accent);background:var(--tok-accent-soft);padding:11px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8;color:var(--tok-text)}
+.out{border-left:3px solid var(--tok-brand);background:var(--tok-brand-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.out pre{margin:0;background:transparent;border:0;color:var(--tok-text)}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--tok-line);border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.7;background:var(--tok-surface)}
+.checklist input{margin-top:4px;accent-color:var(--tok-brand)}
+.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid var(--tok-line);border-radius:12px;background:var(--ui-code);margin:12px 0;color:var(--tok-text)}
+.svg text{fill:currentColor;font-size:11px;font-family:var(--tok-font-sans)}
+.svg .axis{stroke:currentColor;stroke-opacity:.5}
+code{font-family:var(--tok-font-mono);font-size:12.5px;color:var(--tok-text);background:var(--tok-surface-2);padding:1px 4px;border-radius:4px}
+@media(max-width:900px){.hero-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-hero{padding:22px}}
+@media(max-width:560px){.hero-facts{grid-template-columns:1fr}.detail-hero{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style><style>
+.stage-bar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px;padding:6px;border:1px solid var(--tok-line);border-radius:12px;background:var(--tok-surface-2);width:fit-content;max-width:100%}
+.stage-tab{min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--tok-muted);font:inherit;font-size:14px;cursor:pointer}
+.stage-tab[aria-selected="true"]{background:var(--tok-surface);color:var(--tok-brand);border-color:var(--tok-line);font-weight:700;box-shadow:var(--tok-shadow)}
+.stage-panel[hidden]{display:none}
+.stage-panel{border:1px solid var(--tok-line);border-radius:14px;padding:18px;background:var(--tok-surface);margin:0 0 18px}
+.sample-contract{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.sample-contract .cell{border:1px solid var(--tok-line);border-radius:10px;padding:10px 12px;background:var(--tok-surface-2)}
+.sample-contract .k{font-size:11.5px;color:var(--tok-muted);margin-bottom:4px}
+.sample-contract .v{font-size:13px;line-height:1.65;word-break:break-word}
+.evidence-banner{border:1px solid var(--tok-accent);background:var(--tok-accent-soft);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.8}
+.m0-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.m0-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--tok-line);border-radius:11px;padding:12px 13px;background:var(--tok-surface);text-decoration:none;color:var(--tok-text)}
+.m0-card:hover{border-color:var(--tok-brand)}
+.m0-card .s{font-size:11.5px;color:var(--tok-muted);letter-spacing:.04em}
+.m0-card .t{font-weight:700;font-size:14px}
+.m0-card .d{font-size:12px;color:var(--tok-muted);line-height:1.6}
+.related{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:13.5px}
+.proj-footer{border-top:1px solid var(--tok-line);padding-top:18px;margin-top:8px;font-size:13.5px;color:var(--tok-muted)}
+@media(max-width:800px){.sample-contract{grid-template-columns:repeat(2,minmax(0,1fr))}.m0-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sample-contract,.m0-grid{grid-template-columns:1fr}.stage-tab{flex:1 1 auto}.detail-hero{overflow-wrap:anywhere}}
+</style>
 </head>
 <body>
 <nav class="topnav">
   <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
   <div class="navlinks">
     <a href="/">学习工作台</a><a href="/start/">从零起点</a>
-    <a href="/route/">学习路线</a>
-    <a href="/knowledge/">知识库</a>
-    <a href="/labs/">实验室</a>
-    <a class="active" href="/projects/">项目实战</a>
+    <a href="/route/">学习路线</a><a href="/knowledge/">知识库</a>
+    <a href="/labs/">实验室</a><a class="active" href="/projects/">项目实战</a>
     <a href="/tools/">工具与资料</a>
   </div>
   <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
@@ -54,19 +103,36 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
   <a class="navsearch" href="/search/">搜索 ⌕</a>
 </nav>
 <main class="page">
-<div class="kicker">实体项目 · 闭环 3</div>
-<h1>倒立摆(实体)</h1>
-<p class="lead">倒立摆的难点不是抄一个 K,而是台架、编码器零位、限位与急停先可靠,再用固定扰动比较两组 LQR 与两种估计。本页给施工与验收判据;实体件待补。</p>
-<div class="lesson-meta"><span class="chip">目标板 STM32F103RCT6</span><span class="chip">先修:倒立摆动画 + pendulum-loop</span><span class="chip">证据:principle + simulated + hardware-pending</span><span class="chip">固件/机械:待补</span></div>
-<div class="section" id="sec-1"><h2>1. 目标、前置与产物</h2><div class="table-wrap"><table><tr><th>项</th><th>内容</th></tr><tr><td>目标</td><td>固定台架 + 限位 + 编码器 + 步进/直流驱动,先做角度/位置标定与安全启停,再复现两组 LQR 预设与两种速度估计。</td></tr><tr><td>前置</td><td><a href="/control/labs/#pendulum">倒立摆动画</a>(先修) · <a href="/projects/pendulum-loop/">无板闭环</a> · <a href="/control/lqr/">LQR</a> · <a href="/c/start/">C 与工程工具</a></td></tr><tr><td>产物</td><td>BOM 核对 · 台架/限位/急停 · 标定表 · 固件(待补) · 固定扰动下角度/位置/控制量日志 · 验收记录</td></tr><tr><td>下载</td><td>已有 pendulum-loop-starter.zip(无板 LQR/估计)+ 本页;实体固件、机械图待补</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 方案 + <span class="pill warn">simulated</span> 无板夹具 + <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>证据边界:</b>没有实拍、电机电流、编码器零位或实机收敛数据;台架方案不代表已经搭好或验证。倒立摆有夹伤/飞车风险,必须限位、急停、护罩,低压调试从限幅开始。</div></div><div class="section" id="sec-2"><h2>2. BOM 与替代</h2><div class="table-wrap"><table><tr><th>物料</th><th>建议规格</th><th>数量</th><th>替代/注意</th></tr><tr><td>主控板</td><td>STM32F103RCT6 基线板</td><td>1</td><td>同系列 F103;核对定时器/编码器引脚</td></tr><tr><td>执行器</td><td>NEMA17 步进 + A4988/DRV8825</td><td>1 套</td><td>有刷电机 + 编码器也可,控制代码不同</td></tr><tr><td>传动</td><td>同步带/丝杠 + 滑轨/小车</td><td>1 套</td><td>导轨刚性直接影响振荡;先手动顺滑</td></tr><tr><td>角度传感器</td><td>AS5600 磁编码器或增量编码器</td><td>1</td><td>IMU 可辅助但会漂移;不能替代零位标定</td></tr><tr><td>限位/急停</td><td>机械限位 + 常闭急停</td><td>2+1</td><td>必须硬件断电,不能只靠软件</td></tr><tr><td>电源</td><td>24V 电机电源 + 5V/3.3V 降压</td><td>1</td><td>电机与逻辑分开;共地;保险</td></tr><tr><td>驱动保护</td><td>100µF 去耦、续流/散热</td><td>若干</td><td>DRV8825 注意散热与细分</td></tr><tr><td>结构件</td><td>铝型材/3D 打印支架、联轴器</td><td>若干</td><td>先保证同轴度与皮带张力</td></tr></table></div><div class="note">替代条件:换执行器/传感器必须重做零位、方向、限幅与增益;不能直接套用步进版本的 K。</div></div><div class="section" id="sec-3"><h2>3. 接线 / 装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  倒立摆台架连接示意(限位与急停必须硬件有效)"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  倒立摆台架连接示意(限位与急停必须硬件有效)</text><rect x="18" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="76" y="66" text-anchor="middle" font-weight="600">STM32F103RCT6</text><text x="76" y="82" text-anchor="middle" font-size="9">控制/编码器</text><line class="axis" x1="134" y1="69" x2="170" y2="69" marker-end="url(#a)"/><rect x="170" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="228" y="66" text-anchor="middle" font-weight="600">步进驱动</text><text x="228" y="82" text-anchor="middle" font-size="9">STEP/DIR/EN</text><line class="axis" x1="286" y1="69" x2="322" y2="69" marker-end="url(#a)"/><rect x="322" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="380" y="66" text-anchor="middle" font-weight="600">步进电机</text><text x="380" y="82" text-anchor="middle" font-size="9">皮带/滑轨</text><line class="axis" x1="438" y1="69" x2="474" y2="69" marker-end="url(#a)"/><rect x="474" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="532" y="66" text-anchor="middle" font-weight="600">编码器</text><text x="532" y="82" text-anchor="middle" font-size="9">角度/位置</text><line class="axis" x1="590" y1="69" x2="626" y2="69" marker-end="url(#a)"/><rect x="626" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="684" y="66" text-anchor="middle" font-weight="600">限位/急停</text><text x="684" y="82" text-anchor="middle" font-size="9">硬件保护</text></svg><div class="table-wrap"><table><tr><th>信号</th><th>主控引脚(基线)</th><th>接到</th><th>注意</th></tr><tr><td>STEP/DIR/EN</td><td>PA0/PA1/PA2</td><td>驱动器 STEP/DIR/EN</td><td>共地;先用低速单步确认方向</td></tr><tr><td>编码器 A/B</td><td>PB6/PB7(或 TIM 编码器)</td><td>编码器 A/B</td><td>上拉/滤波按器件;确认计数方向</td></tr><tr><td>限位 1/2</td><td>PC13/PC14(带上拉)</td><td>常开/常闭限位</td><td>软件限位之外必须有硬件断电</td></tr><tr><td>急停</td><td>串在驱动器使能/电源回路</td><td>常闭按钮</td><td>按下即断使能;不要只进 GPIO</td></tr><tr><td>IMU(可选)</td><td>PB6/PB7 或 SPI</td><td>MPU6050/ICM</td><td>与编码器共用 I2C 时注意地址/总线</td></tr><tr><td>24V/5V/3V3</td><td>电源模块</td><td>驱动 VM/逻辑</td><td>先限流;电机与逻辑分开</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配步骤(待实物执行)</p><pre class="code">装配顺序(断电,两人协助):
+<div class="breadcrumb"><a href="/projects/">项目实战</a> / <a href="/projects/hardware/">实体项目</a> / 倒立摆(实体)</div>
+<header class="detail-hero">
+  <div class="hero-row"><span class="pill pend">hardware-pending</span><span class="pill">实体施工页</span><span class="pill ok">样本预演可用</span></div>
+  <h1>倒立摆(实体)</h1>
+  <p class="lead">倒立摆的难点不是抄一个 K,而是台架、编码器零位、限位与急停先可靠,再用固定扰动比较两组 LQR 与两种估计。本页给施工与验收判据;实体件待补。</p>
+  <div class="hero-facts">
+    <div class="fact"><div class="k">状态</div><div class="v">方案已给出;实物未验证、未烧录、未测量</div></div>
+    <div class="fact"><div class="k">设备条件</div><div class="v">目标板 STM32F103RCT6</div></div>
+    <div class="fact"><div class="k">成果/产物</div><div class="v">BOM 核对 · 台架/限位/急停 · 标定表 · 固件(待补) · 固定扰动下角度/位置/控制量日志 · 验收记录</div></div>
+    <div class="fact"><div class="k">证据边界</div><div class="v">principle + simulated + hardware-pending;下载物待补处明确标注</div></div>
+  </div>
+  <div class="hero-actions"><a class="btn primary" href="#prepare">开始准备(BOM)</a><a class="btn" href="#wiring">查看接线</a><a class="btn" href="#downloads">下载与证据</a></div>
+  <p class="muted" style="font-size:13px;margin:14px 0 0">前置:<a href="/control/labs/#pendulum">倒立摆动画</a>(先修) · <a href="/projects/pendulum-loop/">无板闭环</a> · <a href="/control/lqr/">LQR</a> · <a href="/c/start/">C 与工程工具</a></p>
+</header><section class="proj-section" id="wiring"><h2>1. 方向性接线、引脚与装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  倒立摆台架连接示意(限位与急停必须硬件有效)"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  倒立摆台架连接示意(限位与急停必须硬件有效)</text><rect x="18" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="76" y="66" text-anchor="middle" font-weight="600">STM32F103RCT6</text><text x="76" y="82" text-anchor="middle" font-size="9">控制/编码器</text><line class="axis" x1="134" y1="69" x2="170" y2="69" marker-end="url(#a)"/><rect x="170" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="228" y="66" text-anchor="middle" font-weight="600">步进驱动</text><text x="228" y="82" text-anchor="middle" font-size="9">STEP/DIR/EN</text><line class="axis" x1="286" y1="69" x2="322" y2="69" marker-end="url(#a)"/><rect x="322" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="380" y="66" text-anchor="middle" font-weight="600">步进电机</text><text x="380" y="82" text-anchor="middle" font-size="9">皮带/滑轨</text><line class="axis" x1="438" y1="69" x2="474" y2="69" marker-end="url(#a)"/><rect x="474" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="532" y="66" text-anchor="middle" font-weight="600">编码器</text><text x="532" y="82" text-anchor="middle" font-size="9">角度/位置</text><line class="axis" x1="590" y1="69" x2="626" y2="69" marker-end="url(#a)"/><rect x="626" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="684" y="66" text-anchor="middle" font-weight="600">限位/急停</text><text x="684" y="82" text-anchor="middle" font-size="9">硬件保护</text></svg><div class="table-wrap"><table><tr><th>信号</th><th>主控引脚(基线)</th><th>接到</th><th>注意</th></tr><tr><td>STEP/DIR/EN</td><td>PA0/PA1/PA2</td><td>驱动器 STEP/DIR/EN</td><td>共地;先用低速单步确认方向</td></tr><tr><td>编码器 A/B</td><td>PB6/PB7(或 TIM 编码器)</td><td>编码器 A/B</td><td>上拉/滤波按器件;确认计数方向</td></tr><tr><td>限位 1/2</td><td>PC13/PC14(带上拉)</td><td>常开/常闭限位</td><td>软件限位之外必须有硬件断电</td></tr><tr><td>急停</td><td>串在驱动器使能/电源回路</td><td>常闭按钮</td><td>按下即断使能;不要只进 GPIO</td></tr><tr><td>IMU(可选)</td><td>PB6/PB7 或 SPI</td><td>MPU6050/ICM</td><td>与编码器共用 I2C 时注意地址/总线</td></tr><tr><td>24V/5V/3V3</td><td>电源模块</td><td>驱动 VM/逻辑</td><td>先限流;电机与逻辑分开</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配步骤(待实物执行)</p><pre class="code">装配顺序(断电,两人协助):
 1) 固定底座与导轨,手推小车全程顺滑,无卡滞。
 2) 装电机/皮带/联轴器,调张力;确认断电时摆杆不会自由砸下。
 3) 装编码器零位标记与限位;急停串入使能/电源。
 4) 先只接驱动器与电机,低速单步确认方向与细分。
 5) 接编码器,手转一圈看计数单调;记录零位与符号。
 6) 上电限幅 10–20%,先做“扶住摆杆”的低速测试;禁止无人看管。
-7) 记录台架尺寸、质量、皮带张力、限位位置与急停测试。</pre><div class="note">倒立摆是危险装置:必须有护罩/限位/急停和人员在场;软件限幅不能代替硬件保护。</div></div><div class="section" id="sec-4"><h2>4. 固件 / 代码入口</h2><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态</th></tr><tr><td>无板 LQR/估计夹具</td><td>比较 A/B 权重与 raw/EMA 估计</td><td><a href="/projects/pendulum-loop/download/pendulum-loop-starter.zip">pendulum-loop-starter.zip</a> <span class="pill warn">simulated</span></td></tr><tr><td>倒立摆动画</td><td>先修:状态/输入/扰动</td><td><a href="/control/labs/#pendulum">/control/labs/#pendulum</a></td></tr><tr><td>目标固件</td><td>编码器、步进/电机、限位、LQR、观测器、急停</td><td>待补:未提供 HAL 工程</td></tr><tr><td>标定表模板</td><td>零位、方向、限位、编码器比例</td><td>待补;页面给字段,不伪造数据</td></tr></table></div><div class="note">控制顺序:开环点动 → 编码器标定 → 速度/位置内环 → 扶摆测试 → 小角度闭环 → 固定扰动;任何一步异常先停机。</div></div><div class="section" id="sec-5"><h2>5. 编译与运行步骤</h2>
-<h3>5.1 无板先修(可运行,simulated)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">解压 pendulum-loop-starter.zip 后运行</p><pre class="code">python3 pendulum_loop.py</pre><div class="out"><p class="muted" style="font-size:12px;margin:0 0 2px">实际输出(无板;不是实机)</p><pre>[pendulum] model: small-angle, g=9.81 L=0.6 M=1.0 dt=0.004; simulated
+7) 记录台架尺寸、质量、皮带张力、限位位置与急停测试。</pre><div class="note">倒立摆是危险装置:必须有护罩/限位/急停和人员在场;软件限幅不能代替硬件保护。</div></section><section class="proj-section" id="prepare"><h2>2. 开始准备:BOM 与替代</h2><div class="table-wrap"><table><tr><th>物料</th><th>建议规格</th><th>数量</th><th>替代/注意</th></tr><tr><td>主控板</td><td>STM32F103RCT6 基线板</td><td>1</td><td>同系列 F103;核对定时器/编码器引脚</td></tr><tr><td>执行器</td><td>NEMA17 步进 + A4988/DRV8825</td><td>1 套</td><td>有刷电机 + 编码器也可,控制代码不同</td></tr><tr><td>传动</td><td>同步带/丝杠 + 滑轨/小车</td><td>1 套</td><td>导轨刚性直接影响振荡;先手动顺滑</td></tr><tr><td>角度传感器</td><td>AS5600 磁编码器或增量编码器</td><td>1</td><td>IMU 可辅助但会漂移;不能替代零位标定</td></tr><tr><td>限位/急停</td><td>机械限位 + 常闭急停</td><td>2+1</td><td>必须硬件断电,不能只靠软件</td></tr><tr><td>电源</td><td>24V 电机电源 + 5V/3.3V 降压</td><td>1</td><td>电机与逻辑分开;共地;保险</td></tr><tr><td>驱动保护</td><td>100µF 去耦、续流/散热</td><td>若干</td><td>DRV8825 注意散热与细分</td></tr><tr><td>结构件</td><td>铝型材/3D 打印支架、联轴器</td><td>若干</td><td>先保证同轴度与皮带张力</td></tr></table></div><div class="note">替代条件:换执行器/传感器必须重做零位、方向、限幅与增益;不能直接套用步进版本的 K。</div></section><div class="stage-bar" role="tablist" aria-label="项目阶段">
+  <button class="stage-tab" type="button" role="tab" id="tab-sample" aria-selected="true" aria-controls="stage-sample" data-stage-tab="sample">1 样本预演</button>
+  <button class="stage-tab" type="button" role="tab" id="tab-physical" aria-selected="false" aria-controls="stage-physical" data-stage-tab="physical">2 实物验收</button>
+</div>
+<section class="stage-panel" id="stage-sample" role="tabpanel" aria-labelledby="tab-sample" data-stage-panel="sample">
+  <h3>样本预演:数据来源、单位、格式与预期输出</h3>
+  <div class="sample-contract"><div class="cell"><div class="k">数据来源</div><div class="v">pendulum_loop.py(固定扰动无板夹具)</div></div><div class="cell"><div class="k">单位/量程</div><div class="v">角度 °、位置 m、控制量 N</div></div><div class="cell"><div class="k">数据格式</div><div class="v">Python 夹具 + CSV 指标</div></div><div class="cell"><div class="k">预期输出</div><div class="v">两组 LQR + raw/EMA 的峰值、settle、RMS 估计误差</div></div></div>
+  <div class="note">样本预演只证明数据契约/夹具可用(<span class="pill">simulated</span>),不证明实物测量。仿真/夹具输出不能被当作硬件日志。</div>
+  <h3>代码入口</h3><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态</th></tr><tr><td>无板 LQR/估计夹具</td><td>比较 A/B 权重与 raw/EMA 估计</td><td><a href="/projects/pendulum-loop/download/pendulum-loop-starter.zip">pendulum-loop-starter.zip</a> <span class="pill warn">simulated</span></td></tr><tr><td>倒立摆动画</td><td>先修:状态/输入/扰动</td><td><a href="/control/labs/#pendulum">/control/labs/#pendulum</a></td></tr><tr><td>目标固件</td><td>编码器、步进/电机、限位、LQR、观测器、急停</td><td>待补:未提供 HAL 工程</td></tr><tr><td>标定表模板</td><td>零位、方向、限位、编码器比例</td><td>待补;页面给字段,不伪造数据</td></tr></table></div><div class="note">控制顺序:开环点动 → 编码器标定 → 速度/位置内环 → 扶摆测试 → 小角度闭环 → 固定扰动;任何一步异常先停机。</div>
+  <h3>运行步骤与预期输出</h3><h3>5.1 无板先修(可运行,simulated)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">解压 pendulum-loop-starter.zip 后运行</p><pre class="code">python3 pendulum_loop.py</pre><div class="out"><p class="muted" style="font-size:12px;margin:0 0 2px">实际输出(无板;不是实机)</p><pre>[pendulum] model: small-angle, g=9.81 L=0.6 M=1.0 dt=0.004; simulated
 [pendulum] fixed kick: t=0.8s theta_dot += 0.6 rad/s; initial theta=0.06 rad
 [control] 默认平衡 max_th=3.43° max_x=0.433m max_u=4.35 settle=6.77s failed=False
 [control] 角度优先 max_th=3.43° max_x=0.324m max_u=5.08 settle=7.72s failed=False
@@ -76,7 +142,37 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
 <h3>5.2 目标固件(待补)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">构建入口(待补)</p><pre class="code"># 待补工程预期入口
 cmake -S firmware/inverted-pendulum -B build -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
 cmake --build build
-# 烧录后:急停/限位自检 → 编码器零位 → 低速点动 → 扶摆 → 小角度闭环</pre><div class="note">本轮未编译目标固件、未接电机/编码器、未做急停测试;无实机日志。</div></div><div class="section" id="sec-6"><h2>6. 坏数据与故障排查</h2><div class="table-wrap"><table><tr><th>坏数据/现象</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>角度方向反/越控越倒</td><td>编码器符号、摆杆正方向、K 符号</td><td>手推正向角时控制量方向正确</td><td>先开环点动确认;再改符号</td></tr><tr><td>限位失效/撞端</td><td>限位接线、常开/常闭、软件限幅</td><td>撞限位前硬件断使能</td><td>限位串入急停/电源;加机械挡块</td></tr><tr><td>编码器计数跳变</td><td>上拉、屏蔽、共地、采样</td><td>静止计数不跳;手转单调</td><td>加滤波/屏蔽;降低噪声</td></tr><tr><td>步进丢步/啸叫</td><td>电流、细分、加速曲线、皮带张力</td><td>低速不丢步;温升可接受</td><td>降加速度/调电流;加散热</td></tr><tr><td>角度/位置日志断裂</td><td>时间戳、串口丢包、缓冲</td><td>固定采样周期;坏帧不混入</td><td>加序号/校验;分离回放与在线</td></tr><tr><td>估计误差大</td><td>raw/EMA 参数、延迟、噪声</td><td>固定扰动下误差带可解释</td><td>先离线复算;再上机单变量</td></tr></table></div><div class="note">坏数据规则:编码器越界、限位触发、控制量饱和超时、角度超范围都进入失败事件并记录,不能用固定值伪造恢复。</div></div><div class="section" id="sec-7"><h2>7. 验收清单(待实物)</h2><ul class="checklist"><li><input type="checkbox" /> <span>BOM 与板卡/驱动器丝印核对;电源限流与保险到位</span></li><li><input type="checkbox" /> <span>台架手推顺滑;限位/护罩/急停有效,急停断开使能</span></li><li><input type="checkbox" /> <span>编码器零位、方向、比例标定完成并有记录</span></li><li><input type="checkbox" /> <span>开环低速点动方向正确;限幅从小开始</span></li><li><input type="checkbox" /> <span>固定扰动下复现至少两组 LQR 预设与两种估计</span></li><li><input type="checkbox" /> <span>记录 max_th、max_x、max_u、settle、失败时刻与复位</span></li><li><input type="checkbox" /> <span>固件版本、参数、日志、视频/照片、测试日期归档</span></li><li><input type="checkbox" /> <span>明确列出未验证项(不同摆长/质量、长时间、电池等)</span></li></ul></div><div class="section" id="sec-8"><h2>8. 证据边界与下载</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/projects/pendulum-loop/download/pendulum-loop-starter.zip">pendulum-loop-starter.zip</a></td><td>无板 LQR/估计与固定扰动参数</td><td>已提供 <span class="pill warn">simulated</span></td></tr><tr><td><a href="/control/labs/#pendulum">倒立摆动画</a></td><td>先修:观察收敛与控制量</td><td>已上线(动画)</td></tr><tr><td><a href="/projects/pendulum-loop/">无板闭环页</a></td><td>两组预设与估计对照</td><td>已上线(模拟)</td></tr><tr><td>实体固件/机械图/BOM.csv</td><td>实体材料</td><td>待补:未提供,不伪造</td></tr><tr><td>实机日志/急停记录/照片</td><td>硬件证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 台架/装配方案 + <span class="pill warn">simulated</span> 无板控制夹具 + <span class="pill pend">hardware-pending</span> 实机。未完成固件编译、烧录、急停与实机收敛测试,不声称已硬件验证。</div><p class="muted">相关:<a href="/projects/hardware/line-follower/">寻迹小车</a> · <a href="/control/lqr/">LQR</a> · <a href="/projects/m5/">M5 交付</a></p></div>
+# 烧录后:急停/限位自检 → 编码器零位 → 低速点动 → 扶摆 → 小角度闭环</pre><div class="note">本轮未编译目标固件、未接电机/编码器、未做急停测试;无实机日志。</div>
+</section>
+<section class="stage-panel" id="stage-physical" role="tabpanel" aria-labelledby="tab-physical" data-stage-panel="physical">
+  <h3>实物验收:先排障,再逐项记录</h3>
+  <div class="evidence-banner"><strong>hardware-pending:</strong>以下勾选与日志必须在真实板卡/台架上完成,并记录板号、固件版本、测量与时间。本页没有声明已通过;缺证据的项保持待补。</div>
+  <h3>坏数据与故障排查</h3><div class="table-wrap"><table><tr><th>坏数据/现象</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>角度方向反/越控越倒</td><td>编码器符号、摆杆正方向、K 符号</td><td>手推正向角时控制量方向正确</td><td>先开环点动确认;再改符号</td></tr><tr><td>限位失效/撞端</td><td>限位接线、常开/常闭、软件限幅</td><td>撞限位前硬件断使能</td><td>限位串入急停/电源;加机械挡块</td></tr><tr><td>编码器计数跳变</td><td>上拉、屏蔽、共地、采样</td><td>静止计数不跳;手转单调</td><td>加滤波/屏蔽;降低噪声</td></tr><tr><td>步进丢步/啸叫</td><td>电流、细分、加速曲线、皮带张力</td><td>低速不丢步;温升可接受</td><td>降加速度/调电流;加散热</td></tr><tr><td>角度/位置日志断裂</td><td>时间戳、串口丢包、缓冲</td><td>固定采样周期;坏帧不混入</td><td>加序号/校验;分离回放与在线</td></tr><tr><td>估计误差大</td><td>raw/EMA 参数、延迟、噪声</td><td>固定扰动下误差带可解释</td><td>先离线复算;再上机单变量</td></tr></table></div><div class="note">坏数据规则:编码器越界、限位触发、控制量饱和超时、角度超范围都进入失败事件并记录,不能用固定值伪造恢复。</div>
+  <h3>验收清单(待实物)</h3><ul class="checklist"><li><input type="checkbox" /> <span>BOM 与板卡/驱动器丝印核对;电源限流与保险到位</span></li><li><input type="checkbox" /> <span>台架手推顺滑;限位/护罩/急停有效,急停断开使能</span></li><li><input type="checkbox" /> <span>编码器零位、方向、比例标定完成并有记录</span></li><li><input type="checkbox" /> <span>开环低速点动方向正确;限幅从小开始</span></li><li><input type="checkbox" /> <span>固定扰动下复现至少两组 LQR 预设与两种估计</span></li><li><input type="checkbox" /> <span>记录 max_th、max_x、max_u、settle、失败时刻与复位</span></li><li><input type="checkbox" /> <span>固件版本、参数、日志、视频/照片、测试日期归档</span></li><li><input type="checkbox" /> <span>明确列出未验证项(不同摆长/质量、长时间、电池等)</span></li></ul>
+</section><section class="proj-section" id="m0m5"><h2>3. M0–M5 步骤</h2><p class="muted" style="font-size:13.5px;line-height:1.75">本页是实体施工入口;下面六段是主链路与交付物,可按项目实际裁剪,但不能用模拟结果冒充对应阶段的实物证据。</p><div class="m0-grid"><a class="m0-card" href="/projects/collect/"><span class="s">M0 采集</span><span class="t">传感器读数、单位、采样周期</span><span class="d">采集原始值与标定记录</span></a><a class="m0-card" href="/projects/m1/"><span class="s">M1 通信</span><span class="t">串口帧、错误帧、超时</span><span class="d">协议帧与坏帧日志</span></a><a class="m0-card" href="/projects/m2/"><span class="s">M2 多任务</span><span class="t">采集/通信/显示不阻塞</span><span class="d">任务周期与优先级记录</span></a><a class="m0-card" href="/projects/m3/"><span class="s">M3 网关</span><span class="t">Linux 接收、存储、查询</span><span class="d">CSV/SQLite 与查询结果</span></a><a class="m0-card" href="/projects/m4/"><span class="s">M4 展示</span><span class="t">实时值、曲线、状态</span><span class="d">仪表盘截图与导出</span></a><a class="m0-card" href="/projects/m5/"><span class="s">M5 交付</span><span class="t">证据包、版本、故障表</span><span class="d">manifest、日志、验收单</span></a></div></section><section class="proj-section" id="downloads"><h2>4. 下载、预期输出与证据边界</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/projects/pendulum-loop/download/pendulum-loop-starter.zip">pendulum-loop-starter.zip</a></td><td>无板 LQR/估计与固定扰动参数</td><td>已提供 <span class="pill warn">simulated</span></td></tr><tr><td><a href="/control/labs/#pendulum">倒立摆动画</a></td><td>先修:观察收敛与控制量</td><td>已上线(动画)</td></tr><tr><td><a href="/projects/pendulum-loop/">无板闭环页</a></td><td>两组预设与估计对照</td><td>已上线(模拟)</td></tr><tr><td>实体固件/机械图/BOM.csv</td><td>实体材料</td><td>待补:未提供,不伪造</td></tr><tr><td>实机日志/急停记录/照片</td><td>硬件证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 台架/装配方案 + <span class="pill warn">simulated</span> 无板控制夹具 + <span class="pill pend">hardware-pending</span> 实机。未完成固件编译、烧录、急停与实机收敛测试,不声称已硬件验证。</div><p class="muted">相关:<a href="/projects/hardware/line-follower/">寻迹小车</a> · <a href="/control/lqr/">LQR</a> · <a href="/projects/m5/">M5 交付</a></p></section><div class="proj-footer"><div class="related"><a href="/projects/hardware/">← 返回实体项目库</a><a href="/projects/">项目实战</a><a href="/control/labs/">控制实验</a><a href="/projects/m5/">M5 交付</a></div><p style="margin-top:10px">本页为原创施工与验收材料;没有实物照片/日志的结论保持 hardware-pending。</p></div><script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-stage-tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-stage-panel]'));
+  if(!tabs.length) return;
+  function select(name, focus){
+    tabs.forEach(function(t){ var on=t.getAttribute('data-stage-tab')===name; t.setAttribute('aria-selected',on?'true':'false'); t.tabIndex=on?0:-1; if(on&&focus)t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.getAttribute('data-stage-panel')!==name; });
+  }
+  tabs.forEach(function(t, i){
+    t.tabIndex = i===0?0:-1;
+    t.addEventListener('click', function(){ select(t.getAttribute('data-stage-tab'), false); });
+    t.addEventListener('keydown', function(e){
+      var k=e.key; var idx=tabs.indexOf(t); var next=null;
+      if(k==='ArrowRight'||k==='ArrowDown') next=tabs[(idx+1)%tabs.length];
+      if(k==='ArrowLeft'||k==='ArrowUp') next=tabs[(idx-1+tabs.length)%tabs.length];
+      if(k==='Home') next=tabs[0]; if(k==='End') next=tabs[tabs.length-1];
+      if(next){ e.preventDefault(); select(next.getAttribute('data-stage-tab'), true); }
+    });
+  });
+  select(location.hash==='#stage-physical'?'physical':'sample', false);
+  window.addEventListener('hashchange', function(){ if(location.hash==='#stage-physical') select('physical', false); if(location.hash==='#stage-sample') select('sample', false); });
+})();
+</script>
 </main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>

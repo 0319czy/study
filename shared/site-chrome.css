@@ -1,29 +1,22 @@
 /* ============================================================
-   site-chrome.css — 六站统一平台壳(D10)
-   只在六站源 index.html 运行时加载;不改平台页与平台脚本。
-   目标:一条平台顶栏、统一正文宽度/标题起点、代码块专色不透明、
-        深浅主题桥接。各站原有算法、路由、localStorage 不动。
+   site-chrome.css — 六站统一平台壳(UI 设计令牌版)
+   六站源 main.tsx 运行时加载;平台 inject-nav 同时注入 six-tokens.css(含 tokens.css)。
+   视觉令牌统一走 --tok-* / --ui-*;各站算法、路由、localStorage 不动。
    ============================================================ */
 :root {
-  --site-shell-max: 1120px;
-  --site-gutter: 24px;
-  --site-code-bg: #eef2f7;
-  --site-code-ink: #0f172a;
-  --site-code-border: #cbd5e1;
+  --site-shell-max: 1280px;
+  --site-gutter: 32px;
+  --site-code-bg: var(--ui-code, #EAF1F4);
+  --site-code-ink: var(--tok-text, #1A2630);
+  --site-code-border: var(--tok-line, #647982);
 }
-html.dark,
-html[data-theme='dark'] {
-  --site-code-bg: #182337;
-  --site-code-ink: #e6edf3;
-  --site-code-border: #2b3a4f;
-}
+@media (max-width: 1279px) { :root { --site-gutter: 24px; } }
+@media (max-width: 767px)  { :root { --site-gutter: 16px; } }
 
-/* 1) 六站只保留注入的 #platform-nav;各站自带 header 不再形成第二条主导航 */
-.site-header {
-  display: none !important;
-}
+/* 1) 只保留注入的 #platform-nav;各站自带 header 不再形成第二条主导航 */
+.site-header { display: none !important; }
 
-/* 2) 统一阅读栏宽度、左右留白、标题起点 */
+/* 2) 统一正文宽度、左右留白、顶栏占位与标题阶梯 */
 .container,
 .container-page,
 .max-w-content {
@@ -33,32 +26,32 @@ html[data-theme='dark'] {
   padding-left: var(--site-gutter) !important;
   padding-right: var(--site-gutter) !important;
 }
-main {
-  padding-top: 28px;
-}
+main { padding-top: 32px; }
 h1 {
-  font-size: clamp(1.8rem, 2.4vw, 2.4rem);
+  color: var(--tok-text, inherit) !important;
+  font-family: var(--tok-font-sans, inherit);
+  font-size: clamp(1.75rem, 2.8vw, 2.625rem) !important;
   line-height: 1.2;
   letter-spacing: -0.02em;
   margin-top: 0;
   margin-bottom: 12px;
 }
-:where(.page-head, .page-header) h1 {
-  margin-top: 0;
+@media (max-width: 767px) {
+  h1 { font-size: clamp(1.75rem, 7vw, 2rem); }
+  main { padding-top: 20px; }
 }
-p,
-li {
-  line-height: 1.7;
-}
+:where(.page-head, .page-header) h1 { margin-top: 0; }
+p, li { line-height: 1.7; }
 
-/* 3) 代码块:专色、不透明、有边界;行内 code 用同一组令牌 */
+/* 3) 代码块:代码专用底色 + 令牌边线;行内 code 同一套 */
 pre {
   background: var(--site-code-bg) !important;
   color: var(--site-code-ink) !important;
   border: 1px solid var(--site-code-border) !important;
-  border-radius: 10px !important;
+  border-radius: var(--tok-radius, 12px) !important;
   padding: 14px 16px !important;
   overflow-x: auto !important;
+  font-family: var(--tok-font-mono, monospace) !important;
   font-size: 13px !important;
   line-height: 1.65 !important;
 }
@@ -72,43 +65,41 @@ pre code {
   background: var(--site-code-bg);
   color: var(--site-code-ink);
   border: 1px solid var(--site-code-border);
-  border-radius: 5px;
+  border-radius: var(--tok-radius-sm, 8px);
   padding: 0.12em 0.35em;
+  font-family: var(--tok-font-mono, monospace);
 }
 
-/* 4) 主题桥接:平台注入的 data-theme 与站点 .dark 同时生效 */
+/* 4) 主题:统一 body 底色与文字;data-theme 与站点 .dark 都生效 */
 html[data-theme='dark'] body,
 html.dark body {
-  background-color: #0b1018;
-  color: #e6edf3;
+  background-color: var(--tok-bg, #0D141B) !important;
+  color: var(--tok-text, #E7EEF2) !important;
 }
-html[data-theme='light'] body {
-  background-color: #ffffff;
-  color: #111827;
-}
-
-/* 5) 窄屏:统一左右留白,避免容器自身横向溢出 */
-@media (max-width: 640px) {
-  .container,
-  .container-page,
-  .max-w-content {
-    padding-left: 16px !important;
-    padding-right: 16px !important;
-  }
-  main {
-    padding-top: 18px;
-  }
+html[data-theme='light'] body,
+html:not([data-theme='dark']):not(.dark) body {
+  background-color: var(--tok-bg, #F3F3EC) !important;
+  color: var(--tok-text, #1A2630) !important;
 }
 
-#site-secondary-nav{display:flex;gap:14px;align-items:center;padding:7px 24px;background:#0d141c;border-bottom:1px solid #1e2a38;font-size:12.5px;overflow-x:auto;white-space:nowrap}
-#site-secondary-nav a{color:#9fb3c8;text-decoration:none;padding:3px 2px}
-#site-secondary-nav a:hover{color:#5eead4}
-html[data-theme="light"] #site-secondary-nav{background:#eef2f7;border-bottom-color:#cbd5e1}
-html[data-theme="light"] #site-secondary-nav a{color:#475569}
-@media(max-width:600px){#site-secondary-nav{padding:6px 16px;gap:12px}}
+/* 5) 焦点与可点击目标:统一可见焦点,不改各站组件颜色 */
+:where(a, button, [role='button'], summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ui-focus, #145DA8);
+  outline-offset: 2px;
+  border-radius: var(--tok-radius-sm, 8px);
+}
 
-/* D10: 首页 hero 文案从网格顶部开始,减少六站标题纵向差 */
-.hero-copy, .hero-enter { align-self: start !important; }
+/* 6) 卡与按钮的边/圆角走令牌,保留各站语义色 */
+:where(.card, .lab-card, .path-card, .module-card, .case-card, .lesson-card) {
+  border-color: var(--tok-line, #647982);
+  border-radius: var(--tok-radius, 12px);
+}
+:where(.button, button.btn, .btn) {
+  border-radius: var(--tok-radius-sm, 8px);
+}
 
-/* D10: ML 首页 hero 顶部间距与其余五站对齐 */
-.container.home .hero { padding-top: 0 !important; }
+/* 7) 平台二级导航(若存在) */
+#site-secondary-nav { display:flex; gap:14px; align-items:center; padding:7px 24px; background:var(--tok-surface,#141F29); border-bottom:1px solid var(--tok-line,#647982); font-size:12.5px; overflow-x:auto; white-space:nowrap; }
+#site-secondary-nav a { color:var(--tok-muted,#9EB1BE); text-decoration:none; padding:3px 2px; }
+#site-secondary-nav a:hover { color:var(--tok-brand,#6AE0C4); }
+@media(max-width:600px){ #site-secondary-nav{padding:6px 16px;gap:12px;} }

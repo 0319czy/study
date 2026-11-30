@@ -27,7 +27,7 @@
   <url><loc>https://1kni4r.top/analog/paths/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/analog/quiz/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/analog/symbols/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://1kni4r.top/archive/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://1kni4r.top/archive/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/c/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/c/embedded/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/c/files-build/</loc><lastmod>2026-11-29</lastmod></url>
@@ -36,13 +36,13 @@
   <url><loc>https://1kni4r.top/c/quickstart/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/c/start/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/c/struct-bit/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/c/syntax/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://1kni4r.top/c/syntax/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/control/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/control/cases/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/control/digital/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/control/estimation/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/control/feedback/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/control/labs/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://1kni4r.top/control/labs/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/control/lqr/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/control/modeling/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/control/mpc/</loc><lastmod>2026-11-29</lastmod></url>
@@ -70,7 +70,7 @@
   <url><loc>https://1kni4r.top/foundations/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/foundations/analog/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/knowledge/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://1kni4r.top/knowledge/graph/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://1kni4r.top/knowledge/graph/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/labs/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/languages/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/linux-build/</loc><lastmod>2026-11-29</lastmod></url>
@@ -187,15 +187,15 @@
   <url><loc>https://1kni4r.top/pcb/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/pcb/check/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/pcb/start/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/projects/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://1kni4r.top/projects/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/projects/collect/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/projects/hardware/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://1kni4r.top/projects/hardware/imu-gesture/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/projects/hardware/inverted-pendulum/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/projects/hardware/line-follower/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/projects/hardware/linux-bringup/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/projects/hardware/sensor-monitor/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/projects/hardware/sensor-pcb/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://1kni4r.top/projects/hardware/imu-gesture/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://1kni4r.top/projects/hardware/inverted-pendulum/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://1kni4r.top/projects/hardware/line-follower/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://1kni4r.top/projects/hardware/linux-bringup/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://1kni4r.top/projects/hardware/sensor-monitor/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://1kni4r.top/projects/hardware/sensor-pcb/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/projects/m1/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/projects/m2/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/projects/m3/</loc><lastmod>2026-11-30</lastmod></url>
@@ -246,11 +246,11 @@
   <url><loc>https://1kni4r.top/rtos/learn/tasks/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/paths/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/quiz/</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://1kni4r.top/search/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://1kni4r.top/search/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/start/</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://1kni4r.top/terminal/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/terminal/cmd/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/terminal/linux/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://1kni4r.top/terminal/windows/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://1kni4r.top/tools/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://1kni4r.top/tools/</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>

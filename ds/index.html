@@ -85,6 +85,67 @@ html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; 
   .page td, .page th { white-space:normal; }
   .page td:first-child, .page th:first-child { white-space:normal !important; }
 }
+
+/* ===== UI shell / 首屏 / 操作卡 (tokens only; 2026-11-30) ===== */
+.reading-shell-on .page { max-width: 1240px; }
+.reading-toc-toggle { display: none; align-items: center; gap: 7px; margin: 10px 0 2px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); font: inherit; font-size: 13px; cursor: pointer; }
+.reading-shell-on .reading-toc-toggle { display: inline-flex; }
+.reading-shell-on .lesson-body > .toc { display: none; }
+.lesson-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr) 180px; gap: 24px; align-items: start; }
+.reading-rail { position: sticky; top: 74px; max-height: calc(100vh - 90px); overflow: auto; padding: 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius); background: var(--tok-surface); color: var(--tok-text); box-shadow: var(--tok-shadow); }
+.reading-rail h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; color: var(--tok-muted); font-family: var(--tok-font-mono); font-weight: 700; }
+.reading-rail a { display: block; padding: 6px 7px; margin: 1px 0; border-left: 2px solid transparent; border-radius: 6px; color: var(--tok-muted); text-decoration: none; font-size: 12.5px; line-height: 1.45; }
+.reading-rail a:hover { color: var(--tok-text); background: var(--tok-surface-2); }
+.reading-rail a[aria-current="location"] { color: var(--tok-brand); border-left-color: var(--tok-brand); background: var(--tok-brand-soft); font-weight: 700; }
+.reading-rail a .n { display: inline-block; min-width: 2em; color: var(--tok-brand); font-family: var(--tok-font-mono); font-size: 11px; }
+.lesson-body { min-width: 0; max-width: 760px; }
+.lesson-body > .breadcrumb { margin-top: 2px; }
+.reading-drawer[hidden] { display: none; }
+.reading-drawer { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: flex-start; background: rgba(8, 11, 16, .62); padding: 16px; }
+.reading-drawer-panel { width: min(92vw, 430px); max-height: calc(100vh - 32px); overflow: auto; background: var(--tok-surface); color: var(--tok-text); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); padding: 16px; }
+.reading-drawer-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+.reading-drawer-head h3 { margin:0; font-size:16px; }
+.reading-drawer-close { min-width:44px; min-height:44px; border:1px solid var(--tok-line); background:var(--tok-surface); color:var(--tok-text); border-radius:var(--tok-radius-sm); cursor:pointer; font:inherit; }
+.reading-drawer .reading-rail { position:static; max-height:none; box-shadow:none; border:0; padding:8px 0; background:transparent; }
+.reading-drawer .reading-rail + .reading-rail { border-top:1px solid var(--tok-line); margin-top:10px; padding-top:14px; }
+body.reading-drawer-open { overflow: hidden; }
+.reading-toc-toggle:focus-visible, .reading-drawer-close:focus-visible, .reading-rail a:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.lesson-brief { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0 4px; }
+.lesson-brief .brief { min-width:0; padding:11px 13px; border:1px solid var(--tok-line); border-radius:var(--tok-radius); background:var(--tok-surface); color:var(--tok-text); }
+.lesson-brief .lbl { display:block; margin-bottom:4px; color:var(--tok-brand); font:700 11px/1.4 var(--tok-font-mono); letter-spacing:.05em; }
+.lesson-brief b, .lesson-brief p { display:block; margin:0; font-size:13px; line-height:1.65; color:var(--tok-text); }
+.lesson-brief p { color:var(--tok-muted); }
+.lesson-brief a { color:var(--tok-brand); text-decoration:underline; text-underline-offset:2px; }
+
+/* 数据结构操作卡:插入/删除同布局,开始 → 执行 → 结束 */
+.op-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+.op-card { min-width:0; border:1px solid var(--tok-line); border-radius:var(--tok-radius); background:var(--tok-surface); color:var(--tok-text); overflow:hidden; }
+.op-card header { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; padding:11px 13px; border-bottom:1px solid var(--tok-line); background:var(--tok-surface-2); }
+.op-card header h4 { margin:0; font-size:14px; line-height:1.4; }
+.op-tag { font:700 10.5px/1 var(--tok-font-mono); letter-spacing:.06em; color:var(--tok-brand); border:1px solid var(--tok-brand); border-radius:999px; padding:4px 7px; }
+.op-seq { margin-left:auto; font:11px/1.3 var(--tok-font-mono); color:var(--tok-muted); }
+.op-flow { display:grid; grid-template-columns:1fr 1fr 1fr; }
+.op-phase, .op-exec { min-width:0; padding:11px 12px; border-right:1px solid var(--tok-line); }
+.op-flow > :last-child { border-right:0; }
+.op-phase h5, .op-exec h5 { margin:0 0 6px; color:var(--tok-muted); font:700 11px/1.4 var(--tok-font-mono); }
+.op-phase p { margin:5px 0; font-size:12px; line-height:1.65; color:var(--tok-muted); }
+.op-value { display:inline-block; max-width:100%; padding:3px 6px; border:1px solid var(--tok-line); border-radius:6px; background:var(--ui-code); color:var(--tok-text); font:12px/1.5 var(--tok-font-mono); overflow-wrap:anywhere; }
+.op-exec ol { margin:0; padding-left:17px; color:var(--tok-text); font-size:12px; line-height:1.7; }
+.op-exec li + li { margin-top:3px; }
+.op-errors { margin:0; padding:9px 12px; border-top:1px solid var(--tok-line); color:var(--tok-warning); font-size:11.5px; line-height:1.65; }
+.op-live-title { margin:18px 0 6px; font-size:14px; }
+@media (max-width:900px) { .op-compare { grid-template-columns:1fr; } .op-flow { grid-template-columns:1fr; } .op-phase, .op-exec { border-right:0; border-bottom:1px solid var(--tok-line); } .op-flow > :last-child { border-bottom:0; } }
+
+html[data-theme="light"] body pre.code, html[data-theme="light"] body .code { background:var(--ui-code) !important; border-color:var(--tok-line) !important; color:var(--tok-text) !important; }
+
+pre.code, .code { background:var(--ui-code); border-color:var(--tok-line); color:var(--tok-text); border-left:3px solid var(--tok-brand); }
+.page :focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+@media (min-width:1280px) { .reading-shell-on .reading-toc-toggle { display:none; } }
+    .lesson-body .section, .lesson-body section[id] { scroll-margin-top:82px; }
+    @media (max-width:1279px) { .reading-shell-on .page { max-width:1080px; } .lesson-shell { grid-template-columns:190px minmax(0,1fr); } .page-rail { display:none; } }
+@media (max-width:1023px) { .lesson-shell { grid-template-columns:minmax(0,1fr); gap:0; } .course-rail { display:none; } .lesson-body { max-width:none; } .reading-toc-toggle { display:inline-flex; } }
+@media (max-width:900px) { .lesson-brief { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:560px) { .lesson-brief { grid-template-columns:1fr; } .reading-drawer { padding:8px; } .reading-drawer-panel { width:100%; max-height:calc(100vh - 16px); } }
 </style>
 <style data-viewtabs="1">
 .view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -121,8 +182,13 @@ html[data-theme="light"] .demo-btn.wrong { border-color:#b91c1c !important; colo
 <div class="kicker">数据结构 · 系统课</div>
 <h1>数据结构:从线性表到图与排序</h1>
 <p class="lead">按程杰《大话数据结构》九章重编:①绪论 ②算法 ③线性表 ④栈与队列 ⑤串 ⑥树 ⑦图 ⑧查找 ⑨排序。保留原有可点演示(含 8 槽环形队列)和已验证内容,新增固定顺序表夹具、每章可操作/可检查练习和答案、每章 C11 可编译示例与逐节映射。旧锚点全部保留。</p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想系统学数据结构、或要准备考试/面试的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">一门语言基础(变量/循环/函数);C 或 Python 均可</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">固定夹具:[10,30,40] 容量 5,索引 1 插 20,再删下标 2</p></div></div>
-<!-- VIEWTABS:BEGIN -->
+<div class="lesson-brief" aria-label="本课首屏">
+  <div class="brief"><span class="lbl">题目</span><b>数据结构:九章与固定操作夹具</b></div>
+  <div class="brief"><span class="lbl">学完能做什么</span><p>按《大话数据结构》九章读懂结构、存储和代价,能手动走插入/删除并读懂 C11 实现。</p></div>
+  <div class="brief"><span class="lbl">先修</span><p>C 或 Python 的变量、循环、函数;不会 C 也能先读数组与链表图。</p></div>
+  <div class="brief"><span class="lbl">第一个例子</span><p><a href="#lab-complexity">同一任务在 n=10/100/1000 下的操作数</a>;再进入线性表固定夹具。</p></div>
+</div>
+    <!-- VIEWTABS:BEGIN -->
 <nav class="view-tabs" role="tablist" aria-label="本站学习视图">
   <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
   <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
@@ -300,6 +366,27 @@ n=1000: O(1)=1 O(log n)=10 O(n)=1000 O(n^2)=1000000</pre>
 
 <h3>3.3 固定夹具:容量 5,[10,30,40],索引 1 插 20,再删下标 2</h3>
 <p>这一组输入是后文 C11 代码、映射表和测试共用的唯一夹具。每一步同时读:<b>数组内容、length、本次移动次数、返回值/错误码、合法下标范围</b>。要求最终得到 <code>[10,20,40]</code>。</p>
+<div class="op-compare" aria-label="插入与删除同布局对照">
+  <article class="op-card" data-op="insert">
+    <header><span class="op-tag">INSERT</span><h4>索引 1 插入 20</h4><span class="op-seq">开始 → 执行 → 结束</span></header>
+    <div class="op-flow">
+      <section class="op-phase"><h5>开始状态</h5><p><span class="op-value">[10, 30, 40]</span></p><p>length=3,cap=5<br>插入合法下标 0..3</p></section>
+      <section class="op-exec"><h5>执行</h5><ol><li>容量与索引检查通过</li><li>40 从 2 移到 3(moves=1)</li><li>30 从 1 移到 2(moves=2)</li><li>写入 20,length=4,返回 1</li></ol></section>
+      <section class="op-phase"><h5>结束状态</h5><p><span class="op-value">[10, 20, 30, 40]</span></p><p>length=4,moves=2<br>返回 1</p></section>
+    </div>
+    <p class="op-errors">异常:索引 9 插入 → 返回 0,不移动;容量满 → 返回 0,length 不变。</p>
+  </article>
+  <article class="op-card" data-op="delete">
+    <header><span class="op-tag">DELETE</span><h4>删除下标 2</h4><span class="op-seq">开始 → 执行 → 结束</span></header>
+    <div class="op-flow">
+      <section class="op-phase"><h5>开始状态</h5><p><span class="op-value">[10, 20, 30, 40]</span></p><p>length=4,cap=5<br>删除合法下标 0..3</p></section>
+      <section class="op-exec"><h5>执行</h5><ol><li>先读出返回值 30</li><li>40 从 3 移到 2(moves=1)</li><li>length 4→3</li><li>返回状态 1,值为 30</li></ol></section>
+      <section class="op-phase"><h5>结束状态</h5><p><span class="op-value">[10, 20, 40]</span></p><p>length=3,moves=1<br>返回 1 / 值 30</p></section>
+    </div>
+    <p class="op-errors">异常:空表或下标越界 → 返回 0;不读值,不移动,length 不变。</p>
+  </article>
+</div>
+<p class="op-live-title"><b>逐步执行:</b>点下方按钮,再用「下一步」逐帧读数组、length、移动次数和返回值。</p>
 <div class="demo" id="lab-seq-fixed">
   <div class="demo-bar">
     <button type="button" class="demo-btn primary" id="seqInsert">插入 20 到索引 1</button>
@@ -310,7 +397,7 @@ n=1000: O(1)=1 O(log n)=10 O(n)=1000 O(n^2)=1000000</pre>
     <button type="button" class="demo-btn" id="seqReset">复位</button>
   </div>
   <div id="seqStage" class="demo-stage"></div>
-  <p class="demo-status" id="seqStatus"></p>
+  <p class="demo-status" id="seqStatus" role="status" aria-live="polite"></p>
   <p class="demo-log" id="seqLog"></p>
 </div>
 <details><summary>练习 3-1:固定夹具的每步移动、长度、返回值各是多少?最终数组是什么?</summary><p>初始 <code>[10,30,40]</code>,length=3,cap=5。插入索引 1 值 20:先把 40 从 2 移到 3(移动 1),再把 30 从 1 移到 2(移动 2),写入 20,length=4,返回 1;数组 <code>[10,20,30,40]</code>。删除下标 2:先读出返回值 30,把 40 从 3 移到 2(移动 1),length=3,返回状态 1;最终 <code>[10,20,40]</code>。越界插入返回 0 且不移动;容量满时返回 0 且 length 不变。</p></details>
@@ -1405,6 +1492,97 @@ quick: 1, 2, 3a, 3b, 5, 7, 8, 9</pre>
   window.addEventListener('popstate',function(){setActive(pick(),false);});
   window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
   setActive(pick(),false);
+})();
+</script>
+<script>
+(function(){
+  var main=document.querySelector('main.page'); if(!main) return;
+  var toc=main.querySelector('.toc'); if(!toc) return;
+  var links=[].slice.call(toc.querySelectorAll('a')); if(links.length<3) return;
+  var shell=document.createElement('div'); shell.className='lesson-shell';
+  var left=document.createElement('aside'); left.className='reading-rail course-rail'; left.setAttribute('aria-label','课程章序');
+  var body=document.createElement('div'); body.className='lesson-body';
+  var right=document.createElement('aside'); right.className='reading-rail page-rail'; right.setAttribute('aria-label','本页目录');
+  while(main.firstChild) body.appendChild(main.firstChild);
+  main.appendChild(shell); shell.appendChild(left); shell.appendChild(body); shell.appendChild(right);
+  function addTitle(el,text){var h=document.createElement('h4');h.textContent=text;el.appendChild(h);}
+  function list(container){
+    links.forEach(function(src){
+      var a=document.createElement('a'); a.href=src.getAttribute('href');
+      var n=src.querySelector('b'); var t=src.querySelector('span');
+      if(n){var s1=document.createElement('span');s1.className='n';s1.textContent=n.textContent;a.appendChild(s1);}
+      a.appendChild(document.createTextNode(t?t.textContent:src.textContent.trim()));
+      a.setAttribute('data-href',src.getAttribute('href'));
+      container.appendChild(a);
+    });
+  }
+  addTitle(left,'课程章序'); list(left);
+  addTitle(right,'本页目录'); list(right);
+  function bindRail(root){
+    [].slice.call(root.querySelectorAll('a[data-href]')).forEach(function(a){
+      a.addEventListener('click',function(e){
+        var href=a.getAttribute('href'); if(!href||href.charAt(0)!=='#')return;
+        var target=document.getElementById(href.slice(1)); if(!target)return;
+        e.preventDefault();
+        try{history.pushState(null,'',href);}catch(err){location.hash=href;}
+        target.setAttribute('tabindex','-1'); target.scrollIntoView({block:'start'}); target.focus({preventScroll:true});
+      });
+    });
+  }
+  bindRail(left); bindRail(right);
+  var toggle=document.createElement('button');
+  toggle.type='button'; toggle.className='reading-toc-toggle'; toggle.id='readingTocToggle';
+  toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-controls','readingDrawer');
+  toggle.textContent='☰ 目录 / 章节';
+  body.insertBefore(toggle, body.firstChild);
+  var drawer=document.createElement('div'); drawer.className='reading-drawer'; drawer.id='readingDrawer';
+  drawer.hidden=true; drawer.setAttribute('role','dialog'); drawer.setAttribute('aria-modal','true'); drawer.setAttribute('aria-label','课程章序与本页目录');
+  var panel=document.createElement('div'); panel.className='reading-drawer-panel';
+  var head=document.createElement('div'); head.className='reading-drawer-head';
+  var h3=document.createElement('h3'); h3.textContent='课程章序 / 本页目录';
+  var close=document.createElement('button'); close.type='button'; close.className='reading-drawer-close'; close.setAttribute('aria-label','关闭目录'); close.textContent='关闭';
+  head.appendChild(h3); head.appendChild(close); panel.appendChild(head);
+  var dLeft=document.createElement('div'); dLeft.className='reading-rail';
+  var dRight=document.createElement('div'); dRight.className='reading-rail';
+  addTitle(dLeft,'课程章序'); list(dLeft);
+  addTitle(dRight,'本页目录'); list(dRight);
+  panel.appendChild(dLeft); panel.appendChild(dRight); drawer.appendChild(panel); body.appendChild(drawer);
+  document.documentElement.classList.add('reading-shell-on');
+  function allRailLinks(){return [].slice.call(document.querySelectorAll('.reading-rail a[data-href]'));}
+  function highlight(){
+    var current=null;
+    links.forEach(function(src){
+      var el=document.getElementById(src.getAttribute('href').slice(1)); if(!el) return;
+      if(el.getBoundingClientRect().top<=100) current=src.getAttribute('href');
+    });
+    allRailLinks().forEach(function(a){ if(a.getAttribute('data-href')===current) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); });
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;highlight();});},{passive:true});
+  highlight();
+  var lastFocus=null;
+  function focusables(){return [].slice.call(panel.querySelectorAll('a[href],button')).filter(function(el){return el.offsetParent!==null;});}
+  function open(){lastFocus=(document.activeElement&&document.activeElement!==document.body)?document.activeElement:toggle;drawer.hidden=false;toggle.setAttribute('aria-expanded','true');document.body.classList.add('reading-drawer-open');close.focus();}
+  function shut(){drawer.hidden=true;toggle.setAttribute('aria-expanded','false');document.body.classList.remove('reading-drawer-open');if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+  toggle.addEventListener('click',open); close.addEventListener('click',shut);
+  drawer.addEventListener('click',function(e){if(e.target===drawer)shut();});
+  [].slice.call(drawer.querySelectorAll('a')).forEach(function(a){a.addEventListener('click',function(e){
+    var href=a.getAttribute('href'); if(!href||href.charAt(0)!=='#')return;
+    var target=document.getElementById(href.slice(1)); if(!target)return;
+    e.preventDefault();
+    drawer.hidden=true;toggle.setAttribute('aria-expanded','false');document.body.classList.remove('reading-drawer-open');
+    try{history.pushState(null,'',href);}catch(err){location.hash=href;}
+    target.setAttribute('tabindex','-1'); target.scrollIntoView({block:'start'}); target.focus({preventScroll:true});
+  });});
+  document.addEventListener('keydown',function(e){
+    if(drawer.hidden)return;
+    if(e.key==='Escape'){e.preventDefault();shut();return;}
+    if(e.key!=='Tab')return;
+    var f=focusables(); if(!f.length)return;
+    var first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  });
 })();
 </script>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>

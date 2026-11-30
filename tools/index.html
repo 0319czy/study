@@ -7,38 +7,51 @@
   <title>工具与资料 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
   <style>
-    .tool-hint { color: #8b9bb0; font-size: 12.5px; line-height: 1.6; }
+    html, body { background: var(--tok-bg); color: var(--tok-text); }
+    .tool-hint { color: var(--tok-muted); font-size: 12.5px; line-height: 1.65; }
     .tool-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 14px 0 18px; }
-    .tool-controls label { display: grid; gap: 5px; color: #8b9bb0; font-size: 12px; }
-    .tool-controls input, .tool-controls select { font: inherit; font-size: 13px; color: #e6edf3; background: #0f151d; border: 1px solid #1e2a38; border-radius: 8px; padding: 7px 10px; }
-    .tool-controls input:focus-visible, .tool-controls select:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
-    .tool-table-wrap { overflow-x: auto; margin: 10px 0 22px; }
+    .tool-controls label { display: grid; gap: 5px; color: var(--tok-muted); font-size: 12px; }
+    .tool-controls input, .tool-controls select { font: inherit; font-size: 13px; color: var(--tok-text); background: var(--ui-code); border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); padding: 8px 10px; min-height: 40px; }
+    .tool-controls input:focus-visible, .tool-controls select:focus-visible, .tool-index a:focus-visible, .tool a:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+    .task-paths { margin: 22px 0 8px; padding: 16px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius); background: var(--tok-surface); }
+    .task-paths h2 { margin: 0 0 4px; font-size: 18px; color: var(--tok-text); }
+    .task-paths > p { margin: 0 0 12px; color: var(--tok-muted); font-size: 13px; }
+    .task-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .task-card { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); padding: 12px; background: var(--ui-code); }
+    .task-card h3 { margin: 0 0 5px; font-size: 15px; color: var(--tok-text); }
+    .task-card p { margin: 0; color: var(--tok-muted); font-size: 12.5px; line-height: 1.6; }
+    .task-steps { list-style: none; padding: 0; margin: 9px 0; display: grid; gap: 5px; }
+    .task-steps li { color: var(--tok-text); font-size: 12.5px; line-height: 1.55; }
+    .task-steps b { color: var(--tok-muted); font-weight: 650; margin-right: 5px; }
+    .task-card a { color: var(--tok-brand); }
+    .tool-table-wrap { overflow-x: auto; margin: 10px 0 22px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius); }
     .tool-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .tool-table th, .tool-table td { border: 1px solid #1e2a38; padding: 8px 9px; text-align: left; vertical-align: top; }
-    .tool-table th { background: rgba(94,234,212,.06); color: #c7d3df; }
-    .tool-table a { color: #5eead4; text-decoration: none; }
+    .tool-table th, .tool-table td { border-bottom: 1px solid var(--tok-line); padding: 9px 10px; text-align: left; vertical-align: top; color: var(--tok-text); }
+    .tool-table th { background: var(--ui-code); color: var(--tok-muted); font-weight: 600; white-space: nowrap; }
+    .tool-table tr:last-child td { border-bottom: 0; }
+    .tool-table a { color: var(--tok-brand); text-decoration: none; }
     .tool-table a:hover { text-decoration: underline; }
-    .tool { border: 1px solid #1e2a38; border-radius: 14px; padding: 16px; margin: 0 0 14px; background: rgba(15,21,29,.72); }
+    .tool { border: 1px solid var(--tok-line); border-radius: var(--tok-radius); padding: 16px; margin: 0 0 14px; background: var(--tok-surface); }
     .tool[hidden] { display: none; }
     .tool-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: flex-start; }
-    .tool h2 { margin: 0; font-size: 20px; }
-    .tool .meta { color: #8b9bb0; font-size: 12.5px; margin: 4px 0 0; }
+    .tool h2 { margin: 0; font-size: 20px; color: var(--tok-text); }
+    .tool .meta { color: var(--tok-muted); font-size: 12.5px; margin: 4px 0 0; }
     .tool .links { display: flex; flex-wrap: wrap; gap: 7px; font-size: 12.5px; }
-    .tool .links a { color: #5eead4; border: 1px solid rgba(94,234,212,.25); border-radius: 999px; padding: 4px 9px; text-decoration: none; }
-    .tool .links a:hover { background: rgba(94,234,212,.08); }
+    .tool .links a { color: var(--tok-brand); border: 1px solid var(--tok-line); border-radius: 999px; padding: 4px 9px; text-decoration: none; }
+    .tool .links a:hover { border-color: var(--tok-brand); background: var(--tok-brand-soft); }
     .badge { display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; margin-left: 7px; vertical-align: middle; }
-    .badge.ok { color: #5eead4; border: 1px solid rgba(94,234,212,.35); }
-    .badge.pending { color: #fbbf24; border: 1px solid rgba(251,191,36,.35); }
-    .badge.unverified { color: #f87171; border: 1px solid rgba(248,113,113,.35); }
+    .badge.ok { color: var(--tok-success); border: 1px solid var(--tok-success); }
+    .badge.pending { color: var(--tok-warning); border: 1px solid var(--tok-warning); }
+    .badge.unverified { color: var(--tok-danger); border: 1px solid var(--tok-danger); }
     .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 12px; }
-    .tool-grid h3 { font-size: 12.5px; color: #8b9bb0; margin: 0 0 4px; font-weight: 650; }
-    .tool-grid p, .tool-grid ul { margin: 0; color: #c7d3df; font-size: 13px; line-height: 1.65; }
+    .tool-grid h3 { font-size: 12.5px; color: var(--tok-muted); margin: 0 0 4px; font-weight: 650; }
+    .tool-grid p, .tool-grid ul { margin: 0; color: var(--tok-text); font-size: 13px; line-height: 1.65; }
     .tool-grid ul { padding-left: 18px; }
-    .tool-grid code { color: #5eead4; background: rgba(94,234,212,.08); border-radius: 3px; padding: 0 3px; }
-    .verify { margin: 12px 0 0; color: #8b9bb0; font-size: 11.5px; line-height: 1.6; }
-    .no-result { color: #8b9bb0; font-size: 13px; padding: 12px 0; }
+    .tool-grid code { color: var(--tok-brand); background: var(--ui-code); border-radius: 3px; padding: 0 3px; }
+    .verify { margin: 12px 0 0; color: var(--tok-muted); font-size: 11.5px; line-height: 1.6; }
+    .no-result { color: var(--tok-muted); font-size: 13px; padding: 12px 0; }
     @media (max-width: 640px) {
-      .tool-grid { grid-template-columns: 1fr; }
+      .task-grid, .tool-grid { grid-template-columns: 1fr; }
       .tool-controls label { flex: 1 1 44%; }
       .tool-controls input, .tool-controls select { width: 100%; }
     }
@@ -55,7 +68,7 @@
       <a href="/knowledge/">知识库</a>
       <a href="/labs/">实验室</a>
       <a href="/projects/">项目实战</a>
-      <a class="active" href="/tools/">工具与资料</a>
+      <a class="active" href="/tools/">工具与资料</a><a href="/archive/">学习档案</a>
     </div>
     <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
@@ -69,6 +82,49 @@
       按工具、版本、系统、课内环节和项目索引。每条给出官网/手册、安装与首跑检查、站内对应和常见错误;
       版本核对日期为 <b>2026-11-29</b>,本机未安装/未连接硬件的项明确标为未验证。
     </p>
+
+    <section class="task-paths" id="task-paths" aria-labelledby="task-paths-title">
+      <h2 id="task-paths-title">从任务到第一次成功</h2>
+      <p>先选你要完成的任务;每一步都链到工具卡或真实课节,卡里有安装、成功判据和排障。</p>
+      <div class="task-grid">
+        <article class="task-card" data-task="c-first">
+          <h3>① 跑通第一个 C 程序</h3>
+          <p>知道文件在哪、能编译、能运行,并读一次报错。</p>
+          <ol class="task-steps">
+            <li><b>安装</b> <a href="#gcc">GCC</a> → <code>gcc --version</code></li>
+            <li><b>首次成功</b> <a href="/c/quickstart/">C 快速台阶</a> → 输出 hello</li>
+            <li><b>排障</b> <a href="#gcc">编译错误 / PATH</a></li>
+          </ol>
+        </article>
+        <article class="task-card" data-task="mcu-blink">
+          <h3>② 连接 MCU 并烧录</h3>
+          <p>先读芯片、再烧写、再看串口;不把接线和编译混在一起。</p>
+          <ol class="task-steps">
+            <li><b>安装</b> <a href="#stm32cubemx">CubeMX</a> + <a href="#stlink">ST-Link 驱动</a></li>
+            <li><b>首次成功</b> <a href="/projects/collect/">M0 采集</a> → 读到芯片 ID</li>
+            <li><b>排障</b> 目标未供电、SWD 被复用、Linux 权限</li>
+          </ol>
+        </article>
+        <article class="task-card" data-task="linux-shell">
+          <h3>③ 在 Linux 命令行做出结果</h3>
+          <p>从当前目录、路径、引号到重定向和退出码。</p>
+          <ol class="task-steps">
+            <li><b>安装</b> <a href="#bash">Bash</a>(WSL/Git Bash)</li>
+            <li><b>首次成功</b> <a href="/terminal/linux/">Linux Bash 正课</a> → 建目录、筛选日志</li>
+            <li><b>排障</b> <code>command not found</code>、路径含空格</li>
+          </ol>
+        </article>
+        <article class="task-card" data-task="ml-model">
+          <h3>④ 训练并部署一个小模型</h3>
+          <p>先固定数据与评估,再算量化、内存和延迟。</p>
+          <ol class="task-steps">
+            <li><b>安装</b> <a href="#python">Python</a> + <a href="#sklearn">scikit-learn</a></li>
+            <li><b>首次成功</b> <a href="/ml/lab/">ML 实验</a> → 基线与曲线</li>
+            <li><b>排障</b> 数据泄漏、算子/内存预算(<a href="#tflite-micro">TFLite Micro</a>)</li>
+          </ol>
+        </article>
+      </div>
+    </section>
 
     <div class="tool-controls" role="search" aria-label="筛选工具">
       <label>找工具<input id="tool-search" type="search" placeholder="如 Bash、GCC、ROS 2" autocomplete="off" /></label>
@@ -96,6 +152,18 @@
           <option value="projects">项目实战</option>
         </select>
       </label>
+      <label>任务
+        <select id="task-filter">
+          <option value="all">全部任务</option>
+          <option value="c-first">第一次 C</option>
+          <option value="mcu-blink">连接 MCU</option>
+          <option value="linux-shell">Linux 命令</option>
+          <option value="windows-shell">Windows 终端</option>
+          <option value="ros-first">ROS 2 首例</option>
+          <option value="cv-first">视觉首例</option>
+          <option value="ml-model">训练/部署</option>
+        </select>
+      </label>
       <span class="tool-hint" id="tool-count" role="status" aria-live="polite">12 个工具</span>
     </div>
 
@@ -103,25 +171,25 @@
       <table class="tool-table">
         <thead><tr><th>工具</th><th>版本 / 核对</th><th>系统</th><th>课内对应</th><th>项目对应</th></tr></thead>
         <tbody id="tool-index">
-          <tr data-tool="bash" data-systems="linux wsl macos" data-modules="terminal projects"><td><a href="#bash">Bash</a></td><td>5.2.21 · 本机实测</td><td>Linux / WSL / macOS</td><td><a href="/terminal/linux/">Linux Bash 命令行</a> / <a href="/terminal/">终端命令行</a></td><td><a href="/projects/m3/">M3 网关</a></td></tr>
-          <tr data-tool="powershell" data-systems="windows" data-modules="terminal"><td><a href="#powershell">PowerShell</a></td><td>7.4 LTS 建议 · 未本机验证</td><td>Windows</td><td><a href="/terminal/#powershell">终端命令行 §3</a></td><td>无独立项目</td></tr>
-          <tr data-tool="gcc" data-systems="linux wsl macos windows" data-modules="c projects"><td><a href="#gcc">GCC</a></td><td>13.3.0 · 本机实测</td><td>Linux / WSL / macOS / MSYS2</td><td><a href="/c/quickstart/">C 快速台阶</a></td><td><a href="/projects/collect/">M0 采集</a></td></tr>
-          <tr data-tool="gdb" data-systems="linux wsl macos windows" data-modules="c projects"><td><a href="#gdb">GDB</a></td><td>15.1 · 本机实测</td><td>Linux / WSL / macOS / MSYS2</td><td><a href="/c/memory-debug/">指针与调试</a></td><td><a href="/projects/m1/">M1 通信</a></td></tr>
-          <tr data-tool="python" data-systems="linux wsl macos windows" data-modules="python projects"><td><a href="#python">Python</a></td><td>3.12.3 · 本机实测</td><td>全平台</td><td><a href="/python/start/">Python 入门</a></td><td><a href="/projects/m3/">M3 / M4</a></td></tr>
-          <tr data-tool="stm32cubemx" data-systems="windows linux macos" data-modules="mcu projects"><td><a href="#stm32cubemx">STM32CubeMX</a></td><td>6.x · 未本机验证</td><td>Windows / Linux / macOS</td><td><a href="/mcu/gpio/">MCU GPIO</a></td><td><a href="/projects/collect/">M0 采集</a></td></tr>
-          <tr data-tool="stlink" data-systems="windows linux" data-modules="mcu projects"><td><a href="#stlink">ST-Link</a></td><td>固件以设备为准 · 未连接硬件</td><td>Windows / Linux</td><td><a href="/mcu/">MCU 实验准备</a></td><td><a href="/projects/m1/">M1 通信</a></td></tr>
-          <tr data-tool="freertos" data-systems="linux wsl macos" data-modules="rtos projects"><td><a href="#freertos">FreeRTOS</a></td><td>10.x 项目要求 · 未本机编译</td><td>宿主全平台</td><td><a href="/rtos/learn/tasks/">RTOS 队列</a></td><td><a href="/projects/m2/">M2 多任务</a></td></tr>
-          <tr data-tool="ros2" data-systems="linux wsl" data-modules="ros"><td><a href="#ros2">ROS 2</a></td><td>Jazzy · 未本机安装</td><td>Ubuntu 24.04 / WSL2</td><td><a href="/ros/basics/">ROS 基础</a></td><td>无独立项目</td></tr>
-          <tr data-tool="opencv" data-systems="linux wsl macos windows" data-modules="cv"><td><a href="#opencv">OpenCV</a></td><td>4.6.0 本机 Python 绑定 · C++ 未复核</td><td>全平台</td><td><a href="/cv/">机器视觉</a></td><td>无独立项目</td></tr>
-          <tr data-tool="sklearn" data-systems="linux wsl macos windows" data-modules="ml projects"><td><a href="#sklearn">scikit-learn</a></td><td>1.x 以官网为准 · 未本机安装</td><td>全平台</td><td><a href="/ml/lab/">ML 实验</a></td><td><a href="/ml/metrics/">指标与基线</a></td></tr>
-          <tr data-tool="tflite-micro" data-systems="linux wsl macos" data-modules="edge-ai projects"><td><a href="#tflite-micro">TFLite Micro</a></td><td>仓库当前版本 · 未编译</td><td>Linux / WSL / macOS</td><td><a href="/edge-ai/">边缘 AI</a></td><td><a href="/edge-ai/budget/">资源预算</a></td></tr>
+          <tr data-tool="bash" data-tasks="linux-shell" data-systems="linux wsl macos" data-modules="terminal projects"><td><a href="#bash">Bash</a></td><td>5.2.21 · 本机实测</td><td>Linux / WSL / macOS</td><td><a href="/terminal/linux/">Linux Bash 命令行</a> / <a href="/terminal/">终端命令行</a></td><td><a href="/projects/m3/">M3 网关</a></td></tr>
+          <tr data-tool="powershell" data-tasks="windows-shell" data-systems="windows" data-modules="terminal"><td><a href="#powershell">PowerShell</a></td><td>7.4 LTS 建议 · 未本机验证</td><td>Windows</td><td><a href="/terminal/#powershell">终端命令行 §3</a></td><td>无独立项目</td></tr>
+          <tr data-tool="gcc" data-tasks="c-first" data-systems="linux wsl macos windows" data-modules="c projects"><td><a href="#gcc">GCC</a></td><td>13.3.0 · 本机实测</td><td>Linux / WSL / macOS / MSYS2</td><td><a href="/c/quickstart/">C 快速台阶</a></td><td><a href="/projects/collect/">M0 采集</a></td></tr>
+          <tr data-tool="gdb" data-tasks="c-first" data-systems="linux wsl macos windows" data-modules="c projects"><td><a href="#gdb">GDB</a></td><td>15.1 · 本机实测</td><td>Linux / WSL / macOS / MSYS2</td><td><a href="/c/memory-debug/">指针与调试</a></td><td><a href="/projects/m1/">M1 通信</a></td></tr>
+          <tr data-tool="python" data-tasks="ml-model" data-systems="linux wsl macos windows" data-modules="python projects"><td><a href="#python">Python</a></td><td>3.12.3 · 本机实测</td><td>全平台</td><td><a href="/python/start/">Python 入门</a></td><td><a href="/projects/m3/">M3 / M4</a></td></tr>
+          <tr data-tool="stm32cubemx" data-tasks="mcu-blink" data-systems="windows linux macos" data-modules="mcu projects"><td><a href="#stm32cubemx">STM32CubeMX</a></td><td>6.x · 未本机验证</td><td>Windows / Linux / macOS</td><td><a href="/mcu/gpio/">MCU GPIO</a></td><td><a href="/projects/collect/">M0 采集</a></td></tr>
+          <tr data-tool="stlink" data-tasks="mcu-blink" data-systems="windows linux" data-modules="mcu projects"><td><a href="#stlink">ST-Link</a></td><td>固件以设备为准 · 未连接硬件</td><td>Windows / Linux</td><td><a href="/mcu/">MCU 实验准备</a></td><td><a href="/projects/m1/">M1 通信</a></td></tr>
+          <tr data-tool="freertos" data-tasks="mcu-blink" data-systems="linux wsl macos" data-modules="rtos projects"><td><a href="#freertos">FreeRTOS</a></td><td>10.x 项目要求 · 未本机编译</td><td>宿主全平台</td><td><a href="/rtos/learn/tasks/">RTOS 队列</a></td><td><a href="/projects/m2/">M2 多任务</a></td></tr>
+          <tr data-tool="ros2" data-tasks="ros-first" data-systems="linux wsl" data-modules="ros"><td><a href="#ros2">ROS 2</a></td><td>Jazzy · 未本机安装</td><td>Ubuntu 24.04 / WSL2</td><td><a href="/ros/basics/">ROS 基础</a></td><td>无独立项目</td></tr>
+          <tr data-tool="opencv" data-tasks="cv-first" data-systems="linux wsl macos windows" data-modules="cv"><td><a href="#opencv">OpenCV</a></td><td>4.6.0 本机 Python 绑定 · C++ 未复核</td><td>全平台</td><td><a href="/cv/">机器视觉</a></td><td>无独立项目</td></tr>
+          <tr data-tool="sklearn" data-tasks="ml-model" data-systems="linux wsl macos windows" data-modules="ml projects"><td><a href="#sklearn">scikit-learn</a></td><td>1.x 以官网为准 · 未本机安装</td><td>全平台</td><td><a href="/ml/lab/">ML 实验</a></td><td><a href="/ml/metrics/">指标与基线</a></td></tr>
+          <tr data-tool="tflite-micro" data-tasks="ml-model" data-systems="linux wsl macos" data-modules="edge-ai projects"><td><a href="#tflite-micro">TFLite Micro</a></td><td>仓库当前版本 · 未编译</td><td>Linux / WSL / macOS</td><td><a href="/edge-ai/">边缘 AI</a></td><td><a href="/edge-ai/budget/">资源预算</a></td></tr>
         </tbody>
       </table>
     </div>
     <p class="tool-hint">版本核对说明:本机实测的是当前 Linux 工作机;未安装/未连接硬件的工具只按官网文档与项目契约标注,不声称已运行。ST/OpenCV 等官网可能对脚本访问返回防护页,链接本身仍保留为官方入口,需浏览器人工复核。</p>
 
     <section id="tool-cards">
-      <article class="tool" id="bash" data-tool="bash" data-name="bash" data-systems="linux wsl macos" data-modules="terminal projects" data-projects="m3">
+      <article class="tool" id="bash" data-tool="bash" data-tasks="linux-shell" data-name="bash" data-systems="linux wsl macos" data-modules="terminal projects" data-projects="m3">
         <div class="tool-head"><div><h2>Bash <span class="badge ok">本机实测</span></h2><p class="meta">GNU Bash 5.2.21 · 版本核对 2026-11-29 · Linux / WSL / macOS</p></div><div class="links"><a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash 手册</a><a href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener">TLCL 教材</a></div></div>
         <p>Linux/WSL 的默认 Shell;课程从这里开始:当前目录、路径、重定向、管道、退出码和停止进程。</p>
         <div class="tool-grid">
@@ -133,7 +201,7 @@
         <p class="verify">版本核对:2026-11-29 本机实跑 <code>bash --version</code>;Windows 原生 Bash 未验证。</p>
       </article>
 
-      <article class="tool" id="powershell" data-tool="powershell" data-name="powershell" data-systems="windows" data-modules="terminal" data-projects="">
+      <article class="tool" id="powershell" data-tool="powershell" data-tasks="windows-shell" data-name="powershell" data-systems="windows" data-modules="terminal" data-projects="">
         <div class="tool-head"><div><h2>PowerShell <span class="badge pending">未本机验证</span></h2><p class="meta">建议 PowerShell 7.4 LTS · 版本核对 2026-11-29 · Windows</p></div><div class="links"><a href="https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/01-getting-started" target="_blank" rel="noopener">PowerShell 101</a><a href="https://learn.microsoft.com/en-us/powershell/scripting/overview" target="_blank" rel="noopener">官方文档</a></div></div>
         <p>Windows 上的对象化 Shell;与 CMD、Bash 的路径、引号、管道和退出码写法不同。</p>
         <div class="tool-grid">
@@ -145,7 +213,7 @@
         <p class="verify">未验证:本机无 pwsh,未在 Windows 实跑;命令按 Microsoft Learn 文档整理。</p>
       </article>
 
-      <article class="tool" id="gcc" data-tool="gcc" data-name="gcc" data-systems="linux wsl macos windows" data-modules="c projects" data-projects="m0">
+      <article class="tool" id="gcc" data-tool="gcc" data-tasks="c-first" data-name="gcc" data-systems="linux wsl macos windows" data-modules="c projects" data-projects="m0">
         <div class="tool-head"><div><h2>GCC <span class="badge ok">本机实测</span></h2><p class="meta">GCC 13.3.0 · 版本核对 2026-11-29 · Linux / WSL / macOS / MSYS2</p></div><div class="links"><a href="https://gcc.gnu.org/onlinedocs/" target="_blank" rel="noopener">GCC 手册</a><a href="https://gcc.gnu.org/install/" target="_blank" rel="noopener">安装说明</a></div></div>
         <p>C 编译器和链接器入口;课程用 C11 严格告警检查,先跑通 hello 再读第一个错误。</p>
         <div class="tool-grid">
@@ -157,7 +225,7 @@
         <p class="verify">版本核对:2026-11-29 本机 <code>gcc --version</code>;Windows MSYS2 未验证。</p>
       </article>
 
-      <article class="tool" id="gdb" data-tool="gdb" data-name="gdb" data-systems="linux wsl macos windows" data-modules="c projects" data-projects="m1">
+      <article class="tool" id="gdb" data-tool="gdb" data-tasks="c-first" data-name="gdb" data-systems="linux wsl macos windows" data-modules="c projects" data-projects="m1">
         <div class="tool-head"><div><h2>GDB <span class="badge ok">本机实测</span></h2><p class="meta">GNU GDB 15.1 · 版本核对 2026-11-29 · Linux / WSL / macOS / MSYS2</p></div><div class="links"><a href="https://sourceware.org/gdb/documentation/" target="_blank" rel="noopener">GDB 文档</a><a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/" target="_blank" rel="noopener">GDB 手册</a></div></div>
         <p>调试器:断点、单步、调用栈和变量;用来定位越界、空指针和错误返回值。</p>
         <div class="tool-grid">
@@ -169,7 +237,7 @@
         <p class="verify">版本核对:2026-11-29 本机 <code>gdb --version</code>;目标板 GDB/OpenOCD 未验证。</p>
       </article>
 
-      <article class="tool" id="python" data-tool="python" data-name="python" data-systems="linux wsl macos windows" data-modules="python projects" data-projects="m3">
+      <article class="tool" id="python" data-tool="python" data-tasks="ml-model" data-name="python" data-systems="linux wsl macos windows" data-modules="python projects" data-projects="m3">
         <div class="tool-head"><div><h2>Python <span class="badge ok">本机实测</span></h2><p class="meta">Python 3.12.3 · 版本核对 2026-11-29 · 全平台</p></div><div class="links"><a href="https://docs.python.org/3.12/" target="_blank" rel="noopener">Python 3.12 文档</a><a href="https://www.python.org/downloads/" target="_blank" rel="noopener">下载</a></div></div>
         <p>数据与脚本工具:CSV/JSON、异常、argparse、统计和 pytest;课程用传感器 CSV 项目串联。</p>
         <div class="tool-grid">
@@ -181,7 +249,7 @@
         <p class="verify">版本核对:2026-11-29 本机 <code>python3 --version</code>;Windows 安装器未实测。</p>
       </article>
 
-      <article class="tool" id="stm32cubemx" data-tool="stm32cubemx" data-name="stm32cubemx" data-systems="windows linux macos" data-modules="mcu projects" data-projects="m0">
+      <article class="tool" id="stm32cubemx" data-tool="stm32cubemx" data-tasks="mcu-blink" data-name="stm32cubemx" data-systems="windows linux macos" data-modules="mcu projects" data-projects="m0">
         <div class="tool-head"><div><h2>STM32CubeMX <span class="badge pending">未本机验证</span></h2><p class="meta">CubeMX 6.x(以安装包为准)· 版本核对 2026-11-29 · Windows/Linux/macOS</p></div><div class="links"><a href="https://www.st.com/en/development-tools/stm32cubemx.html" target="_blank" rel="noopener">ST CubeMX</a><a href="https://www.st.com/en/embedded-software/stm32cubef1.html" target="_blank" rel="noopener">CubeF1 包</a></div></div>
         <p>引脚、时钟、外设初始化和代码生成;项目以 STM32F103RCT6 + HAL 为基线,生成后仍需读代码和验证。</p>
         <div class="tool-grid">
@@ -193,7 +261,7 @@
         <p class="verify">未验证:本机未安装 CubeMX、无 ST 账号/硬件;版本以 ST 安装包和项目 .ioc 为准。</p>
       </article>
 
-      <article class="tool" id="stlink" data-tool="stlink" data-name="stlink" data-systems="windows linux" data-modules="mcu projects" data-projects="m1">
+      <article class="tool" id="stlink" data-tool="stlink" data-tasks="mcu-blink" data-name="stlink" data-systems="windows linux" data-modules="mcu projects" data-projects="m1">
         <div class="tool-head"><div><h2>ST-Link <span class="badge unverified">未连接硬件</span></h2><p class="meta">ST-Link 固件/STM32CubeProgrammer 以设备显示为准 · 版本核对 2026-11-29</p></div><div class="links"><a href="https://www.st.com/en/development-tools/st-link-v2.html" target="_blank" rel="noopener">ST-Link 官方页</a><a href="https://www.st.com/en/development-tools/stm32cubeprog.html" target="_blank" rel="noopener">CubeProgrammer</a></div></div>
         <p>SWD 下载与调试探针;先用 CubeProgrammer 确认连接和芯片识别,再谈烧写与调试。</p>
         <div class="tool-grid">
@@ -205,7 +273,7 @@
         <p class="verify">未验证:本轮未连接 ST-Link/目标板;引脚和电压以板卡资料为准。</p>
       </article>
 
-      <article class="tool" id="freertos" data-tool="freertos" data-name="freertos" data-systems="linux wsl macos" data-modules="rtos projects" data-projects="m2">
+      <article class="tool" id="freertos" data-tool="freertos" data-tasks="mcu-blink" data-name="freertos" data-systems="linux wsl macos" data-modules="rtos projects" data-projects="m2">
         <div class="tool-head"><div><h2>FreeRTOS <span class="badge pending">未本机编译</span></h2><p class="meta">FreeRTOS 10.x 项目契约 · 版本核对 2026-11-29 · 宿主全平台</p></div><div class="links"><a href="https://www.freertos.org/" target="_blank" rel="noopener">FreeRTOS 官网</a><a href="https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book" target="_blank" rel="noopener">官方教材</a></div></div>
         <p>任务、队列、信号量、互斥量和中断;项目 M2 用队列连接采集/发送,先看清容量和阻塞策略。</p>
         <div class="tool-grid">
@@ -217,7 +285,7 @@
         <p class="verify">未验证:本机未编译 FreeRTOS 工程/无目标板;10.x 来自项目契约,具体补丁版本待工程锁定。</p>
       </article>
 
-      <article class="tool" id="ros2" data-tool="ros2" data-name="ros2" data-systems="linux wsl" data-modules="ros" data-projects="">
+      <article class="tool" id="ros2" data-tool="ros2" data-tasks="ros-first" data-name="ros2" data-systems="linux wsl" data-modules="ros" data-projects="">
         <div class="tool-head"><div><h2>ROS 2 <span class="badge pending">未本机安装</span></h2><p class="meta">ROS 2 Jazzy · 版本核对 2026-11-29 · Ubuntu 24.04 / WSL2</p></div><div class="links"><a href="https://docs.ros.org/en/jazzy/" target="_blank" rel="noopener">ROS 2 Jazzy 文档</a><a href="https://docs.ros.org/en/jazzy/Installation.html" target="_blank" rel="noopener">安装页</a></div></div>
         <p>节点、话题、服务、QoS、TF 与导航;课程先复现“话题存在但收不到样本”,再查名字/类型/QoS/时间。</p>
         <div class="tool-grid">
@@ -229,7 +297,7 @@
         <p class="verify">未验证:本机未安装 ROS 2;命令按 Jazzy 官方文档,发行版/中间件版本需现场核对。</p>
       </article>
 
-      <article class="tool" id="opencv" data-tool="opencv" data-name="opencv" data-systems="linux wsl macos windows" data-modules="cv" data-projects="">
+      <article class="tool" id="opencv" data-tool="opencv" data-tasks="cv-first" data-name="opencv" data-systems="linux wsl macos windows" data-modules="cv" data-projects="">
         <div class="tool-head"><div><h2>OpenCV <span class="badge pending">Python 绑定实测</span></h2><p class="meta">OpenCV 4.6.0(Python cv2)· 版本核对 2026-11-29 · C++ 构建未复核</p></div><div class="links"><a href="https://docs.opencv.org/4.x/" target="_blank" rel="noopener">OpenCV 文档</a><a href="https://docs.opencv.org/4.x/d0/de3/tutorial_py_intro.html" target="_blank" rel="noopener">Python 入门</a></div></div>
         <p>图像读取、阈值、滤波、几何与特征;课程用像素级例子说明边界、通道顺序和标定。</p>
         <div class="tool-grid">
@@ -241,7 +309,7 @@
         <p class="verify">版本核对:2026-11-29 本机 Python <code>cv2.__version__</code>=4.6.0;C++ 安装、GPU 后端和 Windows 未验证。</p>
       </article>
 
-      <article class="tool" id="sklearn" data-tool="sklearn" data-name="sklearn" data-systems="linux wsl macos windows" data-modules="ml projects" data-projects="metrics">
+      <article class="tool" id="sklearn" data-tool="sklearn" data-tasks="ml-model" data-name="sklearn" data-systems="linux wsl macos windows" data-modules="ml projects" data-projects="metrics">
         <div class="tool-head"><div><h2>scikit-learn <span class="badge pending">未本机安装</span></h2><p class="meta">1.x(以官网为准)· 版本核对 2026-11-29 · 全平台</p></div><div class="links"><a href="https://scikit-learn.org/stable/" target="_blank" rel="noopener">scikit-learn 文档</a><a href="https://scikit-learn.org/stable/install.html" target="_blank" rel="noopener">安装页</a></div></div>
         <p>经典机器学习与评估:拆分训练/验证/测试、基线、过拟合、指标;先固定输入再比较曲线。</p>
         <div class="tool-grid">
@@ -253,7 +321,7 @@
         <p class="verify">未验证:本机未安装 scikit-learn;1.x 为官网当前系列,精确版本需安装后记录。</p>
       </article>
 
-      <article class="tool" id="tflite-micro" data-tool="tflite-micro" data-name="tflite micro" data-systems="linux wsl macos" data-modules="edge-ai projects" data-projects="budget">
+      <article class="tool" id="tflite-micro" data-tool="tflite-micro" data-tasks="ml-model" data-name="tflite micro" data-systems="linux wsl macos" data-modules="edge-ai projects" data-projects="budget">
         <div class="tool-head"><div><h2>TFLite Micro <span class="badge unverified">未编译</span></h2><p class="meta">TensorFlow Lite Micro 仓库当前版本 · 版本核对 2026-11-29 · Linux/WSL/macOS 宿主</p></div><div class="links"><a href="https://github.com/tensorflow/tflite-micro" target="_blank" rel="noopener">TFLite Micro 仓库</a><a href="https://ai.google.dev/edge/litert/microcontrollers/overview" target="_blank" rel="noopener">Microcontrollers 文档</a></div></div>
         <p>把量化模型部署到 MCU:算子、张量内存、峰值 RAM/Flash 与延迟;先算预算再选模型。</p>
         <div class="tool-grid">
@@ -300,6 +368,7 @@
       var q = document.getElementById('tool-search');
       var system = document.getElementById('system-filter');
       var module = document.getElementById('module-filter');
+      var task = document.getElementById('task-filter');
       var cards = Array.prototype.slice.call(document.querySelectorAll('.tool'));
       var rows = Array.prototype.slice.call(document.querySelectorAll('#tool-index tr'));
       var countEl = document.getElementById('tool-count');
@@ -309,10 +378,12 @@
         var text = (el.textContent || '').toLowerCase();
         var systems = (el.getAttribute('data-systems') || '').split(/\s+/);
         var modules = (el.getAttribute('data-modules') || '').split(/\s+/);
+        var tasks = (el.getAttribute('data-tasks') || '').split(/\s+/);
         var okQ = !q.value.trim() || text.indexOf(q.value.trim().toLowerCase()) !== -1;
         var okS = system.value === 'all' || systems.indexOf(system.value) !== -1;
         var okM = module.value === 'all' || modules.indexOf(module.value) !== -1;
-        return okQ && okS && okM;
+        var okT = task.value === 'all' || tasks.indexOf(task.value) !== -1;
+        return okQ && okS && okM && okT;
       }
       function apply() {
         var n = 0;
@@ -321,7 +392,7 @@
         countEl.textContent = n + ' / 12 个工具';
         noResult.hidden = n !== 0;
       }
-      [q, system, module].forEach(function (el) { el.addEventListener('input', apply); el.addEventListener('change', apply); });
+      [q, system, module, task].forEach(function (el) { el.addEventListener('input', apply); el.addEventListener('change', apply); });
       apply();
     })();
   </script>

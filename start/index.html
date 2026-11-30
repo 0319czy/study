@@ -20,6 +20,22 @@
     .page .card-block td:first-child { white-space: nowrap; }
     html[data-theme="light"] .page .card-block { background: #ffffff !important; border-color: #d8ded6 !important; }
     html[data-theme="light"] .page .card-block h3 .no { color: #0f766e !important; }
+    .page .env-picker {
+      border: 1px solid #1e2a38; border-radius: 14px; padding: 14px 16px; margin: 16px 0 6px;
+      background: linear-gradient(160deg, rgba(19,27,37,.9), rgba(12,17,24,.9));
+    }
+    .page .env-picker h2 { font-size: 18px; margin: 0 0 6px; }
+    .page .env-picker p { margin: 4px 0 0; color: #8b9bb0; font-size: 13px; line-height: 1.7; }
+    .page .env-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+    .page .env { display: block; text-decoration: none; color: #c7d3df; border: 1px solid #26323f; border-radius: 10px; padding: 10px 12px; background: #0b1118; }
+    .page .env:hover { border-color: #5eead4; }
+    .page .env b { display: block; color: #e6edf3; font-size: 14px; }
+    .page .env span { display: block; color: #8b9bb0; font-size: 12px; margin-top: 2px; }
+    html[data-theme="light"] .page .env-picker { background: #ffffff !important; border-color: #d8ded6 !important; }
+    html[data-theme="light"] .page .env-picker p { color: #5c6a63 !important; }
+    html[data-theme="light"] .page .env { background: #fff !important; border-color: #d8ded6 !important; color: #33404a !important; }
+    html[data-theme="light"] .page .env b { color: #16211d !important; }
+    html[data-theme="light"] .page .env span { color: #5c6a63 !important; }
   </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -44,6 +60,16 @@
   <main class="page">
     <div class="kicker">START HERE</div>
     <h1>从零起点:18 张卡 / 24 个模块</h1>
+    <section class="env-picker" aria-labelledby="env-title">
+      <h2 id="env-title">先选你的环境</h2>
+      <p>四个入口都是真实课节。选一个做第一个练习,其余以后再用;不确定就选设备总览先看全链。</p>
+      <div class="env-grid" role="group" aria-label="选择学习环境">
+        <a class="env" href="/terminal/linux/"><b>Linux</b><span>Bash 终端 · 完整正课</span></a>
+        <a class="env" href="/terminal/windows/"><b>Windows</b><span>PowerShell · 完整正课</span></a>
+        <a class="env" href="/terminal/cmd/"><b>Windows</b><span>CMD · 对照课</span></a>
+        <a class="env" href="/embedded/#chain"><b>设备总览</b><span>先看设备全链</span></a>
+      </div>
+    </section>
 <!-- CATALOG:START:BEGIN -->
       <p class="lead">不知道先学哪个就从这里开始。每张卡列出它包含的模块、先修与第一个任务;所有入口都是本仓库的真实页面,做完第一个任务再回工作台按阶段学。</p>
       <p class="muted" style="margin-top:8px">24 个模块每条都真实可达;卡与模块的先后就是推荐顺序。</p>

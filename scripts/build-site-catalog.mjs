@@ -123,21 +123,21 @@ function renderIndexCards() {
     if (!list.length) continue;
     out.push('        <div class="cat-group" id="group-' + phase.id + '"><span>' + esc(phase.name) + '</span><em>' + esc(phase.goal) + '</em></div>');
     for (const c of list) {
+      const first = moduleBySlug.get(c.modules[0]);
       const mods = c.modules.map(function (slug) {
         const m = moduleBySlug.get(slug);
-        return '<li><a href="' + esc(m.href) + '">' + esc(m.name) + '</a><span>' + esc(m.firstTask.label) + '</span></li>';
+        return '<li><a href="' + esc(m.href) + '">' + esc(m.name) + '</a></li>';
       }).join('');
       const cardTags = c.tags.map(function (t) {
-        return '<span class="tag" data-tag="' + esc(t) + '">' + esc(t) + '</span>';
+        return '<span class="tag">' + esc(t) + '</span>';
       }).join('');
       out.push('        <article class="card" data-card="' + esc(c.id) + '" data-tags="' + esc(c.tags.join('|')) + '">');
       out.push('          <a class="card-hit" href="' + esc(c.href) + '" aria-label="进入「' + esc(c.name) + '」"></a>');
-      out.push('          <div class="card-top"><div class="icon">' + icon(c.phase) + '</div><span class="idx">' + pad(c.order) + '</span></div>');
-      out.push('          <h2 id="card-' + esc(c.id) + '">' + esc(c.name) + '</h2>');
-      out.push('          <p>' + esc(c.summary) + '</p>');
-      out.push('          <ul class="card-modules">' + mods + '</ul>');
+      out.push('          <h3 id="card-' + esc(c.id) + '">' + esc(c.name) + '</h3>');
+      out.push('          <p class="card-desc">' + esc(c.summary) + '</p>');
+      out.push('          <p class="card-first">首个任务:<a href="' + esc(first.firstTask.href) + '">' + esc(first.firstTask.label) + '</a></p>');
+      out.push('          <ul class="card-mods">' + mods + '</ul>');
       out.push('          <div class="tags">' + cardTags + '</div>');
-      out.push('          <div class="card-foot"><span class="prereq">先修:' + esc(c.prerequisites) + '</span><span class="go">进入 →</span></div>');
       out.push('        </article>');
     }
   }
@@ -242,7 +242,8 @@ function renderKnowledge() {
         return '<li><a href="' + esc(m.href) + '">' + esc(m.name) + '</a><span>' + esc(m.summary) + '</span></li>';
       }).join('');
       out.push('        <div class="card">');
-      out.push('          <div class="t"><a href="' + esc(c.href) + '">' + pad(c.order) + ' ' + esc(c.name) + '</a></div>');
+      out.push('          <a class="card-hit" href="' + esc(c.href) + '" aria-label="进入「' + pad(c.order) + ' ' + esc(c.name) + '」"></a>');
+      out.push('          <div class="t">' + pad(c.order) + ' ' + esc(c.name) + '</div>');
       out.push('          <div class="d">' + esc(c.summary) + '</div>');
       out.push('          <ul class="kb-modules">' + mods + '</ul>');
       out.push('          <div class="tagline">标签:' + esc(c.tags.join(' / ')) + ' · 进入卡:<a href="' + esc(c.href) + '">' + esc(c.name) + '</a></div>');
@@ -313,6 +314,45 @@ for (const block of BLOCKS) {
     report.push('✓ ' + block.file + ' [' + block.name + '] 已更新');
   } else {
     report.push('= ' + block.file + ' [' + block.name + '] 无变化');
+  }
+}
+
+// knowledge 卡片覆盖层样式:随构建同步,避免构建后卡片点击失效
+const KB_CARDS_CSS = [
+  '<style data-kbcards="1">',
+  '.page .card{position:relative}',
+  '.page .card .card-hit{position:absolute;inset:0;z-index:1;border-radius:12px;-webkit-tap-highlight-color:transparent}',
+  '.page .card .card-hit:focus-visible{outline:2px solid #5eead4;outline-offset:2px}',
+  '.page .card > *:not(.card-hit){position:relative;z-index:2;pointer-events:none}',
+  '.page .card .kb-modules li a,.page .card .tagline a{position:relative;z-index:3;pointer-events:auto}',
+  'html[data-theme="light"] .page .card .card-hit:focus-visible{outline-color:#0f766e}',
+  '</style>',
+].join('\n');
+{
+  const kbPath = join(ROOT, 'knowledge/index.html');
+  let kbHtml = '';
+  try {
+    kbHtml = await readFile(kbPath, 'utf8');
+  } catch (e) {
+    fail('缺少文件:knowledge/index.html');
+  }
+  if (kbHtml) {
+    const begin = '<style data-kbcards="1">';
+    const end = '</style>';
+    let next;
+    if (kbHtml.indexOf(begin) >= 0) {
+      const i = kbHtml.indexOf(begin);
+      const j = kbHtml.indexOf(end, i);
+      next = kbHtml.slice(0, i) + KB_CARDS_CSS + kbHtml.slice(j + end.length);
+    } else {
+      next = kbHtml.replace('</head>', KB_CARDS_CSS + '\n</head>');
+    }
+    if (next !== kbHtml) {
+      await writeFile(kbPath, next, 'utf8');
+      report.push('✓ knowledge/index.html [KB-CARDS] 已更新');
+    } else {
+      report.push('= knowledge/index.html [KB-CARDS] 无变化');
+    }
   }
 }
 

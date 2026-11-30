@@ -7,40 +7,72 @@
   <title>学习档案 · 1kni4r.top</title>
   <link rel="stylesheet" href="/shared/site.css" />
   <style>
-    .box { border: 1px solid #1e2a38; border-radius: 14px; padding: 18px; margin-bottom: 14px; background: linear-gradient(160deg, rgba(19,27,37,.9), rgba(12,17,24,.9)); }
-    .box h3 { margin: 0 0 10px; font-size: 16px; }
-    .cards4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .metric { border: 1px solid #1e2a38; border-radius: 12px; padding: 14px; background: #0b1117; }
-    .metric .k { color: #8b9bb0; font-size: 12px; }
-    .metric .v { font-size: 26px; font-weight: 800; color: #5eead4; font-family: ui-monospace, Menlo, monospace; margin-top: 4px; }
+    html, body { background: var(--tok-bg); color: var(--tok-text); }
+    .archive-page { max-width: 1100px; }
+    .box { border: 1px solid var(--tok-line); border-radius: var(--tok-radius); padding: 18px; margin-bottom: 14px; background: var(--tok-surface); overflow-x: auto; max-width: 100%; }
+    #events, #wrong-list, #notes-list { overflow-x: auto; max-width: 100%; }
+    .box h2, .box h3 { margin: 0 0 8px; font-size: 17px; color: var(--tok-text); }
+    .box p { color: var(--tok-muted); font-size: 13px; line-height: 1.7; margin: 0 0 10px; }
+    .cards4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .metric { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); padding: 13px; background: var(--ui-code); }
+    .metric .k { color: var(--tok-muted); font-size: 12px; }
+    .metric .v { font-size: 25px; font-weight: 800; color: var(--tok-brand); font-family: var(--tok-font-mono); margin-top: 3px; }
     .kv { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
-    .kv label { color: #8b9bb0; font-size: 13px; }
-    .kv input, .kv select, .kv textarea { background: #0f151d; color: #e6edf3; border: 1px solid #1e2a38; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
-    .kv textarea { width: 100%; min-height: 80px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
-    .btn { background: #5eead4; color: #06231f; border: none; border-radius: 9px; padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .btn2 { background: transparent; color: #7dd3fc; border: 1px solid #1e2a38; border-radius: 9px; padding: 9px 14px; font-size: 13px; cursor: pointer; }
-    .btn2:hover { border-color: #2c4257; }
+    .kv label { color: var(--tok-muted); font-size: 13px; }
+    .kv input, .kv select, .kv textarea { background: var(--ui-code); color: var(--tok-text); border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); padding: 8px 10px; font: inherit; font-size: 13px; }
+    .kv input:focus-visible, .kv select:focus-visible, .kv textarea:focus-visible, button:focus-visible, .note-item .del:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+    .kv textarea { width: 100%; min-height: 80px; font-family: var(--tok-font-mono); font-size: 12.5px; }
+    .btn { background: var(--tok-brand); color: var(--ui-on-accent); border: 1px solid var(--tok-brand); border-radius: var(--tok-radius-sm); padding: 9px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: var(--tok-brand-strong); }
+    .btn2 { background: var(--tok-surface); color: var(--tok-text); border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); padding: 9px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+    .btn2:hover { border-color: var(--tok-line-strong); }
+    .danger-btn { color: var(--tok-danger); border-color: var(--tok-danger); background: transparent; }
     table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
-    table.list th, table.list td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1a2430; vertical-align: top; }
-    table.list th { color: #8b9bb0; font-size: 12px; }
-    .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid #1e2a38; color: #8b9bb0; font-family: ui-monospace, Menlo, monospace; }
-    .tag.read { color: #7dd3fc; border-color: rgba(125,211,252,.3); }
-    .tag.quiz { color: #c084fc; border-color: rgba(192,132,252,.3); }
-    .tag.lab { color: #fbbf24; border-color: rgba(251,191,36,.3); }
-    .tag.project { color: #5eead4; border-color: rgba(94,234,212,.3); }
-    .tag.migrated { color: #8b9bb0; }
-    .muted { color: #8b9bb0; }
-    .empty { color: #8b9bb0; font-size: 13.5px; padding: 14px 0; }
-    .note-item { border: 1px solid #1e2a38; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; background: #0b1117; }
+    table.list th, table.list td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--tok-line); vertical-align: top; color: var(--tok-text); }
+    table.list th { color: var(--tok-muted); font-size: 12px; }
+    .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--tok-line); color: var(--tok-muted); font-family: var(--tok-font-mono); }
+    .tag.read { color: var(--tok-brand-strong); border-color: var(--tok-brand-strong); }
+    .tag.quiz { color: var(--tok-warning); border-color: var(--tok-warning); }
+    .tag.lab { color: var(--tok-warning); border-color: var(--tok-warning); }
+    .tag.project { color: var(--tok-success); border-color: var(--tok-success); }
+    .muted { color: var(--tok-muted); }
+    .empty { color: var(--tok-muted); font-size: 13.5px; padding: 14px 0; }
+    .continue-list { display: grid; gap: 8px; }
+    .continue-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; padding: 10px 11px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--ui-code); text-decoration: none; color: var(--tok-text); }
+    .continue-item:hover { border-color: var(--tok-brand); }
+    .continue-item .ct { font-size: 13.5px; font-weight: 650; }
+    .continue-item .cm { color: var(--tok-muted); font-size: 11.5px; }
+    .note-item { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); padding: 12px 14px; margin-bottom: 8px; background: var(--ui-code); }
     .note-item .h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-    .note-item .t { font-weight: 700; font-size: 14px; }
-    .note-item .b { color: #c7d3df; font-size: 13px; line-height: 1.7; margin-top: 6px; white-space: pre-wrap; }
-    .note-item .m { color: #8b9bb0; font-size: 11.5px; font-family: ui-monospace, Menlo, monospace; }
-    .note-item .del { color: #f87171; font-size: 12px; cursor: pointer; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-    .filters button { font-size: 12.5px; color: #8b9bb0; background: transparent; border: 1px solid #1e2a38; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-    .filters button.on { color: #5eead4; border-color: rgba(94,234,212,.35); background: rgba(94,234,212,.08); }
-    input[type="file"] { color: #8b9bb0; font-size: 12.5px; }
+    .note-item .t { font-weight: 700; font-size: 14px; color: var(--tok-text); }
+    .note-item .b { color: var(--tok-text); font-size: 13px; line-height: 1.7; margin-top: 6px; white-space: pre-wrap; }
+    .note-item .m { color: var(--tok-muted); font-size: 11.5px; font-family: var(--tok-font-mono); }
+    .note-item .del { color: var(--tok-danger); font-size: 12px; cursor: pointer; background: none; border: 0; padding: 4px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .filters button { font: inherit; font-size: 12.5px; color: var(--tok-muted); background: transparent; border: 1px solid var(--tok-line); border-radius: 999px; padding: 6px 10px; cursor: pointer; }
+    .filters button.on { color: var(--tok-brand); border-color: var(--tok-brand); background: var(--tok-brand-soft); }
+    input[type="file"] { color: var(--tok-muted); font-size: 12.5px; max-width: 100%; }
+    .import-preview { margin: 12px 0 0; padding: 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--ui-code); }
+    .import-preview h3 { margin: 0 0 5px; font-size: 14px; color: var(--tok-text); }
+    .import-preview ul { margin: 6px 0 10px; padding-left: 20px; color: var(--tok-muted); font-size: 12.5px; line-height: 1.7; }
+    .import-preview .ok { color: var(--tok-success); }
+    .import-preview .bad { color: var(--tok-danger); }
+    .import-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    dialog { border: 1px solid var(--tok-line); border-radius: var(--tok-radius); background: var(--tok-surface); color: var(--tok-text); padding: 0; width: min(480px, 92vw); }
+    dialog::backdrop { background: rgba(0,0,0,.55); }
+    .dialog-body { padding: 20px; }
+    .dialog-body h2 { margin: 0 0 8px; font-size: 19px; }
+    .dialog-body p { color: var(--tok-muted); line-height: 1.7; font-size: 13px; }
+    .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .scope-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (max-width: 640px) {
+      .archive-page { padding-left: 14px; padding-right: 14px; }
+      .kv input, .kv select { flex: 1 1 100%; width: 100%; }
+      .kv .btn, .kv .btn2 { width: 100%; }
+      .box { overflow-x: auto; }
+      .dialog-body { padding: 16px; }
+    }
   </style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -54,7 +86,7 @@
       <a href="/knowledge/">知识库</a>
       <a href="/labs/">实验室</a>
       <a href="/projects/">项目实战</a>
-      <a href="/tools/">工具与资料</a>
+      <a href="/tools/">工具与资料</a><a class="active" href="/archive/" aria-current="page">学习档案</a>
     </div>
     <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
@@ -80,7 +112,24 @@
 
     <div class="section">
       <div class="box">
-        <h3>1. 迁移六站旧记录</h3>
+        <h2>本机范围与继续项</h2>
+        <p>学习档案只保存在本机浏览器的 <code>localStorage</code>(<code>1kni4r-learning-v1</code>),不上传、无账号、无云同步。换设备或清缓存前先导出 JSON;导入只合并,不覆盖现有记录。</p>
+        <div class="scope-actions">
+          <button class="btn2" type="button" id="export-scope">导出 JSON</button>
+          <button class="btn2" type="button" id="import-scope">导入 JSON</button>
+          <span class="muted" id="scope-status" role="status" aria-live="polite">正在读取本机档案…</span>
+        </div>
+      </div>
+      <div class="box">
+        <h2>继续项</h2>
+        <p>来自本机真实进度;打开页面或浏览课程不会自动算完成。</p>
+        <div class="continue-list" id="continue-list"><div class="empty">还没有本机进度。先完成一节课的检查点。</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="box">
+        <h3>迁移六站旧记录</h3>
         <p class="muted" style="font-size:13px">扫描本域下六站与工作台的 localStorage 旧键(如 <code>drv-progress-v1</code>、<code>ros-learn-theme</code>、<code>rtos-progress-v1</code>、<code>ml-read-algorithms</code>、<code>ml-practiced-labs</code>、<code>ml-quiz-v1</code>),备份原文并生成学习事件。</p>
         <div class="kv">
           <button class="btn" id="migrate">扫描并导入旧记录</button>
@@ -134,12 +183,15 @@
 
     <div class="section">
       <div class="box">
-        <h3>5. 导入 / 导出</h3>
+        <h3>导入 / 导出</h3>
+        <p>导出包含学习事件、错题、笔记和旧记录备份。导入先预览新增/重复/无法识别项,确认后才合并;坏文件不会改动现有档案。</p>
         <div class="kv">
-          <button class="btn2" id="export">导出 JSON</button>
-          <label class="muted" style="font-size:12.5px">导入:<input type="file" id="import" accept="application/json" /></label>
+          <button class="btn2" type="button" id="export">导出 JSON</button>
+          <label class="btn2" for="import-file">选择 JSON 导入</label>
+          <input id="import-file" type="file" accept="application/json,.json" class="sr-only" />
         </div>
-        <p class="muted" style="font-size:12.5px">导出文件包含学习事件、错题、笔记与迁移备份;导入采用合并策略(按 id 去重)。</p>
+        <div id="import-preview" class="import-preview" hidden aria-live="polite"></div>
+        <p class="muted" id="import-status" role="status" aria-live="polite"></p>
       </div>
     </div>
 
@@ -147,6 +199,18 @@
       <p class="muted">数据契约:<code>1kni4r-learning-v1</code>(localStorage)。工作台的 <code>1kni4r-progress-v1</code> 也会被扫描迁移为学习事件。</p>
     </div>
   </main>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-body">
+      <h2 id="reset-title">清空学习档案?</h2>
+      <p>这会删除本页学习事件、错题、笔记和旧记录备份,但不会删除六站原始 localStorage。建议先导出 JSON 备份。</p>
+      <p><strong>此操作不可撤销。</strong></p>
+      <div class="dialog-actions">
+        <button class="btn2" type="button" id="reset-cancel">取消</button>
+        <button class="btn danger-btn" type="button" id="reset-confirm">确认清空</button>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     (function () {
@@ -178,6 +242,37 @@
         d.updatedAt = Date.now();
         try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
         render();
+      }
+      function safeHref(h) { return /^\/(?!\/)/.test(String(h || '')) ? h : ''; }
+      function readProgress() {
+        try { return JSON.parse(localStorage.getItem('1kni4r-progress-v1') || 'null'); } catch (e) { return null; }
+      }
+      function renderContinue() {
+        var d = load(), items = [];
+        var p = readProgress();
+        if (p && (p.lesson || p.href || p.task)) {
+          items.push({ title: p.lesson || p.task || '上次学习', meta: '本机工作台进度' + (p.updatedAt ? ' · ' + fmt(p.updatedAt) : ''), href: safeHref(p.href) });
+        }
+        d.events.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).forEach(function (e) {
+          if (items.length >= 3) return;
+          if (!e || !e.title) return;
+          items.push({ title: e.title, meta: (e.site || '本机') + ' · ' + fmt(e.at), href: safeHref(e.href) });
+        });
+        var el = document.getElementById('continue-list');
+        if (!items.length) { el.innerHTML = '<div class="empty">还没有本机进度。先完成一节课的检查点。</div>'; return; }
+        el.innerHTML = items.slice(0, 3).map(function (it) {
+          if (it.href) return '<a class="continue-item" href="' + esc(it.href) + '"><span><span class="ct">' + esc(it.title) + '</span><span class="cm">' + esc(it.meta) + '</span></span><span class="cm">继续 →</span></a>';
+          return '<div class="continue-item"><span><span class="ct">' + esc(it.title) + '</span><span class="cm">' + esc(it.meta) + '</span></span></div>';
+        }).join('');
+      }
+      function renderScope() {
+        var el = document.getElementById('scope-status');
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (!raw) { el.textContent = '本机暂无档案;首次保存后写入 localStorage。'; return; }
+          var d = JSON.parse(raw);
+          el.textContent = '本机档案:' + (raw.length / 1024).toFixed(1) + ' KB · ' + (d.events || []).length + ' 事件 · ' + (d.wrong || []).length + ' 错题 · ' + (d.notes || []).length + ' 笔记;仅此浏览器可读。';
+        } catch (e) { el.textContent = '本机档案读取失败;导出前请先修复/备份。'; }
       }
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -267,6 +362,8 @@
             });
           });
         }
+        renderContinue();
+        renderScope();
       }
 
       // 迁移:扫描旧键
@@ -302,9 +399,13 @@
           : '没有发现六站旧记录(可能还没在六站学习过,或浏览器已清空)';
       });
 
-      document.getElementById('clear').addEventListener('click', function () {
-        if (!confirm('清空学习档案?将删除本页所有学习事件、错题与笔记(不删除六站原始记录)。')) return;
+      document.getElementById('clear').addEventListener('click', function () { document.getElementById('reset-dialog').showModal(); });
+      document.getElementById('reset-cancel').addEventListener('click', function () { document.getElementById('reset-dialog').close(); });
+      document.getElementById('reset-confirm').addEventListener('click', function () {
         try { localStorage.removeItem(KEY); } catch (e) {}
+        pendingImport = null;
+        document.getElementById('import-preview').hidden = true;
+        document.getElementById('reset-dialog').close();
         render();
       });
 
@@ -340,47 +441,89 @@
         save(d);
       });
 
-      document.getElementById('export').addEventListener('click', function () {
+      var pendingImport = null;
+      function exportArchive() {
         var d = load();
         var blob = JSON.stringify(d, null, 2);
+        var url = URL.createObjectURL(new Blob([blob], { type: 'application/json' }));
         var a = document.createElement('a');
-        a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(blob);
+        a.href = url;
         a.download = '1kni4r-learning-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      });
-
-      document.getElementById('import').addEventListener('change', function (ev) {
-        var file = ev.target.files && ev.target.files[0];
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        document.getElementById('scope-status').textContent = '已导出 ' + (blob.length / 1024).toFixed(1) + ' KB;请保存到本机安全位置。';
+      }
+      function showImportError(reason) {
+        var el = document.getElementById('import-preview');
+        el.hidden = false;
+        document.getElementById('import-status').textContent = '导入未执行,现有档案未改变。';
+        el.innerHTML = '<h3>导入预览:无法导入</h3><p class="bad">' + esc(reason) + '</p><div class="import-actions"><button class="btn2" type="button" data-import-cancel>关闭</button></div>';
+      }
+      function previewImport(file) {
         if (!file) return;
+        document.getElementById('import-preview').hidden = true;
+        document.getElementById('import-status').textContent = '';
+        if (file.size > 2 * 1024 * 1024) { showImportError('文件 ' + (file.size / 1024 / 1024).toFixed(2) + ' MB,超过 2 MB 上限;请确认是否导出了错误文件。'); return; }
         var reader = new FileReader();
+        reader.onerror = function () { showImportError('浏览器无法读取该文件(权限或文件损坏)。'); };
         reader.onload = function () {
-          try {
-            var incoming = JSON.parse(reader.result);
-            var d = load();
-            function merge(arr, key) {
-              var seen = {};
-              d[key] = d[key] || [];
-              d[key].forEach(function (x) { seen[x.id] = true; });
-              (incoming[key] || []).forEach(function (x) {
-                if (x && x.id && !seen[x.id]) { d[key].push(x); seen[x.id] = true; }
-              });
-            }
-            merge(incoming.events, 'events');
-            merge(incoming.wrong, 'wrong');
-            merge(incoming.notes, 'notes');
-            if (incoming.migratedFrom) {
-              Object.keys(incoming.migratedFrom).forEach(function (k) { d.migratedFrom[k] = incoming.migratedFrom[k]; });
-            }
-            save(d);
-            document.getElementById('migrate-status').textContent = '导入完成:事件 ' + (incoming.events || []).length + ' 条、错题 ' + (incoming.wrong || []).length + ' 条、笔记 ' + (incoming.notes || []).length + ' 条(已按 id 去重)';
-          } catch (e) {
-            document.getElementById('migrate-status').textContent = '导入失败:不是有效的 JSON 文件';
-          }
+          var incoming;
+          try { incoming = JSON.parse(reader.result); } catch (e) { showImportError('不是有效 JSON:请检查文件是否被截断,或是否选到了 HTML/压缩包。'); return; }
+          if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) { showImportError('JSON 顶层应为对象,实际是 ' + (Array.isArray(incoming) ? '数组' : typeof incoming) + '。'); return; }
+          if (incoming.version != null && Number(incoming.version) !== 1) { showImportError('不支持的档案版本:' + String(incoming.version) + ';本页只接受 version=1 或旧版无 version 记录。'); return; }
+          var recognized = ['events', 'wrong', 'notes'].filter(function (k) { return Array.isArray(incoming[k]); });
+          if (!recognized.length) { showImportError('没有找到 events / wrong / notes 中的任何数组;这不像是学习档案。'); return; }
+          var d = load(), report = [], added = 0, duplicates = 0, invalid = 0;
+          recognized.forEach(function (key) {
+            var seen = {}; (d[key] || []).forEach(function (x) { if (x && x.id) seen[x.id] = true; });
+            var add = 0, dup = 0, bad = 0;
+            incoming[key].forEach(function (x) {
+              if (!x || typeof x !== 'object' || !x.id) { bad++; return; }
+              if (seen[x.id]) { dup++; return; }
+              seen[x.id] = true; add++;
+            });
+            added += add; duplicates += dup; invalid += bad;
+            report.push(key + ':新增 ' + add + ',重复 ' + dup + ',无法识别 ' + bad);
+          });
+          if (!added && !duplicates && !invalid) { showImportError('文件可读,但没有可导入的记录。'); return; }
+          pendingImport = { data: incoming, report: report, added: added, duplicates: duplicates, invalid: invalid };
+          var el = document.getElementById('import-preview');
+          el.hidden = false;
+          el.innerHTML = '<h3>导入预览:<span class="ok">' + esc(file.name) + '</span></h3><p>以下只预览,确认前不会改动本机档案。</p><ul>' + report.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="muted">新增 ' + added + ' · 重复 ' + duplicates + ' · 无法识别 ' + invalid + '</p><div class="import-actions"><button class="btn" type="button" data-import-confirm>确认合并导入</button><button class="btn2" type="button" data-import-cancel>取消</button></div>';
+          document.getElementById('import-status').textContent = '预览完成,等待确认。';
         };
         reader.readAsText(file);
+      }
+      function confirmImport() {
+        if (!pendingImport) return;
+        var incoming = pendingImport.data, d = load();
+        function merge(arr, key) {
+          var seen = {}; d[key] = d[key] || [];
+          d[key].forEach(function (x) { if (x && x.id) seen[x.id] = true; });
+          (incoming[key] || []).forEach(function (x) { if (x && x.id && !seen[x.id]) { d[key].push(x); seen[x.id] = true; } });
+        }
+        merge(incoming.events, 'events'); merge(incoming.wrong, 'wrong'); merge(incoming.notes, 'notes');
+        if (incoming.migratedFrom) Object.keys(incoming.migratedFrom).forEach(function (k) { d.migratedFrom[k] = incoming.migratedFrom[k]; });
+        pendingImport = null;
+        document.getElementById('import-preview').hidden = true;
+        document.getElementById('import-status').textContent = '导入完成,已按 id 合并;重复项未覆盖现有记录。';
+        save(d);
+      }
+      function bindImportButtons() {
+        document.getElementById('import-preview').addEventListener('click', function (e) {
+          if (e.target.closest('[data-import-confirm]')) confirmImport();
+          if (e.target.closest('[data-import-cancel]')) { pendingImport = null; document.getElementById('import-preview').hidden = true; document.getElementById('import-status').textContent = '已取消导入,现有档案未改变。'; }
+        });
+      }
+      document.getElementById('export').addEventListener('click', exportArchive);
+      document.getElementById('export-scope').addEventListener('click', exportArchive);
+      document.getElementById('import-scope').addEventListener('click', function () { document.getElementById('import-file').click(); });
+      document.getElementById('import-file').addEventListener('change', function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        previewImport(file);
+        ev.target.value = '';
       });
+      bindImportButtons();
 
       document.getElementById('filters').addEventListener('click', function (e) {
         var btn = e.target.closest('button[data-t]');

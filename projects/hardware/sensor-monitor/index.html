@@ -6,47 +6,96 @@
 <meta name="description" content="STM32F103RCT6 + SHT30 的传感器采集实体施工页:BOM/替代、接线、固件入口、构建步骤、坏数据排障、验收清单与 hardware-pending 边界。" />
 <title>多传感器采集与监控(实体) · 实体项目 · 1kni4r.top</title>
 <link rel="stylesheet" href="/shared/site.css" />
-<style>
-.box{border:1px solid #1e2a38;border-radius:14px;padding:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(19,27,37,.9),rgba(12,17,24,.9))}
-.box h3{margin:0 0 10px;font-size:16px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.lesson-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
-.lesson-meta .chip{font-size:12px;color:#8b9bb0;border:1px solid #26323f;border-radius:999px;padding:3px 10px;line-height:1.7}
-.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid #1e2a38;color:#8b9bb0}
-.pill.ok{color:#5eead4;border-color:rgba(94,234,212,.25)}
-.pill.warn{color:#fbbf24;border-color:rgba(251,191,36,.25)}
-.pill.pend{color:#f87171;border-color:rgba(248,113,113,.3)}
-.muted{color:#8b9bb0}
-.lead{color:#8b9bb0;font-size:15px;line-height:1.8;max-width:820px}
-pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}
-.out{border-left:3px solid #5eead4;border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;background:rgba(94,234,212,.05)}
-.out pre{background:transparent;border:0;padding:4px 0;margin:0;overflow-x:auto}
-.note{border-left:3px solid #fbbf24;background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8}
-.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.checklist li{display:flex;gap:8px;align-items:flex-start;border:1px solid #1e2a38;border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.7;background:rgba(15,21,29,.35)}
-.checklist input{margin-top:4px}
-.table-wrap{overflow-x:auto;margin:12px 0}
-.table-wrap table{margin:0}
-.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid #26323f;border-radius:12px;background:rgba(15,21,29,.45);margin:12px 0}
-.svg text{fill:currentColor;font-size:11px;font-family:-apple-system,"Noto Sans SC",sans-serif}
-.svg .axis{stroke:currentColor;stroke-opacity:.5}
-.bad{color:#f87171}
-code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
-@media(max-width:720px){.lesson-meta .chip{font-size:11.5px}}
-</style>
+<link rel="stylesheet" href="/shared/tokens.css" />
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<style>
+:root{color-scheme:dark light}
+*{box-sizing:border-box}
+html{background:var(--tok-bg)}
+body{background:var(--tok-bg);color:var(--tok-text);font-family:var(--tok-font-sans)}
+a{color:var(--tok-brand)}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px;border-radius:6px}
+.topnav{background:var(--tok-surface);border-bottom:1px solid var(--tok-line);color:var(--tok-text)}
+.topnav .brand,.topnav a{color:var(--tok-text)}
+.topnav a.active{color:var(--tok-brand)}
+.topnav .brand-dot{background:var(--tok-brand)}
+.page{max-width:1280px;margin:0 auto;padding:24px 32px 64px}
+@media(max-width:1023px){.page{padding:20px 24px 48px}}
+@media(max-width:640px){.page{padding:16px 16px 40px}}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--tok-muted);margin:8px 0 8px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.18;margin:0 0 12px;color:var(--tok-text)}
+h2{font-size:clamp(22px,2.5vw,27px);line-height:1.3;color:var(--tok-text)}
+h3{font-size:17px;color:var(--tok-text)}
+.muted{color:var(--tok-muted)}
+.lead{color:var(--tok-muted);font-size:16px;line-height:1.75;max-width:78ch}
+.pill,.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.6;padding:3px 10px;border-radius:999px;border:1px solid var(--tok-line);color:var(--tok-muted)}
+.pill.pend,.tag.pend{color:var(--tok-accent);border-color:var(--tok-accent);background:var(--tok-accent-soft)}
+.pill.ok,.tag.ok{color:var(--tok-brand);border-color:var(--tok-brand);background:var(--tok-brand-soft)}
+.breadcrumb{font-size:13px;color:var(--tok-muted);margin:0 0 14px}
+.breadcrumb a{color:var(--tok-muted)}
+.detail-hero{border:1px solid var(--tok-line);background:var(--tok-surface);border-radius:16px;padding:28px;box-shadow:var(--tok-shadow);margin:0 0 22px}
+.detail-hero h1{margin-top:10px}
+.hero-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.fact{border:1px solid var(--tok-line);border-radius:12px;padding:11px 12px;background:var(--tok-surface-2);min-width:0}
+.fact .k{font-size:11.5px;color:var(--tok-muted);margin-bottom:4px}
+.fact .v{font-size:13.5px;line-height:1.6;word-break:break-word}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--tok-line);background:var(--tok-surface);color:var(--tok-text);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--tok-brand);color:var(--ui-on-accent);border-color:var(--tok-brand);font-weight:700}
+.btn:hover{border-color:var(--tok-brand)}
+.proj-section{border-top:1px solid var(--tok-line);padding:24px 0;margin:0}
+.proj-section h2{margin:0 0 12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--tok-line);border-radius:12px;margin:14px 0;background:var(--tok-surface)}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.7}
+.table-wrap th,.table-wrap td{padding:10px 12px;border-bottom:1px solid var(--tok-line);text-align:left;vertical-align:top;color:var(--tok-text)}
+.table-wrap th{background:var(--tok-surface-2);font-size:12.5px;color:var(--tok-muted)}
+.table-wrap tr:last-child td{border-bottom:0}
+pre.code,.codebox{background:var(--ui-code);color:var(--tok-text);border:1px solid var(--tok-line);border-radius:10px;padding:14px;overflow:auto;font-family:var(--tok-font-mono);font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.note{border-left:3px solid var(--tok-accent);background:var(--tok-accent-soft);padding:11px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:13.5px;line-height:1.8;color:var(--tok-text)}
+.out{border-left:3px solid var(--tok-brand);background:var(--tok-brand-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.out pre{margin:0;background:transparent;border:0;color:var(--tok-text)}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--tok-line);border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.7;background:var(--tok-surface)}
+.checklist input{margin-top:4px;accent-color:var(--tok-brand)}
+.svg{display:block;width:100%;height:auto;max-width:760px;border:1px solid var(--tok-line);border-radius:12px;background:var(--ui-code);margin:12px 0;color:var(--tok-text)}
+.svg text{fill:currentColor;font-size:11px;font-family:var(--tok-font-sans)}
+.svg .axis{stroke:currentColor;stroke-opacity:.5}
+code{font-family:var(--tok-font-mono);font-size:12.5px;color:var(--tok-text);background:var(--tok-surface-2);padding:1px 4px;border-radius:4px}
+@media(max-width:900px){.hero-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-hero{padding:22px}}
+@media(max-width:560px){.hero-facts{grid-template-columns:1fr}.detail-hero{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style><style>
+.stage-bar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px;padding:6px;border:1px solid var(--tok-line);border-radius:12px;background:var(--tok-surface-2);width:fit-content;max-width:100%}
+.stage-tab{min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--tok-muted);font:inherit;font-size:14px;cursor:pointer}
+.stage-tab[aria-selected="true"]{background:var(--tok-surface);color:var(--tok-brand);border-color:var(--tok-line);font-weight:700;box-shadow:var(--tok-shadow)}
+.stage-panel[hidden]{display:none}
+.stage-panel{border:1px solid var(--tok-line);border-radius:14px;padding:18px;background:var(--tok-surface);margin:0 0 18px}
+.sample-contract{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.sample-contract .cell{border:1px solid var(--tok-line);border-radius:10px;padding:10px 12px;background:var(--tok-surface-2)}
+.sample-contract .k{font-size:11.5px;color:var(--tok-muted);margin-bottom:4px}
+.sample-contract .v{font-size:13px;line-height:1.65;word-break:break-word}
+.evidence-banner{border:1px solid var(--tok-accent);background:var(--tok-accent-soft);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.8}
+.m0-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.m0-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--tok-line);border-radius:11px;padding:12px 13px;background:var(--tok-surface);text-decoration:none;color:var(--tok-text)}
+.m0-card:hover{border-color:var(--tok-brand)}
+.m0-card .s{font-size:11.5px;color:var(--tok-muted);letter-spacing:.04em}
+.m0-card .t{font-weight:700;font-size:14px}
+.m0-card .d{font-size:12px;color:var(--tok-muted);line-height:1.6}
+.related{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:13.5px}
+.proj-footer{border-top:1px solid var(--tok-line);padding-top:18px;margin-top:8px;font-size:13.5px;color:var(--tok-muted)}
+@media(max-width:800px){.sample-contract{grid-template-columns:repeat(2,minmax(0,1fr))}.m0-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.sample-contract,.m0-grid{grid-template-columns:1fr}.stage-tab{flex:1 1 auto}.detail-hero{overflow-wrap:anywhere}}
+</style>
 </head>
 <body>
 <nav class="topnav">
   <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
   <div class="navlinks">
     <a href="/">学习工作台</a><a href="/start/">从零起点</a>
-    <a href="/route/">学习路线</a>
-    <a href="/knowledge/">知识库</a>
-    <a href="/labs/">实验室</a>
-    <a class="active" href="/projects/">项目实战</a>
+    <a href="/route/">学习路线</a><a href="/knowledge/">知识库</a>
+    <a href="/labs/">实验室</a><a class="active" href="/projects/">项目实战</a>
     <a href="/tools/">工具与资料</a>
   </div>
   <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
@@ -54,21 +103,35 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fb3c8}
   <a class="navsearch" href="/search/">搜索 ⌕</a>
 </nav>
 <main class="page">
-<div class="kicker">实体项目 · M0 实体</div>
-<h1>多传感器采集与监控(实体)</h1>
-<p class="lead">从面包板开始,把 SHT30、电位器 ADC 与串口协议做成能上电、能采集、能追溯的实体链路。本页给施工顺序与验收判据;固件与实物证据尚未提供,明确标待补。</p>
-<div class="lesson-meta"><span class="chip">目标板 STM32F103RCT6</span><span class="chip">证据:principle + simulated + hardware-pending</span><span class="chip">固件:待补</span><span class="chip">下载:relay 夹具已提供</span></div>
-<div class="section" id="sec-1"><h2>1. 目标、前置与产物</h2>
-<p class="lead">把 SHT30 温湿度、电位器 ADC 与 STM32F103RCT6 串口连成一条可复现的采集链路:上电自检 → 周期采样 →
-串口输出协议帧 → 主机校验 → 记录。实体目标不是“点亮屏幕”,而是拿到可追溯的原始值与单位。</p>
-<div class="table-wrap"><table><tr><th>项</th><th>内容</th></tr><tr><td>目标板</td><td>STM32F103RCT6 基线板(手头 RCB6412 等同系列板须核对丝印、供电与引脚复用);SHT30-DIS 模块</td></tr><tr><td>前置</td><td><a href="/projects/collect/">M0 采集</a> · <a href="/projects/m1/">M1 协议</a> · <a href="/c/start/">C 与工程工具</a> · <a href="/digital/start/">数字电路</a></td></tr><tr><td>产物</td><td>BOM 核对表 · 接线照片/通断记录 · 目标固件(待补) · 串口原始日志 · CSV · 验收记录(待实物)</td></tr><tr><td>下载</td><td>已有 relay-starter.zip(无板夹具)+ 本页;目标固件/BOM CSV/接线图待补(见第 8 节)</td></tr><tr><td>证据</td><td><span class="pill">principle</span> 方案 + <span class="pill warn">simulated</span> 无板夹具 + <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>证据边界:</b>本页没有实拍、固件二进制、烧录日志或万用表读数;所有实物结论未验证,不得写成“已硬件验证”。</div></div><div class="section" id="sec-2"><h2>2. BOM 与替代</h2><div class="table-wrap"><table><tr><th>位号/物料</th><th>建议规格</th><th>数量</th><th>可替代</th><th>注意</th></tr><tr><td>U1 主控板</td><td>STM32F103RCT6(48/64 脚基线板)</td><td>1</td><td>同系列 F103 板(核对供电/晶振/引脚)</td><td>3.3V IO;不要直接接 5V 信号</td></tr><tr><td>U2 温湿度</td><td>SHT30-DIS(模块或裸片)</td><td>1</td><td>SHT31 / DHT22(协议不同,需改驱动)</td><td>SHT30 I2C 地址 0x44/0x45;上拉 4.7–10k</td></tr><tr><td>U3 USB-TTL</td><td>3.3V 电平 CH340/CP2102</td><td>1</td><td>板载 ST-Link 虚拟串口</td><td>只接 GND/TX/RX;不要把 5V 灌进板子</td></tr><tr><td>R1/R2 上拉</td><td>4.7kΩ–10kΩ</td><td>2</td><td>模块自带则免</td><td>SHT30 模块通常自带;裸片必须加</td></tr><tr><td>RV1 电位器</td><td>10kΩ 线性</td><td>1</td><td>光敏/热敏分压(需换算)</td><td>0–3.3V 送 ADC;共地</td></tr><tr><td>C1/C2 去耦</td><td>100nF + 10µF</td><td>各 1</td><td>同规格贴片</td><td>靠近主控/传感器电源脚</td></tr><tr><td>面包板/杜邦线</td><td>—</td><td>1 套</td><td>焊接转接板</td><td>先通断检查再上电</td></tr><tr><td>万用表</td><td>—</td><td>1</td><td>可调电源带限流</td><td>上电前测 3.3V 对地电阻</td></tr></table></div><div class="note">替代原则:能拿到数据手册并能核对电气特性才替换;DHT22 是单总线、采样更慢,不是“同协议换料”。引脚以具体板卡原理图为准。</div></div><div class="section" id="sec-3"><h2>3. 接线 / 装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  传感器监控系统连接示意(具体引脚见下表)"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  传感器监控系统连接示意(具体引脚见下表)</text><rect x="37" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="95" y="66" text-anchor="middle" font-weight="600">STM32F103RCT6</text><text x="95" y="82" text-anchor="middle" font-size="9">3.3V MCU</text><line class="axis" x1="153" y1="69" x2="227" y2="69" marker-end="url(#a)"/><rect x="227" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="285" y="66" text-anchor="middle" font-weight="600">SHT30</text><text x="285" y="82" text-anchor="middle" font-size="9">I2C 温湿度</text><line class="axis" x1="343" y1="69" x2="417" y2="69" marker-end="url(#a)"/><rect x="417" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="475" y="66" text-anchor="middle" font-weight="600">USB-TTL</text><text x="475" y="82" text-anchor="middle" font-size="9">3.3V 串口</text><line class="axis" x1="533" y1="69" x2="607" y2="69" marker-end="url(#a)"/><rect x="607" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="665" y="66" text-anchor="middle" font-weight="600">RV1 电位器</text><text x="665" y="82" text-anchor="middle" font-size="9">ADC 支线</text></svg><div class="table-wrap"><table><tr><th>信号</th><th>主控引脚(基线)</th><th>接到</th><th>电压/电平</th><th>检查</th></tr><tr><td>SHT30 VDD/GND</td><td>3V3/GND</td><td>模块 VDD/GND</td><td>3.3V</td><td>上电前测 3.3V 对地不短路</td></tr><tr><td>SHT30 SCL</td><td>PB6(I2C1_SCL)</td><td>模块 SCL</td><td>3.3V 上拉</td><td>空闲高;示波器/逻辑分析仪看时钟</td></tr><tr><td>SHT30 SDA</td><td>PB7(I2C1_SDA)</td><td>模块 SDA</td><td>3.3V 上拉</td><td>地址 0x44 扫描到再继续</td></tr><tr><td>USB-TTL TX</td><td>PA10(USART1_RX)</td><td>模块 TX</td><td>3.3V</td><td>TX/RX 交叉,共地</td></tr><tr><td>USB-TTL RX</td><td>PA9(USART1_TX)</td><td>模块 RX</td><td>3.3V</td><td>不要接 5V TTL 输出</td></tr><tr><td>RV1 中间端</td><td>PA0(ADC1_IN0)</td><td>电位器滑动端</td><td>0–3.3V</td><td>两端接 3V3/GND</td></tr><tr><td>共地</td><td>GND</td><td>所有模块 GND</td><td>0V</td><td>单点共地;避免地环路</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配步骤(待实物执行)</p><pre class="code">装配顺序(先断电):
+<div class="breadcrumb"><a href="/projects/">项目实战</a> / <a href="/projects/hardware/">实体项目</a> / 多传感器采集与监控(实体)</div>
+<header class="detail-hero">
+  <div class="hero-row"><span class="pill pend">hardware-pending</span><span class="pill">实体施工页</span><span class="pill ok">样本预演可用</span></div>
+  <h1>多传感器采集与监控(实体)</h1>
+  <p class="lead">从面包板开始,把 SHT30、电位器 ADC 与串口协议做成能上电、能采集、能追溯的实体链路。本页给施工顺序与验收判据;固件与实物证据尚未提供,明确标待补。</p>
+  <div class="hero-facts">
+    <div class="fact"><div class="k">状态</div><div class="v">方案已给出;实物未验证、未烧录、未测量</div></div>
+    <div class="fact"><div class="k">设备条件</div><div class="v">STM32F103RCT6 基线板(手头 RCB6412 等同系列板须核对丝印、供电与引脚复用);SHT30-DIS 模块</div></div>
+    <div class="fact"><div class="k">成果/产物</div><div class="v">BOM 核对表 · 接线照片/通断记录 · 目标固件(待补) · 串口原始日志 · CSV · 验收记录(待实物)</div></div>
+    <div class="fact"><div class="k">证据边界</div><div class="v">principle + simulated + hardware-pending;下载物待补处明确标注</div></div>
+  </div>
+  <div class="hero-actions"><a class="btn primary" href="#prepare">开始准备(BOM)</a><a class="btn" href="#wiring">查看接线</a><a class="btn" href="#downloads">下载与证据</a></div>
+  <p class="muted" style="font-size:13px;margin:14px 0 0">前置:<a href="/projects/collect/">M0 采集</a> · <a href="/projects/m1/">M1 协议</a> · <a href="/c/start/">C 与工程工具</a> · <a href="/digital/start/">数字电路</a></p>
+</header><section class="proj-section" id="wiring"><h2>1. 方向性接线、引脚与装配</h2><svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" role="img" aria-label="图 1  传感器监控系统连接示意(具体引脚见下表)"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="currentColor"/></marker></defs><text x="12" y="18" font-size="12" font-weight="600">图 1  传感器监控系统连接示意(具体引脚见下表)</text><rect x="37" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="95" y="66" text-anchor="middle" font-weight="600">STM32F103RCT6</text><text x="95" y="82" text-anchor="middle" font-size="9">3.3V MCU</text><line class="axis" x1="153" y1="69" x2="227" y2="69" marker-end="url(#a)"/><rect x="227" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="285" y="66" text-anchor="middle" font-weight="600">SHT30</text><text x="285" y="82" text-anchor="middle" font-size="9">I2C 温湿度</text><line class="axis" x1="343" y1="69" x2="417" y2="69" marker-end="url(#a)"/><rect x="417" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="475" y="66" text-anchor="middle" font-weight="600">USB-TTL</text><text x="475" y="82" text-anchor="middle" font-size="9">3.3V 串口</text><line class="axis" x1="533" y1="69" x2="607" y2="69" marker-end="url(#a)"/><rect x="607" y="45" width="116" height="48" rx="8" fill="none" stroke="currentColor"/><text x="665" y="66" text-anchor="middle" font-weight="600">RV1 电位器</text><text x="665" y="82" text-anchor="middle" font-size="9">ADC 支线</text></svg><div class="table-wrap"><table><tr><th>信号</th><th>主控引脚(基线)</th><th>接到</th><th>电压/电平</th><th>检查</th></tr><tr><td>SHT30 VDD/GND</td><td>3V3/GND</td><td>模块 VDD/GND</td><td>3.3V</td><td>上电前测 3.3V 对地不短路</td></tr><tr><td>SHT30 SCL</td><td>PB6(I2C1_SCL)</td><td>模块 SCL</td><td>3.3V 上拉</td><td>空闲高;示波器/逻辑分析仪看时钟</td></tr><tr><td>SHT30 SDA</td><td>PB7(I2C1_SDA)</td><td>模块 SDA</td><td>3.3V 上拉</td><td>地址 0x44 扫描到再继续</td></tr><tr><td>USB-TTL TX</td><td>PA10(USART1_RX)</td><td>模块 TX</td><td>3.3V</td><td>TX/RX 交叉,共地</td></tr><tr><td>USB-TTL RX</td><td>PA9(USART1_TX)</td><td>模块 RX</td><td>3.3V</td><td>不要接 5V TTL 输出</td></tr><tr><td>RV1 中间端</td><td>PA0(ADC1_IN0)</td><td>电位器滑动端</td><td>0–3.3V</td><td>两端接 3V3/GND</td></tr><tr><td>共地</td><td>GND</td><td>所有模块 GND</td><td>0V</td><td>单点共地;避免地环路</td></tr></table></div><p class="muted" style="font-size:12px;margin:8px 0 2px">装配步骤(待实物执行)</p><pre class="code">装配顺序(先断电):
 1) 面包板插主控、SHT30、USB-TTL;确认模块丝印与引脚定义。
 2) 先接 GND/3V3,再接 SCL/SDA、TX/RX;电位器两端接 3V3/GND,中间接 PA0。
 3) 万用表通断档:3V3 对 GND 不短路;各信号对 GND 无短路。
 4) USB-TTL 只接 GND/TX/RX;主控单独由 USB/电源供电。
 5) 上电后先量 3.3V 在 3.2–3.4V,再运行 I2C 扫描与串口自检。
-6) 拍接线照片并记录板号、固件版本、供电方式。</pre></div><div class="section" id="sec-4"><h2>4. 固件 / 代码入口</h2><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态/位置</th></tr><tr><td>主机侧夹具</td><td>校验 M1 帧、回放 CSV;无板先修</td><td><a href="/projects/relay/download/relay-starter.zip">relay-starter.zip</a> <span class="pill warn">simulated</span></td></tr><tr><td>M0 采集说明</td><td>温度 ×100 定点、单位与采样周期</td><td><a href="/projects/collect/">/projects/collect/</a></td></tr><tr><td>目标固件</td><td>SHT30 I2C 驱动、ADC、UART 帧、心跳</td><td>待补:未提供 STM32CubeMX/CMake 工程与 HAL 版本;不做伪下载</td></tr><tr><td>烧录工具</td><td>ST-Link + STM32CubeProgrammer</td><td>按板卡实际接口;版本待记录</td></tr></table></div><div class="note">固件入口的验收要求:能给出仓库路径、HAL/FreeRTOS 版本、构建命令、内存占用、串口输出样例;这些目前均为待补,不是已完成。</div></div><div class="section" id="sec-5"><h2>5. 编译与运行步骤</h2>
-<h3>5.1 无板先修:校验数据与坏帧(可运行)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">命令(本机 Python 3.12 执行)</p><pre class="code"># 在空目录解压 relay-starter.zip
+6) 拍接线照片并记录板号、固件版本、供电方式。</pre></section><section class="proj-section" id="prepare"><h2>2. 开始准备:BOM 与替代</h2><div class="table-wrap"><table><tr><th>位号/物料</th><th>建议规格</th><th>数量</th><th>可替代</th><th>注意</th></tr><tr><td>U1 主控板</td><td>STM32F103RCT6(48/64 脚基线板)</td><td>1</td><td>同系列 F103 板(核对供电/晶振/引脚)</td><td>3.3V IO;不要直接接 5V 信号</td></tr><tr><td>U2 温湿度</td><td>SHT30-DIS(模块或裸片)</td><td>1</td><td>SHT31 / DHT22(协议不同,需改驱动)</td><td>SHT30 I2C 地址 0x44/0x45;上拉 4.7–10k</td></tr><tr><td>U3 USB-TTL</td><td>3.3V 电平 CH340/CP2102</td><td>1</td><td>板载 ST-Link 虚拟串口</td><td>只接 GND/TX/RX;不要把 5V 灌进板子</td></tr><tr><td>R1/R2 上拉</td><td>4.7kΩ–10kΩ</td><td>2</td><td>模块自带则免</td><td>SHT30 模块通常自带;裸片必须加</td></tr><tr><td>RV1 电位器</td><td>10kΩ 线性</td><td>1</td><td>光敏/热敏分压(需换算)</td><td>0–3.3V 送 ADC;共地</td></tr><tr><td>C1/C2 去耦</td><td>100nF + 10µF</td><td>各 1</td><td>同规格贴片</td><td>靠近主控/传感器电源脚</td></tr><tr><td>面包板/杜邦线</td><td>—</td><td>1 套</td><td>焊接转接板</td><td>先通断检查再上电</td></tr><tr><td>万用表</td><td>—</td><td>1</td><td>可调电源带限流</td><td>上电前测 3.3V 对地电阻</td></tr></table></div><div class="note">替代原则:能拿到数据手册并能核对电气特性才替换;DHT22 是单总线、采样更慢,不是“同协议换料”。引脚以具体板卡原理图为准。</div></section><div class="stage-bar" role="tablist" aria-label="项目阶段">
+  <button class="stage-tab" type="button" role="tab" id="tab-sample" aria-selected="true" aria-controls="stage-sample" data-stage-tab="sample">1 样本预演</button>
+  <button class="stage-tab" type="button" role="tab" id="tab-physical" aria-selected="false" aria-controls="stage-physical" data-stage-tab="physical">2 实物验收</button>
+</div>
+<section class="stage-panel" id="stage-sample" role="tabpanel" aria-labelledby="tab-sample" data-stage-panel="sample">
+  <h3>样本预演:数据来源、单位、格式与预期输出</h3>
+  <div class="sample-contract"><div class="cell"><div class="k">数据来源</div><div class="v">relay_frames.txt(10 行,无板夹具)</div></div><div class="cell"><div class="k">单位/量程</div><div class="v">温度 ℃ / 湿度 %RH;帧为十六进制</div></div><div class="cell"><div class="k">数据格式</div><div class="v">M1 帧与 CSV;主机 Python 校验</div></div><div class="cell"><div class="k">预期输出</div><div class="v">lines=10 valid=6 rejected=4;坏帧逐条原因</div></div></div>
+  <div class="note">样本预演只证明数据契约/夹具可用(<span class="pill">simulated</span>),不证明实物测量。仿真/夹具输出不能被当作硬件日志。</div>
+  <h3>代码入口</h3><div class="table-wrap"><table><tr><th>入口</th><th>用途</th><th>状态/位置</th></tr><tr><td>主机侧夹具</td><td>校验 M1 帧、回放 CSV;无板先修</td><td><a href="/projects/relay/download/relay-starter.zip">relay-starter.zip</a> <span class="pill warn">simulated</span></td></tr><tr><td>M0 采集说明</td><td>温度 ×100 定点、单位与采样周期</td><td><a href="/projects/collect/">/projects/collect/</a></td></tr><tr><td>目标固件</td><td>SHT30 I2C 驱动、ADC、UART 帧、心跳</td><td>待补:未提供 STM32CubeMX/CMake 工程与 HAL 版本;不做伪下载</td></tr><tr><td>烧录工具</td><td>ST-Link + STM32CubeProgrammer</td><td>按板卡实际接口;版本待记录</td></tr></table></div><div class="note">固件入口的验收要求:能给出仓库路径、HAL/FreeRTOS 版本、构建命令、内存占用、串口输出样例;这些目前均为待补,不是已完成。</div>
+  <h3>运行步骤与预期输出</h3><h3>5.1 无板先修:校验数据与坏帧(可运行)</h3><p class="muted" style="font-size:12px;margin:8px 0 2px">命令(本机 Python 3.12 执行)</p><pre class="code"># 在空目录解压 relay-starter.zip
 python3 code/frame_check.py fixtures/relay_frames.txt
 python3 code/replay.py fixtures/relay_frames.txt out
 wc -l out/replay.csv out/rejected.csv</pre><div class="out"><p class="muted" style="font-size:12px;margin:0 0 2px">实际输出(无板夹具;与页面 relay 一致)</p><pre>lines 10 valid 6 rejected 4
@@ -81,7 +144,37 @@ replay rows 6 rejected rows 4</pre></div>
 cmake -S firmware/sensor-monitor -B build \
   -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
 cmake --build build
-# 烧录后预期:USART1 115200 8N1 输出帧;先有心跳,再有传感器记录</pre><div class="note">以上固件路径与命令是验收时要求的形状,不是已存在的工程;本页不提供伪造的 .hex/.bin 或构建输出。</div></div><div class="section" id="sec-6"><h2>6. 坏数据与故障排查</h2><div class="table-wrap"><table><tr><th>现象/坏数据</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>I2C 扫描不到 SHT30</td><td>VDD/GND、SCL/SDA 上拉、地址 0x44/0x45</td><td>能扫描到地址,读 0x0000 不超时</td><td>查模块电压与上拉;换线/换模块</td></tr><tr><td>温度读数恒为 0/65535</td><td>字节序、CRC、转换公式</td><td>摄氏度 = raw/100(按数据手册),湿度 0–100</td><td>用已知温湿度对照;检查 CRC</td></tr><tr><td>串口乱码</td><td>TX/RX 交叉、波特率 115200 8N1、共地</td><td>主机收到完整帧,无持续乱码</td><td>先发固定字符串测试;再查晶振时钟</td></tr><tr><td>ADC 跳动大</td><td>电位器共地、采样时间、平均窗口</td><td>多次采样标准差可解释;不把噪声当被测信号</td><td>加去耦/平均;断开电机负载对比</td></tr><tr><td>上电复位/掉压</td><td>电源能力、USB 线、去耦</td><td>3.3V 在负载下不低于 3.2V</td><td>换独立 5V 电源/加电容;限流上电</td></tr><tr><td>坏帧混入记录</td><td>XOR、LEN、SEQ、CMD 校验</td><td>坏帧只进 rejected,不进主表/图表</td><td>用 relay 夹具复现 4 个坏帧</td></tr></table></div><div class="note">坏数据规则:CRC/XOR 错、长度不符、头错、SEQ 重复、温湿度越界均拒绝;拒绝原因必须落日志。</div></div><div class="section" id="sec-7"><h2>7. 验收清单(全部待实物,勾选即代表已做)</h2><ul class="checklist"><li><input type="checkbox" /> <span>BOM 已按板卡丝印核对;替换料有数据手册与电气对照</span></li><li><input type="checkbox" /> <span>断电通断检查完成;3V3 对 GND 无短路;上电电压 3.2–3.4V</span></li><li><input type="checkbox" /> <span>SHT30 地址可扫描;温湿度读数与参照表一致,单位正确</span></li><li><input type="checkbox" /> <span>电位器 ADC 支线独立验证;不把 ADC 噪声当温湿度精度</span></li><li><input type="checkbox" /> <span>UART 帧格式、心跳、SEQ、XOR 与 M1 契约一致</span></li><li><input type="checkbox" /> <span>坏帧测试:头错/长度错/XOR 错/越界各至少 1 例,均被拒绝并记录</span></li><li><input type="checkbox" /> <span>固件版本、HAL/RTOS 版本、构建命令、内存占用已记录</span></li><li><input type="checkbox" /> <span>原始串口日志、CSV、接线照片与测试时间已归档;无伪造数据</span></li></ul></div><div class="section" id="sec-8"><h2>8. 证据边界与下载</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/projects/relay/download/relay-starter.zip">relay-starter.zip</a></td><td>无板帧校验与回放夹具;用于先修</td><td>已提供 <span class="pill warn">simulated</span></td></tr><tr><td><a href="/projects/collect/">M0 采集页</a></td><td>采集目标、单位与检查</td><td>已上线</td></tr><tr><td><a href="/projects/m3/">M3 网关</a> · <a href="/projects/m4/">M4 仪表盘</a></td><td>数据进入存储/图表的下游</td><td>已上线(模拟)</td></tr><tr><td>目标固件 ZIP / BOM.csv / 接线图</td><td>本页要求的实体材料</td><td>待补:未提供,不伪造</td></tr><tr><td>实物测试记录(板号/日志/照片)</td><td>hardware 证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 施工方案 + <span class="pill warn">simulated</span> 无板夹具 + <span class="pill pend">hardware-pending</span> 实物。没有完成目标固件编译、烧录、测量或拍照,因此不声称已硬件验证。下一步:先完成无板夹具与 BOM 核对,再按第 7 节逐项记录。</div><p class="muted">相关:<a href="/projects/hardware/line-follower/">寻迹小车</a> · <a href="/projects/hardware/sensor-pcb/">传感器 PCB</a> · <a href="/projects/m5/">M5 交付</a></p></div>
+# 烧录后预期:USART1 115200 8N1 输出帧;先有心跳,再有传感器记录</pre><div class="note">以上固件路径与命令是验收时要求的形状,不是已存在的工程;本页不提供伪造的 .hex/.bin 或构建输出。</div>
+</section>
+<section class="stage-panel" id="stage-physical" role="tabpanel" aria-labelledby="tab-physical" data-stage-panel="physical">
+  <h3>实物验收:先排障,再逐项记录</h3>
+  <div class="evidence-banner"><strong>hardware-pending:</strong>以下勾选与日志必须在真实板卡/台架上完成,并记录板号、固件版本、测量与时间。本页没有声明已通过;缺证据的项保持待补。</div>
+  <h3>坏数据与故障排查</h3><div class="table-wrap"><table><tr><th>现象/坏数据</th><th>先看哪里</th><th>预期/判据</th><th>下一步</th></tr><tr><td>I2C 扫描不到 SHT30</td><td>VDD/GND、SCL/SDA 上拉、地址 0x44/0x45</td><td>能扫描到地址,读 0x0000 不超时</td><td>查模块电压与上拉;换线/换模块</td></tr><tr><td>温度读数恒为 0/65535</td><td>字节序、CRC、转换公式</td><td>摄氏度 = raw/100(按数据手册),湿度 0–100</td><td>用已知温湿度对照;检查 CRC</td></tr><tr><td>串口乱码</td><td>TX/RX 交叉、波特率 115200 8N1、共地</td><td>主机收到完整帧,无持续乱码</td><td>先发固定字符串测试;再查晶振时钟</td></tr><tr><td>ADC 跳动大</td><td>电位器共地、采样时间、平均窗口</td><td>多次采样标准差可解释;不把噪声当被测信号</td><td>加去耦/平均;断开电机负载对比</td></tr><tr><td>上电复位/掉压</td><td>电源能力、USB 线、去耦</td><td>3.3V 在负载下不低于 3.2V</td><td>换独立 5V 电源/加电容;限流上电</td></tr><tr><td>坏帧混入记录</td><td>XOR、LEN、SEQ、CMD 校验</td><td>坏帧只进 rejected,不进主表/图表</td><td>用 relay 夹具复现 4 个坏帧</td></tr></table></div><div class="note">坏数据规则:CRC/XOR 错、长度不符、头错、SEQ 重复、温湿度越界均拒绝;拒绝原因必须落日志。</div>
+  <h3>验收清单(待实物)</h3><ul class="checklist"><li><input type="checkbox" /> <span>BOM 已按板卡丝印核对;替换料有数据手册与电气对照</span></li><li><input type="checkbox" /> <span>断电通断检查完成;3V3 对 GND 无短路;上电电压 3.2–3.4V</span></li><li><input type="checkbox" /> <span>SHT30 地址可扫描;温湿度读数与参照表一致,单位正确</span></li><li><input type="checkbox" /> <span>电位器 ADC 支线独立验证;不把 ADC 噪声当温湿度精度</span></li><li><input type="checkbox" /> <span>UART 帧格式、心跳、SEQ、XOR 与 M1 契约一致</span></li><li><input type="checkbox" /> <span>坏帧测试:头错/长度错/XOR 错/越界各至少 1 例,均被拒绝并记录</span></li><li><input type="checkbox" /> <span>固件版本、HAL/RTOS 版本、构建命令、内存占用已记录</span></li><li><input type="checkbox" /> <span>原始串口日志、CSV、接线照片与测试时间已归档;无伪造数据</span></li></ul>
+</section><section class="proj-section" id="m0m5"><h2>3. M0–M5 步骤</h2><p class="muted" style="font-size:13.5px;line-height:1.75">本页是实体施工入口;下面六段是主链路与交付物,可按项目实际裁剪,但不能用模拟结果冒充对应阶段的实物证据。</p><div class="m0-grid"><a class="m0-card" href="/projects/collect/"><span class="s">M0 采集</span><span class="t">传感器读数、单位、采样周期</span><span class="d">采集原始值与标定记录</span></a><a class="m0-card" href="/projects/m1/"><span class="s">M1 通信</span><span class="t">串口帧、错误帧、超时</span><span class="d">协议帧与坏帧日志</span></a><a class="m0-card" href="/projects/m2/"><span class="s">M2 多任务</span><span class="t">采集/通信/显示不阻塞</span><span class="d">任务周期与优先级记录</span></a><a class="m0-card" href="/projects/m3/"><span class="s">M3 网关</span><span class="t">Linux 接收、存储、查询</span><span class="d">CSV/SQLite 与查询结果</span></a><a class="m0-card" href="/projects/m4/"><span class="s">M4 展示</span><span class="t">实时值、曲线、状态</span><span class="d">仪表盘截图与导出</span></a><a class="m0-card" href="/projects/m5/"><span class="s">M5 交付</span><span class="t">证据包、版本、故障表</span><span class="d">manifest、日志、验收单</span></a></div></section><section class="proj-section" id="downloads"><h2>4. 下载、预期输出与证据边界</h2><div class="table-wrap"><table><tr><th>下载物/链接</th><th>说明</th><th>状态</th></tr><tr><td><a href="/projects/relay/download/relay-starter.zip">relay-starter.zip</a></td><td>无板帧校验与回放夹具;用于先修</td><td>已提供 <span class="pill warn">simulated</span></td></tr><tr><td><a href="/projects/collect/">M0 采集页</a></td><td>采集目标、单位与检查</td><td>已上线</td></tr><tr><td><a href="/projects/m3/">M3 网关</a> · <a href="/projects/m4/">M4 仪表盘</a></td><td>数据进入存储/图表的下游</td><td>已上线(模拟)</td></tr><tr><td>目标固件 ZIP / BOM.csv / 接线图</td><td>本页要求的实体材料</td><td>待补:未提供,不伪造</td></tr><tr><td>实物测试记录(板号/日志/照片)</td><td>hardware 证据</td><td>待补 <span class="pill pend">hardware-pending</span></td></tr></table></div><div class="note"><b>本页证据等级:</b><span class="pill">principle</span> 施工方案 + <span class="pill warn">simulated</span> 无板夹具 + <span class="pill pend">hardware-pending</span> 实物。没有完成目标固件编译、烧录、测量或拍照,因此不声称已硬件验证。下一步:先完成无板夹具与 BOM 核对,再按第 7 节逐项记录。</div><p class="muted">相关:<a href="/projects/hardware/line-follower/">寻迹小车</a> · <a href="/projects/hardware/sensor-pcb/">传感器 PCB</a> · <a href="/projects/m5/">M5 交付</a></p></section><div class="proj-footer"><div class="related"><a href="/projects/hardware/">← 返回实体项目库</a><a href="/projects/">项目实战</a><a href="/control/labs/">控制实验</a><a href="/projects/m5/">M5 交付</a></div><p style="margin-top:10px">本页为原创施工与验收材料;没有实物照片/日志的结论保持 hardware-pending。</p></div><script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-stage-tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-stage-panel]'));
+  if(!tabs.length) return;
+  function select(name, focus){
+    tabs.forEach(function(t){ var on=t.getAttribute('data-stage-tab')===name; t.setAttribute('aria-selected',on?'true':'false'); t.tabIndex=on?0:-1; if(on&&focus)t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.getAttribute('data-stage-panel')!==name; });
+  }
+  tabs.forEach(function(t, i){
+    t.tabIndex = i===0?0:-1;
+    t.addEventListener('click', function(){ select(t.getAttribute('data-stage-tab'), false); });
+    t.addEventListener('keydown', function(e){
+      var k=e.key; var idx=tabs.indexOf(t); var next=null;
+      if(k==='ArrowRight'||k==='ArrowDown') next=tabs[(idx+1)%tabs.length];
+      if(k==='ArrowLeft'||k==='ArrowUp') next=tabs[(idx-1+tabs.length)%tabs.length];
+      if(k==='Home') next=tabs[0]; if(k==='End') next=tabs[tabs.length-1];
+      if(next){ e.preventDefault(); select(next.getAttribute('data-stage-tab'), true); }
+    });
+  });
+  select(location.hash==='#stage-physical'?'physical':'sample', false);
+  window.addEventListener('hashchange', function(){ if(location.hash==='#stage-physical') select('physical', false); if(location.hash==='#stage-sample') select('sample', false); });
+})();
+</script>
 </main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>

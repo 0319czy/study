@@ -3,45 +3,144 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="C11 正式语法课:变量、表达式、if、for、while、break/continue、数组、函数/参数/返回值;逐词含义、形式、执行、正误例、可运行程序与练习;同一组 [4,8,3] 对照 C/Python for。" />
-<title>C11 基础语法:逐词学会写程序 · 1kni4r.top</title>
-<link rel="stylesheet" href="/shared/site.css" />
-<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
-<style>
-  .toc{margin:12px 0;padding:10px 12px;border:1px solid #1e2a38;border-radius:10px;background:#0b1117;font-size:12.5px;line-height:2}
-  .toc a{color:#7dd3fc;text-decoration:none;margin-right:10px;white-space:nowrap}
-  .progress-box{margin:14px 0;padding:11px 13px;border:1px solid #1e2a38;border-radius:10px;background:#0b1117;font-size:12.5px;line-height:1.8;color:#c7d3df}
-  #progress-state{color:#5eead4;font-weight:700}
-  #progress-hint{color:#8b9bb0;font-size:11.5px;margin-top:4px}
-  .progress-btn{border:1px solid rgba(94,234,212,.55);background:rgba(94,234,212,.08);color:#5eead4;border-radius:8px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer}
-  .progress-btn.done{border-color:rgba(94,234,212,.3);background:rgba(94,234,212,.14);color:#a7f3d0}
-  .progress-clear{border:1px solid #26323f;background:#0e141b;color:#8b9bb0;border-radius:7px;padding:4px 8px;font:inherit;font-size:11.5px;cursor:pointer;margin-left:8px}
-  .kw th{width:110px;vertical-align:top}
-  .next{font-size:12.5px;color:#7dd3fc}
-  html[data-theme="light"] .toc, html[data-theme="light"] .progress-box, html[data-theme="light"] .progress-btn{background:#fff!important;border-color:#d8ded6!important;color:#16211d!important}
-  html[data-theme="light"] .progress-btn{color:#0b5c56!important}
-</style>
+<meta name="description" content="C11 基础语法 正式语法课:逐词含义、形式、执行、正误例、可运行程序、练习;三栏课文模板。" />
+<title>C11 基础语法 · 1kni4r.top</title>
+<link rel="stylesheet" href="/shared/tokens.css" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="light")?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--tok-bg);color:var(--tok-text);font-family:var(--tok-font-sans);font-size:17px;line-height:1.72}
+a{color:var(--tok-brand-strong)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--tok-surface);padding:10px 14px;border-radius:8px;z-index:99}
+.skip:focus{top:10px}
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--tok-surface) 95%,transparent);border-bottom:1px solid var(--tok-line);backdrop-filter:blur(8px)}
+.topbar-inner{max-width:1240px;margin:0 auto;padding:9px 24px;display:flex;align-items:center;gap:18px}
+.brand{font-weight:700;color:var(--tok-text);text-decoration:none;white-space:nowrap}
+.brand i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tok-brand);margin-right:8px}
+.topnav{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto;font-size:14px}
+.topnav a{color:var(--tok-muted);text-decoration:none;padding:5px 2px}.topnav a:hover{color:var(--tok-brand-strong);border-bottom:2px solid var(--tok-brand)}
+.theme-btn{border:1px solid var(--tok-line);background:var(--tok-surface);color:var(--tok-text);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.lesson-shell{max-width:1240px;margin:0 auto;padding:24px 24px 56px;display:grid;grid-template-columns:200px minmax(0,760px) 180px;gap:24px;justify-content:center;align-items:start}
+.side{position:sticky;top:78px;max-height:calc(100vh - 100px);overflow:auto;font-size:13px;line-height:1.6}
+.side h2{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--tok-muted);margin:0 0 8px;font-family:var(--tok-font-mono)}
+.side ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.side li{margin:2px 0}
+.side a{display:block;color:var(--tok-muted);text-decoration:none;padding:6px 8px;border-left:2px solid transparent;border-radius:0 6px 6px 0}
+.side a:hover{color:var(--tok-text);background:var(--tok-surface-2)}
+.side a.active{color:var(--tok-brand-strong);border-left-color:var(--tok-brand);background:var(--tok-brand-soft);font-weight:650}
+.course-side .course-title{font-size:15px;font-weight:700;color:var(--tok-text);margin:0 0 4px;line-height:1.4}
+.course-side .course-meta{color:var(--tok-muted);font-size:12px;margin:0 0 10px}
+.course-side a span{color:var(--tok-muted);font-family:var(--tok-font-mono);font-size:11px;margin-right:5px}
+.breadcrumb{font-size:12.5px;color:var(--tok-muted);font-family:var(--tok-font-mono);margin-bottom:12px}
+.breadcrumb a{color:var(--tok-muted);text-decoration:none}.breadcrumb a:hover{color:var(--tok-brand-strong)}
+main{min-width:0}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 10px;letter-spacing:-.015em}
+.taskline{font-size:14px;color:var(--tok-brand-strong);margin:0 0 6px;font-weight:650}
+.goal{font-size:17px;line-height:1.7;margin:0 0 8px;color:var(--tok-text)}
+.first-example{scroll-margin-top:86px}
+.prereq{font-size:14px;color:var(--tok-muted);margin:0 0 14px}
+.prereq b{color:var(--tok-text)}
+.first-example{margin:0 0 18px;border:1px solid var(--tok-line);border-radius:var(--tok-radius);background:var(--tok-surface);padding:12px 14px}
+.first-example h2{font-size:15px;margin:0 0 6px;color:var(--tok-brand-strong)}
+.first-example p{margin:0 0 8px;color:var(--tok-muted);font-size:13px}
+.mobile-toc{display:none;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.mobile-toc button{border:1px solid var(--tok-line);background:var(--tok-surface);color:var(--tok-text);border-radius:8px;padding:8px 11px;font:inherit;font-size:13px;cursor:pointer}
+.progress-box{margin:0 0 18px;padding:10px 12px;border:1px solid var(--tok-line);border-radius:var(--tok-radius-sm);background:var(--tok-surface);font-size:13px;line-height:1.7;color:var(--tok-text)}
+#progress-state{color:var(--tok-brand-strong);font-weight:650}
+.progress-hint{color:var(--tok-muted);font-size:12px;margin-top:3px}
+.progress-clear{border:1px solid var(--tok-line);background:transparent;color:var(--tok-muted);border-radius:6px;padding:3px 7px;font:inherit;font-size:11.5px;cursor:pointer;margin-left:6px}
+.section{margin:0 0 30px;scroll-margin-top:86px}
+.section h2{font-size:25px;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em}
+.section h3{font-size:19px;margin:20px 0 8px}
+.section h4{font-size:16px;margin:16px 0 6px}
+.section p{margin:0 0 12px}
+.section ul,.section ol{padding-left:22px;margin:0 0 12px}
+.section li{margin:4px 0}
+.table-wrap{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+th,td{border:1px solid var(--tok-line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--tok-surface-2);color:var(--tok-text)}
+.kw th{width:110px;white-space:nowrap}
+.codeblock{position:relative;margin:12px 0;border:1px solid var(--tok-line);border-radius:10px;background:var(--ui-code)}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--tok-line);font-family:var(--tok-font-mono);font-size:12px;color:var(--tok-muted)}
+.copy{border:1px solid var(--tok-line);background:var(--tok-surface);color:var(--tok-text);border-radius:6px;padding:3px 8px;font:inherit;font-size:11.5px;cursor:pointer}
+.codeblock pre{margin:0;border:0;border-radius:0;background:transparent!important;color:var(--tok-text)!important;padding:12px 14px;overflow-x:auto;font-family:var(--tok-font-mono);font-size:14px;line-height:1.65;tab-size:2}
+pre.code,pre.output{background:var(--ui-code);border:1px solid var(--tok-line);border-radius:9px;padding:12px 14px;overflow-x:auto;font-family:var(--tok-font-mono);font-size:14px;line-height:1.65;color:var(--tok-text)}
+pre.output{border-left:3px solid var(--tok-brand);background:var(--tok-surface)}
+code{font-family:var(--tok-font-mono);font-size:.93em;background:var(--ui-code);border:1px solid var(--tok-line);border-radius:4px;padding:1px 4px}
+.codeblock code,pre code{background:transparent;border:0;padding:0;font-size:inherit}
+details.qa{margin:12px 0;border:1px solid var(--tok-line);border-radius:9px;background:var(--tok-surface);padding:9px 12px}
+details.qa summary{cursor:pointer;color:var(--tok-brand-strong);font-size:14px;font-weight:600}
+details.qa p{margin:8px 0 0;font-size:14px}
+.note,.muted{color:var(--tok-muted);font-size:13.5px}
+.next{font-size:13.5px;color:var(--tok-brand-strong);margin:10px 0}
+.progress-btn{border:1px solid var(--tok-brand);background:var(--tok-brand-soft);color:var(--tok-text);border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
+.progress-btn.done{background:var(--tok-brand);color:var(--ui-on-accent)}
+.lesson-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:26px;padding-top:14px;border-top:1px solid var(--tok-line);font-size:13.5px}
+.lesson-foot a{font-weight:650}
+.drawer{border:1px solid var(--tok-line);border-radius:var(--tok-radius);background:var(--tok-surface);color:var(--tok-text);width:min(88vw,360px);max-height:82vh;padding:0;box-shadow:var(--tok-shadow)}
+.drawer::backdrop{background:rgba(0,0,0,.45)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--tok-line);font-weight:700}
+.drawer-list{list-style:none;margin:0;padding:8px;max-height:64vh;overflow:auto}
+.drawer-list a{display:block;padding:9px 8px;color:var(--tok-text);text-decoration:none;border-radius:6px}
+.drawer-list a:hover{background:var(--tok-surface-2)}
+@media(max-width:1279px){
+  .lesson-shell{grid-template-columns:minmax(0,760px);justify-content:center;padding:18px 24px 48px}
+  .side{display:none}
+  .mobile-toc{display:flex}
+}
+@media(max-width:560px){
+  body{font-size:16px;line-height:1.68}
+  .topbar-inner{padding:8px 14px;gap:10px}
+  .topnav{display:none}
+  .lesson-shell{padding:14px 14px 40px}
+  .section h2{font-size:22px}
+  .codeblock pre,pre.code,pre.output{font-size:13px}
+}
+</style>
 </head>
 <body>
-  <nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
-    <div class="navlinks"><a href="/">学习工作台</a><a class="active" href="/c/">C 子站</a><a href="/python/">Python</a><a href="/c/quickstart/">快速台阶</a><a href="/terminal/">终端</a><a href="/search/">搜索</a></div>
-    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
-    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
-  </nav>
-  <main class="page">
-<div class="kicker">C 语言 · 正式语法课</div>
-<h1>C11 基础语法:逐词学会写程序</h1>
-<p class="lead">按“变量 → 表达式 → 分支 → 循环 → 数组 → 函数”逐个词学。每个词都给含义、常见形式、执行顺序、正例/错例、可运行程序和练习;最后用同一组 <code>[4, 8, 3]</code> 对比 C 与 Python。工具:GCC 13.3.0(Ubuntu 24.04 x86_64),全部输出为实测。</p>
-<div class="lesson-meta"><span class="chip">C11</span><span class="chip">GCC 13.3.0</span><span class="chip">8 个关键词</span><span class="chip">练习 + 进度</span></div>
-<div class="toc"><b>本课目录:</b><a href="#variables">1. 变量</a> <a href="#expressions">2. 表达式</a> <a href="#if">3. if / else if / else</a> <a href="#for">4. for</a> <a href="#while">5. while</a> <a href="#break-continue">6. break / continue</a> <a href="#arrays">7. 数组</a> <a href="#functions">8. 函数 / 参数 / 返回值</a> <a href="#compare">9. C/Python 对照</a> <a href="#done">10. 完成与下一步</a></div>
-<div class="progress-box" id="progress-box">
-  <b>学习进度:</b>只有点“完成…并记录”才算完成,打开页面不算掌握。
-  <span id="progress-state">正在读取本机记录…</span>
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="/"><i></i>嵌入式学习工坊</a>
+  <nav class="topnav" aria-label="主导航"><a href="/c/" aria-current="page">C 语言</a><a href="/python/" >Python</a><a href="/terminal/">终端</a><a href="/search/">搜索</a></nav>
+  <button type="button" class="theme-btn" data-theme-toggle aria-pressed="true">浅色</button>
+</div></header>
+<div class="lesson-shell">
+  <aside class="side course-side" aria-label="课程目录">
+    <h2>课程目录</h2>
+    <p class="course-title">C11 基础语法</p>
+    <p class="course-meta">8 个关键词 · 1 个对照 · 完成练习记录进度</p>
+    <ol><li><a class="toc-link" href="#first-example"><span>0. </span>第一个小例</a></li><li><a class="toc-link" href="#variables"><span>1. </span>变量</a></li><li><a class="toc-link" href="#expressions"><span>2. </span>表达式</a></li><li><a class="toc-link" href="#if"><span>3. </span>if / else if / else</a></li><li><a class="toc-link" href="#for"><span>4. </span>for</a></li><li><a class="toc-link" href="#while"><span>5. </span>while</a></li><li><a class="toc-link" href="#break-continue"><span>6. </span>break / continue</a></li><li><a class="toc-link" href="#arrays"><span>7. </span>数组</a></li><li><a class="toc-link" href="#functions"><span>8. </span>函数 / 参数 / 返回值</a></li><li><a class="toc-link" href="#compare"><span>9. </span>同一组 [4, 8, 3]:C for 与 Python for</a></li><li><a class="toc-link" href="#done"><span>10. </span>完成检查与下一步</a></li></ol>
+  </aside>
+  <main id="main">
+    <nav class="breadcrumb" aria-label="面包屑"><a href="/">学习工作台</a> <span aria-hidden="true">/</span> <a href="/c/">C 语言</a> <span aria-hidden="true">/</span> <span>C11 基础语法</span></nav>
+    <h1>C11 基础语法</h1>
+    <p class="taskline"><b>本节题目:</b>用 for 数出 22/31/29 中大于 28 的超温读数</p>
+    <p class="goal"><b>学完能做什么:</b>学完能读懂、编译、调试 C 程序,并写嵌入式外设和队列代码。</p>
+    <p class="prereq">必需先修:会用终端打开目录(没有基础先看 <a href="/terminal/#powershell">终端命令行</a>)。</p>
+    <section class="first-example" id="first-example" aria-labelledby="first-example-title">
+  <h2 id="first-example-title">第一个小例:先跑通一行</h2>
+  <p>文件 <code>first.c</code>;预期输出 <code>22</code>。这是本课最小的可运行结果,后面再展开变量、条件和循环。</p>
+  <div class="codeblock"><div class="codehead"><span>first.c</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("22\n");
+    return 0;
+}</pre></div>
+  <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror first.c -o first && ./first</pre>
+  <p>实际输出:</p><pre class="output">22</pre>
+</section>
+    <div class="mobile-toc"><button type="button" data-open-drawer="course">课程目录</button><button type="button" data-open-drawer="page">本页目录</button></div>
+    <div class="progress-box" id="progress-box">
+  <b>本机进度:</b><span id="progress-state">正在读取…</span>
   <button type="button" class="progress-clear" id="progress-clear">清除本课记录</button>
-  <div class="muted" id="progress-hint">保存键:1kni4r-progress-v1;任务:c;跳到精确锚点;刷新后恢复本课已记录的步骤。</div>
+  <div class="progress-hint" id="progress-hint">只有点“完成…并记录”才算完成,打开页面不算掌握;保存键 1kni4r-progress-v1。</div>
 </div>
-<div class="section" id="variables">
+    <div class="section" id="variables">
 <h2>1. 变量</h2>
 <div class="table-wrap"><table class="kw"><tr><th>含义</th><td>变量是“有名字、有类型、能保存值”的存储位置。C 要求先声明类型,编译器按类型分配空间;名字只是你访问它的方式。</td></tr><tr><th>常见形式</th><td><code>int x = 7;</code> 声明并初始化;<code>double t = 23.5;</code> 小数;<code>const char *unit = "C";</code> 字符串指针;<code>x = 8;</code> 之后再赋值。</td></tr><tr><th>执行</th><td>执行到声明时创建对象;初始化把值写进去;之后每次赋值替换当前值。局部变量不初始化就读取,是未定义行为,不是“默认 0”。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b><code>int x;</code> 后直接 <code>printf("%d", x);</code> 读取未初始化值——任何结果都不可靠;<code>int x = ;</code> 则直接是语法错误。</td></tr></table></div>
 <p><b>可运行程序</b>(文件:<code>syntax-variables.c</code>):</p>
@@ -112,28 +211,47 @@ int main(void)
 <p><button type="button" class="progress-btn" data-step="if" data-label="C 语法 · if / else if / else" data-href="/c/syntax/#if">完成「if / else if / else」并记录进度</button></p>
 </div>
 <div class="section" id="for">
-<h2>4. for</h2>
-<div class="table-wrap"><table class="kw"><tr><th>含义</th><td>已知次数或范围的循环:初始化 → 判断条件 → 执行循环体 → 更新,再回到判断。</td></tr><tr><th>常见形式</th><td><code>for (int i = 0; i &lt; n; ++i)</code>(推荐);三部分都可省略但两个分号保留:<code>for (;;)</code> 条件恒真,退出由 break/return 等流程决定。</td></tr><tr><th>执行</th><td>先做初始化一次;每轮先判条件,真才执行循环体,再执行步进。数组遍历必须用 <code>i &lt; n</code>,不能 <code>i &lt;= n</code>;边界原因见 <a href="/c/quickstart/#for">快速台阶练习 6</a>。</td></tr><tr><th>正例</th><td>下面的完整程序可直接编译运行。</td></tr><tr><th>错例</th><td><b>错例:</b><code>for (int i = 0; i &lt;= 3; ++i)</code> 会尝试读取 <code>values[3]</code>,越界;编译可能不报错,但属于未定义行为。错例只做说明,不运行。</td></tr></table></div>
-<p><b>可运行程序</b>(文件:<code>syntax-for.c</code>):</p>
-<pre class="code">#include &lt;stdio.h&gt;
+  <h2>4. for</h2>
+  <table class="kw">
+    <tr><th>含义</th><td>已知次数或范围的循环:初始化 → 判断条件 → 执行循环体 → 更新,再回到判断。</td></tr>
+    <tr><th>常见形式</th><td><code>for (int i = 0; i &lt; n; ++i)</code>(推荐);三部分都可省略但两个分号保留:<code>for (;;)</code> 条件恒真,退出由 break/return 等流程决定。</td></tr>
+    <tr><th>执行</th><td>初始化一次 → 每轮先判条件,真才执行循环体,再步进。数组遍历必须 <code>i &lt; n</code>,不能 <code>i &lt;= n</code>。</td></tr>
+    <tr><th>正例</th><td>用 3 个读数 <code>22、31、29</code> 数出超温(阈值 28,严格大于),预期 2。</td></tr>
+    <tr><th>错例</th><td>把条件写成 <code>i &lt;= 3</code>,第 4 次会读取 <code>temps[3]</code>——数组外内存。错例只做安全说明,不运行。</td></tr>
+  </table>
+  <p><b>第一个小例:</b>三个读数与阈值 <code>28</code>;先手算:22 不超、31 超、29 超,预期 <code>count=2</code>。</p>
+  <div class="codeblock"><div class="codehead"><span>syntax-for.c</span><button type="button" class="copy" data-copy>复制</button></div><pre class="code">#include &lt;stdio.h&gt;
 
 int main(void)
 {
-    int values[3] = {4, 8, 3};
+    int temps[3] = {22, 31, 29};
+    int threshold = 28;          /* 严格大于 28 才算超温 */
+    int count = 0;
 
     for (int i = 0; i &lt; 3; ++i) {
-        printf("i=%d value=%d\n", i, values[i]);
+        if (temps[i] &gt; threshold) {
+            ++count;
+        }
     }
+    printf("count=%d\n", count);   /* 预期 2 */
     return 0;
-}</pre>
-<pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-for.c -o syntax-for && ./syntax-for</pre>
-<p><b>实际输出:</b></p>
-<pre class="output">i=0 value=4
-i=1 value=8
-i=2 value=3</pre>
-<details class="qa"><summary>练习 4:<code>for (int i = 0; i &lt; 3; ++i)</code> 的循环体执行几次?i 依次取什么值?</summary><p>3 次;i 依次为 0、1、2,之后 i=3 时条件失败,不再执行循环体。</p></details>
-<p class="next">下一步:while →</p>
-<p><button type="button" class="progress-btn" data-step="for" data-label="C 语法 · for" data-href="/c/syntax/#for">完成「for」并记录进度</button></p>
+}</pre></div>
+  <p>编译运行:</p>
+  <pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror syntax-for.c -o syntax-for
+./syntax-for</pre>
+  <p><b>实际输出:</b></p>
+  <pre class="output">count=2</pre>
+  <div class="table-wrap"><table>
+    <tr><th>索引 i</th><th>当前读数 temps[i]</th><th>temps[i] &gt; 28</th><th>count</th><th>退出/下一步</th></tr>
+    <tr><td>0</td><td>22</td><td>假</td><td>0</td><td>步进到 i=1</td></tr>
+    <tr><td>1</td><td>31</td><td>真</td><td>1</td><td>步进到 i=2</td></tr>
+    <tr><td>2</td><td>29</td><td>真</td><td>2</td><td>步进到 i=3</td></tr>
+    <tr><td>3</td><td>—(不读取)</td><td>i &lt; 3 为假</td><td>2</td><td><b>退出循环</b></td></tr>
+  </table></div>
+  <p><b>越界怎么发生:</b>第 4 行不是“再读一次”,而是条件 <code>3 &lt; 3</code> 为假后直接退出;安全版本不会访问 <code>temps[3]</code>。如果把条件写成 <code>i &lt;= 3</code>,第 4 行条件为真,循环体会访问 <code>temps[3]</code>——数组只有 0、1、2 三个元素,这是越界。越界读到的值不可依赖,可能崩溃或“看起来正常”,不能当作输出。边界对照见 <a href="/c/quickstart/#for">快速台阶练习 6</a>。</p>
+  <details class="qa"><summary>变式:把阈值改成 29,预期多少?如果把 <code>&gt;</code> 写成 <code>&gt;=</code> 会怎样?</summary><p>阈值 29、严格大于:22 假、31 真、29 假(<code>29 &gt; 29</code> 为假),预期 <code>count=1</code>。写成 <code>&gt;=</code> 会把 29 也算进去,得到 2,错因是把“刚好等于阈值”当成了超温。先手算再改代码核对。</p></details>
+  <p class="next">下一步:while →</p>
+  <p><button type="button" class="progress-btn" data-step="for" data-label="C 语法 · for" data-href="/c/syntax/#for">完成「for」并记录进度</button></p>
 </div>
 <div class="section" id="while">
 <h2>5. while</h2>
@@ -287,37 +405,94 @@ i=2 value=3</pre>
   <p>下一步:<a href="/c/quickstart/">快速台阶</a>(10 分钟速览)· <a href="/python/syntax/">Python 语法</a> · <a href="/c/memory-debug/">指针与内存</a> · <a href="/c/struct-bit/">结构体与位运算</a></p>
   <p class="muted">证据:本页 C 程序均在 GCC 13.3.0 / Linux x86_64 实际编译运行;未接开发板,硬件相关见各专题页的 hardware-pending。</p>
 </div>
+    <nav class="lesson-foot" aria-label="上一节、下一节和练习"><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span><span><a href="/c/quickstart/">下一节:快速台阶</a> · <a href="#for">练习:超温计数</a></span><span><a href="#compare">上一节:同一组 [4, 8, 3] 对照</a></span></nav>
   </main>
-  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
-  <script>
+  <aside class="side page-side" aria-label="本页目录">
+    <h2>本页目录</h2>
+    <ol><li><a class="toc-link" href="#first-example"><span>0. </span>第一个小例</a></li><li><a class="toc-link" href="#variables"><span>1. </span>变量</a></li><li><a class="toc-link" href="#expressions"><span>2. </span>表达式</a></li><li><a class="toc-link" href="#if"><span>3. </span>if / else if / else</a></li><li><a class="toc-link" href="#for"><span>4. </span>for</a></li><li><a class="toc-link" href="#while"><span>5. </span>while</a></li><li><a class="toc-link" href="#break-continue"><span>6. </span>break / continue</a></li><li><a class="toc-link" href="#arrays"><span>7. </span>数组</a></li><li><a class="toc-link" href="#functions"><span>8. </span>函数 / 参数 / 返回值</a></li><li><a class="toc-link" href="#compare"><span>9. </span>同一组 [4, 8, 3]:C for 与 Python for</a></li><li><a class="toc-link" href="#done"><span>10. </span>完成检查与下一步</a></li></ol>
+  </aside>
+</div>
+<dialog class="drawer" id="drawer-course" aria-label="课程目录"><div class="drawer-head">课程目录<button type="button" data-close aria-label="关闭">关闭</button></div><ul class="drawer-list"><li><a href="#first-example">0. 第一个小例</a></li><li><a href="#variables">1.  变量</a></li><li><a href="#expressions">2.  表达式</a></li><li><a href="#if">3.  if / else if / else</a></li><li><a href="#for">4.  for</a></li><li><a href="#while">5.  while</a></li><li><a href="#break-continue">6.  break / continue</a></li><li><a href="#arrays">7.  数组</a></li><li><a href="#functions">8.  函数 / 参数 / 返回值</a></li><li><a href="#compare">9.  同一组 [4, 8, 3]:C for 与 Python for</a></li><li><a href="#done">10.  完成检查与下一步</a></li></ul></dialog>
+<dialog class="drawer" id="drawer-page" aria-label="本页目录"><div class="drawer-head">本页目录<button type="button" data-close aria-label="关闭">关闭</button></div><ul class="drawer-list"><li><a href="#first-example">0. 第一个小例</a></li><li><a href="#variables">1.  变量</a></li><li><a href="#expressions">2.  表达式</a></li><li><a href="#if">3.  if / else if / else</a></li><li><a href="#for">4.  for</a></li><li><a href="#while">5.  while</a></li><li><a href="#break-continue">6.  break / continue</a></li><li><a href="#arrays">7.  数组</a></li><li><a href="#functions">8.  函数 / 参数 / 返回值</a></li><li><a href="#compare">9.  同一组 [4, 8, 3]:C for 与 Python for</a></li><li><a href="#done">10.  完成检查与下一步</a></li></ul></dialog>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script>
+(function () {
+  function attach(btn, pre) {
+    if (!btn || !pre) return;
+    btn.addEventListener('click', function () {
+      var text = pre.textContent || '';
+      function done() { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '复制'; }, 1200); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { btn.textContent = '请手动选择复制'; });
+      } else {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = '请手动选择复制'; }
+      }
+    });
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    var block = btn.closest('.codeblock');
+    attach(btn, block ? block.querySelector('pre') : null);
+  });
+  // 旧小节代码块只有 <pre class="code">,自动补“复制”,不显示行号。
+  document.querySelectorAll('pre.code').forEach(function (pre) {
+    if (pre.closest('.codeblock')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'codeblock';
+    var head = document.createElement('div');
+    head.className = 'codehead';
+    head.textContent = '代码';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'copy'; btn.textContent = '复制';
+    head.appendChild(btn);
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(head); wrap.appendChild(pre);
+    attach(btn, pre);
+  });
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main .section[id], main #first-example'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc-link'));
+  function update() {
+    var current = sections.length ? sections[0].id : '';
+    sections.forEach(function (s) { if (s.getBoundingClientRect().top <= 130) current = s.id; });
+    links.forEach(function (a) { var on = a.getAttribute('href') === '#' + current; a.classList.toggle('active', on); a.setAttribute('aria-current', on ? 'true' : 'false'); });
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { update(); ticking = false; }); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+  document.querySelectorAll('[data-open-drawer]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var d = document.getElementById('drawer-' + b.getAttribute('data-open-drawer'));
+      if (d && d.showModal) d.showModal();
+    });
+  });
+  document.querySelectorAll('.drawer [data-close], .drawer a').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var d = el.closest('dialog');
+      if (d) d.close();
+    });
+  });
+})();
+</script>
+<script>
 (function () {
   var KEY = '1kni4r-progress-v1';
   var TASK = 'c';
   var COURSE = 'c:syntax';
   var state = document.getElementById('progress-state');
   var hint = document.getElementById('progress-hint');
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
-  }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function save(step, label, href) {
     var p = load();
     if (!p || typeof p !== 'object') p = {};
-    p.task = TASK;
-    p.href = href;
-    p.lesson = label;
-    p.updatedAt = Date.now();
+    p.task = TASK; p.href = href; p.lesson = label; p.updatedAt = Date.now();
     var list = Array.isArray(p.completed) ? p.completed : [];
     list = list.filter(function (e) { return !(e && e.lessonId === COURSE && e.stepId === step); });
     list.push({ lessonId: COURSE, stepId: step, label: label, href: href, attempt: 1, at: Date.now() });
     p.completed = list;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(p));
-      hint.textContent = '已写入 1kni4r-progress-v1:task=c,href=' + href + ',lesson=' + label + ';刷新后仍保留。';
-      return true;
-    } catch (e) {
-      hint.textContent = '浏览器禁用了本地存储,本次完成未保存;请允许此站点使用本地存储后重试。';
-      return false;
-    }
+    try { localStorage.setItem(KEY, JSON.stringify(p)); hint.textContent = '已写入 1kni4r-progress-v1:task=' + TASK + ',href=' + href + ',lesson=' + label; return true; }
+    catch (e) { hint.textContent = '浏览器禁用了本地存储,本次完成未保存。'; return false; }
   }
   function mark(step, done) {
     var btn = document.querySelector('[data-step="' + step + '"]');
@@ -329,29 +504,23 @@ i=2 value=3</pre>
   function render() {
     var p = load();
     var list = p && Array.isArray(p.completed) ? p.completed.filter(function (e) { return e && e.lessonId === COURSE; }) : [];
-    var names = list.map(function (e) { return e.label; });
-    state.textContent = names.length ? ('本课已记录 ' + names.length + ' 项:' + names.join('、')) : '本课尚未记录完成项(浏览不算完成)';
-    document.querySelectorAll('.progress-btn').forEach(function (btn) { mark(btn.getAttribute('data-step'), false); });
+    state.textContent = list.length ? ('已记录 ' + list.length + ' 项:' + list.map(function (e) { return e.label; }).join('、')) : '尚未记录(浏览不算完成)';
+    document.querySelectorAll('.progress-btn').forEach(function (b) { mark(b.getAttribute('data-step'), false); });
     list.forEach(function (e) { mark(e.stepId, true); });
-    if (p && p.task) {
-      hint.textContent = '本机当前首页任务:' + p.task + (p.lesson ? ' · ' + p.lesson : '') + ';本页只在本课按钮点击时写入。';
-    }
   }
   document.querySelectorAll('.progress-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var ok = save(btn.getAttribute('data-step'), btn.getAttribute('data-label'), btn.getAttribute('data-href'));
-      if (ok) { render(); }
+      if (save(btn.getAttribute('data-step'), btn.getAttribute('data-label'), btn.getAttribute('data-href'))) render();
     });
   });
   var clear = document.getElementById('progress-clear');
   if (clear) clear.addEventListener('click', function () {
-    if (!confirm('清除本页在 1kni4r-progress-v1 里的 C 语法记录?不会影响其他站点的进度。')) return;
+    if (!confirm('清除本课在 1kni4r-progress-v1 里的记录?不影响其他课程。')) return;
     var p = load() || {};
     p.completed = (Array.isArray(p.completed) ? p.completed : []).filter(function (e) { return !(e && e.lessonId === COURSE); });
     if (p.task === TASK && typeof p.href === 'string' && p.href.indexOf('/c/syntax/') === 0) { delete p.task; delete p.href; delete p.lesson; }
     p.updatedAt = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
-    document.querySelectorAll('.progress-btn').forEach(function (b) { b.classList.remove('done'); b.textContent = '完成「' + b.getAttribute('data-label').replace('C 语法 · ', '') + '」并记录进度'; });
     render();
   });
   window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });

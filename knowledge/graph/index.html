@@ -8,14 +8,11 @@
   <link rel="stylesheet" href="/shared/site.css" />
   <style>
     :root {
-      --bg: #080b10; --panel: #0f151d; --panel2: #111a23; --line: #1e2a38;
-      --text: #e6edf3; --muted: #8b9bb0; --accent: #5eead4; --blue: #7dd3fc;
-      --amber: #fbbf24; --violet: #c084fc; --danger: #f87171;
-    }
-    html[data-theme="light"] {
-      --bg: #f7f8f5; --panel: #ffffff; --panel2: #f1f4ee; --line: #d8ded6;
-      --text: #16211d; --muted: #5c6a63; --accent: #0f766e; --blue: #0b6b8a;
-      --amber: #a16207; --violet: #7e22ce; --danger: #b91c1c;
+      --bg: var(--tok-bg); --panel: var(--tok-surface); --panel2: var(--tok-surface-2);
+      --line: var(--tok-line); --text: var(--tok-text); --muted: var(--tok-muted);
+      --accent: var(--tok-brand); --blue: var(--tok-brand-strong);
+      --amber: var(--tok-warning); --violet: var(--tok-brand-strong);
+      --danger: var(--tok-danger); --code: var(--ui-code); --focus: var(--ui-focus);
     }
     html, body { background: var(--bg); color: var(--text); }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
@@ -37,7 +34,7 @@
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 18px 0 12px; }
     .controls label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
     select, button { font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
-    select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
     .graph-panel, .detail, .list-panel { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; }
     .graph-panel { padding: 8px; overflow: auto; }
@@ -67,11 +64,34 @@
     .topic-list small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
     .tag { display: inline-block; font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
     .empty, .error { color: var(--muted); font-size: 13px; padding: 16px 0; }
+    .context { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 18px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--tok-radius); background: var(--panel); }
+    .context h2 { margin: 0 0 4px; font-size: 16px; color: var(--text); }
+    .context p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+    .context-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .context-actions button, .graph-tools button { min-height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: var(--tok-radius-sm); color: var(--text); background: var(--panel2); font: inherit; font-size: 12.5px; cursor: pointer; }
+    .context-actions button:hover, .graph-tools button:hover { border-color: var(--line-strong, var(--line)); background: var(--panel); }
+    .context-actions button[aria-pressed="true"] { border-color: var(--brand, var(--accent)); color: var(--accent); }
+    .graph-panel { position: relative; }
+    .graph-tools { display: none; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 8px 4px; border-bottom: 1px solid var(--line); margin: 0 0 4px; }
+    body.view-graph .graph-tools { display: flex; }
+    body.view-list .layout { display: none; }
+    #zoom-label { color: var(--muted); font-size: 12px; font-family: var(--tok-font-mono); padding: 0 3px; }
+    .graph-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; color: var(--muted); font-size: 11.5px; padding: 7px 8px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
+    .graph-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .graph-legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--line-strong, var(--line)); }
+    .graph-legend i.node { width: 9px; height: 9px; border: 1px solid var(--accent); border-radius: 2px; background: var(--panel2); }
+    .graph-zoom { transform-origin: center center; transition: transform .12s ease; }
+    .list-toggle-note { color: var(--muted); font-size: 11.5px; }
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
       #module-graph { display: none; }
-      .graph-panel { padding: 0; border: 0; background: transparent; }
+      body.view-graph #module-graph { display: block; }
+      body.view-graph .graph-panel { overflow: auto; }
+      .graph-panel { padding: 8px; border: 1px solid var(--line); background: var(--panel); }
       .topic-list { grid-template-columns: 1fr; }
+      .context { padding: 12px; }
+      .context-actions { width: 100%; }
+      .context-actions button { flex: 1 1 45%; }
     }
     @media (max-width: 560px) {
       .page { padding: 24px 14px 44px; }
@@ -91,6 +111,8 @@
       <a href="/search/">跨站搜索</a>
       <a href="/route/">学习路线</a>
       <a href="/labs/">实验室</a>
+      <a href="/tools/">工具与资料</a>
+      <a href="/archive/">学习档案</a>
     </div>
     <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
   </nav>
@@ -102,6 +124,15 @@
       从 <code>content/topics/*.json</code> 的 <code>prereq</code> 实时生成:节点直达课程或课内锚点,
       先修不成环。默认看 24 个模块的关系;悬停/键盘聚焦模块可看本模块节点,手机上直接看同源列表。
     </p>
+    <section class="context" id="context" aria-live="polite">
+      <div>
+        <h2 id="context-title">全部模块</h2>
+        <p id="context-desc">正在加载当前学科、概念与先修关系…</p>
+      </div>
+      <div class="context-actions">
+        <button type="button" id="view-toggle" aria-pressed="false">切到列表</button>
+      </div>
+    </section>
     <div class="stats" id="stats" role="status" aria-live="polite">正在加载图谱…</div>
 
     <section class="chains" id="chains" aria-label="三条验收链"></section>
@@ -119,9 +150,18 @@
 
     <div class="layout">
       <section class="graph-panel" aria-label="模块关系图">
-        <svg id="module-graph" viewBox="0 0 1200 560" role="img" aria-labelledby="graph-title">
+        <div class="graph-tools" role="toolbar" aria-label="图谱缩放与居中">
+          <button type="button" id="zoom-in" aria-label="放大图谱">放大</button>
+          <button type="button" id="zoom-out" aria-label="缩小图谱">缩小</button>
+          <button type="button" id="zoom-reset" aria-label="复位图谱">复位</button>
+          <button type="button" id="center-selected" aria-label="将选中模块居中">居中选中</button>
+          <span id="zoom-label" aria-live="polite">100%</span>
+          <span class="list-toggle-note">模块节点可 Tab 聚焦</span>
+        </div>
+        <svg id="module-graph" class="graph-zoom" viewBox="0 0 1200 560" role="img" aria-labelledby="graph-title">
           <title id="graph-title">24 个学习模块的先修关系图</title>
         </svg>
+        <div class="graph-legend"><span><i></i>先修关系(跨模块汇总)</span><span><i class="node"></i>模块节点 · 点击进入课程</span><span>列表与图形同源</span></div>
       </section>
       <aside class="detail" id="detail" aria-live="polite">
         <h2>选择一个模块</h2>
@@ -138,7 +178,7 @@
 
   <script>
     (function () {
-      var state = { graph: null, module: 'all', type: 'all', focusModule: null };
+      var state = { graph: null, module: 'all', type: 'all', focusModule: null, hoverModule: null, view: 'graph', zoom: 1 };
       var statsEl = document.getElementById('stats');
       var chainsEl = document.getElementById('chains');
       var svg = document.getElementById('module-graph');
@@ -147,6 +187,10 @@
       var moduleSelect = document.getElementById('module-select');
       var typeSelect = document.getElementById('type-select');
       var hintEl = document.getElementById('view-hint');
+      var contextTitle = document.getElementById('context-title');
+      var contextDesc = document.getElementById('context-desc');
+      var viewToggle = document.getElementById('view-toggle');
+      var zoomLabel = document.getElementById('zoom-label');
 
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -168,6 +212,62 @@
         if (['discrete','stability','performance','optimal','state-space'].indexOf(k) >= 0) return '控制';
         if (k === 'project') return '项目';
         return '其它';
+      }
+
+      function syncURL(push) {
+        if (!state.graph) return;
+        var u = new URLSearchParams(location.search);
+        if (state.module !== 'all') u.set('focus', state.module); else u.delete('focus');
+        if (state.type !== 'all') u.set('type', state.type); else u.delete('type');
+        if (state.view === 'list') u.set('view', 'list'); else u.delete('view');
+        var url = location.pathname + (u.toString() ? '?' + u.toString() : '');
+        if (push) history.pushState(null, '', url); else history.replaceState(null, '', url);
+      }
+      function readURLState() {
+        var u = new URLSearchParams(location.search);
+        var focus = u.get('focus') || 'all';
+        if (focus !== 'all' && state.modulesBySlug && state.modulesBySlug[focus]) state.module = focus;
+        var type = u.get('type') || 'all';
+        if (type === 'all' || Array.prototype.some.call(typeSelect.options, function (o) { return o.value === type; })) state.type = type;
+        var view = u.get('view');
+        if (view === 'list' || view === 'graph') state.view = view;
+        else state.view = window.matchMedia('(max-width:860px)').matches ? 'list' : 'graph';
+      }
+      function updateContext() {
+        if (!state.graph) return;
+        var active = state.hoverModule || (state.module !== 'all' ? state.module : null);
+        var m = active ? state.modulesBySlug[active] : null;
+        if (m) {
+          var count = state.graph.nodes.filter(function (n) { return n.module === m.slug; }).length;
+          contextTitle.textContent = m.name;
+          contextDesc.textContent = '当前学科/概念:' + m.name + ' · ' + count + ' 个专题节点。右侧列出精确课节、直接先修与后继;点击节点进入课程,也可切到列表逐条读关系。';
+          hintEl.textContent = '当前:' + m.name;
+        } else {
+          contextTitle.textContent = '全部 ' + state.graph.meta.moduleCount + ' 个模块';
+          contextDesc.textContent = state.graph.meta.nodeCount + ' 个专题节点 · ' + state.graph.meta.prerequisiteCount + ' 条先修边。图形与下方列表同源;选择模块可看它的先修与后继。';
+          hintEl.textContent = '点击模块进入课程;聚焦可看节点';
+        }
+      }
+      function setView(view, push) {
+        state.view = view === 'list' ? 'list' : 'graph';
+        document.body.classList.toggle('view-list', state.view === 'list');
+        document.body.classList.toggle('view-graph', state.view === 'graph');
+        viewToggle.textContent = state.view === 'list' ? '切到图形' : '切到列表';
+        viewToggle.setAttribute('aria-pressed', state.view === 'list' ? 'true' : 'false');
+        if (push) syncURL(true);
+      }
+      function applyZoom() {
+        svg.style.transform = 'scale(' + state.zoom + ')';
+        zoomLabel.textContent = Math.round(state.zoom * 100) + '%';
+      }
+      function centerSelected() {
+        if (!state.focusModule) { hintEl.textContent = '先在模块下拉框或图中选择一个模块'; return; }
+        var a = svg.querySelector('a[data-module="' + state.focusModule + '"]');
+        if (a) {
+          a.scrollIntoView({ block: 'center', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          a.focus({ preventScroll: true });
+          hintEl.textContent = '已居中:' + (state.modulesBySlug[state.focusModule] || {}).name;
+        }
       }
 
       function renderStats() {
@@ -279,19 +379,20 @@
       }
 
       function showAllDetail() {
-        hintEl.textContent = '悬停或聚焦模块节点查看专题';
+        state.focusModule = null; state.hoverModule = null;
+        updateContext();
         detailEl.innerHTML = '<h2>全部模块</h2><p>先在左侧选择/悬停一个模块,或从上面的三条验收链直接进入课程。手机端可直接看下方同源列表。</p>';
       }
 
       function showModule(slug) {
-        state.focusModule = slug;
+        state.focusModule = slug; state.hoverModule = slug;
         var m = state.modulesBySlug[slug];
         if (!m) return;
         var topics = state.graph.nodes.filter(function (n) { return n.module === slug; });
         if (state.type !== 'all') topics = topics.filter(function (n) { return nodeGroup(n) === state.type; });
         var titleById = {};
         state.graph.nodes.forEach(function (n) { titleById[n.id] = n.title; });
-        hintEl.textContent = '当前:' + m.name;
+        updateContext();
         detailEl.innerHTML = '<h2>' + esc(m.name) + '</h2>' +
           '<p><a href="' + esc(m.href) + '">打开模块入口 →</a> · ' + topics.length + ' 个节点</p>' +
           (topics.length ? topics.map(function (n) {
@@ -353,7 +454,12 @@
             renderSelects();
             renderGraph();
             renderList();
-            showAllDetail();
+            readURLState();
+            moduleSelect.value = state.module;
+            typeSelect.value = state.type;
+            if (state.module !== 'all') showModule(state.module); else showAllDetail();
+            setView(state.view, false);
+            applyZoom();
           })
           .catch(function (e) {
             statsEl.innerHTML = '<span class="stat">图谱加载失败:' + esc(e.message) + '</span>';
@@ -364,16 +470,21 @@
       moduleSelect.addEventListener('change', function () {
         state.module = moduleSelect.value;
         applyFilter();
+        syncURL(true);
       });
       typeSelect.addEventListener('change', function () {
         state.type = typeSelect.value;
         applyFilter();
+        syncURL(true);
       });
       document.getElementById('reset').addEventListener('click', function () {
-        state.module = 'all'; state.type = 'all';
+        state.module = 'all'; state.type = 'all'; state.zoom = 1; state.focusModule = null;
         moduleSelect.value = 'all'; typeSelect.value = 'all';
+        setView(window.matchMedia('(max-width:860px)').matches ? 'list' : 'graph', false);
         showAllDetail();
         applyFilter();
+        applyZoom();
+        syncURL(true);
       });
       listEl.addEventListener('click', function (e) {
         if (e.target && e.target.id === 'list-reset') {
@@ -381,6 +492,30 @@
           moduleSelect.value = 'all'; typeSelect.value = 'all';
           showAllDetail();
           applyFilter();
+          syncURL(true);
+        }
+      });
+      viewToggle.addEventListener('click', function () { setView(state.view === 'list' ? 'graph' : 'list', true); });
+      document.getElementById('zoom-in').addEventListener('click', function () { state.zoom = Math.min(1.8, state.zoom + .15); applyZoom(); });
+      document.getElementById('zoom-out').addEventListener('click', function () { state.zoom = Math.max(.65, state.zoom - .15); applyZoom(); });
+      document.getElementById('zoom-reset').addEventListener('click', function () { state.zoom = 1; applyZoom(); });
+      document.getElementById('center-selected').addEventListener('click', centerSelected);
+      window.addEventListener('popstate', function () {
+        if (!state.graph) return;
+        readURLState();
+        moduleSelect.value = state.module;
+        typeSelect.value = state.type;
+        if (state.module !== 'all') showModule(state.module); else showAllDetail();
+        renderList();
+        setView(state.view, false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+        if (state.module !== 'all') {
+          e.preventDefault();
+          state.module = 'all'; state.focusModule = null;
+          moduleSelect.value = 'all';
+          showAllDetail(); applyFilter(); syncURL(true);
         }
       });
 
