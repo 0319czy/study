@@ -18,7 +18,30 @@
     } catch (e) {}
     return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'dark';
   }
-  function init() { apply(current()); }
+  function markNav() {
+    var nav = document.querySelector('.topnav');
+    if (!nav) return;
+    var p = location.pathname;
+    var links = nav.querySelectorAll('.navlinks a, .navsearch, .nav-archive');
+    links.forEach(function (a) { a.classList.remove('active'); a.removeAttribute('aria-current'); });
+    var target = null;
+    if (p.indexOf('/route') === 0) target = '/route/';
+    else if (p.indexOf('/labs') === 0) target = '/labs/';
+    else if (p.indexOf('/projects') === 0) target = '/projects/';
+    else if (p.indexOf('/knowledge') === 0) target = '/knowledge/graph/';
+    else if (p.indexOf('/search') === 0) target = '/search/';
+    else if (p.indexOf('/archive') === 0) target = '/archive/';
+    else if (/^\/(c|python|digital|ds|control|embedded|pcb|network|terminal|electronics|linux-track|cv|deep-learning|motion-control|embodied-ai|edge-ai|robot-sensors|electrotech|analog|mcu|rtos|ros|linux|ml)\//.test(p)) target = '/#cards';
+    nav.querySelectorAll('.navlinks a, .navsearch, .nav-archive').forEach(function (a) {
+      if (target && a.getAttribute('href') === target) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
+    });
+    if (!document.getElementById('nav-active-style')) {
+      var st = document.createElement('style'); st.id = 'nav-active-style';
+      st.textContent = '.topnav .navlinks a.active{color:var(--tok-brand-strong);border-bottom:2px solid var(--tok-brand)}';
+      document.head.appendChild(st);
+    }
+  }
+  function init() { apply(current()); markNav(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   function closeNav() {
