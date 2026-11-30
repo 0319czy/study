@@ -21,6 +21,7 @@ const PAGES = [
   '/linux-build/', '/linux-build/start/', '/linux-build/buildroot/',
   '/directions/', '/directions/ros/',
   '/terminal/linux/', '/terminal/windows/', '/terminal/cmd/', '/knowledge/graph/',
+  '/projects/hardware/',
   '/projects/hardware/sensor-monitor/', '/projects/hardware/line-follower/', '/projects/hardware/inverted-pendulum/', '/projects/hardware/linux-bringup/', '/projects/hardware/sensor-pcb/', '/projects/hardware/imu-gesture/',
   '/control/', '/control/feedback/', '/control/modeling/', '/control/stability/',
   '/control/pid/', '/control/digital/', '/control/state-space/', '/control/state-feedback/',
