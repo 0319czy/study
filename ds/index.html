@@ -400,7 +400,7 @@ n=1000: O(1)=1 O(log n)=10 O(n)=1000 O(n^2)=1000000</pre>
   <p class="demo-status" id="seqStatus" role="status" aria-live="polite"></p>
   <p class="demo-log" id="seqLog"></p>
 </div>
-<p class="op-live-title" style="margin-top:12px"><b>逐操作双语言页:</b><a href="/ds/seq-list/insert/">顺序表插入(C11 + Python 3)</a> · <a href="/ds/seq-list/delete/">顺序表删除(C11 + Python 3)</a> · <a href="/ds/linked-list/insert/">单链表插入(C11 + Python 3)</a> · <a href="/ds/linked-list/delete/">单链表删除(C11 + Python 3)</a></p>
+<p class="op-live-title" style="margin-top:12px"><b>逐操作双语言页:</b><a href="/ds/seq-list/insert/">顺序表插入(C11 + Python 3)</a> · <a href="/ds/seq-list/delete/">顺序表删除(C11 + Python 3)</a> · <a href="/ds/linked-list/insert/">单链表插入(C11 + Python 3)</a> · <a href="/ds/linked-list/delete/">单链表删除(C11 + Python 3)</a> · <a href="/ds/stack/">栈</a> · <a href="/ds/queue/">循环队列</a></p>
 <details><summary>练习 3-1:固定夹具的每步移动、长度、返回值各是多少?最终数组是什么?</summary><p>初始 <code>[10,30,40]</code>,length=3,cap=5。插入索引 1 值 20:先把 40 从 2 移到 3(移动 1),再把 30 从 1 移到 2(移动 2),写入 20,length=4,返回 1;数组 <code>[10,20,30,40]</code>。删除下标 2:先读出返回值 30,把 40 从 3 移到 2(移动 1),length=3,返回状态 1;最终 <code>[10,20,40]</code>。越界插入返回 0 且不移动;容量满时返回 0 且 length 不变。</p></details>
 <details><summary>C11 可编译实现:固定夹具(完整文件可下载)</summary>
 <pre class="code ui-codeblock">/* 03-seqlist.c — 第 3 章固定夹具:容量 5,[10,30,40] 在索引 1 插 20,

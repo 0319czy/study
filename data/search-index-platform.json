@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T19:28:06.316Z",
+  "generatedAt": "2026-11-30T19:33:11.893Z",
   "site": "platform",
-  "count": 155,
+  "count": 157,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -1459,6 +1459,32 @@
       "search": "单链表插入 单链表插入 数据结构 专题 10→30→40 在索引 1 插 20;新节点指向 30,前驱指向新节点,遍历 1 步。 单链表插入 链表插入 插入 next linked insert 链表怎么插 链表插入改几条next ds"
     },
     {
+      "id": "topic:ds.queue",
+      "topicId": "ds.queue",
+      "title": "循环队列",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "循环队列",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/queue",
+      "aliases": [
+        "队列",
+        "循环队列",
+        "FIFO",
+        "enqueue dequeue",
+        "回绕"
+      ],
+      "wrongQueries": [
+        "循环队列回绕",
+        "队列满怎么判断"
+      ],
+      "variants": [],
+      "summary": "队头出、队尾进,head/tail/count;回绕时队列满仍拒绝。",
+      "search": "循环队列 循环队列 数据结构 专题 队头出、队尾进,head/tail/count;回绕时队列满仍拒绝。 队列 循环队列 fifo enqueue dequeue 回绕 循环队列回绕 队列满怎么判断 ds"
+    },
+    {
       "id": "topic:ds.seqlist.delete",
       "topicId": "ds.seqlist.delete",
       "title": "顺序表删除",
@@ -1507,6 +1533,31 @@
       "variants": [],
       "summary": "容量 5、初始 [10,30,40],索引 1 插 20;从后往前搬,长度 4,搬运 2 次。",
       "search": "顺序表插入 顺序表插入 数据结构 专题 容量 5、初始 [10,30,40],索引 1 插 20;从后往前搬,长度 4,搬运 2 次。 顺序表插入 线性表插入 插入 20 seq insert 顺序表怎么插 插入搬几次 ds"
+    },
+    {
+      "id": "topic:ds.stack",
+      "topicId": "ds.stack",
+      "title": "栈",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "栈",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/stack",
+      "aliases": [
+        "栈",
+        "后进先出",
+        "LIFO",
+        "push pop"
+      ],
+      "wrongQueries": [
+        "栈怎么实现",
+        "栈空怎么办"
+      ],
+      "variants": [],
+      "summary": "后进先出;数组+top;空栈出栈与满栈入栈拒绝。",
+      "search": "栈 栈 数据结构 专题 后进先出;数组+top;空栈出栈与满栈入栈拒绝。 栈 后进先出 lifo push pop 栈怎么实现 栈空怎么办 ds"
     },
     {
       "id": "platform:page:edge-ai:home",
