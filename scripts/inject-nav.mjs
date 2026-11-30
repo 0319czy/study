@@ -78,6 +78,7 @@ for (const file of files) {
   next = next.replace(/<link[^>]*data-six-tokens="1"[^>]*>\s*/gi, '');
   next = next.replace(/<nav id="site-secondary-nav"[\s\S]*?<\/nav>\s*/gi, '');
   next = next.replace(/<nav id="platform-nav"[\s\S]*?<\/nav>\s*/gi, '');
+  next = next.replace(/<script data-theme-sync="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<script data-theme-script="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<style[^>]*data-dark-fix="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
   next = next.replace(/<style[^>]*data-rtos-fix="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
@@ -86,6 +87,7 @@ for (const file of files) {
   next = next.replace(/<script[^>]*data-ros-init="1"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/(<body[^>]*>)/i, '$1\n' + (file.indexOf('/ros/') >= 0 ? ROS_INIT + '\n' : '') + NAV + secondaryNav(file) + '\n');
   next = next.replace(/<\/body>/i, '<script data-theme-script="1">(function(){var KEY=\'1kni4r-theme-v1\';function apply(t){var d=t===\'dark\';document.documentElement.classList.toggle(\'dark\',d);document.documentElement.dataset.theme=d?\'dark\':\'light\';if(location.pathname.indexOf(\'/ros\')===0){try{localStorage.setItem(\'ros-learn-theme\',d?\'dark\':\'light\');}catch(e){}}var b=document.getElementById(\'theme-toggle\');if(b){b.textContent=d?\'浅色\':\'深色\';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s===\'light\'?\'light\':\'dark\');var btn=document.getElementById(\'theme-toggle\');if(btn){btn.addEventListener(\'click\',function(){var cur=document.documentElement.dataset.theme===\'dark\'?\'dark\':\'light\';var n=cur===\'dark\'?\'light\':\'dark\';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>\n</body>');
+  next = next.replace(/<\/body>/i, '<script data-theme-sync="1">(function(){function sync(){var d=document.documentElement.dataset.theme===\'dark\';document.documentElement.classList.toggle(\'dark\',d);}try{new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:[\'class\',\'data-theme\']});}catch(e){}sync();})();</script>\n</body>');
   if (next !== html) {
     await writeFile(file, next, 'utf8');
     changed++;
