@@ -15,7 +15,7 @@ const PAGES = [
   '/projects/collect/', '/projects/m1/', '/projects/m2/', '/projects/m3/',
   '/projects/m4/', '/projects/m5/', '/tools/', '/search/', '/archive/', '/workbench/', '/announcements/', '/updates/',
   '/foundations/', '/foundations/analog/',
-  '/c/', '/c/syntax/', '/c/syntax/for/', '/python/syntax/for/', '/c/quickstart/', '/c/glossary/', '/c/start/', '/c/memory-debug/', '/python/', '/python/start/', '/python/scripting/', '/ds/', '/ds/seq-list/', '/ds/seq-list/insert/', '/ds/seq-list/delete/', '/ds/linked-list/', '/ds/linked-list/insert/', '/ds/linked-list/delete/', '/ds/stack/', '/ds/queue/', '/ds/string/kmp/', '/ds/bst/', '/ds/graph/', '/network/', '/robot-sensors/', '/electrotech/', '/cv/', '/deep-learning/', '/motion-control/', '/embodied-ai/', '/embedded/', '/c/struct-bit/', '/c/files-build/', '/c/embedded/',
+  '/c/', '/c/syntax/', '/c/syntax/for/', '/python/syntax/for/', '/c/quickstart/', '/c/glossary/', '/c/start/', '/c/memory-debug/', '/python/', '/python/start/', '/python/scripting/', '/ds/', '/ds/seq-list/', '/ds/seq-list/insert/', '/ds/seq-list/delete/', '/ds/linked-list/', '/ds/linked-list/insert/', '/ds/linked-list/delete/', '/ds/stack/', '/ds/queue/', '/ds/string/kmp/', '/ds/bst/', '/ds/graph/', '/ds/sort/', '/network/', '/robot-sensors/', '/electrotech/', '/cv/', '/deep-learning/', '/motion-control/', '/embodied-ai/', '/embedded/', '/c/struct-bit/', '/c/files-build/', '/c/embedded/',
   '/digital/', '/digital/start/', '/digital/sampling-debounce/',
   '/linux-user/', '/linux-user/start/', '/linux-user/serial-pty/',
   '/linux-build/', '/linux-build/start/', '/linux-build/buildroot/',

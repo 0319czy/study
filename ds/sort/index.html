@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" /><script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script><style>.lesson-head h1{font-size:clamp(30px,4vw,42px);margin:0 0 10px}.lesson-head p{max-width:760px;color:var(--tok-muted);line-height:1.8}.op-grid{display:grid;grid-template-columns:1.35fr .95fr;gap:20px;align-items:start}.op-grid .section{min-width:0}.code-tabs{display:flex;gap:6px;margin:0 0 8px}.code-tabs button{min-height:40px;padding:7px 12px;border:1px solid var(--tok-line);border-radius:8px;background:var(--tok-surface);color:var(--tok-text);cursor:pointer}.code-tabs button[aria-selected="true"]{border-color:var(--tok-brand);color:var(--tok-brand);font-weight:700}.code-panel{display:none}.code-panel.is-on{display:block}pre.code{max-height:430px;overflow:auto;padding:12px;background:var(--ui-code);border:1px solid var(--tok-line);border-radius:10px;font-size:12.5px;line-height:1.55}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--tok-line);padding:7px 6px;text-align:left;vertical-align:top}@media(max-width:900px){.op-grid{grid-template-columns:1fr}pre.code{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}}</style><script>function showLang(btn){var root=btn.closest(".code-tabs").parentElement;root.querySelectorAll(".code-tabs button").forEach(function(b){b.setAttribute("aria-selected",String(b===btn));});root.querySelectorAll(".code-panel").forEach(function(p){p.classList.toggle("is-on",p.getAttribute("data-lang")===btn.getAttribute("data-lang"));});}</script><title>三种排序 · 数据结构 · 嵌入式学习工坊</title><meta name="description" content="冒泡/插入/快排同夹具 [5,2,9,1,5,6];C11/Python3 比较、交换、稳定性。" /></head><body><nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/#cards">课程</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><a class="nav-archive" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><a class="navsearch" href="/search/">搜索 ⌕</a><button type="button" data-theme-toggle>浅色</button><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav><main class="page"><div class="kicker">DATA STRUCTURES · SORT</div><header class="lesson-head"><h1>三种排序:同一组 [5,2,9,1,5,6]</h1><p>目标:用冒泡、插入、快排得到同一结果,并比较比较次数、交换次数、稳定性和退化。重复的 5 是故意放进去的。</p><p><b>结果:</b>三种都得到 <code>1 2 5 5 6 9</code>;冒泡 15 次比较,插入 9 次,快排 9 次但交换更多。</p></header>
+<div class="op-grid"><section class="section"><h2>双语言实现</h2><div class="code-tabs" role="tablist"><button type="button" data-lang="c" aria-selected="true" onclick="showLang(this)">C11</button><button type="button" data-lang="py" aria-selected="false" onclick="showLang(this)">Python 3</button></div><div class="code-panel is-on" data-lang="c"><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
+static void bubble(int *a,int n,int *cmp,int *swp){ for(int i=0;i&lt;n-1;i++)for(int j=0;j&lt;n-1-i;j++){(*cmp)++;if(a[j]&gt;a[j+1]){int t=a[j];a[j]=a[j+1];a[j+1]=t;(*swp)++;}} }
+static void insertion(int *a,int n,int *cmp,int *swp){ for(int i=1;i&lt;n;i++){int x=a[i],j=i-1;while(j&gt;=0){(*cmp)++;if(a[j]&gt;x){a[j+1]=a[j];j--;(*swp)++;}else break;}a[j+1]=x;} }
+static void quick(int *a,int l,int r,int *cmp,int *swp){ if(l&gt;=r)return; int p=a[r],i=l; for(int j=l;j&lt;r;j++){(*cmp)++;if(a[j]&lt;p){int t=a[i];a[i]=a[j];a[j]=t;i++;(*swp)++;}} int t=a[i];a[i]=a[r];a[r]=t;(*swp)++; quick(a,l,i-1,cmp,swp); quick(a,i+1,r,cmp,swp); }
+static void print(const char *t,int *a,int n,int cmp,int swp){printf(&quot;%s:&quot;,t);for(int i=0;i&lt;n;i++)printf(&quot; %d&quot;,a[i]);printf(&quot; cmp=%d swp=%d\n&quot;,cmp,swp);}
+int main(void){int base[]={5,2,9,1,5,6},a[6],n=6,c,s; for(int k=0;k&lt;3;k++){for(int i=0;i&lt;n;i++)a[i]=base[i];c=s=0;if(k==0)bubble(a,n,&amp;c,&amp;s);else if(k==1)insertion(a,n,&amp;c,&amp;s);else quick(a,0,n-1,&amp;c,&amp;s);print(k==0?&quot;bubble&quot;:k==1?&quot;insertion&quot;:&quot;quick&quot;,a,n,c,s);} int e[1]={0};c=s=0;quick(e,0,0,&amp;c,&amp;s);printf(&quot;empty/one cmp=%d swp=%d\n&quot;,c,s);return 0;}
+</pre><p><a href="/ds/labs/ds-c11/09-sorts.c" download>下载 C11 源文件</a></p></div><div class="code-panel" data-lang="py"><pre class="code ui-codeblock">def bubble(a):
+    a=a[:]; cmp=swp=0
+    for i in range(len(a)-1):
+        for j in range(len(a)-1-i):
+            cmp+=1
+            if a[j]&gt;a[j+1]: a[j],a[j+1]=a[j+1],a[j]; swp+=1
+    return a,cmp,swp
+def insertion(a):
+    a=a[:]; cmp=swp=0
+    for i in range(1,len(a)):
+        x=a[i]; j=i-1
+        while j&gt;=0:
+            cmp+=1
+            if a[j]&gt;x: a[j+1]=a[j]; j-=1; swp+=1
+            else: break
+        a[j+1]=x
+    return a,cmp,swp
+def quick(a):
+    a=a[:]; cmp=[0]; swp=[0]
+    def q(l,r):
+        if l&gt;=r: return
+        p=a[r]; i=l
+        for j in range(l,r):
+            cmp[0]+=1
+            if a[j]&lt;p: a[i],a[j]=a[j],a[i]; i+=1; swp[0]+=1
+        a[i],a[r]=a[r],a[i]; swp[0]+=1
+        q(l,i-1); q(i+1,r)
+    q(0,len(a)-1); return a,cmp[0],swp[0]
+if __name__==&#x27;__main__&#x27;:
+    base=[5,2,9,1,5,6]
+    for name,fn in [(&#x27;bubble&#x27;,bubble),(&#x27;insertion&#x27;,insertion),(&#x27;quick&#x27;,quick)]: print(name+&#x27;:&#x27;,fn(base))
+</pre><p><a href="/ds/labs/ds-py/sorts.py" download>下载 Python 源文件</a></p></div></section>
+<section class="section"><h2>对照</h2><table><tr><th>算法</th><th>结果</th><th>比较</th><th>交换</th><th>稳定</th></tr><tr><td>冒泡</td><td>1 2 5 5 6 9</td><td>15</td><td>6</td><td>是</td></tr><tr><td>插入</td><td>1 2 5 5 6 9</td><td>9</td><td>6</td><td>是</td></tr><tr><td>快排</td><td>1 2 5 5 6 9</td><td>9</td><td>9</td><td>否(本例交换会跨过相等 5)</td></tr></table><h3>边界</h3><table><tr><th>输入</th><th>预期</th></tr><tr><td>空/单元素</td><td>不改,比较 0</td></tr><tr><td>已有序</td><td>插入最好,冒泡仍需扫描</td></tr><tr><td>全逆序</td><td>插入/冒泡退化,快排看 pivot</td></tr><tr><td>重复值</td><td>结果正确;稳定性看实现</td></tr></table></section></div>
+<div class="section"><h2>运行与核对</h2><pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror 09-sorts.c -o sorts && ./sorts
+python3 sorts.py</pre><pre class="code ui-codeblock">bubble: 1 2 5 5 6 9 cmp=15 swp=6
+insertion: 1 2 5 5 6 9 cmp=9 swp=6
+quick: 1 2 5 5 6 9 cmp=9 swp=9
+empty/one cmp=0 swp=0</pre></div><nav class="lesson-foot"><a href="/ds/">回数据结构总站</a><a href="/ds/graph/">相关:图遍历</a></nav></main><footer class="site-footer"><div class="footer-inner"><p>数据结构 · 排序</p><p><a href="/ds/">回数据结构总站</a></p></div></footer><script src="/shared/theme.js"></script><script>document.querySelectorAll(".code-tabs button").forEach(function(b){b.addEventListener("click",function(){showLang(b);});});</script></body></html>

@@ -396,6 +396,38 @@
         "BFS和DFS区别",
         "图怎么遍历"
       ]
+    },
+    {
+      "topicId": "ds.sort",
+      "title": "排序对照",
+      "kind": "algorithm",
+      "summary": "冒泡/插入/快排同夹具 [5,2,9,1,5,6];结果 1 2 5 5 6 9;比较 15/9/9。",
+      "aliases": [
+        "排序",
+        "冒泡排序",
+        "插入排序",
+        "快速排序",
+        "稳定性"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/sort/"
+      ],
+      "section": "排序",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具同输出"
+      },
+      "wrongQueries": [
+        "快排稳定吗",
+        "冒泡和插入区别"
+      ]
     }
   ]
 }

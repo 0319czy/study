@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T19:50:21.389Z",
+  "generatedAt": "2026-11-30T19:55:26.292Z",
   "site": "platform",
-  "count": 160,
+  "count": 161,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -1585,6 +1585,32 @@
       "variants": [],
       "summary": "容量 5、初始 [10,30,40],索引 1 插 20;从后往前搬,长度 4,搬运 2 次。",
       "search": "顺序表插入 顺序表插入 数据结构 专题 容量 5、初始 [10,30,40],索引 1 插 20;从后往前搬,长度 4,搬运 2 次。 顺序表插入 线性表插入 插入 20 seq insert 顺序表怎么插 插入搬几次 ds"
+    },
+    {
+      "id": "topic:ds.sort",
+      "topicId": "ds.sort",
+      "title": "排序对照",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "排序",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/sort",
+      "aliases": [
+        "排序",
+        "冒泡排序",
+        "插入排序",
+        "快速排序",
+        "稳定性"
+      ],
+      "wrongQueries": [
+        "快排稳定吗",
+        "冒泡和插入区别"
+      ],
+      "variants": [],
+      "summary": "冒泡/插入/快排同夹具 [5,2,9,1,5,6];结果 1 2 5 5 6 9;比较 15/9/9。",
+      "search": "排序对照 排序 数据结构 专题 冒泡/插入/快排同夹具 [5,2,9,1,5,6];结果 1 2 5 5 6 9;比较 15/9/9。 排序 冒泡排序 插入排序 快速排序 稳定性 快排稳定吗 冒泡和插入区别 ds"
     },
     {
       "id": "topic:ds.stack",
