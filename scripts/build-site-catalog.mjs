@@ -183,29 +183,29 @@ function renderStart() {
 // ---------------------------------------------------------------- route 页
 function renderRoute() {
   const out = [];
-  out.push('      <p class="lead">18 张卡按依赖排成三个阶段:先打工程基础,再做嵌入式工程,最后按项目需要选方向。每张卡都能看到它包含的模块、先修与第一个任务;可从其他入口进入的卡在备注里写明。</p>');
+  out.push('      <p class="lead">按三个阶段看任务和产物:每阶段只列两门代表课,其余去 <a href="/knowledge/">课程目录</a>。先做第一个任务,再看下一步。</p>');
   for (const phase of phases) {
     const list = sortedCards(phase.id);
     if (!list.length) continue;
-    out.push('      <div class="stage-group" id="stage-' + phase.id + '">');
+    const shown = list.slice(0, 2);
+    out.push('      <section class="stage-group" id="stage-' + esc(phase.id) + '">');
     out.push('        <h2 class="stage-title"><span class="no">' + pad(phase.order) + '</span>' + esc(phase.name) + '</h2>');
     out.push('        <p class="goal">' + esc(phase.goal) + '</p>');
     out.push('        <p class="muted note">' + esc(phase.note) + '</p>');
-    for (const c of list) {
+    for (const c of shown) {
       const first = moduleBySlug.get(c.modules[0]);
       out.push('        <div class="stage" id="card-' + esc(c.id) + '">');
       out.push('          <div class="no">' + pad(c.order) + '</div>');
-      out.push('          <div>');
-      out.push('            <h3><a href="' + esc(c.href) + '">' + esc(c.name) + '</a> <span class="pill">' + esc(c.tags.join(' / ')) + '</span></h3>');
+      out.push('          <div><h3><a href="' + esc(c.href) + '">' + esc(c.name) + '</a></h3>');
       out.push('            <div class="goal">' + esc(c.summary) + '</div>');
-      out.push('            <div class="out"><b>先修:</b>' + esc(c.prerequisites) + '</div>');
-      out.push('            <div class="out"><b>第一个任务:</b><a href="' + esc(first.firstTask.href) + '">' + esc(first.firstTask.label) + '</a> — ' + esc(first.firstTask.note) + '</div>');
-      out.push('            <div class="links">' + cardModuleLinks(c) + '</div>');
-      out.push('            <div class="muted note">' + esc(c.note) + '</div>');
-      out.push('          </div>');
+      out.push('            <div class="out"><b>先做:</b><a href="' + esc(first.firstTask.href) + '">' + esc(first.firstTask.label) + '</a></div>');
+      out.push('            <div class="out"><b>完成判据:</b>' + esc(first.firstTask.note) + '</div>');
+      out.push('            <div class="links"><a href="' + esc(c.href) + '">进入课程</a></div></div>');
       out.push('        </div>');
     }
-    out.push('      </div>');
+    (list.slice(2)).forEach(function (c) { out.push('        <span id="card-' + esc(c.id) + '"></span>'); });
+    out.push('        <p><a href="/knowledge/#kb-' + esc(phase.id) + '">查看本阶段全部 ' + list.length + ' 门课 →</a></p>');
+    out.push('      </section>');
   }
   return out.join('\n');
 }
