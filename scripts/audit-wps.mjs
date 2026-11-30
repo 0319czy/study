@@ -382,7 +382,8 @@ async function runChrome(base, chrome, modules) {
       if (course) {
         const cstatus = await httpStatus(base, course);
         await navigate(client, base + course);
-        const ci = await pageInfo(client);
+        let ci = await pageInfo(client);
+        if (!ci.h1 || ci.h1.length === 0) { await new Promise((r) => setTimeout(r, 600)); ci = await pageInfo(client); }
         item.course = { route: course, status: cstatus, h1: ci.h1, h1_ok: ci.h1.length > 0 };
         item.course.theme = await themeAndFocus(client);
         if (item.course.theme.toggles) item.course.theme.focus_ok = !!(item.course.theme.focus && item.course.theme.focus.active && item.course.theme.focus.outlineStyle !== 'none' && parseFloat(item.course.theme.focus.outlineWidth) > 0);
