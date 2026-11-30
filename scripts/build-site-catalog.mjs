@@ -167,7 +167,7 @@ function renderModuleOptions() {
 function renderStart() {
   const out = [];
   out.push('      <p class="lead">不知道先学哪个就从这里开始。每张卡列出它包含的模块、先修与第一个任务;所有入口都是本仓库的真实页面,做完第一个任务再回工作台按阶段学。</p>');
-  out.push('      <p class="muted" style="margin-top:8px">24 个模块每条都真实可达;卡与模块的先后就是推荐顺序。</p>');
+  out.push('      <p class="muted" style="margin-top:8px">四个入口都是真实课节;先做一个,再回工作台按阶段继续。</p>');
   for (const phase of phases) {
     const list = sortedCards(phase.id);
     if (!list.length) continue;
@@ -181,7 +181,7 @@ function renderStart() {
           + '<td>' + esc(m.firstTask.note) + '</td>'
           + '<td class="muted">' + esc(m.prerequisites) + '</td></tr>';
       }).join('');
-      out.push('        <div class="card-block">');
+      out.push('        <div class="card-block ui-card">');
       out.push('          <h3><span class="no">' + pad(c.order) + '</span> <a href="' + esc(c.href) + '">' + esc(c.name) + '</a></h3>');
       out.push('          <p class="muted">' + esc(c.summary) + '</p>');
       out.push('          <p class="meta">先修:' + esc(c.prerequisites) + ' · 进入卡:<a href="' + esc(c.href) + '">' + esc(c.name) + '</a></p>');
@@ -241,7 +241,7 @@ function renderKnowledge() {
         const m = moduleBySlug.get(slug);
         return '<li><a href="' + esc(m.href) + '">' + esc(m.name) + '</a><span>' + esc(m.summary) + '</span></li>';
       }).join('');
-      out.push('        <div class="card">');
+      out.push('        <div class="card ui-card">');
       out.push('          <a class="card-hit" href="' + esc(c.href) + '" aria-label="进入「' + pad(c.order) + ' ' + esc(c.name) + '」"></a>');
       out.push('          <div class="t">' + pad(c.order) + ' ' + esc(c.name) + '</div>');
       out.push('          <div class="d">' + esc(c.summary) + '</div>');
