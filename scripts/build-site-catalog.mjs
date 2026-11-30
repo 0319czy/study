@@ -166,31 +166,15 @@ function renderModuleOptions() {
 // ---------------------------------------------------------------- start 页
 function renderStart() {
   const out = [];
-  out.push('      <p class="lead">不知道先学哪个就从这里开始。每张卡列出它包含的模块、先修与第一个任务;所有入口都是本仓库的真实页面,做完第一个任务再回工作台按阶段学。</p>');
-  out.push('      <p class="muted" style="margin-top:8px">四个入口都是真实课节;先做一个,再回工作台按阶段继续。</p>');
+  out.push('      <p class="lead">先选一个能跑起来的环境,做出第一个可验证结果;选完再按阶段进入课程。</p>');
+  out.push('      <p class="muted" style="margin-top:8px">这里不再重复展开 18 张卡;完整课表在 <a href="/knowledge/">课程目录</a>,阶段任务在 <a href="/route/">学习路线</a>。</p>');
   for (const phase of phases) {
     const list = sortedCards(phase.id);
     if (!list.length) continue;
     out.push('      <div class="section" id="phase-' + phase.id + '">');
-    out.push('        <h2>' + esc(phase.name) + ' <span class="muted" style="font-size:13px;font-weight:400">' + list.length + ' 张卡 / ' + moduleCountByPhase(phase.id) + ' 个模块 · ' + esc(phase.goal) + '</span></h2>');
-    for (const c of list) {
-      const rows = c.modules.map(function (slug) {
-        const m = moduleBySlug.get(slug);
-        return '<tr><td><a href="' + esc(m.href) + '">' + esc(m.name) + '</a></td>'
-          + '<td><a href="' + esc(m.firstTask.href) + '">' + esc(m.firstTask.label) + '</a></td>'
-          + '<td>' + esc(m.firstTask.note) + '</td>'
-          + '<td class="muted">' + esc(m.prerequisites) + '</td></tr>';
-      }).join('');
-      out.push('        <div class="card-block ui-card">');
-      out.push('          <h3><span class="no">' + pad(c.order) + '</span> <a href="' + esc(c.href) + '">' + esc(c.name) + '</a></h3>');
-      out.push('          <p class="muted">' + esc(c.summary) + '</p>');
-      out.push('          <p class="meta">先修:' + esc(c.prerequisites) + ' · 进入卡:<a href="' + esc(c.href) + '">' + esc(c.name) + '</a></p>');
-      out.push('          <div style="overflow-x:auto"><table>');
-      out.push('            <tr><th>模块</th><th>从零入口(第一个任务)</th><th>完成判据</th><th>先修</th></tr>');
-      out.push('            ' + rows);
-      out.push('          </table></div>');
-      out.push('        </div>');
-    }
+    out.push('        <h2>' + esc(phase.name) + '</h2>');
+    out.push('        <p class="goal">' + esc(phase.goal) + '</p>');
+    out.push('        <p class="muted">' + list.length + ' 张卡 / ' + moduleCountByPhase(phase.id) + ' 个模块 · <a href="/knowledge/#kb-' + esc(phase.id) + '">查看本阶段课程</a> · <a href="/route/#stage-' + esc(phase.id) + '">查看阶段任务</a></p>');
     out.push('      </div>');
   }
   return out.join('\n');
