@@ -106,3 +106,6 @@ html[data-theme='light'] body {
 html[data-theme="light"] #site-secondary-nav{background:#eef2f7;border-bottom-color:#cbd5e1}
 html[data-theme="light"] #site-secondary-nav a{color:#475569}
 @media(max-width:600px){#site-secondary-nav{padding:6px 16px;gap:12px}}
+
+/* D10: 首页 hero 文案从网格顶部开始,减少六站标题纵向差 */
+.hero-copy, .hero-enter { align-self: start !important; }
