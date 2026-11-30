@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" /><script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script><title>单链表删除 · 数据结构 · 嵌入式学习工坊</title><meta name="description" content="单链表删除索引2的30;C11/Python3 同夹具与边界。" /></head><body><nav class="topnav"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/#cards">课程</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><a class="nav-archive" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><a class="navsearch" href="/search/">搜索 ⌕</a><button type="button" data-theme-toggle>浅色</button><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav><main class="page"><div class="kicker">DATA STRUCTURES · LINKED LIST</div><style>
+.lesson-head h1{font-size:clamp(30px,4vw,42px);margin:0 0 10px}.lesson-head p{max-width:760px;color:var(--tok-muted);line-height:1.8}
+.op-grid{display:grid;grid-template-columns:1.35fr .95fr;gap:20px;align-items:start}.op-grid .section{min-width:0}
+.code-tabs{display:flex;gap:6px;margin:0 0 8px}.code-tabs button{min-height:40px;padding:7px 12px;border:1px solid var(--tok-line);border-radius:8px;background:var(--tok-surface);color:var(--tok-text);cursor:pointer}.code-tabs button[aria-selected="true"]{border-color:var(--tok-brand);color:var(--tok-brand);font-weight:700}
+.code-panel{display:none}.code-panel.is-on{display:block}
+pre.code{max-height:430px;overflow:auto;padding:12px;background:var(--ui-code);border:1px solid var(--tok-line);border-radius:10px;font-size:12.5px;line-height:1.55}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--tok-line);padding:7px 6px;text-align:left;vertical-align:top}
+@media(max-width:900px){.op-grid{grid-template-columns:1fr}pre.code{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}}
+</style><script>function showLang(btn){var root=btn.closest('.code-tabs').parentElement;root.querySelectorAll('.code-tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b===btn));});root.querySelectorAll('.code-panel').forEach(function(p){p.classList.toggle('is-on',p.getAttribute('data-lang')===btn.getAttribute('data-lang'));});}</script><header class="lesson-head"><h1>单链表删除:摘掉索引 2 的 30</h1><p>把 10→20→30→40 变成 10→20→40;找到 30 的前驱 20,让 20 的 next 跨过 30,再释放 30。</p><p><b>结果:</b>遍历到索引 1 的前驱 20;保存 30;20.next=30.next;释放 30。</p></header>
+<div class="op-grid"><section class="section"><h2>双语言实现</h2><div class="code-tabs" role="tablist"><button type="button" data-lang="c" aria-selected="true" onclick="showLang(this)">C11</button><button type="button" data-lang="py" aria-selected="false" onclick="showLang(this)">Python 3</button></div><div class="code-panel is-on" data-lang="c"><pre class="code ui-codeblock">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+typedef struct Node { int v; struct Node *next; } Node;
+static Node *node(int v){ Node *n=malloc(sizeof *n); if(!n) exit(2); n-&gt;v=v; n-&gt;next=NULL; return n; }
+static bool insertAt(Node **head,int pos,int v,int *moves){
+  if(!head || pos&lt;0) return false;
+  Node *n=node(v); if(pos==0){ n-&gt;next=*head; *head=n; *moves=0; return true; }
+  Node *p=*head; int i=0; while(p &amp;&amp; i&lt;pos-1){p=p-&gt;next;i++;}
+  if(!p){ free(n); return false; }
+  n-&gt;next=p-&gt;next; p-&gt;next=n; *moves=pos; return true;
+}
+static bool deleteAt(Node **head,int pos,int *out,int *moves){
+  if(!head || !*head || pos&lt;0) return false;
+  if(pos==0){ Node *n=*head; *out=n-&gt;v; *head=n-&gt;next; free(n); *moves=0; return true; }
+  Node *p=*head; int i=0; while(p-&gt;next &amp;&amp; i&lt;pos-1){p=p-&gt;next;i++;}
+  if(!p-&gt;next) return false;
+  Node *n=p-&gt;next; *out=n-&gt;v; p-&gt;next=n-&gt;next; free(n); *moves=pos; return true;
+}
+static void print(const char *t,Node *h){ printf(&quot;%s [&quot;,t); for(Node *p=h;p;p=p-&gt;next) printf(&quot;%s%d&quot;,p==h?&quot;&quot;:&quot;, &quot;,p-&gt;v); printf(&quot;]\n&quot;); }
+static void freeAll(Node **h){ while(*h){Node *n=*h;*h=n-&gt;next;free(n);} }
+int main(void){
+  Node *h=NULL; int m0=0; insertAt(&amp;h,0,10,&amp;m0); insertAt(&amp;h,1,30,&amp;m0); insertAt(&amp;h,2,40,&amp;m0); print(&quot;start&quot;,h);
+  int m=0; bool ok=insertAt(&amp;h,1,20,&amp;m); printf(&quot;insert(1,20)=%d moves=%d\n&quot;,ok,m); print(&quot;after-insert&quot;,h);
+  int out=0; ok=deleteAt(&amp;h,2,&amp;out,&amp;m); printf(&quot;delete(2)=%d deleted=%d moves=%d\n&quot;,ok,out,m); print(&quot;after-delete&quot;,h);
+  Node *e=NULL; m=0; printf(&quot;empty-delete=%d\n&quot;,deleteAt(&amp;e,0,&amp;out,&amp;m));
+  m=0; printf(&quot;negative-insert=%d\n&quot;,insertAt(&amp;h,-1,9,&amp;m));
+  m=0; printf(&quot;beyond-insert=%d\n&quot;,insertAt(&amp;h,99,9,&amp;m)); freeAll(&amp;h); return 0;
+}
+</pre><p><a href="/ds/labs/ds-c11/03-linked-list-ops.c" download>下载 C11 源文件</a></p></div><div class="code-panel" data-lang="py"><pre class="code ui-codeblock">class Node:
+    def __init__(self,v,next=None): self.v=v; self.next=next
+class LinkedList:
+    def __init__(self): self.head=None
+    def insert(self,pos,v):
+        if pos&lt;0: return False,0
+        n=Node(v)
+        if pos==0: n.next=self.head; self.head=n; return True,0
+        p=self.head; i=0
+        while p and i&lt;pos-1: p=p.next; i+=1
+        if not p: return False,0
+        n.next=p.next; p.next=n; return True,pos
+    def delete(self,pos):
+        if pos&lt;0 or not self.head: return False,None,0
+        if pos==0: n=self.head; self.head=n.next; return True,n.v,0
+        p=self.head; i=0
+        while p.next and i&lt;pos-1: p=p.next; i+=1
+        if not p.next: return False,None,0
+        n=p.next; p.next=n.next; return True,n.v,pos
+    def show(self):
+        out=[]; p=self.head
+        while p: out.append(p.v); p=p.next
+        return out
+if __name__==&#x27;__main__&#x27;:
+    l=LinkedList(); l.insert(0,10); l.insert(1,30); l.insert(2,40); print(&#x27;start&#x27;,l.show())
+    print(&#x27;insert(1,20)&#x27;,l.insert(1,20),l.show())
+    print(&#x27;delete(2)&#x27;,l.delete(2),l.show())
+    e=LinkedList(); print(&#x27;empty-delete&#x27;,e.delete(0))
+    print(&#x27;negative-insert&#x27;,l.insert(-1,9)); print(&#x27;beyond-insert&#x27;,l.insert(99,9))
+</pre><p><a href="/ds/labs/ds-py/linked_list.py" download>下载 Python 源文件</a></p></div><p class="muted">同一夹具、同一预期。链表插入/删除改 next,不移动元素;失败时头指针与长度不变。</p></section>
+<section class="section"><h2>夹具与结果</h2><table><tr><th>步骤</th><th>状态</th></tr><tr><td>初始</td><td><code>10→30→40</code></td></tr><tr><td>操作</td><td><code>delete(2)</code></td></tr><tr><td>结果</td><td><code>10→20→40</code></td></tr><tr><td>遍历/移动</td><td>deleted=30,跨接 1 次</td></tr></table><h3>边界</h3><table><tr><th>输入</th><th>预期</th></tr><tr><td>空表删除</td><td>失败,头指针不变</td></tr><tr><td>负下标</td><td>失败,链表不变</td></tr><tr><td>超过长度</td><td>失败,链表不变</td></tr></table></section></div>
+<div class="section"><h2>运行与核对</h2><pre class="code ui-codeblock">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror 03-linked-list-ops.c -o linkops && ./linkops
+python3 linked_list.py</pre><pre class="code ui-codeblock">start [10, 30, 40]
+insert(1,20)=1 moves=1
+after-insert [10, 20, 30, 40]
+delete(2)=1 deleted=30 moves=2
+after-delete [10, 20, 40]
+empty-delete=0
+negative-insert=0
+beyond-insert=0</pre></div><nav class="lesson-foot"><a href="/ds/">回数据结构总站</a><a href="/ds/linked-list/insert/">上一节:单链表插入</a></nav></main><footer class="site-footer"><div class="footer-inner"><p>数据结构 · 单链表操作页</p><p><a href="/ds/">回数据结构总站</a></p></div></footer><script src="/shared/theme.js"></script><script data-ds-lang-bind="1">document.querySelectorAll(".code-tabs button").forEach(function(b){b.addEventListener("click",function(){showLang(b);});});</script>
+</body></html>
