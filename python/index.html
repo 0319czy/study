@@ -90,16 +90,18 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
-<header class="topbar"><div class="topbar-inner">
-  <a class="brand" href="/"><i></i>嵌入式学习工坊</a>
-  <nav class="topnav" aria-label="主导航">
-    <a href="/c/" >C 语言</a>
-    <a href="/python/" aria-current="page">Python</a>
-    <a href="/terminal/">终端</a>
-    <a href="/search/">搜索</a>
+<nav class="topnav">
+    <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+    <div class="navlinks">
+      <a href="/">学习工作台</a><a href="/start/">从零起点</a>
+      <a href="/route/">学习路线</a><a href="/knowledge/">知识库</a>
+      <a href="/labs/">实验室</a><a href="/projects/">项目实战</a>
+      <a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a>
+    </div>
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-pressed="true">浅色</button>
+    <a class="navsearch active" href="/search/" aria-current="page">搜索 ⌕</a>
   </nav>
-  <button type="button" class="theme-btn" data-theme-toggle aria-pressed="true">浅色</button>
-</div></header>
 <main id="main">
   <section class="hero" aria-labelledby="subject-title">
     <div class="hero-copy">

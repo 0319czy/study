@@ -103,3 +103,16 @@ html:not([data-theme='dark']):not(.dark) body {
 #site-secondary-nav a { color:var(--tok-muted,#9EB1BE); text-decoration:none; padding:3px 2px; }
 #site-secondary-nav a:hover { color:var(--tok-brand,#6AE0C4); }
 @media(max-width:600px){ #site-secondary-nav{padding:6px 16px;gap:12px;} }
+
+/* UI: 六站容器统一 1280 + 32 外边 */
+.container, .container-page, .max-w-content {
+  max-width: 1280px !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+  box-sizing: border-box;
+}
+@media (max-width: 1279px) { .container, .container-page, .max-w-content { padding-left:24px!important; padding-right:24px!important; } }
+@media (max-width: 767px) { .container, .container-page, .max-w-content { padding-left:16px!important; padding-right:16px!important; } }
