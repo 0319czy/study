@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T19:33:11.893Z",
+  "generatedAt": "2026-11-30T19:39:04.640Z",
   "site": "platform",
-  "count": 157,
+  "count": 158,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -1558,6 +1558,32 @@
       "variants": [],
       "summary": "后进先出;数组+top;空栈出栈与满栈入栈拒绝。",
       "search": "栈 栈 数据结构 专题 后进先出;数组+top;空栈出栈与满栈入栈拒绝。 栈 后进先出 lifo push pop 栈怎么实现 栈空怎么办 ds"
+    },
+    {
+      "id": "topic:ds.kmp",
+      "topicId": "ds.kmp",
+      "title": "KMP 串匹配",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "KMP",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/string/kmp",
+      "aliases": [
+        "KMP",
+        "串匹配",
+        "前缀表",
+        "next数组",
+        "ababcabab"
+      ],
+      "wrongQueries": [
+        "KMP怎么回退",
+        "前缀表怎么算"
+      ],
+      "variants": [],
+      "summary": "前缀表 0 0 1 2 0 1 2 3 4;ababcabab 在文本中返回 10,失配只回退模式串。",
+      "search": "kmp 串匹配 kmp 数据结构 专题 前缀表 0 0 1 2 0 1 2 3 4;ababcabab 在文本中返回 10,失配只回退模式串。 kmp 串匹配 前缀表 next数组 ababcabab kmp怎么回退 前缀表怎么算 ds"
     },
     {
       "id": "platform:page:edge-ai:home",

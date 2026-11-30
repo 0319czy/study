@@ -300,6 +300,38 @@
         "循环队列回绕",
         "队列满怎么判断"
       ]
+    },
+    {
+      "topicId": "ds.kmp",
+      "title": "KMP 串匹配",
+      "kind": "operation",
+      "summary": "前缀表 0 0 1 2 0 1 2 3 4;ababcabab 在文本中返回 10,失配只回退模式串。",
+      "aliases": [
+        "KMP",
+        "串匹配",
+        "前缀表",
+        "next数组",
+        "ababcabab"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/string/kmp/"
+      ],
+      "section": "KMP",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具 index=10"
+      },
+      "wrongQueries": [
+        "KMP怎么回退",
+        "前缀表怎么算"
+      ]
     }
   ]
 }
