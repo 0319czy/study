@@ -459,6 +459,38 @@
         "二分怎么找",
         "mid溢出"
       ]
+    },
+    {
+      "topicId": "ds.hash",
+      "title": "哈希表",
+      "kind": "structure",
+      "summary": "线性探测;表长7;10/20/3/17/27 冲突与回绕;删除用 DEL 标记保持探测链。",
+      "aliases": [
+        "哈希表",
+        "散列表",
+        "线性探测",
+        "冲突",
+        "DEL标记"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.list"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/hash/"
+      ],
+      "section": "哈希表",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具表长7"
+      },
+      "wrongQueries": [
+        "哈希冲突怎么办",
+        "删除为什么不能置空"
+      ]
     }
   ]
 }
