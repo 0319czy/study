@@ -5,6 +5,9 @@
   .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
   .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
   .topnav .navlinks { display:none !important; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks { display:flex !important; position:absolute; left:0; right:0; top:100%; flex-direction:column; gap:2px; padding:8px 12px 10px; background:var(--tok-surface); border-bottom:1px solid var(--tok-line); box-shadow:0 10px 24px rgba(0,0,0,.25); z-index:71; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a { padding:10px 4px; border-bottom:1px solid var(--tok-line); }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a:last-child { border-bottom:0; }
   .topnav .nav-toggle { display:inline-flex !important; }
   .topnav .navsearch { display:inline-flex !important; }
 }
