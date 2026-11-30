@@ -165,3 +165,5 @@ button:disabled, button[aria-disabled="true"], button[aria-busy="true"] {
 @media (min-width: 1280px) {
   body.has-lab main { max-width: 1000px !important; }
 }
+
+#site-course-nav a[aria-current="page"] { color: var(--tok-brand); border-left-color: var(--tok-brand); }
