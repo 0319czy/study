@@ -522,6 +522,38 @@
         "最短路径怎么求",
         "负权能用Dijkstra吗"
       ]
+    },
+    {
+      "topicId": "ds.topo",
+      "title": "拓扑排序",
+      "kind": "algorithm",
+      "summary": "Kahn 入度队列;DAG 0→1/0→2/1→3/2→3 得 0 1 2 3;输出不足 N 则有环。",
+      "aliases": [
+        "拓扑排序",
+        "AOV",
+        "入度",
+        "Kahn",
+        "DAG"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.graph"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/graph/topo/"
+      ],
+      "section": "拓扑排序",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同 DAG"
+      },
+      "wrongQueries": [
+        "拓扑排序怎么判断环",
+        "入度怎么算"
+      ]
     }
   ]
 }
