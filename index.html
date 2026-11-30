@@ -258,12 +258,53 @@
       * { transition: none !important; animation: none !important; }
       html { scroll-behavior: auto; }
     }
-  </style>
+  
+/* WPS portal */
+.ann-bar{background:var(--tok-surface-2);border-bottom:1px solid var(--tok-line);font-size:13px}
+.ann-wrap{max-width:1280px;margin:0 auto;padding:0 24px;min-height:40px;display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.ann-tag{color:var(--tok-brand);font-weight:700;white-space:nowrap}
+.ann-items{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ann-item{display:none;color:var(--tok-text);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ann-item.is-on{display:block}
+.ann-item:hover{text-decoration:underline}
+.ann-actions{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.ann-actions button,.ann-actions a{border:1px solid var(--tok-line);background:var(--tok-surface);color:var(--tok-muted);border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;text-decoration:none}
+.portal-routes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.route-card{display:block;background:var(--tok-surface);border:1px solid var(--tok-line);border-radius:var(--tok-radius);padding:16px;text-decoration:none;color:var(--tok-text)}
+.route-card:hover{border-color:var(--tok-brand)}
+.route-card .k{font-size:11px;letter-spacing:.08em;color:var(--tok-brand);font-weight:700}
+.route-card h3{margin:6px 0 6px;font-size:18px}
+.route-card p{margin:0;color:var(--tok-muted);font-size:13px;line-height:1.7}
+.portal-grid{display:grid;grid-template-columns:1.4fr .9fr;gap:16px;margin:0 0 24px}
+.featured-card,.latest-box{background:var(--tok-surface);border:1px solid var(--tok-line);border-radius:var(--tok-radius);padding:16px}
+.featured-card h2,.latest-box h2{margin:0 0 8px;font-size:18px}
+.featured-card .cover{height:150px;border-radius:10px;background:linear-gradient(135deg,var(--tok-brand-soft),var(--tok-surface-2));border:1px solid var(--tok-line);display:flex;align-items:center;justify-content:center;color:var(--tok-brand-strong);font-weight:700;margin-bottom:10px}
+.featured-card p{color:var(--tok-muted);font-size:13.5px;line-height:1.7}
+.portal-list{list-style:none;margin:0;padding:0}
+.portal-list li{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--tok-line);font-size:13px}
+.portal-list li:last-child{border-bottom:0}
+.portal-list time{color:var(--tok-muted);font-size:11.5px;white-space:nowrap}
+.portal-list a{color:var(--tok-brand-strong);text-decoration:none}
+.rec-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rec-grid a{display:block;padding:12px;border:1px solid var(--tok-line);border-radius:10px;text-decoration:none;color:var(--tok-text);background:var(--tok-surface);font-size:13.5px}
+.rec-grid a:hover{border-color:var(--tok-brand)}
+.rec-grid small{display:block;color:var(--tok-muted);margin-top:4px}
+.site-stats{border-top:1px solid var(--tok-line);margin-top:28px;padding:18px 0 0}
+.site-stats h2{font-size:16px;margin:0 0 10px}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.stat{border:1px solid var(--tok-line);background:var(--tok-surface);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:20px;color:var(--tok-text)}
+.stat span{font-size:11.5px;color:var(--tok-muted)}
+.stat em{display:block;font-size:10.5px;color:var(--tok-muted);font-style:normal;margin-top:3px}
+@media(max-width:1023px){.portal-grid{grid-template-columns:1fr}.portal-routes{grid-template-columns:1fr}.rec-grid{grid-template-columns:repeat(2,1fr)}.stat-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.ann-wrap{padding:0 12px;flex-wrap:wrap;gap:4px;min-height:44px;padding-top:4px;padding-bottom:4px}.ann-items{order:3;width:100%;flex-basis:100%}.ann-actions{margin-left:auto}.portal-routes{grid-template-columns:1fr}.rec-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主内容</a>
+<div class="ann-bar" role="region" aria-label="站点公告"><div class="ann-wrap"><span class="ann-tag">公告</span><div class="ann-items" aria-live="polite"><a class="ann-item is-on" href="/">12-01 · 默认浅色与蓝白主题上线</a><a class="ann-item" href="/ds/#lab-seq-fixed">12-01 · 数据结构固定顺序表书签修复</a><a class="ann-item" href="/knowledge/">12-01 · 六站移动目录与本页目录补全</a></div><div class="ann-actions"><button type="button" data-ann-prev aria-label="上一条公告">上一条</button><button type="button" data-ann-next aria-label="下一条公告">下一条</button><button type="button" data-ann-pause aria-pressed="false">暂停</button><a href="/announcements/">全部公告</a></div></div></div>
   <header class="site-header">
     <div class="nav-inner">
       <a class="brand" href="/">嵌入式学习工坊</a>
@@ -276,9 +317,7 @@
       </nav>
       <div class="nav-tools">
         <a href="/search/">搜索</a>
-        <a class="nav-archive" href="/archive/">学习档案</a>
-        <button type="button" data-theme-toggle aria-pressed="false">浅色</button>
-        <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button>
+        <a class="nav-archive" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a>
         </div>
     </div>
   </header>
@@ -347,6 +386,30 @@
       </figure>
     </section>
 
+    <section class="portal-routes" aria-label="三条学习路线">
+      <a class="route-card" href="/start/"><span class="k">01 · 从零起步</span><h3>先让一条命令跑通</h3><p>Linux / PowerShell / CMD 三选一,做出第一个可验证结果;不需要买板子。</p></a>
+      <a class="route-card" href="/digital/start/#lab-gate"><span class="k">02 · 做一个嵌入式实验</span><h3>接一只与门,真值表全对</h3><p>先看现象,再读电平和时序;数电、控制、数据结构都有同页实验。</p></a>
+      <a class="route-card" href="/projects/"><span class="k">03 · 完成一个实物项目</span><h3>从 BOM 到可复核产物</h3><p>六个项目按 BOM、接线、代码、排障和验收集组织;无板可先做样本预演。</p></a>
+    </section>
+    <section class="portal-grid" aria-label="精选教程与最新动态">
+      <div class="featured-card">
+        <div class="cover" aria-hidden="true">C 基础语法 · for 循环</div>
+        <h2>精选:用 for 数出超温读数</h2>
+        <p>会运行一段程序就能开始。先读 22/31/29 ℃ 三个读数,预测循环次数,再改阈值 29 看结果变化;桌面三栏,手机一行行读。</p>
+        <p><a class="btn btn-primary" href="/c/syntax/">查看该教程</a> <a class="btn btn-ghost" href="/c/">C 语言总站</a></p>
+      </div>
+      <div class="latest-box">
+        <h2>最新更新</h2>
+        <ul class="portal-list"><li><time>12-01</time><a href="/c/syntax/">C 语法三栏课文</a></li><li><time>12-01</time><a href="/linux/learn/device-tree/">六站共享组件</a></li><li><time>12-01</time><a href="/ds/#lab-seq-fixed">DS 书签修复</a></li></ul>
+        <h2 style="margin-top:14px">公告</h2>
+        <ul class="portal-list"><li><time>12-01</time><a href="/announcements/">默认浅色上线</a></li><li><time>12-01</time><a href="/announcements/">六站目录补全</a></li></ul>
+        <p style="margin:8px 0 0"><a href="/updates/">查看全部更新</a></p>
+      </div>
+    </section>
+    <section class="section" aria-label="推荐课程">
+      <h2>推荐课</h2>
+      <div class="rec-grid"><a href="/c/syntax/">C 基础语法<small>for、数组、函数</small></a><a href="/digital/start/#lab-gate">数字电路首练<small>接与门,看真值表</small></a><a href="/linux/learn/device-tree/">设备树<small>compatible 与 probe</small></a><a href="/control/labs/">控制实验<small>改一个参数看响应</small></a></div>
+    </section>
     <div class="workspace">
       <section class="course-col" aria-labelledby="courses-title">
         <div class="workspace-head">
@@ -583,6 +646,7 @@
     </div>
   </main>
 
+  <section class="site-stats" aria-label="站点统计"><h2>站点统计</h2><div class="stat-grid"><div class="stat"><b>待注册</b><span>文章总数</span><em>正式知识点注册后统计</em></div><div class="stat"><b>待确认</b><span>建站天数</span><em>首次上线证据未确认</em></div><div class="stat"><b>待统计</b><span>全站字数</span><em>按正式文章正文计算</em></div><div class="stat"><b>待启用</b><span>总访客量</span><em>同意统计后才开始</em></div><div class="stat"><b>待启用</b><span>访问量</span><em>无后端,不补假值</em></div></div><p class="muted" style="font-size:11.5px;margin:8px 0 0">内容统计随发布清单更新;访问数据尚未启用,不展示编造数字。</p></section>
   <footer>
     <div class="footer-inner">
       <p>嵌入式学习工坊 · <a href="/">1kni4r.top</a></p>
@@ -785,6 +849,7 @@
       apply();
     })();
   </script>
-  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+  <script data-ann-script="1">(function(){var items=[].slice.call(document.querySelectorAll('.ann-item'));if(!items.length)return;var i=0,timer=null,paused=false;var pauseBtn=document.querySelector('[data-ann-pause]');function show(n){items.forEach(function(x,k){x.classList.toggle('is-on',k===n);});i=n;}function start(){if(timer)clearInterval(timer);if(paused||matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){show((i+1)%items.length);},8000);}function prev(){show((i-1+items.length)%items.length);start();}function next(){show((i+1)%items.length);start();}document.querySelector('[data-ann-prev]').addEventListener('click',prev);document.querySelector('[data-ann-next]').addEventListener('click',next);pauseBtn.addEventListener('click',function(){paused=!paused;pauseBtn.setAttribute('aria-pressed',String(paused));pauseBtn.textContent=paused?'继续':'暂停';if(paused&&timer){clearInterval(timer);timer=null;}else start();});var bar=document.querySelector('.ann-bar');bar.addEventListener('mouseenter',function(){if(timer){clearInterval(timer);timer=null;}});bar.addEventListener('mouseleave',start);bar.addEventListener('focusin',function(){if(timer){clearInterval(timer);timer=null;}});bar.addEventListener('focusout',start);document.addEventListener('visibilitychange',function(){if(document.hidden&&timer){clearInterval(timer);timer=null;}else start();});start();})();</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>

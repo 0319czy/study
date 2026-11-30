@@ -173,3 +173,15 @@ body { margin: 0; background: #080b10; color: #e6edf3; }
 @media (max-width: 720px) {
   pre.code, pre.codeblock, .lesson-shell pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
 }
+
+/* 公告/更新/工作台列表 */
+.portal-list{list-style:none;margin:0;padding:0}
+.portal-list li{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--tok-line);font-size:14px}
+.portal-list li:last-child{border-bottom:0}
+.portal-list time{color:var(--tok-muted);font-size:12px;white-space:nowrap}
+.portal-list a{color:var(--tok-brand-strong);text-decoration:none}
+.portal-list .pill{margin-left:auto}
+
+/* WPS: 主按钮白字(浅色),深色用墨色 */
+html[data-theme="light"] .btn-primary, html[data-theme="light"] .btn.btn-primary { color: #FFFFFF !important; }
+html[data-theme="dark"] .btn-primary, html[data-theme="dark"] .btn.btn-primary { color: var(--ui-on-accent, #0A2420) !important; }
