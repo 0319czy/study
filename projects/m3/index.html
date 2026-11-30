@@ -638,8 +638,11 @@ AA 55 04 0B 01 88 08 A4        # 截断:缺湿度高字节与 XOR</textarea>
           <span class="msg" id="play-msg" role="status" aria-live="polite"></span>
         </div>
         <div class="field-row" style="margin-top:10px">
+          <details style="margin:10px 0"><summary style="cursor:pointer;color:#9fb3c8">进阶:从真实网关 API 拉取(可选,需目标设备/网络;无板路线不要用)</summary>
+          <p class="muted" style="font-size:12.5px;margin:8px 0">本页默认只做同源回放/文件导入。真实地址只在你有网关并明确知道其在运行时可填;页面不会自动向私网地址发请求。</p>
           <label class="field">真实 API 地址(可选,需网关)<input id="api-url" type="text" placeholder="http://192.168.1.10:8000/api/latest?limit=60" /></label>
           <button type="button" id="api-load">从 API 拉取</button>
+          </details>
           <span class="msg" id="data-source" role="status" aria-live="polite"></span>
           <span class="msg" id="api-msg" role="status" aria-live="polite"></span>
         </div>
