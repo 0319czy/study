@@ -298,6 +298,11 @@
 .stat em{display:block;font-size:10.5px;color:var(--tok-muted);font-style:normal;margin-top:3px}
 @media(max-width:1023px){.portal-grid{grid-template-columns:1fr}.portal-routes{grid-template-columns:1fr}.rec-grid{grid-template-columns:repeat(2,1fr)}.stat-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.ann-wrap{padding:0 12px;flex-wrap:wrap;gap:4px;min-height:44px;padding-top:4px;padding-bottom:4px}.ann-items{order:3;width:100%;flex-basis:100%}.ann-actions{margin-left:auto}.portal-routes{grid-template-columns:1fr}.rec-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+
+.all-courses{margin:26px 0 0;border:1px solid var(--tok-line);border-radius:var(--tok-radius);background:var(--tok-surface);padding:0 16px}
+.all-courses>summary{cursor:pointer;padding:14px 0;font-size:15px;color:var(--tok-text)}
+.all-courses>summary span{color:var(--tok-muted);font-size:12.5px}
+.all-courses[open]{padding-bottom:16px}
 </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
@@ -331,7 +336,7 @@
         <p class="hero-sub">适合零基础:先选自己的电脑环境,做一个能看到结果的练习;再从终端命令行和 C 开始,按工程基础、嵌入式工程、方向专题往前走。</p>
         <div class="hero-actions">
           <a class="btn btn-primary" id="primary-cta" href="/start/">开始学习</a>
-          <a class="btn btn-ghost" href="#cards">浏览课程</a>
+          <a class="btn btn-ghost" href="/knowledge/">浏览课程</a>
         </div>
         <p class="hero-note" id="hero-note">浏览器会在本机记住做到哪一步。</p>
       </div>
@@ -412,6 +417,8 @@
       <h2>推荐课</h2>
       <div class="rec-grid"><a href="/c/syntax/">C 基础语法<small>for、数组、函数</small></a><a href="/digital/start/#lab-gate">数字电路首练<small>接与门,看真值表</small></a><a href="/linux/learn/device-tree/">设备树<small>compatible 与 probe</small></a><a href="/control/labs/">控制实验<small>改一个参数看响应</small></a></div>
     </section>
+    <details class="all-courses" id="all-courses">
+      <summary><b>全部课程目录</b> <span>18 张卡 / 24 个模块 · 也可直接去 <a href="/knowledge/">知识库目录</a></span></summary>
     <div class="workspace">
       <section class="course-col" aria-labelledby="courses-title">
         <div class="workspace-head">
@@ -646,6 +653,7 @@
         </section>
       </aside>
     </div>
+    </details>
   </main>
 
   <section class="site-stats" aria-label="站点统计"><h2>站点统计</h2><div class="stat-grid"><div class="stat"><b>待注册</b><span>文章总数</span><em>正式知识点注册后统计</em></div><div class="stat"><b>待确认</b><span>建站天数</span><em>首次上线证据未确认</em></div><div class="stat"><b>待统计</b><span>全站字数</span><em>按正式文章正文计算</em></div><div class="stat"><b>待启用</b><span>总访客量</span><em>同意统计后才开始</em></div><div class="stat"><b>待启用</b><span>访问量</span><em>无后端,不补假值</em></div></div><p class="muted" style="font-size:11.5px;margin:8px 0 0">内容统计随发布清单更新;访问数据尚未启用,不展示编造数字。</p></section>
