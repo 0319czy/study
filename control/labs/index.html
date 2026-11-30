@@ -105,7 +105,22 @@
     @media(max-width:700px){.lab-readouts{grid-template-columns:1fr}.lab-task-top{margin-top:14px}.lab-export{margin-left:0}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-  </style>
+  /* WPS mobile lab order */
+@media (max-width: 720px) {
+  .lab-card { display: flex; flex-direction: column; }
+  .lab-card .lab-head { order: 1; }
+  .lab-card .lab-task { order: 2; }
+  .lab-card .lab-grid { order: 3; }
+  .lab-card .lab-readouts { order: 4; }
+  .lab-card .lab-ctl { order: 5; }
+  .lab-card .lab-note, .lab-card .lab-status { order: 6; }
+  .lab-shared .lab-note { display: none; }
+  .lab-task-top { margin-bottom: 8px; }
+  .lab-task { padding: 8px 10px; }
+  .lab-task .goal { margin-bottom: 0; }
+}
+
+</style>
   <style data-nav-mobile-fix="1">
 @media (max-width: 720px) {
   .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
@@ -180,7 +195,7 @@
     </section>
 
     <section class="lab-card" id="car">
-      <div class="lab-head"><h2>实验 1 · 寻迹小车(PID)</h2><span class="lab-pill ok" id="car-badge">正常</span><button type="button" class="lab-export" data-export="car" aria-label="导出car本轮参数与时间序列">导出本轮 JSON</button></div></div>
+      <div class="lab-head"><h2>实验 1 · 寻迹小车(PID)</h2><span class="lab-pill ok" id="car-badge">正常</span><button type="button" class="lab-export" data-export="car" aria-label="导出car本轮参数与时间序列">导出本轮 JSON</button></div>
       <div class="lab-task"><p class="k">任务</p><p class="t">让小车从固定初始偏差回到黑线</p><p class="goal">可测目标:10 s 内横向误差 RMS 比初始偏差至少回落 50%,峰值误差不增大,且没有持续转向饱和。</p></div>
       <div class="lab-ctl">
         <label>预设
@@ -215,7 +230,7 @@
     </section>
 
     <section class="lab-card" id="pendulum">
-      <div class="lab-head"><h2>实验 2 · 小车倒立摆(LQR)</h2><span class="lab-pill ok" id="pen-badge">正常</span><button type="button" class="lab-export" data-export="pendulum" aria-label="导出pendulum本轮参数与时间序列">导出本轮 JSON</button></div></div>
+      <div class="lab-head"><h2>实验 2 · 小车倒立摆(LQR)</h2><span class="lab-pill ok" id="pen-badge">正常</span><button type="button" class="lab-export" data-export="pendulum" aria-label="导出pendulum本轮参数与时间序列">导出本轮 JSON</button></div>
       <div class="lab-task"><p class="k">任务</p><p class="t">从同一初始角释放并施加同一扰动</p><p class="goal">可测目标:8 s 内摆角回到 ±3°、小车位置不超过 ±0.35 m 且不触发越界;比较两组 LQR 预设与控制限幅。</p></div>
       <div class="lab-ctl">
         <label>Q/R 预设
@@ -252,7 +267,7 @@
     </section>
 
     <section class="lab-card" id="motor">
-      <div class="lab-head"><h2>实验 3 · 电机转速(反馈 / 开环对照)</h2><span class="lab-pill ok" id="motor-badge">反馈</span><button type="button" class="lab-export" data-export="motor" aria-label="导出motor本轮参数与时间序列">导出本轮 JSON</button></div></div>
+      <div class="lab-head"><h2>实验 3 · 电机转速(反馈 / 开环对照)</h2><span class="lab-pill ok" id="motor-badge">反馈</span><button type="button" class="lab-export" data-export="motor" aria-label="导出motor本轮参数与时间序列">导出本轮 JSON</button></div>
       <div class="lab-task"><p class="k">任务</p><p class="t">在负载阶跃下比较开环与反馈</p><p class="goal">可测目标:阶跃后 3 s 转速误差 RMS 低于开环,且控制量不持续饱和(±60);同参考、同负载、同 Ts。</p></div>
       <div class="lab-ctl">
         <label>预设
@@ -287,7 +302,7 @@
     </section>
 
     <section class="lab-card" id="observer">
-      <div class="lab-head"><h2>实验 4 · 状态观测器(只测位置,估计速度)</h2><span class="lab-pill ok" id="obs-badge">无噪</span><button type="button" class="lab-export" data-export="observer" aria-label="导出observer本轮参数与时间序列">导出本轮 JSON</button></div></div>
+      <div class="lab-head"><h2>实验 4 · 状态观测器(只测位置,估计速度)</h2><span class="lab-pill ok" id="obs-badge">无噪</span><button type="button" class="lab-export" data-export="observer" aria-label="导出observer本轮参数与时间序列">导出本轮 JSON</button></div>
       <div class="lab-task"><p class="k">任务</p><p class="t">只测位置,估计速度并比较噪声</p><p class="goal">可测目标:同一噪声下位置误差 RMS ≤0.05 m、速度估计不发散;比较 L1 与 σ 改变后的误差/延迟。</p></div>
       <div class="lab-ctl">
         <label>预设
