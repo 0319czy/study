@@ -6,13 +6,13 @@
   align-items: center;
   gap: 14px;
   padding: 9px 18px;
-  background: #f7f8f5;
+  background: var(--tok-bg, #F5F8FC);
   border-bottom: 1px solid #d8ded6;
   font-family: var(--tok-font-sans, "Noto Sans SC", "PingFang SC", system-ui, sans-serif);
   font-size: 13px;
   line-height: 1.4;
 }
-#platform-nav a { color: #16211d; text-decoration: none; }
+#platform-nav a { color: var(--tok-text, #1C2F44); text-decoration: none; }
 #platform-nav a:hover { color: #0f766e; }
 #platform-nav .brand { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; letter-spacing: .2px; }
 #platform-nav .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: #0f766e; display: inline-block; }

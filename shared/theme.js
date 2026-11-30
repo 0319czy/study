@@ -16,7 +16,7 @@
       var s = localStorage.getItem(KEY);
       if (s === 'dark' || s === 'light') return s;
     } catch (e) {}
-    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'dark';
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
   }
   function markNav() {
     var nav = document.querySelector('.topnav');
