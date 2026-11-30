@@ -21,7 +21,14 @@
   function init() { apply(current()); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+  function closeNav() {
+    if (!document.documentElement.classList.contains('nav-open')) return;
+    document.documentElement.classList.remove('nav-open');
+    document.querySelectorAll('[data-nav-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNav(); });
   document.addEventListener('click', function (e) {
+    if (document.documentElement.classList.contains('nav-open') && (e.target.closest('.topnav .navlinks a') || !e.target.closest('.topnav'))) closeNav();
     var b = e.target.closest('[data-theme-toggle]');
     if (b) {
       var n = current() === 'dark' ? 'light' : 'dark';
