@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T20:27:14.253Z",
+  "generatedAt": "2026-11-30T20:32:38.765Z",
   "site": "platform",
-  "count": 165,
+  "count": 166,
   "items": [
     {
       "id": "platform:page:c:home",
@@ -1407,6 +1407,34 @@
       "variants": [],
       "summary": "head/tail/留一格;回绕;满/空判定。",
       "search": "环形缓冲 环形缓冲 数据结构 专题 head/tail/留一格;回绕;满/空判定。 环形队列 ring buffer ds"
+    },
+    {
+      "id": "topic:ds.avl",
+      "topicId": "ds.avl",
+      "title": "AVL 树",
+      "site": "platform",
+      "subject": "ds",
+      "subjectName": "数据结构",
+      "section": "AVL",
+      "type": "topic",
+      "typeName": "专题",
+      "route": "/ds/avl",
+      "aliases": [
+        "AVL",
+        "平衡二叉树",
+        "旋转",
+        "LL",
+        "RR",
+        "LR",
+        "RL"
+      ],
+      "wrongQueries": [
+        "AVL怎么旋转",
+        "平衡因子怎么算"
+      ],
+      "variants": [],
+      "summary": "插入 10/20/30/40/50/25;root=30 height=3;LL/RR/LR/RL 旋转。",
+      "search": "avl 树 avl 数据结构 专题 插入 10/20/30/40/50/25;root=30 height=3;ll/rr/lr/rl 旋转。 avl 平衡二叉树 旋转 ll rr lr rl avl怎么旋转 平衡因子怎么算 ds"
     },
     {
       "id": "topic:ds.bst",

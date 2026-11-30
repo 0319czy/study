@@ -554,6 +554,40 @@
         "拓扑排序怎么判断环",
         "入度怎么算"
       ]
+    },
+    {
+      "topicId": "ds.avl",
+      "title": "AVL 树",
+      "kind": "structure",
+      "summary": "插入 10/20/30/40/50/25;root=30 height=3;LL/RR/LR/RL 旋转。",
+      "aliases": [
+        "AVL",
+        "平衡二叉树",
+        "旋转",
+        "LL",
+        "RR",
+        "LR",
+        "RL"
+      ],
+      "appliesTo": [
+        "ds"
+      ],
+      "prereq": [
+        "ds.bst"
+      ],
+      "usedBy": [],
+      "sourceRefs": [
+        "/ds/avl/"
+      ],
+      "section": "AVL",
+      "verified": {
+        "level": "compiled",
+        "note": "C11/Python3 同夹具 root=30"
+      },
+      "wrongQueries": [
+        "AVL怎么旋转",
+        "平衡因子怎么算"
+      ]
     }
   ]
 }
