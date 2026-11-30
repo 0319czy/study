@@ -34,7 +34,7 @@ const PAGES = [
   'control/nonlinear/index.html', 'control/robustness/index.html', 'control/cases/index.html',
   'pcb/index.html', 'pcb/start/index.html', 'pcb/check/index.html',
   'edge-ai/index.html', 'edge-ai/quantize/index.html', 'edge-ai/budget/index.html',
-  'ds/index.html', 'network/index.html', 'robot-sensors/index.html', 'electrotech/index.html', 'cv/index.html', 'deep-learning/index.html', 'motion-control/index.html', 'embodied-ai/index.html', 'embedded/index.html',
+  'ds/index.html', 'ds/seq-list/index.html', 'ds/seq-list/insert/index.html', 'ds/seq-list/delete/index.html', 'network/index.html', 'robot-sensors/index.html', 'electrotech/index.html', 'cv/index.html', 'deep-learning/index.html', 'motion-control/index.html', 'embodied-ai/index.html', 'embedded/index.html',
 
 ];
 const LINK = '<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />';
