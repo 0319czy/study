@@ -49,7 +49,7 @@
         },
         {
           "title": "控制流",
-          "href": "/python/syntax/#control"
+          "href": "/python/syntax/#if"
         },
         {
           "title": "容器与切片",
@@ -81,11 +81,11 @@
       "chapters": [
         {
           "title": "数制与码制",
-          "href": "/digital/start/#ch2"
+          "href": "/digital/start/#ch2-num"
         },
         {
           "title": "布尔与卡诺图",
-          "href": "/digital/start/#ch3"
+          "href": "/digital/start/#ch3-bool"
         },
         {
           "title": "逻辑门/电平",
@@ -93,15 +93,15 @@
         },
         {
           "title": "组合逻辑",
-          "href": "/digital/start/#ch4"
+          "href": "/digital/start/#ch4-levels"
         },
         {
           "title": "时序/触发器",
-          "href": "/digital/start/#ch5"
+          "href": "/digital/start/#ch5-combo"
         },
         {
           "title": "脉冲/接口",
-          "href": "/digital/start/#ch7"
+          "href": "/digital/start/#ch7-pulse"
         },
         {
           "title": "去抖/ADC",

@@ -10,7 +10,7 @@ for(const m of mods){
  if(!m.subject||seen.has(m.subject)){console.log('[ERR] subject',m.subject);errors++;continue;} seen.add(m.subject);
  if(!m.textbook){console.log('[ERR] textbook',m.subject);errors++;}
  if(!Array.isArray(m.chapters)||!m.chapters.length){console.log('[ERR] chapters',m.subject);errors++;}
- for(const c of m.chapters||[]){chapters++; const p=c.href.split('#')[0].replace(/^\//,''); const f=p.endsWith('/')?p+'index.html':p; if(!existsSync(join(ROOT,f))){console.log('[ERR] href',m.subject,c.href);errors++;}}
+ for(const c of m.chapters||[]){chapters++; const [path0,frag]=c.href.split('#'); const p=path0.replace(/^\//,''); const f=p.endsWith('/')?p+'index.html':p; if(!existsSync(join(ROOT,f))){console.log('[ERR] href',m.subject,c.href);errors++;continue;} if(frag){const html=readFileSync(join(ROOT,f),'utf8'); if(!html.includes('id="'+frag+'"')&&!html.includes("id='"+frag+"'")){console.log('[ERR] fragment',m.subject,c.href);errors++;}}}
 }
 console.log(`curriculum modules=${mods.length} chapters=${chapters} errors=${errors}`);
 process.exit(errors?1:0);
