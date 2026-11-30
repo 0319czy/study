@@ -168,3 +168,8 @@ body { margin: 0; background: #080b10; color: #e6edf3; }
 
 /* UI: 标题换行平衡,避免孤字 */
 .hero h1, .hero-copy h1, .lesson-hero h1 { text-wrap: balance; }
+
+/* UI: 手机代码块可读换行 */
+@media (max-width: 720px) {
+  pre.code, pre.codeblock, .lesson-shell pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+}
