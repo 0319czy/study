@@ -33,6 +33,9 @@ const NAV = `<nav id="platform-nav" aria-label="平台导航">
   <button type="button" id="theme-toggle" data-theme-toggle class="theme-toggle">深色</button>
 </nav>`;
 
+
+const SITE_TOC = `<style data-site-toc-style="1">#site-toc-toggle{position:fixed;right:18px;bottom:18px;z-index:60;border:1px solid var(--tok-line,#26323f);background:var(--tok-surface,#141f29);color:var(--tok-text,#e7eef2);border-radius:10px;padding:9px 12px;font-size:12.5px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}#site-toc-panel{position:fixed;right:18px;bottom:64px;z-index:60;width:min(300px,86vw);max-height:60vh;overflow:auto;background:var(--tok-surface,#141f29);border:1px solid var(--tok-line,#26323f);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}#site-toc-panel[hidden]{display:none}#site-toc-panel a{display:block;color:var(--tok-text,#e7eef2);text-decoration:none;font-size:12.5px;padding:5px 4px;border-left:2px solid transparent}#site-toc-panel a:hover{color:var(--tok-brand,#6ae0c4);border-left-color:var(--tok-brand,#6ae0c4)}#site-toc-panel .toc-sec{padding-left:12px;color:var(--tok-muted,#9eb1be)}</style><script data-site-toc="1">(function(){try{var hs=[].slice.call(document.querySelectorAll('main h2, main h3, article h2, article h3')).filter(function(h){return h.textContent.trim().length>1;});if(hs.length<3)return;var oldT=document.getElementById('site-toc-toggle');if(oldT)oldT.remove();var oldP=document.getElementById('site-toc-panel');if(oldP)oldP.remove();hs.forEach(function(h,i){if(!h.id)h.id='sec-toc-'+i;});var btn=document.createElement('button');btn.type='button';btn.id='site-toc-toggle';btn.setAttribute('aria-expanded','false');btn.textContent='本页目录';var panel=document.createElement('nav');panel.id='site-toc-panel';panel.setAttribute('aria-label','本页目录');panel.hidden=true;hs.forEach(function(h){var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.trim().slice(0,60);a.className=h.tagName==='H3'?'toc-sec':'';a.addEventListener('click',function(){panel.hidden=true;btn.setAttribute('aria-expanded','false');});panel.appendChild(a);});document.body.appendChild(btn);document.body.appendChild(panel);btn.addEventListener('click',function(){var open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus();}});}catch(e){}})();</script>`;
+
 const SITE_SECONDARY = {
   linux: [['本站首页','/linux/'],['学习路径','/linux/paths'],['概念地图','/linux/map'],['实验','/linux/labs'],['术语','/linux/glossary'],['测验','/linux/quiz']],
   mcu: [['本站首页','/mcu/'],['学习路径','/mcu/paths'],['概念地图','/mcu/map'],['术语','/mcu/glossary'],['测验','/mcu/quiz']],
@@ -79,6 +82,8 @@ for (const file of files) {
   next = next.replace(/<nav id="site-secondary-nav"[\s\S]*?<\/nav>\s*/gi, '');
   next = next.replace(/<nav id="platform-nav"[\s\S]*?<\/nav>\s*/gi, '');
   next = next.replace(/<script data-theme-sync="1"[\s\S]*?<\/script>\s*/gi, '');
+  next = next.replace(/<style data-site-toc-style="1"[\s\S]*?<\/style>\s*/gi, '');
+  next = next.replace(/<script data-site-toc="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<script data-theme-script="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<style[^>]*data-dark-fix="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
   next = next.replace(/<style[^>]*data-rtos-fix="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
@@ -88,6 +93,7 @@ for (const file of files) {
   next = next.replace(/(<body[^>]*>)/i, '$1\n' + (file.indexOf('/ros/') >= 0 ? ROS_INIT + '\n' : '') + NAV + secondaryNav(file) + '\n');
   next = next.replace(/<\/body>/i, '<script data-theme-script="1">(function(){var KEY=\'1kni4r-theme-v1\';function apply(t){var d=t===\'dark\';document.documentElement.classList.toggle(\'dark\',d);document.documentElement.dataset.theme=d?\'dark\':\'light\';if(location.pathname.indexOf(\'/ros\')===0){try{localStorage.setItem(\'ros-learn-theme\',d?\'dark\':\'light\');}catch(e){}}var b=document.getElementById(\'theme-toggle\');if(b){b.textContent=d?\'浅色\':\'深色\';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s===\'light\'?\'light\':\'dark\');var btn=document.getElementById(\'theme-toggle\');if(btn){btn.addEventListener(\'click\',function(){var cur=document.documentElement.dataset.theme===\'dark\'?\'dark\':\'light\';var n=cur===\'dark\'?\'light\':\'dark\';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>\n</body>');
   next = next.replace(/<\/body>/i, '<script data-theme-sync="1">(function(){function sync(){var d=document.documentElement.dataset.theme===\'dark\';document.documentElement.classList.toggle(\'dark\',d);}try{new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:[\'class\',\'data-theme\']});}catch(e){}sync();})();</script>\n</body>');
+  next = next.replace(/<\/body>/i, SITE_TOC + '\n</body>');
   if (next !== html) {
     await writeFile(file, next, 'utf8');
     changed++;
