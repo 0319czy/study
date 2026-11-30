@@ -161,3 +161,7 @@ button:disabled, button[aria-disabled="true"], button[aria-busy="true"] {
   body.has-site-toc-mobile #site-toc-toggle { display:none !important; }
   body.has-site-toc-mobile #site-toc-panel { display:none !important; }
 }
+
+@media (min-width: 1280px) {
+  body.has-lab main { max-width: 1000px !important; }
+}
