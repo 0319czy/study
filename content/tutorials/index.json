@@ -352,15 +352,16 @@
       "title": "变量与类型",
       "outcome": "声明变量并读懂 int/float/char 的存储",
       "category": "C 语言",
-      "canonical": "/c/syntax/",
+      "canonical": "/c/syntax/variables/",
       "aliases": [
-        "/c/syntax/#variables"
+        "/c/syntax/#variables",
+        "/c/syntax/variables/"
       ],
       "coverId": "cover:c-variables",
       "coverPath": "/shared/covers/c-variables.svg",
       "coverAlt": "变量与类型 原创封面",
       "sourceRef": "/c/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "C11 gcc -Werror 输出 n=7 t=22.5 c=A int=4",
       "status": "published",
       "prev": null,
       "next": "c.expressions",
