@@ -262,7 +262,7 @@
 
       <article class="tool" id="freertos" data-tool="freertos" data-tasks="mcu-blink" data-name="freertos" data-systems="linux wsl macos" data-modules="rtos projects" data-projects="m2">
         <div class="tool-head"><div><h2>FreeRTOS <span class="badge pending">未本机编译</span></h2><p class="meta">FreeRTOS 10.x 项目契约 · 版本核对 2026-11-29 · 宿主全平台</p></div><div class="links"><a href="https://www.freertos.org/" target="_blank" rel="noopener">FreeRTOS 官网</a><a href="https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book" target="_blank" rel="noopener">官方教材</a></div></div>
-        <p>任务、队列、信号量、互斥量和中断;项目 M2 用队列连接采集/发送,先看清容量和阻塞策略。</p>
+        <p>任务、队列、信号量、互斥量和中断;项目 用队列连接采集/发送,先看清容量和阻塞策略。</p>
         <div class="tool-grid">
           <div><h3>安装 / 首跑检查</h3><ul><li>用项目锁定版本/源码包,不要直接复制不明分支;记录 Kernel 版本。</li><li>先跑最小任务创建示例(或 QEMU/仿真),确认串口有任务输出。</li><li>再验证队列发送/接收、满时策略和超时返回。</li></ul></div>
           <div><h3>课内对应</h3><p><a href="/rtos/learn/tasks/">RTOS 队列</a>、<a href="/rtos/learn/sync/">互斥量</a>与 <a href="/rtos/learn/interrupts/">中断</a>。</p></div>

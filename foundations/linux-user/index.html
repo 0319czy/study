@@ -1313,7 +1313,7 @@ PID STAT COMMAND
           resultEl.textContent = '还有 ' + missing + ' 题没有选择。已选题目中答对 ' + score + ' / ' + questions.length + '。';
         } else if (score === questions.length) {
           resultEl.classList.add('ok');
-          resultEl.textContent = '全部正确:' + score + ' / ' + questions.length + '。可以进入项目 M0 了。';
+          resultEl.textContent = '全部正确:' + score + ' / ' + questions.length + '。可以进入采集项目 了。';
         } else if (score >= Math.ceil(questions.length * 0.6)) {
           resultEl.classList.add('warn');
           resultEl.textContent = '答对 ' + score + ' / ' + questions.length + '。看每题解析,再回到对应小节复习。';
