@@ -255,4 +255,80 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
 <script data-embedded-oldhash="1">(function(){var m={"game":"/embedded/device-chain/",chain:"/embedded/device-chain/",goal:"/embedded/device-chain/",platform:"/embedded/platforms/",jobs:"/embedded/learning-paths/","lab-m0-m5-pipeline":"/embedded/m0-m5/",trouble:"/embedded/m0-m5/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
+<script data-restored-quiz="1">(function(){
+  var MAP = {
+    '采样': { layer: 'L1', why: '采样首先发生在 L1:传感器把物理量变成电压(例如热敏电阻分压);L3 的 ADC 再把电压量化成码值(931)。答 L3 也算对一半,但要说清“信号产生在 L1、量化在 L3”。' },
+    '排队': { layer: 'L4', why: '排队是中断/RTOS 层的职责:ISR 只把数据放进队列,任务从队列取,避免在中断里做耗时解析。' },
+    '传输': { layer: 'L6', why: '传输属于通信层:UART/CAN/以太网 + 帧格式/校验/超时。它依赖 L3 的外设,但“协议与帧”在 L6。' },
+    '显示': { layer: 'L5', why: '显示主要发生在 Linux 用户态:图表、网页、HMI 进程读取数据并渲染;本地小屏也可能在 L2/L6,但完整界面在 L5。' },
+    '报警': { layer: 'L2', why: '报警逻辑(阈值判断、去抖、状态机)在 MCU 程序层;蜂鸣器/继电器动作回到 L1。安全兜底可由 L4 的看门狗任务承担。' }
+  };
+  var root = document.getElementById('layerGame');
+  if (!root) return;
+  var status = document.getElementById('layerStatus');
+  var selected = null;
+  var done = {};
+  function countDone() { return Object.keys(done).length; }
+  function setStatus(text, cls) { status.textContent = text; status.className = 'game-status' + (cls ? ' ' + cls : ''); }
+  root.querySelectorAll('[data-task]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.classList.contains('done')) { setStatus('「' + b.getAttribute('data-task') + '」已经配对完成;可以换一个动作。'); return; }
+      selected = b.getAttribute('data-task');
+      root.querySelectorAll('[data-task]').forEach(function (x) { x.classList.toggle('sel', x === b); });
+      setStatus('已选「' + selected + '」;现在点它主要发生的层。');
+    });
+  });
+  root.querySelectorAll('[data-layer]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!selected) { setStatus('先点上面的一个动作(采样/排队/传输/显示/报警),再点层。'); return; }
+      var layer = b.getAttribute('data-layer');
+      var m = MAP[selected];
+      if (layer === m.layer) {
+        done[selected] = true;
+        root.querySelector('[data-task="' + selected + '"]').classList.add('done');
+        root.querySelectorAll('[data-task]').forEach(function (x) { x.classList.remove('sel'); });
+        setStatus('正确:「' + selected + '」主要在 ' + layer + '。' + m.why + ' 已配对 ' + countDone() + ' / 5。', 'ok');
+        selected = null;
+        if (countDone() === 5) setStatus('5 / 5 全部配对完成。现在能说出每个动作的相邻层各做什么吗?', 'ok');
+      } else {
+        b.classList.add('bad');
+        setTimeout(function () { b.classList.remove('bad'); }, 900);
+        setStatus('再想想:「' + selected + '」主要不在 ' + layer + '。提示看“这个动作的输入和输出是什么”。', 'bad');
+      }
+    });
+  });
+  document.getElementById('layerAnswer').addEventListener('click', function () {
+    var lines = [];
+    Object.keys(MAP).forEach(function (k) {
+      done[k] = true;
+      var btn = root.querySelector('[data-task="' + k + '"]');
+      if (btn) btn.classList.add('done');
+      lines.push(k + '→' + MAP[k].layer);
+    });
+    setStatus('参考答案:' + lines.join('、') + '。点每个动作可看理由;答案不是唯一,关键是把相邻层也讲清。', 'ok');
+    root.querySelectorAll('[data-task]').forEach(function (x) { x.classList.remove('sel'); });
+    selected = null;
+  });
+  document.getElementById('layerReset').addEventListener('click', function () {
+    done = {}; selected = null;
+    root.querySelectorAll('[data-task]').forEach(function (x) { x.classList.remove('done'); x.classList.remove('sel'); });
+    setStatus('已重置。先点“采样”,再点它主要发生的层。');
+  });
+
+  var PLAT = {
+    node: '推荐:MCU 裸机(可选低功耗 RTOS)。理由:1Hz 采样没有并发压力,裸机主循环 + STOP 睡眠 + RTC 定时唤醒最省电、启动最快;不需要文件系统和网络。若蓝牙协议栈复杂,再用 RTOS 也不迟。',
+    robot: '推荐:双平台。10kHz 电机环必须硬实时 → MCU/RTOS(高优先级任务、固定周期);摄像头、网页、算法 → Linux/SoC(MPU)。两者用 UART/共享内存通信,把“实时控制”和“富应用”隔开。',
+    gw: '推荐:Linux 用户态(+ 内核驱动)。理由:4 路串口、CSV 文件、网页、远程升级都是 Linux 强项;实时性要求低,用户态进程解析帧存 CSV 即可;串口设备由内核驱动/设备树提供。'
+  };
+  var platRoot = document.getElementById('platChoice');
+  if (!platRoot) return;
+  var pe = document.getElementById('platExplain');
+  platRoot.querySelectorAll('[data-plat]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      platRoot.querySelectorAll('[data-plat]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      pe.textContent = PLAT[b.getAttribute('data-plat')];
+    });
+  });
+})();
+</script>
 </body></html>
