@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-01T08:37:32.175Z",
+  "generatedAt": "2026-12-01T14:20:19.751Z",
   "source": "docs/inventory.json + content/topics/*.json",
-  "count": 1124,
+  "count": 1173,
   "moduleCount": 24,
   "shards": true,
   "sites": [
@@ -44,7 +44,7 @@
     {
       "slug": "platform",
       "name": "平台",
-      "count": 166,
+      "count": 215,
       "url": "/data/search-index-platform.json"
     }
   ],
@@ -54,14 +54,14 @@
       "name": "嵌入式总览",
       "href": "/embedded/",
       "phase": "foundations",
-      "count": 10
+      "count": 15
     },
     {
       "key": "terminal",
       "name": "终端命令行",
       "href": "/terminal/",
       "phase": "foundations",
-      "count": 2
+      "count": 3
     },
     {
       "key": "c",
@@ -82,14 +82,14 @@
       "name": "电工电子",
       "href": "/electrotech/",
       "phase": "foundations",
-      "count": 4
+      "count": 8
     },
     {
       "key": "digital",
       "name": "数字电路",
       "href": "/digital/",
       "phase": "foundations",
-      "count": 10
+      "count": 11
     },
     {
       "key": "analog",
@@ -103,7 +103,7 @@
       "name": "数据结构",
       "href": "/ds/",
       "phase": "foundations",
-      "count": 21
+      "count": 31
     },
     {
       "key": "mcu",
@@ -145,14 +145,14 @@
       "name": "网络技术",
       "href": "/network/",
       "phase": "engineering",
-      "count": 3
+      "count": 7
     },
     {
       "key": "pcb",
       "name": "PCB 设计",
       "href": "/pcb/",
       "phase": "engineering",
-      "count": 6
+      "count": 8
     },
     {
       "key": "control",
@@ -166,14 +166,14 @@
       "name": "机器人运动控制",
       "href": "/motion-control/",
       "phase": "engineering",
-      "count": 4
+      "count": 8
     },
     {
       "key": "robot-sensors",
       "name": "机器人与传感器",
       "href": "/robot-sensors/",
       "phase": "directions",
-      "count": 4
+      "count": 8
     },
     {
       "key": "ros",
@@ -187,7 +187,7 @@
       "name": "机器视觉",
       "href": "/cv/",
       "phase": "directions",
-      "count": 4
+      "count": 8
     },
     {
       "key": "ml",
@@ -201,21 +201,21 @@
       "name": "深度学习",
       "href": "/deep-learning/",
       "phase": "directions",
-      "count": 4
+      "count": 8
     },
     {
       "key": "edge-ai",
       "name": "边缘模型部署",
       "href": "/edge-ai/",
       "phase": "directions",
-      "count": 6
+      "count": 8
     },
     {
       "key": "embodied-ai",
       "name": "具身智能",
       "href": "/embodied-ai/",
       "phase": "directions",
-      "count": 4
+      "count": 8
     }
   ]
 }
