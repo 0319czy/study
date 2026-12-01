@@ -1,5 +1,15 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" /><title>顺序表插入 · 数据结构 · 嵌入式学习工坊</title><meta name="description" content="顺序表容量5,索引1插20;同夹具C11与Python3实现和边界。" /><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style>
+.article-banner{display:grid;grid-template-columns:minmax(0,1.3fr) 280px;gap:24px;align-items:center;background:linear-gradient(135deg,#EAF2FF,#F4FAF8);border:1px solid var(--tok-line);border-radius:18px;padding:24px 28px;margin:14px 0 18px;min-height:210px;box-sizing:border-box}
+.article-banner .crumb{font-size:12px;letter-spacing:.08em;color:var(--tok-brand);font-weight:700}
+.article-banner h1{font-size:clamp(28px,3.6vw,38px);margin:6px 0 8px;line-height:1.2}
+.article-banner .banner-out{font-size:14.5px;line-height:1.7;color:var(--tok-text);max-width:680px;margin:0 0 6px}
+.article-banner .banner-meta{font-size:12.5px;color:var(--tok-muted);margin:0 0 10px}
+.article-banner .banner-fig svg{display:block;width:280px;height:150px;border-radius:12px}
+@media(max-width:760px){.article-banner{grid-template-columns:1fr;padding:14px 18px;min-height:0}.article-banner .banner-fig{display:none}.article-banner h1{font-size:26px}.article-banner .banner-meta{display:none}}
+</style>
+<style>.article-banner .banner-fig img{display:block;width:280px;height:auto;border-radius:12px}@media(max-width:760px){.article-banner .banner-fig{display:none}}</style>
 </head><body><nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav><main class="page"><div class="kicker">DATA STRUCTURES · SEQ LIST</div>
 <style>
 .lesson-head h1{font-size:clamp(30px,4vw,42px);margin:0 0 10px}
@@ -16,23 +26,14 @@ pre.code{max-height:430px;overflow:auto;padding:12px;background:var(--ui-code);b
 .op-grid code{background:var(--ui-code);padding:1px 4px;border-radius:4px}
 .cover{width:100%;height:180px;border:1px solid var(--tok-line);border-radius:12px;background:var(--tok-brand-soft);margin:10px 0 16px}
 @media(max-width:900px){.op-grid{grid-template-columns:1fr}pre.code{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}}
-</style><style>
-.article-banner{display:grid;grid-template-columns:minmax(0,1.3fr) 280px;gap:24px;align-items:center;background:linear-gradient(135deg,#EAF2FF,#F4FAF8);border:1px solid var(--tok-line);border-radius:18px;padding:24px 28px;margin:14px 0 18px;min-height:210px;box-sizing:border-box}
-.article-banner .crumb{font-size:12px;letter-spacing:.08em;color:va<header class="article-banner">
-<div class="banner-copy"><div class="crumb">课程正文 · 数据结构</div><h1>顺序表插入:容量 5,索引 1 插 20</h1><p class="banner-out">在容量 5 的顺序表里,把 [10,30,40] 插成 [10,20,30,40],并说清搬了谁、为什么从后往前搬。</p><p class="banner-meta">C11 + Python 3 同夹具 · 输出已实测</p><a class="btn btn-primary" href="#main">读第一个例子</a></div>
-<div class="banner-fig"><img src="/shared/covers/ds-seq-list-insert.svg" alt="顺序表插入 原创封面" width="280" height="157" loading="lazy"></div>
-</header>
--banner .banner-meta{font-size:12.5px;color:var(--tok-muted);margin:0 0 10px}
-.article-banner .banner-fig svg{display:block;width:280px;height:150px;border-radius:12px}
-@media(max-width:760px){.article-banner{grid-template-columns:1fr;padding:14px 18px;min-height:0}.article-banner .banner-fig{display:none}.article-banner h1{font-size:26px}.article-banner .banner-meta{display:none}}
-<style>
-.article-banner .banner-fig img{display:block;width:280px;height:auto;border-radius:12px}
-@media(max-width:760px){.article-banner .banner-fig{display:none}}
-</style></style>
+</style>
 <script>
 function showLang(btn){var root=btn.closest('.code-tabs').parentElement;root.querySelectorAll('.code-tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b===btn));});root.querySelectorAll('.code-panel').forEach(function(p){p.classList.toggle('is-on',p.getAttribute('data-lang')===btn.getAttribute('data-lang'));});}
 </script>
-<header class="lesson-head"><h1>顺序表插入:容量 5,索引 1 插 20</h1><p>在容量 5 的顺序表里,把 [10,30,40] 插成 [10,20,30,40],并说清搬了谁、为什么从后往前搬。</p><p><b>先修:</b>数组下标从 0 开始;会读循环边界。<b>本页结果:</b>从旧长度 3 开始,先把 40 移到索引 3,再把 30 移到索引 2,最后把 20 写到索引 1;长度变 4,搬运 2 次。</p></header>
+<header class="article-banner">
+<div class="banner-copy"><div class="crumb">课程正文 · 数据结构</div><h1>顺序表插入:容量 5,索引 1 插 20</h1><p class="banner-out">在容量 5 的顺序表里,把 [10,30,40] 插成 [10,20,30,40],并说清搬了谁、为什么从后往前搬。</p><p class="banner-meta">C11 + Python 3 同夹具 · 输出已实测</p><a class="btn btn-primary" href="#main">读第一个例子</a></div>
+<div class="banner-fig"><img src="/shared/covers/ds-seq-list-insert.svg" alt="顺序表插入 原创封面" width="280" height="157" loading="lazy"></div>
+</header>
 <svg class="cover" viewBox="0 0 640 180" role="img" aria-label="顺序表插入:容量 5,初始 10/30/40,在索引 1 插入 20,40 移到 3,30 移到 2"><rect width="640" height="180" fill="none"/><text x="18" y="28" font-size="14" fill="currentColor">容量 5 · 初始 [10,30,40] · 插到索引 1</text><g font-size="13" fill="currentColor"><rect x="30" y="55" width="90" height="40" rx="6" fill="none" stroke="currentColor"/><text x="60" y="80">10</text><rect x="135" y="55" width="90" height="40" rx="6" fill="none" stroke="currentColor"/><text x="165" y="80">30</text><rect x="240" y="55" width="90" height="40" rx="6" fill="none" stroke="currentColor"/><text x="270" y="80">40</text><rect x="345" y="55" width="90" height="40" rx="6" fill="none" stroke="currentColor"/><text x="375" y="80">—</text><text x="18" y="130">① 40 → 索引 3　② 30 → 索引 2　③ 写 20 到索引 1　④ len=4</text><text x="18" y="158">预期 [10,20,30,40];合法位置 0..旧长度,满表/负下标/超过长度拒绝且不改长度</text></g></svg>
 <div class="op-grid">
 <section class="section"><h2>双语言实现</h2><div class="code-tabs" role="tablist" aria-label="选择语言"><button type="button" data-lang="c" aria-selected="true" onclick="showLang(this)">C11</button><button type="button" data-lang="py" aria-selected="false" onclick="showLang(this)">Python 3</button></div>
