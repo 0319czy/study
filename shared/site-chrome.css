@@ -277,3 +277,7 @@ footer:not([data-unified-footer]){display:none!important}
 /* 固定顶栏下的锚点留白 */
 h1[id],h2[id],h3[id],h4[id],section[id],article[id],[id^="sec-toc-"]{scroll-margin-top:88px}
 @media(max-width:720px){h1[id],h2[id],h3[id],h4[id],section[id],article[id],[id^="sec-toc-"]{scroll-margin-top:72px}}
+
+/* F11:六站顶栏统一高度 */
+#platform-nav{min-height:60px;box-sizing:border-box}
+@media(max-width:720px){#platform-nav{min-height:54px}}

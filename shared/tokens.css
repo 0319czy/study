@@ -135,3 +135,7 @@ h1[id],h2[id],h3[id],h4[id],section[id],article[id],[id^="sec-toc-"]{scroll-marg
 .tutorial-prevnext small{display:block;color:var(--tok-muted);font-size:11.5px;margin-bottom:2px}
 .tutorial-prevnext b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.tutorial-prevnext{grid-template-columns:1fr;padding:0 16px}.tutorial-prevnext .pn.next{grid-column:1;text-align:left}}
+
+/* F11:顶栏统一高度 */
+.topnav{min-height:60px;box-sizing:border-box;align-items:center}
+@media(max-width:720px){.topnav{min-height:54px}}
