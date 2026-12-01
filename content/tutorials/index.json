@@ -18,8 +18,10 @@
       "sourceRef": "/c/syntax/for/",
       "evidence": "C11 + Python 3 同组 22/31/29℃,输出 2",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "c.if",
+      "next": "c.while",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "python.for",
@@ -38,8 +40,10 @@
       "sourceRef": "/python/syntax/for/",
       "evidence": "Python 3 输出 2",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "python.if",
+      "next": "python.lists",
+      "type": "lesson",
+      "order": 3
     },
     {
       "lessonId": "ds.seq-list.insert",
@@ -56,8 +60,10 @@
       "sourceRef": "/ds/seq-list/insert/",
       "evidence": "C11/Python 同夹具,结果 [10,20,30,40]",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch03",
+      "next": "ds.seq-list.delete",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "ds.seq-list.delete",
@@ -74,8 +80,10 @@
       "sourceRef": "/ds/seq-list/delete/",
       "evidence": "C11/Python 同夹具",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.seq-list.insert",
+      "next": "ds.linked-list.insert",
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "ds.linked-list.insert",
@@ -92,8 +100,10 @@
       "sourceRef": "/ds/linked-list/insert/",
       "evidence": "C11/Python 同夹具",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.seq-list.delete",
+      "next": "ds.linked-list.delete",
+      "type": "lesson",
+      "order": 6
     },
     {
       "lessonId": "ds.linked-list.delete",
@@ -110,8 +120,10 @@
       "sourceRef": "/ds/linked-list/delete/",
       "evidence": "C11/Python 同夹具",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.linked-list.insert",
+      "next": "ds.ch04",
+      "type": "lesson",
+      "order": 7
     },
     {
       "lessonId": "ds.stack",
@@ -128,8 +140,10 @@
       "sourceRef": "/ds/stack/",
       "evidence": "C11/Python 同夹具",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch04",
+      "next": "ds.queue",
+      "type": "lesson",
+      "order": 9
     },
     {
       "lessonId": "ds.queue",
@@ -146,8 +160,10 @@
       "sourceRef": "/ds/queue/",
       "evidence": "C11/Python 同夹具",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.stack",
+      "next": "ds.ch05",
+      "type": "lesson",
+      "order": 10
     },
     {
       "lessonId": "ds.kmp",
@@ -164,8 +180,10 @@
       "sourceRef": "/ds/string/kmp/",
       "evidence": "C11/Python 同夹具",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch05",
+      "next": "ds.ch06",
+      "type": "lesson",
+      "order": 12
     },
     {
       "lessonId": "ds.bst",
@@ -182,8 +200,10 @@
       "sourceRef": "/ds/bst/",
       "evidence": "C11/Python 同夹具,删双子用后继",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch06",
+      "next": "ds.avl",
+      "type": "lesson",
+      "order": 14
     },
     {
       "lessonId": "ds.graph",
@@ -200,8 +220,10 @@
       "sourceRef": "/ds/graph/",
       "evidence": "C11: BFS 0 1 2 3 / DFS 0 1 3 2",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch07",
+      "next": "ds.dijkstra",
+      "type": "lesson",
+      "order": 17
     },
     {
       "lessonId": "ds.dijkstra",
@@ -218,8 +240,10 @@
       "sourceRef": "/ds/graph/dijkstra/",
       "evidence": "dist 0 3 1 4,path 0 2 1 3",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.graph",
+      "next": "ds.topo",
+      "type": "lesson",
+      "order": 18
     },
     {
       "lessonId": "ds.topo",
@@ -236,8 +260,10 @@
       "sourceRef": "/ds/graph/topo/",
       "evidence": "topo 0 1 2 3,cycle=0",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.dijkstra",
+      "next": "ds.ch08",
+      "type": "lesson",
+      "order": 19
     },
     {
       "lessonId": "ds.binary-search",
@@ -254,8 +280,10 @@
       "sourceRef": "/ds/search/binary/",
       "evidence": "find7=3/find4=-1/empty=-1",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch08",
+      "next": "ds.hash",
+      "type": "lesson",
+      "order": 21
     },
     {
       "lessonId": "ds.hash",
@@ -272,8 +300,10 @@
       "sourceRef": "/ds/hash/",
       "evidence": "table 27 -2 -2 10 3 17 20",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.binary-search",
+      "next": "ds.ch09",
+      "type": "lesson",
+      "order": 22
     },
     {
       "lessonId": "ds.avl",
@@ -290,8 +320,10 @@
       "sourceRef": "/ds/avl/",
       "evidence": "root=30 height=3,inorder 10..50",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.bst",
+      "next": "ds.ch07",
+      "type": "lesson",
+      "order": 15
     },
     {
       "lessonId": "ds.sort",
@@ -308,8 +340,10 @@
       "sourceRef": "/ds/sort/",
       "evidence": "结果 1 2 5 5 6 9;比较 15/9/9",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch09",
+      "next": null,
+      "type": "lesson",
+      "order": 24
     },
     {
       "lessonId": "c.variables",
@@ -329,7 +363,9 @@
       "evidence": "静态知识点页",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "c.expressions",
+      "type": "lesson",
+      "order": 1
     },
     {
       "lessonId": "c.expressions",
@@ -348,8 +384,10 @@
       "sourceRef": "/c/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "c.variables",
+      "next": "c.if",
+      "type": "lesson",
+      "order": 2
     },
     {
       "lessonId": "c.if",
@@ -368,8 +406,10 @@
       "sourceRef": "/c/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "c.expressions",
+      "next": "c.for",
+      "type": "lesson",
+      "order": 3
     },
     {
       "lessonId": "c.while",
@@ -388,8 +428,10 @@
       "sourceRef": "/c/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "c.for",
+      "next": "c.break",
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "c.break",
@@ -408,8 +450,10 @@
       "sourceRef": "/c/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "c.while",
+      "next": "c.arrays",
+      "type": "lesson",
+      "order": 6
     },
     {
       "lessonId": "c.arrays",
@@ -428,8 +472,10 @@
       "sourceRef": "/c/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "c.break",
+      "next": "c.functions",
+      "type": "lesson",
+      "order": 7
     },
     {
       "lessonId": "c.functions",
@@ -448,8 +494,10 @@
       "sourceRef": "/c/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "c.arrays",
+      "next": null,
+      "type": "lesson",
+      "order": 8
     },
     {
       "lessonId": "python.variables",
@@ -469,7 +517,9 @@
       "evidence": "静态知识点页",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "python.if",
+      "type": "lesson",
+      "order": 1
     },
     {
       "lessonId": "python.if",
@@ -488,8 +538,10 @@
       "sourceRef": "/python/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "python.variables",
+      "next": "python.for",
+      "type": "lesson",
+      "order": 2
     },
     {
       "lessonId": "python.lists",
@@ -508,8 +560,10 @@
       "sourceRef": "/python/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "python.for",
+      "next": "python.functions",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "python.functions",
@@ -528,8 +582,10 @@
       "sourceRef": "/python/syntax/",
       "evidence": "静态知识点页",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "python.lists",
+      "next": null,
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "ds.ch01",
@@ -549,7 +605,9 @@
       "evidence": "九章目录",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "ds.ch02",
+      "type": "chapter",
+      "order": 1
     },
     {
       "lessonId": "ds.ch02",
@@ -568,8 +626,10 @@
       "sourceRef": "/ds/",
       "evidence": "九章目录",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch01",
+      "next": "ds.ch03",
+      "type": "chapter",
+      "order": 2
     },
     {
       "lessonId": "ds.ch03",
@@ -588,8 +648,10 @@
       "sourceRef": "/ds/",
       "evidence": "九章目录",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.ch02",
+      "next": "ds.seq-list.insert",
+      "type": "chapter",
+      "order": 3
     },
     {
       "lessonId": "ds.ch04",
@@ -608,8 +670,10 @@
       "sourceRef": "/ds/",
       "evidence": "九章目录",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.linked-list.delete",
+      "next": "ds.stack",
+      "type": "chapter",
+      "order": 8
     },
     {
       "lessonId": "ds.ch05",
@@ -628,8 +692,10 @@
       "sourceRef": "/ds/",
       "evidence": "九章目录",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.queue",
+      "next": "ds.kmp",
+      "type": "chapter",
+      "order": 11
     },
     {
       "lessonId": "ds.ch06",
@@ -648,8 +714,10 @@
       "sourceRef": "/ds/",
       "evidence": "九章目录",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.kmp",
+      "next": "ds.bst",
+      "type": "chapter",
+      "order": 13
     },
     {
       "lessonId": "ds.ch07",
@@ -668,8 +736,10 @@
       "sourceRef": "/ds/",
       "evidence": "九章目录",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.avl",
+      "next": "ds.graph",
+      "type": "chapter",
+      "order": 16
     },
     {
       "lessonId": "ds.ch08",
@@ -688,8 +758,10 @@
       "sourceRef": "/ds/",
       "evidence": "九章目录",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.topo",
+      "next": "ds.binary-search",
+      "type": "chapter",
+      "order": 20
     },
     {
       "lessonId": "ds.ch09",
@@ -708,8 +780,10 @@
       "sourceRef": "/ds/",
       "evidence": "九章目录",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ds.hash",
+      "next": "ds.sort",
+      "type": "chapter",
+      "order": 23
     },
     {
       "lessonId": "linux.linux-1",
@@ -727,7 +801,9 @@
       "evidence": "源站课程入口",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "linux.linux-2",
+      "type": "lesson",
+      "order": 1
     },
     {
       "lessonId": "linux.linux-2",
@@ -744,8 +820,10 @@
       "sourceRef": "/linux/learn/char-devices/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "linux.linux-1",
+      "next": "linux.linux-3",
+      "type": "lesson",
+      "order": 2
     },
     {
       "lessonId": "linux.linux-3",
@@ -762,8 +840,10 @@
       "sourceRef": "/linux/learn/platform-driver/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "linux.linux-2",
+      "next": "linux.linux-4",
+      "type": "lesson",
+      "order": 3
     },
     {
       "lessonId": "linux.linux-4",
@@ -780,8 +860,10 @@
       "sourceRef": "/linux/learn/interrupts/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "linux.linux-3",
+      "next": "linux.linux-5",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "linux.linux-5",
@@ -798,8 +880,10 @@
       "sourceRef": "/linux/learn/i2c/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "linux.linux-4",
+      "next": "linux.linux-6",
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "linux.linux-6",
@@ -816,8 +900,10 @@
       "sourceRef": "/linux/learn/dma/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "linux.linux-5",
+      "next": null,
+      "type": "lesson",
+      "order": 6
     },
     {
       "lessonId": "mcu.mcu-1",
@@ -835,7 +921,9 @@
       "evidence": "源站课程入口",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "mcu.mcu-2",
+      "type": "lesson",
+      "order": 1
     },
     {
       "lessonId": "mcu.mcu-2",
@@ -852,8 +940,10 @@
       "sourceRef": "/mcu/timer/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "mcu.mcu-1",
+      "next": "mcu.mcu-3",
+      "type": "lesson",
+      "order": 2
     },
     {
       "lessonId": "mcu.mcu-3",
@@ -870,8 +960,10 @@
       "sourceRef": "/mcu/uart/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "mcu.mcu-2",
+      "next": "mcu.mcu-4",
+      "type": "lesson",
+      "order": 3
     },
     {
       "lessonId": "mcu.mcu-4",
@@ -888,8 +980,10 @@
       "sourceRef": "/mcu/i2c/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "mcu.mcu-3",
+      "next": "mcu.mcu-5",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "mcu.mcu-5",
@@ -906,8 +1000,10 @@
       "sourceRef": "/mcu/adc/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "mcu.mcu-4",
+      "next": "mcu.mcu-6",
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "mcu.mcu-6",
@@ -924,8 +1020,10 @@
       "sourceRef": "/mcu/dma/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "mcu.mcu-5",
+      "next": null,
+      "type": "lesson",
+      "order": 6
     },
     {
       "lessonId": "analog.analog-1",
@@ -943,7 +1041,9 @@
       "evidence": "源站课程入口",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "analog.analog-2",
+      "type": "lesson",
+      "order": 1
     },
     {
       "lessonId": "analog.analog-2",
@@ -960,8 +1060,10 @@
       "sourceRef": "/analog/learn/bjt/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "analog.analog-1",
+      "next": "analog.analog-3",
+      "type": "lesson",
+      "order": 2
     },
     {
       "lessonId": "analog.analog-3",
@@ -978,8 +1080,10 @@
       "sourceRef": "/analog/learn/mosfet/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "analog.analog-2",
+      "next": "analog.analog-4",
+      "type": "lesson",
+      "order": 3
     },
     {
       "lessonId": "analog.analog-4",
@@ -996,8 +1100,10 @@
       "sourceRef": "/analog/learn/opamp/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "analog.analog-3",
+      "next": "analog.analog-5",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "analog.analog-5",
@@ -1014,8 +1120,10 @@
       "sourceRef": "/analog/learn/frequency/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "analog.analog-4",
+      "next": "analog.analog-6",
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "analog.analog-6",
@@ -1032,8 +1140,10 @@
       "sourceRef": "/analog/learn/supply/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "analog.analog-5",
+      "next": null,
+      "type": "lesson",
+      "order": 6
     },
     {
       "lessonId": "ml.ml-1",
@@ -1051,7 +1161,9 @@
       "evidence": "源站课程入口",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "ml.ml-2",
+      "type": "lesson",
+      "order": 1
     },
     {
       "lessonId": "ml.ml-2",
@@ -1068,8 +1180,10 @@
       "sourceRef": "/ml/lab/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ml.ml-1",
+      "next": "ml.ml-3",
+      "type": "lesson",
+      "order": 2
     },
     {
       "lessonId": "ml.ml-3",
@@ -1086,8 +1200,10 @@
       "sourceRef": "/ml/metrics/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ml.ml-2",
+      "next": "ml.ml-4",
+      "type": "lesson",
+      "order": 3
     },
     {
       "lessonId": "ml.ml-4",
@@ -1104,8 +1220,10 @@
       "sourceRef": "/ml/paths/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ml.ml-3",
+      "next": "ml.ml-5",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "ml.ml-5",
@@ -1122,8 +1240,10 @@
       "sourceRef": "/ml/quiz/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ml.ml-4",
+      "next": "ml.ml-6",
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "ml.ml-6",
@@ -1140,8 +1260,10 @@
       "sourceRef": "/ml/glossary/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ml.ml-5",
+      "next": null,
+      "type": "lesson",
+      "order": 6
     },
     {
       "lessonId": "ros.ros-1",
@@ -1159,7 +1281,9 @@
       "evidence": "源站课程入口",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "ros.ros-2",
+      "type": "lesson",
+      "order": 1
     },
     {
       "lessonId": "ros.ros-2",
@@ -1176,8 +1300,10 @@
       "sourceRef": "/ros/communication/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ros.ros-1",
+      "next": "ros.ros-3",
+      "type": "lesson",
+      "order": 2
     },
     {
       "lessonId": "ros.ros-3",
@@ -1194,8 +1320,10 @@
       "sourceRef": "/ros/debug/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ros.ros-2",
+      "next": "ros.ros-4",
+      "type": "lesson",
+      "order": 3
     },
     {
       "lessonId": "ros.ros-4",
@@ -1212,8 +1340,10 @@
       "sourceRef": "/ros/path/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ros.ros-3",
+      "next": "ros.ros-5",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "ros.ros-5",
@@ -1230,8 +1360,10 @@
       "sourceRef": "/ros/map/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ros.ros-4",
+      "next": "ros.ros-6",
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "ros.ros-6",
@@ -1248,8 +1380,10 @@
       "sourceRef": "/ros/quiz/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "ros.ros-5",
+      "next": null,
+      "type": "lesson",
+      "order": 6
     },
     {
       "lessonId": "rtos.rtos-1",
@@ -1267,7 +1401,9 @@
       "evidence": "源站课程入口",
       "status": "published",
       "prev": null,
-      "next": null
+      "next": "rtos.rtos-2",
+      "type": "lesson",
+      "order": 1
     },
     {
       "lessonId": "rtos.rtos-2",
@@ -1284,8 +1420,10 @@
       "sourceRef": "/rtos/learn/sync/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "rtos.rtos-1",
+      "next": "rtos.rtos-3",
+      "type": "lesson",
+      "order": 2
     },
     {
       "lessonId": "rtos.rtos-3",
@@ -1302,8 +1440,10 @@
       "sourceRef": "/rtos/learn/interrupts/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "rtos.rtos-2",
+      "next": "rtos.rtos-4",
+      "type": "lesson",
+      "order": 3
     },
     {
       "lessonId": "rtos.rtos-4",
@@ -1320,8 +1460,10 @@
       "sourceRef": "/rtos/learn/memory/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "rtos.rtos-3",
+      "next": "rtos.rtos-5",
+      "type": "lesson",
+      "order": 4
     },
     {
       "lessonId": "rtos.rtos-5",
@@ -1338,8 +1480,10 @@
       "sourceRef": "/rtos/learn/lowpower/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "rtos.rtos-4",
+      "next": "rtos.rtos-6",
+      "type": "lesson",
+      "order": 5
     },
     {
       "lessonId": "rtos.rtos-6",
@@ -1356,8 +1500,10 @@
       "sourceRef": "/rtos/quiz/",
       "evidence": "源站课程入口",
       "status": "published",
-      "prev": null,
-      "next": null
+      "prev": "rtos.rtos-5",
+      "next": null,
+      "type": "lesson",
+      "order": 6
     }
   ]
 }
