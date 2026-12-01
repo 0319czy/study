@@ -136,6 +136,7 @@
 <p><b>9. 远程执行:</b>Test-WSMan 主机;Invoke-Command -ComputerName 主机 -ScriptBlock { Get-Service 名 };先单机验证,再批量。</p>
 <p><b>10. 记录证据:</b>Start-Transcript 文件;执行命令;Stop-Transcript;清理敏感信息。验收:日志能复现步骤/错误。</p>
 </section>
+<h3>十六、PowerShell 结果检查</h3><p>Get-Member 看对象属性;错误用 -ErrorAction Stop + try/catch;$LASTEXITCODE 区分外部程序;远程先 Test-WSMan/Test-NetConnection;输出用 Export-Csv -NoTypeInformation 或 Out-File utf8;危险操作 -WhatIf。</p>
 </article><aside class="kg-toc" aria-label="本页目录"><h2>本页目录</h2><a href="#s1">先认识终端</a><a href="#s2">基础规则</a><a href="#s3">命令总表</a><a href="#s4">组合与脚本</a><a href="#s5">常见场景</a><a href="#knowledge">对象管道</a><a href="#workflow">常用工作流</a><a href="#script">脚本与安全</a><a href="#deep">进阶概念</a><a href="#trouble">易错点</a><a href="#combos">命令组合</a><a href="#wmi">WMI与日志</a><a href="#learn">继续学习</a><a href="#term">模拟终端</a><a href="#more">10 个可复现任务</a></aside></div>
 <link rel="stylesheet" href="/shared/course-article.css"><link rel="stylesheet" href="/shared/embedded-kg.css"><link rel="stylesheet" href="/shared/embedded-ui.css"><link rel="stylesheet" href="/shared/terminal-sim.css"><link rel="stylesheet" href="/shared/terminal-content.css">
 <script src="/shared/terminal-sim.js" defer></script>
