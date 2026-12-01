@@ -154,7 +154,7 @@
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 </head>
 <body>
-  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
   <main class="page">
     <header>
@@ -1219,16 +1219,6 @@ PID STAT COMMAND
       <h2><span class="sec-no">08</span>下一步</h2>
       <p>你已经在用户态完成了“读文件、读串口、定时记日志、管进程”。接下来把这条链路接到项目里,或者回到路线检查后续课程。</p>
       <div class="next-grid">
-        <a class="next-card" href="/projects/collect/">
-          <div class="t">项目 M0:多传感器采集与监控</div>
-          <div class="d">把串口读取接入采集监控项目。M0 的验收不是“读出一个数”,而是能解释单位、采样周期与误差;后面还有 M1 通信到 M5 交付。</div>
-          <div class="go">进入 /projects/collect/ →</div>
-        </a>
-        <a class="next-card" href="/route/">
-          <div class="t">学习路线:确认前后依赖</div>
-          <div class="d">回到总路线,查看嵌入式 Linux 阶段后续的交叉编译、系统镜像与驱动课程,以及 MCU/RTOS 前置阶段的位置。</div>
-          <div class="go">打开 /route/ →</div>
-        </a>
         <a class="next-card" href="/foundations/">
           <div class="t">还想补基础?</div>
           <div class="d">返回工程基础页,检查 C 与工程工具、数字电路入门两门先修课;本课的示例代码都以 C 与基本电路概念为前提。</div>
@@ -1352,12 +1342,12 @@ PID STAT COMMAND
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
-<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
 <div class="footer-groups">
-<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
 <section><h3>实践</h3><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
 <section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/workbench/">工作台</a></section>
-<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>

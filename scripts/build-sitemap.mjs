@@ -11,9 +11,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOMAIN = 'https://1kni4r.top';
 
 const PAGES = [
-  '/', '/pending/', '/start/', '/route/', '/knowledge/', '/labs/', '/projects/', '/terminal/', '/languages/', '/electronics/', '/linux-track/',
-  '/projects/collect/', '/projects/m1/', '/projects/m2/', '/projects/m3/',
-  '/projects/m4/', '/projects/m5/', '/tools/', '/search/', '/archive/', '/workbench/', '/announcements/', '/updates/',
+  '/', '/pending/', '/start/', '/knowledge/', '/labs/', '/terminal/', '/languages/', '/electronics/', '/linux-track/',
+  '/tools/', '/search/', '/archive/', '/workbench/', '/announcements/', '/updates/',
   '/foundations/', '/foundations/analog/',
   '/c/', '/c/syntax/', '/c/syntax/variables/', '/c/syntax/expressions/', '/c/syntax/if/', '/c/syntax/while/', '/c/syntax/break-continue/', '/c/syntax/arrays/', '/c/syntax/functions/', '/c/syntax/for/', '/python/syntax/for/', '/c/quickstart/', '/c/glossary/', '/c/start/', '/c/memory-debug/', '/python/', '/python/start/', '/python/scripting/', '/ds/', '/ds/overview/', '/ds/ch01/', '/ds/ch02/', '/ds/ch03/', '/ds/ch04/', '/ds/ch05/', '/ds/ch06/', '/ds/ch07/', '/ds/ch08/', '/ds/ch09/', '/ds/seq-list/', '/ds/seq-list/insert/', '/ds/seq-list/delete/', '/ds/linked-list/', '/ds/linked-list/insert/', '/ds/linked-list/delete/', '/ds/stack/', '/ds/queue/', '/ds/string/kmp/', '/ds/bst/', '/ds/graph/', '/ds/graph/dijkstra/', '/ds/graph/topo/', '/ds/sort/', '/ds/search/', '/ds/search/binary/', '/ds/hash/', '/ds/avl/', '/network/', '/network/overview/', '/network/basics/', '/network/frame/', '/network/http-local/', '/robot-sensors/', '/robot-sensors/overview/', '/robot-sensors/basics/', '/robot-sensors/calibration/', '/robot-sensors/encoder-speed/', '/electrotech/', '/electrotech/overview/', '/electrotech/foundations/', '/electrotech/ac-circuits/', '/electrotech/loaded-divider/', '/cv/', '/cv/overview/', '/cv/pixels/', '/cv/image-processing/', '/cv/threshold-blur/', '/deep-learning/', '/deep-learning/overview/', '/deep-learning/network-basics/', '/deep-learning/forward-backward/', '/deep-learning/sgd-step/', '/motion-control/', '/motion-control/overview/', '/motion-control/actuators/', '/motion-control/loops/', '/motion-control/pid-step/', '/embodied-ai/', '/embodied-ai/overview/', '/embodied-ai/system-loop/', '/embodied-ai/sensor-fusion/', '/embodied-ai/kalman-1d/', '/embedded/', '/embedded/knowledge-graph/', '/embedded/overview/', '/embedded/device-chain/', '/embedded/platforms/', '/embedded/learning-paths/', '/embedded/m0-m5/', '/c/struct-bit/', '/c/files-build/', '/c/embedded/',
   '/digital/', '/digital/overview/', '/digital/start/', '/digital/sampling-debounce/',
@@ -21,8 +20,6 @@ const PAGES = [
   '/linux-build/', '/linux-build/start/', '/linux-build/buildroot/',
   '/directions/', '/directions/ros/',
   '/terminal/linux/', '/terminal/windows/', '/terminal/cmd/', '/terminal/overview/', '/knowledge/graph/',
-  '/projects/hardware/',
-  '/projects/hardware/sensor-monitor/', '/projects/hardware/line-follower/', '/projects/hardware/inverted-pendulum/', '/projects/hardware/linux-bringup/', '/projects/hardware/sensor-pcb/', '/projects/hardware/imu-gesture/',
   '/control/', '/control/feedback/', '/control/modeling/', '/control/stability/',
   '/control/pid/', '/control/digital/', '/control/state-space/', '/control/state-feedback/',
   '/control/lqr/', '/control/labs/', '/control/estimation/', '/control/mpc/',
@@ -30,7 +27,7 @@ const PAGES = [
   '/pcb/', '/pcb/overview/', '/pcb/audit/', '/pcb/start/', '/pcb/check/',
   '/edge-ai/', '/edge-ai/overview/', '/edge-ai/deployment/', '/edge-ai/quantize/', '/edge-ai/budget/',
   '/linux/', '/mcu/', '/analog/', '/ml/', '/ros/', '/rtos/',
-  '/curriculum/', '/directions/edge-ai/', '/directions/linux-build-deep/', '/directions/linux-build/', '/directions/pcb/', '/foundations/c-advanced/', '/foundations/c/', '/foundations/circuits-practice/', '/foundations/circuits/', '/foundations/linux-user/', '/projects/car-loop/', '/projects/pendulum-loop/', '/projects/relay/', '/python/syntax/', '/python/syntax/variables/', '/python/syntax/if/', '/python/syntax/lists/', '/python/syntax/functions/',
+  '/curriculum/', '/directions/edge-ai/', '/directions/linux-build-deep/', '/directions/linux-build/', '/directions/pcb/', '/foundations/c-advanced/', '/foundations/c/', '/foundations/circuits-practice/', '/foundations/circuits/', '/foundations/linux-user/', '/python/syntax/', '/python/syntax/variables/', '/python/syntax/if/', '/python/syntax/lists/', '/python/syntax/functions/',
 ];
 
 function mtime(page) {
