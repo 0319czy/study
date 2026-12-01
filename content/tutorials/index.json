@@ -1685,6 +1685,26 @@
       "next": null,
       "type": "lesson",
       "order": 82
+    },
+    {
+      "lessonId": "c.pointers",
+      "tutorialId": "c",
+      "chapter": "指针与内存",
+      "title": "指针与内存",
+      "outcome": "地址/数组/动态内存/所有权",
+      "category": "C 语言",
+      "canonical": "/c/pointers/",
+      "aliases": [],
+      "coverId": "cover:c-pointers",
+      "coverPath": "/shared/covers/c-pointers.svg",
+      "coverAlt": "指针与内存",
+      "sourceRef": "/c/pointers/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 83
     }
   ]
 }

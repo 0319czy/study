@@ -118,7 +118,226 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><header class="cui-hero"><p class="cui-kicker">C 五门 · 指针与内存</p><h1>指针与内存</h1><p class="cui-lead">这一门的正文正在编写;先保留入口和目录,内容完成后补上代码示例与练习。</p><div class="cui-actions"><a class="cui-btn primary" href="/c/syntax/">先看 C 语法</a><a class="cui-btn" href="/c/">回 C 总览</a></div></header></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/c/">C 语言</a> / 指针与内存</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">C POINTERS &amp; MEMORY · ADDRESS TO OWNERSHIP</p>
+    <h1>指针与内存:从地址、数组退化到 malloc/free</h1>
+    <p class="lead">这一门解决“指针指向谁、内存归谁、什么时候失效”。地址、解引用、数组退化、const、动态内存、悬空/野指针、所有权,每个新语法都给示例。</p>
+    <p class="lesson-meta">适合:学完 C 语法 · 先修:变量/数组/函数 · 必须:会开 Warning 和 Sanitizer</p>
+  </div>
+  <img src="/shared/covers/c-pointers.svg" alt="C 指针与内存:地址、数组、栈堆与所有权" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="C 语言五门课"><b>C 五门</b><a href="/c/syntax/">语法</a><a href="/c/pointers/" class="active">指针与内存</a><a href="/c/struct/">结构体与位运算</a><a href="/c/files-build/">文件与构建</a><a href="/c/embedded/">嵌入式 C</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="address">
+<h2>一、地址、取地址与解引用</h2>
+<p>每个对象在内存里有地址。`&amp;x` 取地址,`*p` 访问 p 指向的对象。指针变量本身也占内存,它的值是一个地址。打印指针用 `%p`,并转换成 `void *`。不要打印/依赖具体地址数值,它每次运行可能不同。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int x = 42;
+    int *p = &amp;x;
+    printf("x=%d *p=%d p=%p\n", x, *p, (void *)p);
+    *p = 100;                  /* 通过指针改 x */
+    printf("x=%d\n", x);       /* 100 */
+    return 0;
+}</code></pre>
+<p>新语法点:`int *p` 是指向 int 的指针;`&amp;x` 类型是 `int *`;`*p` 解引用;`%p` 输出地址。`*` 在声明/解引用是不同语境;读声明从名字往右再往左看。</p>
+</section>
+
+<section id="types">
+<h2>二、指针类型、NULL 与 const</h2>
+<p>指针类型决定“解引用时读多少字节、指针加减移动多少”。`void *` 是通用指针,不能直接解引用。`NULL` 表示空指针,解引用前必须判断。`const` 修饰它左边最近的一层:`const int *` 不能改被指值,`int *const` 不能改指向,`const int *const` 两者都不能。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a = 1, b = 2;
+    const int *p1 = &amp;a;   /* 不能 *p1=... */
+    int *const p2 = &amp;a;   /* 不能 p2=&amp;b */
+    const int *const p3 = &amp;a;
+    p1 = &amp;b;              /* 可以改指向 */
+    *p2 = 3;              /* 可以改值 */
+    printf("%d %d %d\n", *p1, *p2, *p3);
+    int *q = NULL;
+    if (q != NULL) printf("%d\n", *q);  /* 防御 */
+    return 0;
+}</code></pre>
+<p>新语法点:`NULL` 在 `<stddef.h>`/`<stdio.h>`;`void *` 需转具体类型;`const` 位置决定限制。不要用未初始化指针;不要解引用 NULL。</p>
+</section>
+
+<section id="arrays">
+<h2>三、数组退化、指针运算与边界</h2>
+<p>数组名在大多数表达式里退化为首元素地址;`a[i]` 等价 `*(a+i)`;指针加减以元素为单位。`sizeof(a)` 在定义作用域是数组总字节,函数参数里的数组已退化为指针,`sizeof` 只是指针大小。指针只能指向有效对象或末尾后一位置。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+void show(int *p, size_t n) {
+    for (size_t i = 0; i &lt; n; i++) printf("%d ", p[i]);
+    printf("\n");
+}
+
+int main(void) {
+    int a[4] = {10, 20, 30, 40};
+    int *p = a;
+    printf("%zu %zu\n", sizeof(a), sizeof(p)); /* 16 8(常见) */
+    printf("%d %d\n", *(p + 2), p[3]);         /* 30 40 */
+    show(a, sizeof(a) / sizeof(a[0]));
+    return 0;
+}</code></pre>
+<p>新语法点:`p+2` 不是字节加 2;`p[3]` 等价 `*(p+3)`;`sizeof(a)/sizeof(a[0])` 只在数组定义处有效。越界读写是 UB,可能不立即崩溃。</p>
+</section>
+
+<section id="strings">
+<h2>四、字符指针、字符串与 const 正确性</h2>
+<p>字符串字面量是只读的 `char` 数组;`const char *s = "hi";` 是正确写法。`char *s = "hi";` 在 C 中仍可编译但改内容是 UB。字符串函数接收 `char *`,修改前要确保目标可写、容量足够、结尾有 `'\0'`。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    const char *lit = "hello";     /* 只读 */
+    char buf[16] = "hello";        /* 可写副本 */
+    buf[0] = 'H';
+    printf("%s %zu\n", buf, strlen(buf)); /* Hello 5 */
+    char *p = strchr(buf, 'l');    /* 指向第一个 l */
+    if (p) printf("%s\n", p);      /* llo */
+    return 0;
+}</code></pre>
+<p>新语法点:`const char *`;`strchr` 返回指针或 NULL;`buf` 是数组可写,`lit` 指向只读。不要对字面量 `strcpy`。</p>
+</section>
+
+<section id="functions">
+<h2>五、函数参数、返回指针与双重指针</h2>
+<p>C 按值传参;要修改调用者变量传地址。函数可以返回指针,但不能返回局部变量地址。双重指针 `T **` 用于“修改指针本身”,例如在函数里分配并返回。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+void set_int(int *p) { *p = 7; }
+
+int alloc_int(int **out, int v) {
+    int *p = malloc(sizeof *p);
+    if (!p) return -1;
+    *p = v;
+    *out = p;                 /* 修改调用者的指针 */
+    return 0;
+}
+
+int main(void) {
+    int x = 0;
+    set_int(&amp;x);
+    int *q = NULL;
+    if (alloc_int(&amp;q, 42) == 0) {
+        printf("%d %d\n", x, *q);  /* 7 42 */
+        free(q);
+    }
+    return 0;
+}</code></pre>
+<p>新语法点:`int **out`;`*out = p`;`sizeof *p` 取元素大小;`malloc` 失败返回 NULL。不要把局部数组地址返回;双重指针要保证 out 非 NULL。</p>
+</section>
+
+<section id="layout">
+<h2>六、内存布局:栈、堆、静态区、代码区</h2>
+<p>程序内存大致分:代码(text)、只读数据(rodata)、已初始化数据(data)、未初始化数据(bss)、堆(heap)、栈(stack)。局部变量在栈上,函数返回即失效;`static`/全局在静态区,整个程序有效;`malloc` 在堆上,手动释放。栈小、堆大但分配慢且会碎片。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int g;                         /* bss */
+int init_g = 1;                /* data */
+static int s = 2;              /* data */
+
+int main(void) {
+    int local = 3;             /* stack */
+    int *heap = malloc(sizeof *heap); /* heap */
+    if (!heap) return 1;
+    *heap = 4;
+    printf("%d %d %d %d %d\n", g, init_g, s, local, *heap);
+    free(heap);
+    return 0;
+}</code></pre>
+<p>新语法点:`malloc` 返回 `void *` 可隐式转;检查 NULL;`free` 后指针悬空。不要返回栈地址;不要把栈指针存到全局后长期使用。</p>
+</section>
+
+<section id="malloc">
+<h2>七、malloc、calloc、realloc 与 free</h2>
+<p>`malloc(n)` 分配 n 字节,内容未初始化;`calloc(n,size)` 分配并清零;`realloc(p,newsize)` 调整大小,可能移动,必须用临时指针接收;`free(p)` 释放,重复释放/释放非堆地址是 UB。分配后要检查 NULL,释放后把指针置 NULL 防误用。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    size_t n = 5;
+    int *a = calloc(n, sizeof *a);       /* 清零 */
+    if (!a) return 1;
+    for (size_t i = 0; i &lt; n; i++) a[i] = (int)i;
+
+    int *tmp = realloc(a, 10 * sizeof *a);
+    if (!tmp) { free(a); return 1; }     /* 原块仍有效 */
+    a = tmp;
+
+    for (size_t i = 0; i &lt; 10; i++) printf("%d ", a[i]);
+    printf("\n");
+    free(a);
+    a = NULL;
+    return 0;
+}</code></pre>
+<p>新语法点:`calloc` 清零;`realloc` 用临时指针;失败时不要覆盖原指针;`free(NULL)` 安全;`free` 后置 NULL。不要 `free` 栈/全局/已释放指针。</p>
+</section>
+
+<section id="ownership">
+<h2>八、所有权、拷贝与常见内存错误</h2>
+<p>“谁分配、谁释放”要写清。函数返回堆指针时,调用者拥有并负责 free;函数借用指针时,不应保存/释放;结构体含指针时,要定义深拷贝/释放函数。浅拷贝只复制指针,两个对象会 double free。</p>
+<pre><code>typedef struct { char *name; } User;
+
+User user_new(const char *s) {
+    User u = {0};
+    size_t n = strlen(s) + 1;
+    u.name = malloc(n);
+    if (u.name) memcpy(u.name, s, n);
+    return u;
+}
+void user_free(User *u) { free(u-&gt;name); u-&gt;name = NULL; }</code></pre>
+<p>新语法点:结构体按值返回;成员指针需单独分配/释放;`memcpy` 复制含结尾。不要直接 `User b = a; free(a.name); free(b.name);`——浅拷贝 double free。</p>
+<pre><code>int *p = malloc(sizeof *p);
+free(p);
+free(p);          /* double free */
+int *q;
+*q = 1;           /* 野指针 */
+int *r = malloc(4);
+r = NULL;         /* 泄漏原块 */
+</code></pre>
+<p>三类错误:悬空(释放后使用)、野(未初始化)、泄漏(丢指针)。用 ASan/Valgrind 查;释放后置 NULL;每个 malloc 有对应 free。</p>
+</section>
+
+<section id="debug">
+<h2>九、调试内存问题与练习</h2>
+<p>开 `-fsanitize=address,undefined`;ASan 报越界/use-after-free/double-free/泄漏;`gdb` 看栈;`valgrind` 可查泄漏/非法访问。先缩到最小复现,再一次只改一处。不要用“程序没崩”证明内存正确。</p>
+<pre><code>gcc -std=c11 -Wall -Wextra -Werror -g \
+    -fsanitize=address,undefined main.c -o app
+./app</code></pre>
+<p>练习:1) 写 `int *make_array(size_t n)` 并让调用者 free;2) 写 `char *dup_str(const char*)`;3) 用 realloc 实现动态数组 push;4) 写结构体深拷贝/释放;5) 故意制造越界/泄漏,用 ASan 定位并修复;6) 解释 `int *p`、`const int *p`、`int *const p`、`int **p`。</p>
+<p>下一门“结构体与位运算”会继续用指针管理结构体、链表、位域;所有权规则不变:谁分配谁释放,借用不释放,释放后置空。</p>
+</section>
+
+</article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#address">地址/解引用</a>
+<a href="#types">指针类型/NULL/const</a>
+<a href="#arrays">数组退化/运算</a>
+<a href="#strings">字符指针/字符串</a>
+<a href="#functions">参数/返回/双重指针</a>
+<a href="#layout">内存布局</a>
+<a href="#malloc">malloc/free</a>
+<a href="#ownership">所有权/错误</a>
+<a href="#debug">调试/练习</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">

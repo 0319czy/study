@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="C指针与内存:地址、栈堆、数组与所有权">
+  <defs><linearGradient id="cpbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F5FAF8"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#cpbg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="#0B1117"><rect x="40" y="52" width="190" height="166" rx="8"/></g>
+  <g font-family="ui-monospace,monospace" font-size="9"><text x="54" y="74" fill="#5EEAD4">int a[3] = {1,2,3};</text><text x="54" y="94" fill="#93C5FD">int *p = a;</text><text x="54" y="114" fill="#C7D3DF">p -&gt; [1][2][3]</text><text x="54" y="140" fill="#FBBF24">0x1000</text><text x="54" y="156" fill="#FBBF24">0x1004</text><text x="54" y="172" fill="#FBBF24">0x1008</text><text x="54" y="196" fill="#86EFAC">*p == 1</text></g>
+  <g stroke="#234F9C" stroke-width="2" fill="none"><path d="M240 92h50M290 92l-8-6M290 92l-8 6"/><path d="M240 152h50M290 152l-8-6M290 152l-8 6"/></g>
+  <g fill="#fff" stroke="#234F9C" stroke-width="2"><rect x="306" y="64" width="70" height="38" rx="6"/><rect x="306" y="132" width="70" height="38" rx="6"/></g>
+  <g font-family="ui-monospace,monospace" font-size="8" fill="#234F9C"><text x="316" y="87">STACK</text><text x="316" y="155">HEAP</text></g>
+  <g fill="#0F766E"><rect x="404" y="64" width="34" height="38" rx="5"/><rect x="404" y="132" width="34" height="38" rx="5"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><path d="M376 83h28M376 151h28"/></g>
+  <g fill="#B45309"><circle cx="421" cy="230" r="5"/></g>
+  <g fill="none" stroke="#B8C9DD" stroke-width="1.2" stroke-dasharray="3 4"><path d="M36 236h408M36 46v190"/></g>
+</svg>
