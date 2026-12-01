@@ -195,6 +195,10 @@ html[data-theme="dark"] .ring-slot{color:#dfe8f1!important;border-color:#3b4a5a!
 .lesson-shell > .reading-rail { display:none !important; }
 .side.course-side, .toc { display:none !important; }
 .lesson-shell{grid-template-columns:minmax(0,1fr) !important;}
+
+/* T1:DS 默认封面目录;旧 开始/目录/练习 切换退出首屏,旧锚与长课保留 */
+.view-tabs,.view-panels{display:none!important}
+.ds-cover-list{margin-bottom:26px!important}
 </style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
