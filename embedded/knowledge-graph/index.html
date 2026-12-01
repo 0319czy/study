@@ -97,6 +97,7 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 <p>三条路线共同的证据:能画设备链、能解释选型、能测量最坏情况、能定位一次真实故障。没有这些,课程数量没有意义。</p>
 </section>
 <h3>十一、24 张卡的学习证据</h3><p>每张卡留一个可复现产物:命令记录、C 小程序、测量波形、PCB 测试、MCU 外设波形、RTOS 任务表/栈水位、Linux 构建日志、驱动测试、抓包、控制响应、传感器标定、ROS/TF 图、CV 对比、ML 指标、DL 形状、边缘 AI 内存/延迟、具身闭环数据。没有产物无法证明;面试讲失败+测量+修复。</p>
+<h2>补充:卡与卡之间的具体关系</h2><p><b>C→MCU:</b>C 的指针/结构体/位运算直接对应寄存器、DMA 描述符、协议帧;不会 C 的嵌入式中断/内存问题很难讲清。</p><p><b>数字电路→MCU/PCB:</b>电平/时序/去抖是 GPIO/总线/按键的基础;回流/串扰又回到 PCB。数字不是只画真值表。</p><p><b>模拟电子→传感器/执行器:</b>运放/滤波/参考决定 ADC 有效精度;驱动/续流/隔离决定执行器可靠性。</p><p><b>数据结构→RTOS/Linux/ROS:</b>队列/环形缓冲/链表/图分别出现在任务通信、内核对象、导航地图;不是考试题。</p><p><b>控制→运动控制→机器人:</b>反馈/PID/状态空间落到电机/编码器/采样周期;没有传感器标定,控制只是理论。</p><p><b>Linux 用户态→构建→驱动:</b>不会用户态就看不懂驱动接口;不会构建就不知道内核/dtb/rootfs 从哪来。</p><p><b>网络→ROS/边缘:</b>话题/QoS/远程/云端都依赖帧/端口/超时;先懂 socket,再看中间件。</p><p><b>ML→DL→边缘 AI→具身:</b>数据/评估/张量/量化/部署逐层落地;模型不是孤立指标,要算内存/延迟/安全。</p>
 </article><aside class="kg-toc" aria-label="本页目录"><h2>本页目录</h2><a href="#what">先粗略认识这张图</a><a href="#industry">可从事的行业和岗位</a><a href="#focus">学习重点</a><a href="#experience">学习心得</a><a href="#route">学习路线</a><a href="#cards">要学什么:按站内卡片</a><a href="#graph">互动图谱</a></aside></div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">

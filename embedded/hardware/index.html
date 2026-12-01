@@ -100,6 +100,7 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 <p>第6周:交付。版本/升级/产测/日志/文档;做一次 24h 老化;复盘失败。</p>
 </section>
 <h3>十、RTOS 检查清单补遗</h3><p>任务表周期/优先级/栈/队列/超时;ISR 短并投递;锁顺序/临界区;栈水位;CPU 余量;看门狗;低功耗唤醒;故障注入;升级/回滚。每项有测量/日志。</p>
+<h2>补充:实时性与 RTOS 设计深入</h2><p><b>中断延迟:</b>从事件到 ISR 第一条指令;受优先级/关中断/高优先级 ISR 影响;用 GPIO+逻辑分析仪测。</p><p><b>任务响应:</b>从事件到任务执行;受调度/优先级/临界区/阻塞影响;每个等待要有超时。</p><p><b>栈:</b>最深调用链+中断嵌套+格式化/浮点;填充魔数/水位;留30%余量。</p><p><b>队列:</b>按峰值/突发深度;满时阻塞/丢弃/覆盖策略;ISR 用 FromISR;监控丢包计数。</p><p><b>优先级:</b>按截止时间;不要全同级;共享资源用互斥量/优先级继承;避免长临界区。</p><p><b>看门狗:</b>喂狗要证明所有关键任务健康;独立任务喂狗会掩盖饿死;保留复位原因。</p><p><b>低功耗:</b>关闭外设时钟/合并唤醒/选择睡眠深度;唤醒后重配;测平均/峰值电流。</p><p><b>升级/恢复:</b>双分区/校验/回滚;升级失败不变砖;参数双备份/版本迁移。</p>
 </article><aside class="kg-toc" aria-label="本页目录"><h2>本页目录</h2><a href="#what">先粗略认识嵌入式硬件</a><a href="#industry">可从事的行业和岗位</a><a href="#focus">学习重点</a><a href="#experience">学习心得</a><a href="#route">学习路线</a><a href="#cards">要学什么:按站内卡片</a><a href="#faq">常见问题</a><a href="#extra">MCU/RTOS 岗位与学习建议</a><a href="#more">6 周计划</a></aside></div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">

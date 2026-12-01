@@ -100,6 +100,7 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 <p>第6周:交付。BOM/替代料/测试点/丝印/版本;产测项;维修/校准说明;把“能亮”变成“可复现”。</p>
 </section>
 <h3>十、硬件检查清单补遗</h3><p>输入保护/电流/纹波/时序/热;去耦/地回流;复位/BOOT/时钟/调试口;电平/上拉/终端/ESD/测试点;模拟量程/参考/滤波;执行器驱动/续流/隔离;PCB 线宽/间距/过孔/DFM/3D;BOM 替代料/生命周期。</p>
+<h2>补充:从现象回到电路</h2><p><b>上电无反应:</b>先测输入电压/保险丝/反接/短路,再测电源使能/输出;不要先换芯片。</p><p><b>电压偏低/发热:</b>算负载电流/压差/功耗;查连接器/线径/限流;测纹波/瞬态;热是结果不是原因。</p><p><b>通信误码:</b>看电平/共地/上拉/终端/长线/干扰;逻辑分析仪看波形,再查协议。</p><p><b>ADC 抖动:</b>短接输入看零点,给已知电压看增益;查参考/源阻抗/采样时间/地回流。</p><p><b>电机/继电器干扰:</b>查续流/吸收/地弹/电源瞬态;执行器与敏感模拟分开布局。</p><p><b>按键误触:</b>看抖动/上拉/RC/软件采样;示波器看边沿,不要只改代码。</p><p><b>量产不良:</b>查封装/极性/焊盘/工艺/替代料/测试点;设计验证通过不等于可制造。</p><p><b>EMC/ESD:</b>找能量路径/环路/线缆/地;接口保护要在入口,屏蔽要360°接地。</p>
 </article><aside class="kg-toc" aria-label="本页目录"><h2>本页目录</h2><a href="#what">先粗略认识硬件</a><a href="#industry">可从事的行业和岗位</a><a href="#focus">学习重点</a><a href="#experience">学习心得</a><a href="#route">学习路线</a><a href="#cards">要学什么:按站内卡片</a><a href="#faq">常见问题</a><a href="#extra">硬件岗位、行业与学习建议</a><a href="#more">6 周计划</a></aside></div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
