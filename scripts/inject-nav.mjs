@@ -44,6 +44,8 @@ const SITE_FOOTER = `<footer class="site-footer" data-unified-footer="1">
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录,无账号、无云同步</p>
 </div></footer>`;
+const SITE_FOOTER_COMPACT = SITE_FOOTER.replace(/<section class="site-stats"[\s\S]*?<\/section>/, '').replace('本机学习记录,无账号、无云同步', '本机学习记录 · <a href="/#site-stats">本站统计</a>');
+
 
 const SITE_COVERS = {
   linux:[['设备树','/linux/learn/device-tree/','compatible/reg/probe'],['字符设备','/linux/learn/char-devices/','cdev/file_ops'],['平台驱动','/linux/learn/platform-driver/','匹配与 probe'],['中断/并发','/linux/learn/interrupts/','顶半/底半、锁'],['I2C 驱动','/linux/learn/i2c/','client/regmap'],['DMA','/linux/learn/dma/','缓冲与完成']],
@@ -125,7 +127,7 @@ for (const file of files) {
   next = next.replace(/(<body[^>]*>)/i, '$1\n' + (file.indexOf('/ros/') >= 0 ? ROS_INIT + '\n' : '') + NAV + secondaryNav(file) + coversNav(file) + '\n');
   next = next.replace(/<\/body>/i, '<script data-theme-script="1">(function(){var KEY=\'1kni4r-theme-v1\';function apply(t){var d=t===\'dark\';document.documentElement.classList.toggle(\'dark\',d);document.documentElement.dataset.theme=d?\'dark\':\'light\';if(location.pathname.indexOf(\'/ros\')===0){try{localStorage.setItem(\'ros-learn-theme\',d?\'dark\':\'light\');}catch(e){}}var b=document.getElementById(\'theme-toggle\');if(b){b.textContent=d?\'浅色\':\'深色\';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s===\'dark\'?\'dark\':\'light\');var btn=document.getElementById(\'theme-toggle\');if(btn){btn.addEventListener(\'click\',function(){var cur=document.documentElement.dataset.theme===\'dark\'?\'dark\':\'light\';var n=cur===\'dark\'?\'light\':\'dark\';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>\n</body>');
   next = next.replace(/<\/body>/i, '<script data-theme-sync="1">(function(){function sync(){var d=document.documentElement.dataset.theme===\'dark\';document.documentElement.classList.toggle(\'dark\',d);}try{new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:[\'class\',\'data-theme\']});}catch(e){}sync();})();</script>\n</body>');
-  next = next.replace(/<\/body>/i, SITE_FOOTER + '\n</body>');
+  next = next.replace(/<\/body>/i, (coversNav(file) ? SITE_FOOTER : SITE_FOOTER_COMPACT) + '\n</body>');
   next = next.replace(/<\/body>/i, SITE_TOC + '\n</body>');
   if (next !== html) {
     await writeFile(file, next, 'utf8');
