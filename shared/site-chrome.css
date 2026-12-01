@@ -215,3 +215,24 @@ button:disabled, button[aria-disabled="true"], button[aria-busy="true"] {
   #platform-nav>.brand{font-size:14px!important;min-width:0;white-space:nowrap}
   #platform-nav>.navsearch,#platform-nav>[data-theme-toggle]{padding:6px 9px!important;min-height:36px!important;font-size:12.5px!important}
 }
+
+/* 六站统一页脚 */
+footer:not([data-unified-footer]){display:none!important}
+.site-footer[data-unified-footer]{background:var(--tok-surface,#fff);border-top:1px solid var(--tok-line,#D8E2EF);margin-top:32px}
+.site-footer[data-unified-footer] .footer-inner{max-width:1280px;margin:0 auto;padding:24px 32px 30px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.site-footer[data-unified-footer] .footer-quick{display:flex;flex-wrap:wrap;gap:10px 18px;padding-bottom:12px;border-bottom:1px solid var(--tok-line)}
+.site-footer[data-unified-footer] .footer-quick a{font-size:14px;color:var(--tok-text);text-decoration:none}
+.site-footer[data-unified-footer] .footer-groups{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-top:4px}
+.site-footer[data-unified-footer] .footer-groups h3{font-size:15px;margin:0 0 6px;color:var(--tok-text)}
+.site-footer[data-unified-footer] .footer-groups a{display:block;font-size:14px;color:var(--tok-muted);text-decoration:none;padding:2px 0}
+.site-footer[data-unified-footer] .footer-copy{font-size:12px;color:var(--tok-muted);margin:0;padding-top:8px;border-top:1px solid var(--tok-line)}
+.site-footer[data-unified-footer] .stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.site-footer[data-unified-footer] .stat{border:1px solid var(--tok-line);border-radius:10px;padding:10px 12px;background:var(--tok-surface)}
+.site-footer[data-unified-footer] .stat b{display:block;font-size:18px;color:var(--tok-text)}
+.site-footer[data-unified-footer] .stat span{display:block;font-size:12px;color:var(--tok-muted)}
+.site-footer[data-unified-footer] .stat em{display:block;font-size:10.5px;color:var(--tok-muted);font-style:normal;margin-top:2px}
+.site-footer[data-unified-footer] .site-stats{max-width:1000px;width:100%;margin:0 auto;padding:0;border:0}
+@media(max-width:900px){.site-footer[data-unified-footer] .stat-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.site-footer[data-unified-footer] .footer-groups{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.site-footer[data-unified-footer] .stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.site-footer[data-unified-footer] .footer-groups{grid-template-columns:1fr}.site-footer[data-unified-footer] .footer-inner{padding-left:16px;padding-right:16px}}
