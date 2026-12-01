@@ -445,9 +445,9 @@
       "audience": "想训练小网络并部署的人",
       "prerequisites": "Python、线代/概率基础",
       "firstTask": {
-        "label": "单神经元前向/反向",
-        "href": "/deep-learning/",
-        "note": "手算一步梯度"
+        "label": "看一次前向、损失与梯度",
+        "href": "/deep-learning/forward-backward/",
+        "note": "把张量形状和参数更新前后对上"
       },
       "cover": "module-deep-learning"
     },

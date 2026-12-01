@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="前向/反向传播、CNN/RNN/Transformer、训练技巧与 TFLite/ONNX 部署。" /><title>深度学习方法与应用:从神经元到部署 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}</style><style data-platformviews="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+.check{border:1px dashed #2c4257;border-radius:10px;padding:12px 14px;margin-top:12px}
+.check-q{font-size:13.5px;font-weight:600;margin:0 0 8px;color:#e6edf3}
+.check-opts{display:flex;flex-direction:column;gap:6px}
+.check-opt{text-align:left;border:1px solid #26323f;background:#0e141b;color:#c7d3df;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
+.check-opt:hover{border-color:#5eead4}
+.check-opt.ok{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.1)}
+.check-opt.no{border-color:#f87171;color:#f87171;background:rgba(248,113,113,.1)}
+.check-fb{font-size:12.5px;color:#8b9bb0;margin:8px 0 0;line-height:1.7}
+.check-fb.ok{color:#5eead4}
+html[data-theme="light"] .check{border-color:#b9c2b8!important}
+html[data-theme="light"] .check-q{color:#16211d!important}
+html[data-theme="light"] .check-opt{background:#fff;color:#16211d;border-color:#d8ded6}
+html[data-theme="light"] .check-fb{color:#5c6a63!important}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-deep-learning-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/deep-learning/">深度学习</a> / 前向与反向</nav>
+<header class="article-banner"><div><div class="kicker">深度学习 · 第三层</div><h1>前向与反向</h1><p class="lead">一次前向的值、损失、梯度与反向传播;把中间量放进同一序列。</p></div><img src="/shared/covers/module-deep-learning.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="example">
+<h2>4. 算例:一次前向 + 一次反向</h2>
+<p>固定输入:<code>x=[1.0, 2.0]</code>,<code>w=[0.5, -0.25]</code>,<code>b=0.1</code>,目标 <code>y=0.9</code>,学习率 <code>lr=0.1</code>,激活 ReLU,损失 MSE。</p>
+<table>
+<tr><th>步骤</th><th>计算</th><th>结果</th></tr>
+<tr><td>加权和 z</td><td>1×0.5 + 2×(-0.25) + 0.1</td><td>0.1</td></tr>
+<tr><td>激活输出</td><td>max(0, 0.1)</td><td>0.1</td></tr>
+<tr><td>损失</td><td>(0.1 - 0.9)²</td><td>0.64</td></tr>
+<tr><td>dL/dout</td><td>2×(0.1-0.9)</td><td>-1.6</td></tr>
+<tr><td>dL/dw1</td><td>-1.6 × x1 = -1.6×1</td><td>-1.6</td></tr>
+<tr><td>dL/dw2</td><td>-1.6 × x2 = -1.6×2</td><td>-3.2</td></tr>
+<tr><td>dL/db</td><td>-1.6 × 1</td><td>-1.6</td></tr>
+<tr><td>更新 w1</td><td>0.5 - 0.1×(-1.6)</td><td>0.66</td></tr>
+<tr><td>更新 w2</td><td>-0.25 - 0.1×(-3.2)</td><td>0.07</td></tr>
+<tr><td>更新 b</td><td>0.1 - 0.1×(-1.6)</td><td>0.26</td></tr>
+<tr><td>更新后 z</td><td>1×0.66 + 2×0.07 + 0.26</td><td>1.06</td></tr>
+<tr><td>更新后 loss</td><td>(1.06 - 0.9)²</td><td>0.0256</td></tr>
+</table>
+<p><b>预期:</b>一步之后 loss 从 0.64 降到 0.0256,下降约 25 倍。注意这次步子迈大了,预测从 0.1 过冲到 1.06;学习率再大就可能振荡。单位:loss 无量纲;梯度与权重量纲相同。</p>
+</div>
+<div class="section" id="deeper">
+<h2>9. 深入与迁移</h2>
+<p><b>推导:为什么梯度里有个 2?</b>MSE 是 <code>(out-y)²</code>,对 out 求导得 <code>2(out-y)</code>。这个 2 可以并入学习率,所以很多框架的 MSE 实现会取平均并省略常数;数值会差一个因子,收敛行为不变,但比较不同实现时要统一口径。</p>
+<p><b>失效前提:</b>本页是单样本、单层、ReLU 激活在正区间。深层网络还有梯度消失/爆炸、BatchNorm、残差连接;ReLU 在负区间梯度为 0,可能出现「神经元死亡」。</p>
+<p><b>方法对比:</b>SGD 简单但震荡;Momentum 累积方向;Adam 自适应步长、收敛快但可能泛化略差。CNN 利用局部性与权重共享,Transformer 用注意力建模长距离依赖——它们的前向/反向仍是同一套链式法则。</p>
+<p><b>迁移:</b>把本页的一个神经元扩展成一层,就是矩阵乘法;把损失换成交叉熵,只需换导数。下一步到 <a href="/cv/">机器视觉</a> 看卷积,或到 <a href="/edge-ai/">边缘 AI</a> 看部署与量化。</p>
+<h3>速查表(配合小测)</h3>
+<table>
+<tr><th>概念</th><th>一句话</th><th>本课数字</th></tr>
+<tr><td>神经元</td><td>z=Σxw+b,再过激活</td><td>z=0.1,ReLU 后 0.1</td></tr>
+<tr><td>损失</td><td>分类常用交叉熵,回归常用 MSE</td><td>MSE=0.64</td></tr>
+<tr><td>反向传播</td><td>链式法则从损失往回算梯度</td><td>dL/dw=[-1.6,-3.2]</td></tr>
+<tr><td>CNN</td><td>局部感受野 + 权重共享</td><td>3×3 卷积</td></tr>
+<tr><td>池化</td><td>降采样、扩大感受野</td><td>2×2 最大池化</td></tr>
+<tr><td>Adam</td><td>自适应学习率优化器</td><td>适合稀疏/尺度差异</td></tr>
+<tr><td>Transformer</td><td>自注意力建模长距离依赖</td><td>序列任务</td></tr>
+<tr><td>部署</td><td>导出 ONNX/TFLite,可量化</td><td>静态图/固定输入</td></tr>
+</table>
+</div>
+</main>
+<script data-platformviews="1">
+(function(){
+  var META={task:'deep-learning',href:'/deep-learning/#view-practice',lesson:'深度学习:单神经元前向/反向'};
+  var KEY='1kni4r-progress-v1';
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(tabs.length&&panels.length){
+    document.documentElement.classList.add('js');
+    var VIEWS=['start','topics','practice'];
+    function pick(){
+      try{
+        var q=new URLSearchParams(location.search);
+        var v=q.get('view');
+        if(VIEWS.indexOf(v)<0){
+          var h=location.hash.replace('#','');
+          if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+        }
+        return VIEWS.indexOf(v)>=0?v:'start';
+      }catch(e){return 'start';}
+    }
+    function setActive(v,push){
+      tabs.forEach(function(t){
+        var on=t.getAttribute('data-view')===v;
+        t.setAttribute('aria-selected',String(on));
+        t.tabIndex=on?0:-1;
+        t.classList.toggle('active',on);
+      });
+      panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+      var url=location.pathname+'?view='+v;
+      try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+    }
+    tabs.forEach(function(t){
+      t.addEventListener('click',function(e){
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        setActive(t.getAttribute('data-view'),true);
+        t.focus();
+      });
+      t.addEventListener('keydown',function(e){
+        var idx=tabs.indexOf(t),next=-1;
+        if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+        else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+        else if(e.key==='Home')next=0;
+        else if(e.key==='End')next=tabs.length-1;
+        else return;
+        e.preventDefault();
+        var nt=tabs[next];
+        nt.focus();
+        setActive(nt.getAttribute('data-view'),true);
+      });
+    });
+    window.addEventListener('popstate',function(){setActive(pick(),false);});
+    window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+    setActive(pick(),false);
+  }
+  function remember(){
+    var rec=null;
+    try{rec=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){rec=null;}
+    if(!rec||typeof rec!=='object')rec={};
+    rec.task=META.task;
+    rec.href=META.href;
+    rec.lesson=META.lesson;
+    rec.updatedAt=Date.now();
+    if(!Array.isArray(rec.completed))rec.completed=[];
+    var mark=META.task+':'+META.lesson;
+    if(rec.completed.indexOf(mark)<0)rec.completed.push(mark);
+    try{localStorage.setItem(KEY,JSON.stringify(rec));}catch(e){}
+  }
+  var quiz=document.querySelector('[data-quiz]');
+  if(quiz){
+    var fb=quiz.querySelector('.check-fb');
+    [].slice.call(quiz.querySelectorAll('.check-opt')).forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var ok=btn.getAttribute('data-correct')==='true';
+        var opts=[].slice.call(quiz.querySelectorAll('.check-opt'));
+        if(ok){
+          opts.forEach(function(b){b.classList.remove('no');});
+          btn.classList.add('ok');
+          if(fb){fb.className='check-fb ok';fb.textContent='✓ 答对,已记录到学习进度(可以在首页「继续上次」回到这里)。';}
+          remember();
+        }else{
+          btn.classList.add('no');
+          if(fb){fb.className='check-fb';fb.textContent='再想想:先回到上面的算例/实验,对着条件重算一次,再选。';}
+        }
+      });
+    });
+  }
+})();
+</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+<script data-deep-learning-oldhash="1">(function(){var m={"lab-sgd-step":"/deep-learning/sgd-step/",goal:"/deep-learning/network-basics/",prereq:"/deep-learning/network-basics/",principle:"/deep-learning/network-basics/",example:"/deep-learning/forward-backward/",trouble:"/deep-learning/sgd-step/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
+</body></html>
