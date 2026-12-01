@@ -212,7 +212,7 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
     }
   }
   var q = new URLSearchParams(location.search).get('view');
-  setTab(q || 'start', false);
+  setTab(q || 'topics', false);
   window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
   window.addEventListener('pageshow', render);
   render();
