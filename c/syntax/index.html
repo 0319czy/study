@@ -979,6 +979,92 @@ int main(int argc, char *argv[]) {
 <p>自测:能否不看资料写出“读文件→解析→统计→错误处理”的完整程序?能否解释 `sizeof` 数组/指针差异、`static` 双重含义、`const` 指针读法、`malloc/free` 配对?能,再进入下一门。</p>
 </section>
 
+<section id="pointerbounds">
+<h2>三十九、指针边界、const 与 restrict 补强</h2>
+<p>指针只能指向有效对象或“末尾后一个位置”;越过末尾再解引用是 UB。`NULL` 表示不指向任何对象,解引用前必须判断。指针比较只对同一数组/对象有意义。`const` 修饰它左边最近的一层;`restrict` 告诉编译器“这段访问只通过该指针”,用错会 UB。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stddef.h&gt;
+
+size_t count(const int *p, size_t n) {
+    size_t c = 0;
+    for (size_t i = 0; i &lt; n; i++) if (p[i] &gt; 0) c++;
+    return c;
+}
+
+int main(void) {
+    int a[5] = {1,-2,3,-4,5};
+    int *end = a + 5;          /* 末尾后一位置,可比较,不可解引用 */
+    printf("%zu %td\n", count(a, 5), end - a);  /* 3 5 */
+    return 0;
+}</code></pre>
+<p>新语法点:`const int *p` 指向只读;`size_t` 无符号;`ptrdiff_t` 是指针差类型,格式 `%td`;`a+5` 合法但 `*(a+5)` 非法。不要用 `p &lt; q` 比较不同对象。</p>
+<pre><code>void copy(int *restrict dst, const int *restrict src, size_t n) {
+    for (size_t i = 0; i &lt; n; i++) dst[i] = src[i];
+}</code></pre>
+<p>`restrict` 是 C99 关键字,承诺两块内存不重叠;重叠时用 `memmove`。普通代码不必滥用。</p>
+</section>
+
+<section id="filecli">
+<h2>四十、文件、命令行与错误处理综合</h2>
+<p>把“参数解析→打开→逐行→解析→统计→关闭→输出”串起来。每个失败点返回非 0;错误写 stderr;不要用 `exit` 在库函数里突然终止。下面统计每行第一个整数,跳过空行/坏行。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) { fprintf(stderr, "usage: %s FILE\n", argv[0]); return 1; }
+    FILE *f = fopen(argv[1], "r");
+    if (!f) { perror(argv[1]); return 1; }
+
+    char line[128];
+    long sum = 0;
+    int n = 0;
+    while (fgets(line, sizeof line, f)) {
+        char *end;
+        errno = 0;
+        long v = strtol(line, &amp;end, 10);
+        if (end == line || errno == ERANGE) continue;
+        sum += v; n++;
+    }
+    if (ferror(f)) { perror("read"); fclose(f); return 1; }
+    fclose(f);
+    printf("n=%d sum=%ld\n", n, sum);
+    return 0;
+}</code></pre>
+<p>新语法点:`strtol` 的 `end`;`errno=0` 再检查;`continue` 跳过坏行;`ferror`;`fclose` 在错误路径也要调用。真实工程要处理超长行/部分行,`fgets` 会分片。</p>
+</section>
+
+<section id="finalcheck">
+<h2>四十一、C 语法收尾自测</h2>
+<p>能独立完成下面 8 项,再进入“指针与内存”:</p>
+<ol>
+<li>写一个多文件工程,头文件有 include guard,源文件用 `static` 内部函数;</li>
+<li>用 `struct` 数组读文件、排序、输出;</li>
+<li>解释 `int *p`、`const int *p`、`int *const p`、`const int *const p`;</li>
+<li>解释 `sizeof` 数组/指针/结构体的差异;</li>
+<li>写出位掩码置位/清位/检测宏并说明括号;</li>
+<li>用 `fgets + strtol` 健壮读数字;</li>
+<li>用 `-Wall -Wextra -Werror -fsanitize=address,undefined` 跑通;</li>
+<li>能定位一个段错误/越界/未初始化/格式不匹配。</li>
+</ol>
+<p>如果有一项说不清,回到对应小节写最小示例;不要靠“看懂了”过关。C 的坑大多在边界、类型、内存和未定义行为,语法只是入口。</p>
+</section>
+
+<section id="cheatsheet"><h2>四十二、C 语法速查表</h2>
+<table><tr><th>类别</th><th>关键词/语法</th><th>示例</th></tr>
+<tr><td>类型</td><td>char/short/int/long/float/double/size_t</td><td>size_t n = sizeof a;</td></tr>
+<tr><td>定长</td><td>int8_t/uint32_t/int64_t</td><td>uint32_t flags = 0;</td></tr>
+<tr><td>限定</td><td>const/volatile/restrict</td><td>const char *s = "hi";</td></tr>
+<tr><td>存储</td><td>static/extern/auto/register</td><td>static int n; extern int g;</td></tr>
+<tr><td>控制</td><td>if/else/switch/case/default/for/while/do</td><td>for (int i=0;i&lt;n;i++)</td></tr>
+<tr><td>跳转</td><td>break/continue/goto/return</td><td>if (!ok) return -1;</td></tr>
+<tr><td>聚合</td><td>struct/union/enum/typedef</td><td>typedef struct {int x;} P;</td></tr>
+<tr><td>指针</td><td>* &amp; -&gt; []</td><td>p-&gt;x; a[i]; &amp;x</td></tr>
+<tr><td>预处理</td><td>#include/#define/#ifdef/#if/#error</td><td>#define MAX(a,b) ((a)&gt;(b)?(a):(b))</td></tr>
+<tr><td>格式</td><td>%d %u %ld %zu %f %c %s %p</td><td>printf("%zu", sizeof(int));</td></tr>
+</table>
+<p>用法:先按任务查类别,再看示例,最后用编译器验证。格式符必须匹配类型;宏参数必须加括号;数组长度/指针大小用 `sizeof`;字符串容量含结尾;错误路径也要释放资源。</p>
+</section>
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -991,7 +1077,7 @@ int main(int argc, char *argv[]) {
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a></aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a><a href="#pointerbounds">指针边界/const/restrict</a><a href="#filecli">文件+参数综合</a><a href="#finalcheck">语法自测</a><a href="#cheatsheet">速查表</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
