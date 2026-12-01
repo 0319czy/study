@@ -293,9 +293,9 @@
       "audience": "想排查网络问题的人",
       "prerequisites": "Linux 命令、基础编程",
       "firstTask": {
-        "label": "读一次 HTTP 请求/响应",
-        "href": "/network/",
-        "note": "判断状态码与正文来源"
+        "label": "把一帧数据逐层加头",
+        "href": "/network/basics/",
+        "note": "先建立单位、头部开销和协议分工"
       },
       "cover": "module-network"
     },

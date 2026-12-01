@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="以太网、IP、TCP/UDP、WiFi、HTTP、MQTT、socket 与抓包,结合网关项目。" /><title>网络技术基础与应用:从网线到 HTTP/MQTT · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}</style><style data-platformviews="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+.check{border:1px dashed #2c4257;border-radius:10px;padding:12px 14px;margin-top:12px}
+.check-q{font-size:13.5px;font-weight:600;margin:0 0 8px;color:#e6edf3}
+.check-opts{display:flex;flex-direction:column;gap:6px}
+.check-opt{text-align:left;border:1px solid #26323f;background:#0e141b;color:#c7d3df;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
+.check-opt:hover{border-color:#5eead4}
+.check-opt.ok{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.1)}
+.check-opt.no{border-color:#f87171;color:#f87171;background:rgba(248,113,113,.1)}
+.check-fb{font-size:12.5px;color:#8b9bb0;margin:8px 0 0;line-height:1.7}
+.check-fb.ok{color:#5eead4}
+html[data-theme="light"] .check{border-color:#b9c2b8!important}
+html[data-theme="light"] .check-q{color:#16211d!important}
+html[data-theme="light"] .check-opt{background:#fff;color:#16211d;border-color:#d8ded6}
+html[data-theme="light"] .check-fb{color:#5c6a63!important}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-network-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/network/">网络与通信</a> / 本机 HTTP 实验</nav>
+<header class="article-banner"><div><div class="kicker">网络与通信 · 第三层</div><h1>本机 HTTP 实验</h1><p class="lead">用 Python 标准库在本机起一个 HTTP 服务,读状态码、Content-Type 和字节数。</p></div><img src="/shared/covers/module-network.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="check">
+<h2>6. 结果检查</h2>
+<table>
+<tr><th>检查项</th><th>预期</th><th>不通过先看</th></tr>
+<tr><td>帧总长</td><td>1518 B</td><td>是否漏了 FCS 4 B;MSS 是否误写成 1500</td></tr>
+<tr><td>有效吞吐</td><td>约 1.20 MB/s(10 Mbps 链路)</td><td>bit→Byte 是否除以 8;是否把头部算进载荷</td></tr>
+<tr><td>本机 HTTP</td><td>status 200,text/html,body-bytes True</td><td>服务器线程是否启动;端口是否取到</td></tr>
+<tr><td>连接失败</td><td>ConnectionRefusedError</td><td>端口有没有进程监听;服务是否已 shutdown</td></tr>
+</table>
+</div>
+<div class="section" id="trouble">
+<h2>7. 故障排查</h2>
+<p>网络排障先分层:物理/链路 → IP → 端口/进程 → 应用协议。每一层给出「看哪里 → 预期 → 下一步」。</p>
+<table>
+<tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr>
+<tr><td><code>Connection refused</code></td><td>服务端端口是否在监听:<code>ss -ltn | grep 端口</code></td><td>能看到对应 127.0.0.1:端口 的 LISTEN</td><td>没监听→先起服务;有监听→检查是否绑定了 127.0.0.1 而客户端连了别的地址</td></tr>
+<tr><td>请求很慢但能通</td><td>先量 RTT(<code>ping 127.0.0.1</code>),再看响应体大小与 <code>time_total</code></td><td>回环 RTT 通常 &lt;0.1 ms;慢应来自处理或大文件</td><td>排除 DNS;把耗时拆成连接/首字节/传输三段</td></tr>
+<tr><td>正文被截断</td><td>Content-Length 与实际读取字节数是否一致</td><td>读到 EOF 时字节数应等于声明长度</td><td>检查是否提前 close;分块传输要看 chunked 结束块</td></tr>
+<tr><td>收到 404/403</td><td>请求路径与服务根目录;文件权限</td><td>路径存在且可读时返回 200</td><td>用绝对路径重试;检查服务进程的工作目录</td></tr>
+</table>
+</div>
+<div class="section" id="practice">
+<h2>8. 应用练习(答案折叠)</h2>
+<details>
+<summary>练习 1:MTU=1500,UDP 载荷 4000 B(IP 头 20 B),需要分成几片?每片载荷多少?</summary>
+<p class="muted">答案:每片可带 1500-20=1480 B。4000 = 1480 + 1480 + 1040,共 3 片;最后一片 1040 B。分片会降低效率且任一片丢失就要重传,所以应用层通常自己控制包大小。</p>
+</details>
+<details>
+<summary>练习 2:RTT=100 ms、窗口 64 KiB,链路 100 Mbps;BDP 是多少?窗口够不够?</summary>
+<p class="muted">答案:BDP=100 Mbps×0.1 s÷8=1.25 MB=1250000 B,远大于 65536 B,窗口不够,单连接吞吐上限约 65536 B/0.1 s≈655 KB/s(约 5.2 Mbps)。需要窗口缩放或更多并发连接。</p>
+</details>
+<details>
+<summary>练习 3:温度每 5 s 上报一次、允许偶尔丢一条,选 MQTT QoS 0 还是 1?为什么?</summary>
+<p class="muted">答案:QoS 0 即可。丢一条只影响一个采样点,下一帧很快补上;QoS 1 会带来重复与确认开销。若数据用于计费/告警累计,才考虑 QoS 1 并在应用层去重。</p>
+</details>
+</div>
+<div class="section" id="quiz-section">
+<h2>10. 小测</h2>
+<p class="muted">点选即时判分;答错会标出正确项并给解析。题目覆盖分层、TCP/UDP、HTTP/MQTT、端口、404 与抓包。</p>
+<div id="quiz"></div>
+</div>
+<div class="section" id="next">
+<h2>11. 下一步</h2>
+<p>接着学:<a href="/linux-user/start/">Linux 用户态</a>(socket 与进程)· <a href="/projects/m3/">M3 网关</a>(把采集数据发出去)· <a href="/embedded/">嵌入式总览</a>(从 MCU 到网关的整条链路)。</p>
+<p class="muted">完成标准:能在本机复现「200 → 改端口 → ConnectionRefused」这条链路,并解释每一步的层次。</p>
+</div>
+</main>
+<script data-platformviews="1">
+(function(){
+  var META={task:'network',href:'/network/#view-practice',lesson:'网络技术:HTTP 请求/响应'};
+  var KEY='1kni4r-progress-v1';
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(tabs.length&&panels.length){
+    document.documentElement.classList.add('js');
+    var VIEWS=['start','topics','practice'];
+    function pick(){
+      try{
+        var q=new URLSearchParams(location.search);
+        var v=q.get('view');
+        if(VIEWS.indexOf(v)<0){
+          var h=location.hash.replace('#','');
+          if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+        }
+        return VIEWS.indexOf(v)>=0?v:'start';
+      }catch(e){return 'start';}
+    }
+    function setActive(v,push){
+      tabs.forEach(function(t){
+        var on=t.getAttribute('data-view')===v;
+        t.setAttribute('aria-selected',String(on));
+        t.tabIndex=on?0:-1;
+        t.classList.toggle('active',on);
+      });
+      panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+      var url=location.pathname+'?view='+v;
+      try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+    }
+    tabs.forEach(function(t){
+      t.addEventListener('click',function(e){
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        setActive(t.getAttribute('data-view'),true);
+        t.focus();
+      });
+      t.addEventListener('keydown',function(e){
+        var idx=tabs.indexOf(t),next=-1;
+        if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+        else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+        else if(e.key==='Home')next=0;
+        else if(e.key==='End')next=tabs.length-1;
+        else return;
+        e.preventDefault();
+        var nt=tabs[next];
+        nt.focus();
+        setActive(nt.getAttribute('data-view'),true);
+      });
+    });
+    window.addEventListener('popstate',function(){setActive(pick(),false);});
+    window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+    setActive(pick(),false);
+  }
+  function remember(){
+    var rec=null;
+    try{rec=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){rec=null;}
+    if(!rec||typeof rec!=='object')rec={};
+    rec.task=META.task;
+    rec.href=META.href;
+    rec.lesson=META.lesson;
+    rec.updatedAt=Date.now();
+    if(!Array.isArray(rec.completed))rec.completed=[];
+    var mark=META.task+':'+META.lesson;
+    if(rec.completed.indexOf(mark)<0)rec.completed.push(mark);
+    try{localStorage.setItem(KEY,JSON.stringify(rec));}catch(e){}
+  }
+  var quiz=document.querySelector('[data-quiz]');
+  if(quiz){
+    var fb=quiz.querySelector('.check-fb');
+    [].slice.call(quiz.querySelectorAll('.check-opt')).forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var ok=btn.getAttribute('data-correct')==='true';
+        var opts=[].slice.call(quiz.querySelectorAll('.check-opt'));
+        if(ok){
+          opts.forEach(function(b){b.classList.remove('no');});
+          btn.classList.add('ok');
+          if(fb){fb.className='check-fb ok';fb.textContent='✓ 答对,已记录到学习进度(可以在首页「继续上次」回到这里)。';}
+          remember();
+        }else{
+          btn.classList.add('no');
+          if(fb){fb.className='check-fb';fb.textContent='再想想:先回到上面的算例/实验,对着条件重算一次,再选。';}
+        }
+      });
+    });
+  }
+})();
+</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+<script data-network-theme="3">(function(){var KEY="1kni4r-theme-v1";function apply(t){var d=t==="dark";document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light";var b=document.getElementById("theme-toggle");if(b){b.textContent=d?"浅色":"深色";}}try{apply(localStorage.getItem(KEY)==="dark"?"dark":"light");}catch(e){apply("light");}var btn=document.getElementById("theme-toggle");if(btn){btn.addEventListener("click",function(){var cur=document.documentElement.dataset.theme==="dark"?"dark":"light";var n=cur==="dark"?"light":"dark";try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>
+
+</body></html>
