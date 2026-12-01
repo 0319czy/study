@@ -441,7 +441,7 @@
       "title": "break / continue",
       "outcome": "区分提前结束与跳过本次",
       "category": "C 语言",
-      "canonical": "/c/syntax/",
+      "canonical": "/c/syntax/break-continue/",
       "aliases": [
         "/c/syntax/#break-continue"
       ],
@@ -449,7 +449,7 @@
       "coverPath": "/shared/covers/c-break.svg",
       "coverAlt": "break / continue 原创封面",
       "sourceRef": "/c/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "C11 实测 1 2 4",
       "status": "published",
       "prev": "c.while",
       "next": "c.arrays",
