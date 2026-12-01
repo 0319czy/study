@@ -9,7 +9,19 @@ pre.code{padding:12px;background:var(--ui-code);border:1px solid var(--tok-line)
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--tok-line);padding:7px 6px;text-align:left}
 code{background:var(--ui-code);padding:1px 4px;border-radius:4px}
 @media(max-width:900px){.lesson-two{grid-template-columns:1fr}.lesson-two aside{position:static;order:2}}
-</style><header class="lesson-head"><h1>用 for 数出超温读数</h1><p>学完能:写出带初始化和终止条件的 C for,预测循环进入次数,并解释为什么计数从 0 开始、为什么用严格大于 28。</p><p><b>先修:</b>变量、printf、关系运算。<b>结果:</b>22/31/29 ℃ 中严格大于 28 的有 2 个。</p></header>
+</style><style>
+.article-banner{display:grid;grid-template-columns:minmax(0,1.3fr) 280px;gap:24px;align-items:center;background:linear-gradient(135deg,#EAF2FF,#F4FAF8);border:1px solid var(--tok-line);border-radius:18px;padding:24px 28px;margin:14px 0 18px;min-height:210px;box-sizing:border-box}
+.article-banner .crumb{font-size:12px;letter-spacing:.08em;color:var(--tok-brand);font-weight:700}
+.article-banner h1{font-size:clamp(28px,3.6vw,38px);margin:6px 0 8px;line-height:1.2}
+.article-banner .banner-out{font-size:14.5px;line-height:1.7;color:var(--tok-text);max-width:680px;margin:0 0 6px}
+.article-banner .banner-meta{font-size:12.5px;color:var(--tok-muted);margin:0 0 10px}
+.article-banner .banner-fig svg{display:block;width:280px;height:150px;border-radius:12px}
+.lesson-head{display:none!important}
+@media(max-width:760px){.article-banner{grid-template-columns:1fr;padding:16px 18px;min-height:0}.article-banner .banner-fig{display:none}.article-banner h1{font-size:28px}}
+</style><header class="article-banner">
+<div class="banner-copy"><div class="crumb">课程正文 · 循环控制</div><h1>用 for 数出超温读数</h1><p class="banner-out">给 3 个温度,预测并数出严格大于阈值的个数;解释 C 的三段式如何进入和退出。</p><p class="banner-meta">先修:变量与判断 · 已验证 C11/Python 3 同组 22/31/29℃</p><a class="btn btn-primary" href="#main">读第一个例子</a></div>
+<div class="banner-fig" aria-hidden="true"><svg viewBox="0 0 280 150"><rect width="280" height="150" rx="12" fill="#EAF2FF"/><path d="M30 110h40V72h40v38h40V50h40v60h40" fill="none" stroke="#234F9C" stroke-width="3"/><circle cx="70" cy="72" r="5" fill="#157F5B"/><circle cx="150" cy="50" r="5" fill="#157F5B"/><text x="30" y="136" font-size="12" fill="#465C71">22     31     29</text></svg></div>
+</header>
 <div class="lesson-two"><article class="section" id="main"><h2>第一个小例</h2><p>读三个数,数出严格大于 28 的个数。不要把 <code>&gt;=</code> 当成 <code>&gt;</code>;本题 28 本身不算超温。</p><pre class="code">#include &lt;stdio.h&gt;
 int main(void){
     int t[3] = {22, 31, 29};
