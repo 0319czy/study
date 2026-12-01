@@ -22,10 +22,10 @@
     `; document.head.appendChild(s);
   }
   function open(){
-    if (!overlay) build(); overlay.hidden=false; document.documentElement.style.overflow='hidden'; input.focus();
+    if (!overlay) build(); overlay.hidden=false; trigger.setAttribute('aria-expanded','true'); document.documentElement.style.overflow='hidden'; input.focus();
     if (!loaded) load();
   }
-  function close(){ if(overlay){overlay.hidden=true; document.documentElement.style.overflow=''; trigger.focus();} }
+  function close(){ if(overlay){overlay.hidden=true; trigger.setAttribute('aria-expanded','false'); document.documentElement.style.overflow=''; trigger.focus();} }
   function build(){
     css(); overlay=document.createElement('div'); overlay.className='so-backdrop'; overlay.hidden=true;
     overlay.innerHTML='<div class="so-panel" role="dialog" aria-modal="true" aria-label="站内搜索"><div class="so-head"><input type="search" placeholder="试试:设备树 / for / UART" aria-label="搜索关键词"><button type="button" class="so-close">关闭</button></div><ul class="so-list"></ul><div class="so-status">输入关键词,回车打开第一条结果。</div></div>';
@@ -33,11 +33,17 @@
     overlay.querySelector('.so-close').addEventListener('click',close);
     overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
     input.addEventListener('input',render);
-    input.addEventListener('keydown',function(e){if(e.key==='Enter'){var a=list.querySelector('a');if(a)location.href=a.getAttribute('href');} if(e.key==='Escape')close();});
-    document.addEventListener('keydown',function(e){if(!overlay.hidden&&e.key==='Escape')close();});
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'){var a=list.querySelector('a');if(a)location.href=a.getAttribute('href');else location.href='/search/?q='+encodeURIComponent(input.value);} if(e.key==='Escape')close();});
+    document.addEventListener('keydown',function(e){
+      if(overlay.hidden)return;
+      if(e.key==='Escape'){close();return;}
+      if(e.key==='Tab'){var f=[input,overlay.querySelector('.so-close')].concat([].slice.call(list.querySelectorAll('a')));var i=f.indexOf(document.activeElement);e.preventDefault();i=(i+(e.shiftKey?-1:1)+f.length)%f.length;f[i].focus();}
+    });
+    trigger.setAttribute('aria-expanded','false');
+    trigger.setAttribute('aria-haspopup','dialog');
   }
   function load(){
-    status.textContent='正在载入索引…';
+    status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='正在载入索引…';
     var sites=[{url:'/data/search-index-platform.json'},{url:'/data/search-index-c.json'}];
     sites=sites.concat(['linux','mcu','analog','ml','ros','rtos'].map(function(s){return {url:'/data/search-index-'+s+'.json'};}));
     Promise.all(sites.map(function(s){return fetch(s.url).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})})).then(function(parts){
@@ -54,4 +60,5 @@
     status.innerHTML='显示 '+hits.length+' 条 · <a href="/search/?q='+encodeURIComponent(input.value)+'">查看完整结果</a>';
   }
   trigger.addEventListener('click',function(e){e.preventDefault();open();});
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();open();}});
 })();
