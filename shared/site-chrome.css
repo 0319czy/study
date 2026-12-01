@@ -261,3 +261,15 @@ footer:not([data-unified-footer]){display:none!important}
 .site-intro h2{font-size:clamp(24px,2.6vw,32px);margin:0 0 6px}
 .site-intro p{margin:0 0 10px;color:var(--tok-muted);font-size:14px;line-height:1.7;max-width:760px}
 @media(max-width:600px){.site-intro{margin:10px 16px 4px;padding:14px 16px}.site-intro h2{font-size:24px}}
+/* 六站移动菜单 */
+#platform-nav .nav-toggle{display:none}
+@media(max-width:720px){
+  #platform-nav{position:relative;flex-wrap:nowrap}
+  #platform-nav .nav-toggle{display:inline-flex!important;align-items:center;min-height:36px;padding:6px 9px;border:1px solid var(--tok-line);border-radius:9px;background:var(--tok-surface);color:var(--tok-text);font:inherit;font-size:13px}
+  #platform-nav>.navlinks{display:none!important}
+  #platform-nav.menu-open>.navlinks{display:flex!important;position:absolute;left:0;right:0;top:100%;z-index:80;flex-direction:column;gap:2px;padding:8px 12px;background:var(--tok-surface);border-bottom:1px solid var(--tok-line);box-shadow:0 12px 24px rgba(0,0,0,.14);margin:0!important}
+  #platform-nav>.navlinks a{padding:10px 4px;border-bottom:1px solid var(--tok-line);margin:0}
+  #platform-nav>.navlinks a:last-child{border-bottom:0}
+  #platform-nav .mobile-extra{display:flex!important}
+}
+@media(min-width:721px){#platform-nav .mobile-extra{display:none!important}}

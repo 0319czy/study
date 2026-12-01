@@ -21,11 +21,14 @@ const ROS_INIT = '<script data-ros-init="1">try{if(!localStorage.getItem(\'ros-l
 const TOKENS = '<link rel="stylesheet" href="/shared/six-tokens.css" data-six-tokens="1" />';
 const NAV = `<nav id="platform-nav" aria-label="平台导航">
   <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
+  <button type="button" class="nav-toggle" id="platform-menu-toggle" aria-expanded="false" aria-label="菜单">菜单</button>
   <div class="navlinks">
     <a href="/route/">学习路线</a>
     <a href="/labs/">实验</a>
     <a href="/projects/">项目</a>
     <a href="/knowledge/graph/">知识图谱</a>
+    <a class="mobile-extra" href="/workbench/">工作台</a>
+    <a class="mobile-extra" href="/archive/">学习档案</a>
   </div>
   <button type="button" id="theme-toggle" data-theme-toggle class="theme-toggle">深色</button>
   <a class="navsearch" href="/search/">搜索 ⌕</a>
@@ -126,9 +129,11 @@ for (const file of files) {
   next = next.replace(/<style data-site-toc-style="1"[\s\S]*?<\/style>\s*/gi, '');
   next = next.replace(/<script data-site-toc="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<footer[^>]*data-unified-footer[\s\S]*?<\/footer>\s*/gi, '');
+  next = next.replace(/<style data-site-hero-hide="1">[\s\S]*?<\/style>\s*/gi, '');
   next = next.replace(/<section class="site-intro"[\s\S]*?<\/section>\s*/gi, '');
   next = next.replace(/<script data-six-hero-clean="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<script data-six-footer-clean="1"[\s\S]*?<\/script>\s*/gi, '');
+  next = next.replace(/<script data-platform-menu="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<script src="\/shared\/search-overlay\.js" defer><\/script>\s*/gi, '');
   next = next.replace(/<script data-theme-script="1"[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<style[^>]*data-dark-fix="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
@@ -138,10 +143,10 @@ for (const file of files) {
   next = next.replace(/<script[^>]*data-ros-init="1"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
   next = next.replace(/<section class="site-cover-grid"[\s\S]*?<\/section>\s*/gi, '');
   next = next.replace(/<style data-site-h1-band="1">[\s\S]*?<\/style>\s*/gi, '');
-  next = next.replace(/(<body[^>]*>)/i, '$1\n' + '<script src="/shared/search-overlay.js" defer></script>\n' + headStyle(file) + (file.indexOf('/ros/') >= 0 ? ROS_INIT + '\n' : '') + NAV + secondaryNav(file) + coversNav(file) + '\n');
+  next = next.replace(/(<body[^>]*>)/i, '$1\n' + '<script src="/shared/search-overlay.js" defer></script>\n' + headStyle(file) + (file.indexOf('/ros/') >= 0 ? ROS_INIT + '\n' : '') + NAV + '<script data-platform-menu="1">(function(){var b=document.getElementById("platform-menu-toggle"),n=document.getElementById("platform-nav");if(!b||!n)return;function close(){n.classList.remove("menu-open");b.setAttribute("aria-expanded","false");}b.addEventListener("click",function(){var o=n.classList.toggle("menu-open");b.setAttribute("aria-expanded",String(o));});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("click",function(e){if(!n.contains(e.target))close();});n.querySelectorAll(".navlinks a").forEach(function(a){a.addEventListener("click",close);});})();</script>' + secondaryNav(file) + coversNav(file) + '\n');
   next = next.replace(/<\/body>/i, '<script data-theme-script="1">(function(){var KEY=\'1kni4r-theme-v1\';function apply(t){var d=t===\'dark\';document.documentElement.classList.toggle(\'dark\',d);document.documentElement.dataset.theme=d?\'dark\':\'light\';if(location.pathname.indexOf(\'/ros\')===0){try{localStorage.setItem(\'ros-learn-theme\',d?\'dark\':\'light\');}catch(e){}}var b=document.getElementById(\'theme-toggle\');if(b){b.textContent=d?\'浅色\':\'深色\';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s===\'dark\'?\'dark\':\'light\');var btn=document.getElementById(\'theme-toggle\');if(btn){btn.addEventListener(\'click\',function(){var cur=document.documentElement.dataset.theme===\'dark\'?\'dark\':\'light\';var n=cur===\'dark\'?\'light\':\'dark\';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>\n</body>');
   next = next.replace(/<\/body>/i, '<script data-theme-sync="1">(function(){function sync(){var d=document.documentElement.dataset.theme===\'dark\';document.documentElement.classList.toggle(\'dark\',d);}try{new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:[\'class\',\'data-theme\']});}catch(e){}sync();})();</script>\n</body>');
-  next = next.replace(/<\/body>/i, (coversNav(file) ? SITE_FOOTER : SITE_FOOTER_COMPACT) + '\n</body>');
+  next = next.replace(/<\/body>/i, SITE_FOOTER_COMPACT + '\n</body>');
   next = next.replace(/<\/body>/i, '<script data-six-footer-clean="1">(function(){function rm(){document.querySelectorAll(\'footer:not([data-unified-footer])\').forEach(function(e){e.remove();});}rm();new MutationObserver(rm).observe(document.body,{childList:true,subtree:true});})();</script>\n</body>');
   next = next.replace(/<\/body>/i, SITE_TOC + '\n</body>');
   if (next !== html) {

@@ -44,7 +44,7 @@
   }
   function load(){
     status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='正在载入索引…';
-    var sites=[{url:'/data/search-index-platform.json'},{url:'/data/search-index-c.json'}];
+    var sites=[{url:'/data/search-index-platform.json'}];
     sites=sites.concat(['linux','mcu','analog','ml','ros','rtos'].map(function(s){return {url:'/data/search-index-'+s+'.json'};}));
     Promise.all(sites.map(function(s){return fetch(s.url).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})})).then(function(parts){
       var failed=parts.filter(function(p){return !p;}).length;
