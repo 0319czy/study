@@ -139,7 +139,19 @@
 <p>遇到不会的命令,先 man 命令 / 命令 --help,再用 type/command -v 确认是内建还是外部程序;看示例用 man -k 关键词 / apropos。不要直接复制网上命令,先看它删/改什么、作用路径、是否需要 sudo。</p>
 <p>练习建议:每天用终端完成一件真实事——整理下载目录、批量改名、查日志、备份、连远程;把命令写进脚本并加注释。遇到错误先读第一行错误,再查退出码/日志。能把“目标→命令→输出→验证”说清,比背参数表更重要。</p>
 </section>
-<section id="term"><h2>六、模拟终端</h2><p class="term-note">下面是教学模拟器,不会执行真实命令;输入 help 查看支持的命令。真实环境请在自己的终端里练习。</p><div class="term-shell" data-shell="linux"><div class="term-head"><i class="term-dot"></i><i class="term-dot y"></i><i class="term-dot g"></i><span class="term-title">Linux · student@lab</span></div><pre class="term-out"></pre><div class="term-line"><span class="term-prompt">student@lab:~$</span><input autocomplete="off" spellcheck="false" aria-label="终端输入"></div></div><div class="term-chips"><button type="button" data-term-cmd="help">help</button><button type="button" data-term-cmd="ls">列出文件</button></div></section></article><aside class="kg-toc" aria-label="本页目录"><h2>本页目录</h2><a href="#s1">先认识终端</a><a href="#s2">基础规则</a><a href="#s3">命令总表</a><a href="#s4">组合与脚本</a><a href="#s5">常见场景</a><a href="#knowledge">命令背后的知识</a><a href="#workflow">常用工作流</a><a href="#script">Shell 脚本</a><a href="#deep">终端概念</a><a href="#errors">易错点</a><a href="#combos">命令组合</a><a href="#remote">SSH与定时</a><a href="#filesystem">磁盘与文件系统</a><a href="#keys">快捷键与历史</a><a href="#learn">继续学习</a><a href="#term">模拟终端</a></aside></div>
+<section id="term"><h2>六、模拟终端</h2><p class="term-note">下面是教学模拟器,不会执行真实命令;输入 help 查看支持的命令。真实环境请在自己的终端里练习。</p><div class="term-shell" data-shell="linux"><div class="term-head"><i class="term-dot"></i><i class="term-dot y"></i><i class="term-dot g"></i><span class="term-title">Linux · student@lab</span></div><pre class="term-out"></pre><div class="term-line"><span class="term-prompt">student@lab:~$</span><input autocomplete="off" spellcheck="false" aria-label="终端输入"></div></div><div class="term-chips"><button type="button" data-term-cmd="help">help</button><button type="button" data-term-cmd="ls">列出文件</button></div></section><section id="more"><h2>十七、真实工作场景:10 个可复现任务</h2>
+<p><b>1. 定位磁盘满:</b>df -h 找分区;du -sh /* 2>/dev/null | sort -h | tail;lsof +L1 看已删除仍占用;清理前确认日志轮转/进程。验收:分区使用率下降且服务正常。</p>
+<p><b>2. 查端口占用:</b>ss -lntp | grep :8080;lsof -i :8080;确认进程路径/用户;需要停止时先 kill -TERM,再查日志。验收:端口释放或服务恢复。</p>
+<p><b>3. 追日志:</b>tail -f app.log | grep --line-buffered -E "ERROR|WARN";需要上下文用 grep -C 3;日志过大用 logrotate,不要直接删正在写的文件。</p>
+<p><b>4. 批量替换:</b>grep -rl "old" src/ 先列出;cp 备份;sed -i.bak "s/old/new/g" 文件;再 grep 验证。验收:替换数量/残留为 0。</p>
+<p><b>5. 找最近修改:</b>find . -type f -mmin -30 -print;按大小 find . -size +100M;按权限 find . -perm 777。先预览,再 -delete。</p>
+<p><b>6. 打包交付:</b>tar -czf release-$(date +%F).tar.gz src/ README;tar -tzf 检查;sha256sum 生成校验;scp/rsync 传输后复核哈希。</p>
+<p><b>7. 远程排障:</b>ssh -v 用户@主机 看握手;ping/traceroute 查网络;ss -lntp 查服务;systemctl status/journalctl 查启动。改配置前备份,保留一个已登录会话。</p>
+<p><b>8. 权限修复:</b>ls -l 看 owner/mode;id 看身份;chown 用户:组;chmod 644/755;目录需要 x 才能进入。不要递归 777。</p>
+<p><b>9. 进程卡死:</b>ps -eo pid,ppid,stat,etime,cmd | grep 名;top -p PID;kill -TERM;等待;仍不退再 KILL;查 dmesg/journal。验收:进程退出/服务恢复。</p>
+<p><b>10. 定时备份:</b>脚本用绝对路径,set -euo pipefail;crontab 加日志重定向;手动执行一次;检查输出/退出码/恢复演练。验收:能在临时目录恢复。</p>
+</section>
+</article><aside class="kg-toc" aria-label="本页目录"><h2>本页目录</h2><a href="#s1">先认识终端</a><a href="#s2">基础规则</a><a href="#s3">命令总表</a><a href="#s4">组合与脚本</a><a href="#s5">常见场景</a><a href="#knowledge">命令背后的知识</a><a href="#workflow">常用工作流</a><a href="#script">Shell 脚本</a><a href="#deep">终端概念</a><a href="#errors">易错点</a><a href="#combos">命令组合</a><a href="#remote">SSH与定时</a><a href="#filesystem">磁盘与文件系统</a><a href="#keys">快捷键与历史</a><a href="#learn">继续学习</a><a href="#term">模拟终端</a><a href="#more">10 个可复现任务</a></aside></div>
 <link rel="stylesheet" href="/shared/course-article.css"><link rel="stylesheet" href="/shared/embedded-kg.css"><link rel="stylesheet" href="/shared/embedded-ui.css"><link rel="stylesheet" href="/shared/terminal-sim.css"><link rel="stylesheet" href="/shared/terminal-content.css">
 <script src="/shared/terminal-sim.js" defer></script>
 </main>
