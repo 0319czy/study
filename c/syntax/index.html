@@ -1225,6 +1225,76 @@ int z = 1 &lt;&lt; 32;           /* 移位越界(32 位 int) */
 <p>“讲透”的标准不是背术语,而是能对每段代码回答:对象在哪、活多久、谁拥有、边界在哪、失败会怎样。能回答,才算真正掌握 C 语法。</p>
 </section>
 
+<section id="for-all">
+<h2>五十一、`for` 完全讲透:所有形式、每个变量、执行机制</h2>
+<p>`for` 的完整形式是 `for (初始化; 条件; 更新) 循环体`。执行顺序固定为:初始化一次→判断条件→执行循环体→执行更新→再判断条件。条件为真(非 0)继续,为假(0)结束。三个部分都可以为空,但两个分号不能省。</p>
+<pre><code>for (int i = 0; i &lt; 5; i++) {
+    printf("%d ", i);      /* 0 1 2 3 4 */
+}
+/* 等价于:
+   int i = 0;
+   while (i &lt; 5) { printf(...); i++; }
+*/</code></pre>
+<p><b>初始化部分</b>只执行一次。可以声明新变量(C99),也可以给已存在变量赋值,还可以用逗号写多个表达式。声明的变量作用域只在 for 语句内;循环结束不可见。已有变量在循环后仍可见,可能保留最后值。</p>
+<pre><code>for (int i = 0, j = 10; i &lt; j; i++, j--) {
+    printf("%d %d\n", i, j);   /* 0 10 / 1 9 / ... */
+}
+int i = 0;
+for (i = 0; i &lt; 3; i++) { }
+printf("%d\n", i);             /* 3,循环后仍可见 */</code></pre>
+<p><b>条件部分</b>在每次循环体之前求值。可以是关系表达式、逻辑表达式、任意标量表达式;非 0 为真。空条件表示恒真,形成无限循环。条件里不要做有副作用/很慢的操作,否则每轮都执行;也不要在条件里修改多个变量导致难读。</p>
+<pre><code>for (int i = 0; ; i++) {
+    if (i &gt;= 3) break;         /* 空条件 + break */
+}
+int n = 3;
+for (int i = 0; i &lt; n; i++) { }  /* n 固定;循环中改 n 会影响次数 */</code></pre>
+<p><b>更新部分</b>在循环体之后、下一次条件之前执行。`i++` 与 `++i` 在 for 的更新位置通常效果一样(值都被丢弃),但语义不同:后缀先取值再自增,前缀先自增再取值。`continue` 会跳到更新部分,不是跳过更新;这是 for 与 while 的重要区别。</p>
+<pre><code>for (int i = 0; i &lt; 5; i++) {
+    if (i % 2 == 0) continue;  /* 偶数跳过,仍执行 i++ */
+    printf("%d ", i);          /* 1 3 */
+}
+for (int i = 0; i &lt; 10; i += 3) printf("%d ", i); /* 0 3 6 9 */</code></pre>
+<p><b>每个变量的含义/选择:</b>循环变量(索引)表示“当前第几个”;初始值决定起点;条件里的上限决定终点(不含/含要写清);更新步长决定每次走多少。数组下标通常从 0 开始,上限是长度 `n`,条件写 `i &lt; n`;要包含 n 才写 `i &lt;= n`。计数用 `int` 可以,但表示数组长度/下标的 `size_t` 是无符号,倒序循环不能写 `i &gt;= 0`(恒真)。</p>
+<pre><code>int a[5] = {10,20,30,40,50};
+for (size_t i = 0; i &lt; sizeof a / sizeof a[0]; i++)
+    printf("%d ", a[i]);       /* 10 20 30 40 50 */
+
+for (size_t i = 5; i-- &gt; 0; )  /* 倒序 4..0 的安全写法 */
+    printf("%d ", a[i]);</code></pre>
+<p><b>嵌套:</b>外层变量控制行,内层控制列;内层可以访问外层变量;两层不要复用同一个变量名(除非故意遮蔽)。嵌套循环总次数是乘积;内层 break 只跳内层。</p>
+<pre><code>for (int r = 0; r &lt; 2; r++) {
+    for (int c = 0; c &lt; 3; c++)
+        printf("(%d,%d) ", r, c);
+    printf("\n");
+}</code></pre>
+<p><b>无限循环:</b>`for (;;) { ... }` 是惯用写法,靠 `break`/`return`/`goto` 退出。不要写 `for (;;);` 空转占 CPU;需要等待时用 sleep/阻塞/事件。`break` 只退出最近一层循环/switch;`continue` 只影响当前循环。</p>
+<pre><code>for (;;) {
+    int cmd = read_command();
+    if (cmd == QUIT) break;
+    handle(cmd);
+}</code></pre>
+<p><b>常见错误:</b>1) 条件写 `i &lt;= n` 导致多一次;2) 忘记更新导致死循环;3) 在循环体里改循环变量导致次数不可控;4) `size_t` 倒序写 `i &gt;= 0`;5) 浮点步进累积误差,用整数计数;6) 循环内 `continue` 前没做必要清理;7) 嵌套 break 以为能跳出两层。每个错误都能用打印/调试器/小例子复现。</p>
+<pre><code>/* 错误:size_t 倒序恒真 */
+for (size_t i = n - 1; i &gt;= 0; i--) { }  /* 不要写 */
+
+/* 正确:先判断再减 */
+for (size_t i = n; i-- &gt; 0; ) { }
+
+/* 浮点循环不推荐 */
+for (double x = 0.0; x != 1.0; x += 0.1) { } /* 可能永不等于 */
+for (int i = 0; i &lt;= 10; i++) { double x = i / 10.0; }</code></pre>
+<p><b>代码练习:</b>用 for 输出 1..100 的偶数;求数组最大值;打印九九乘法表;倒序输出字符串;计算 1+2+...+n;用嵌套 for 打印菱形。每道题先写循环三要素,再写循环体,最后检查边界/空输入。</p>
+<pre><code>int sum = 0;
+for (int i = 1; i &lt;= 100; i++) sum += i;
+printf("%d\n", sum); /* 5050 */
+
+for (int i = 1; i &lt;= 9; i++) {
+    for (int j = 1; j &lt;= i; j++)
+        printf("%d*%d=%-2d ", j, i, i*j);
+    printf("\n");
+}</code></pre>
+</section>
+
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -1237,7 +1307,7 @@ int z = 1 &lt;&lt; 32;           /* 移位越界(32 位 int) */
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a><a href="#pointerbounds">指针边界/const/restrict</a><a href="#filecli">文件+参数综合</a><a href="#finalcheck">语法自测</a><a href="#cheatsheet">速查表</a><a href="#deep-types">变量/类型讲透</a><a href="#deep-operators">运算符讲透</a><a href="#deep-control">控制流讲透</a><a href="#deep-arrays">数组/字符串讲透</a><a href="#deep-functions">函数讲透</a><a href="#deep-preproc">预处理讲透</a><a href="#deep-io">printf/scanf讲透</a><a href="#deep-ub">UB讲透</a></aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a><a href="#pointerbounds">指针边界/const/restrict</a><a href="#filecli">文件+参数综合</a><a href="#finalcheck">语法自测</a><a href="#cheatsheet">速查表</a><a href="#deep-types">变量/类型讲透</a><a href="#deep-operators">运算符讲透</a><a href="#deep-control">控制流讲透</a><a href="#deep-arrays">数组/字符串讲透</a><a href="#deep-functions">函数讲透</a><a href="#deep-preproc">预处理讲透</a><a href="#deep-io">printf/scanf讲透</a><a href="#deep-ub">UB讲透</a><a href="#for-all">for完全讲透</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
