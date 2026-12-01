@@ -1,6 +1,6 @@
 /* 真实访问计数:只发路径,不存 Cookie/指纹;每会话每页一次;失败静默,不填假数。 */
 (function () {
-  var ENDPOINT = 'https://1kni4r-stats.1kni4r-stats.workers.dev';
+  var ENDPOINT = 'https://api.1kni4r.top';
   var path = location.pathname;
   var key = '1kni4r-viewed:' + path + ':' + new Date().toISOString().slice(0, 10);
   var seen = false;

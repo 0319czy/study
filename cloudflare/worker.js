@@ -61,6 +61,8 @@ export default {
       catch (error) { return json({ error: 'stats_unavailable' }, 503, origin); }
     }
     if (url.pathname === '/api/views' && request.method === 'POST') {
+      const writeOrigin = request.headers.get('origin') || '';
+      if (writeOrigin && writeOrigin !== 'https://1kni4r.top' && writeOrigin !== 'https://www.1kni4r.top') return json({ error: 'origin_not_allowed' }, 403, writeOrigin);
       let body;
       try { body = await request.json(); }
       catch { return json({ error: 'invalid_json' }, 400, origin); }

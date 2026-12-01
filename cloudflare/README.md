@@ -79,3 +79,14 @@ curl -s -X POST https://1kni4r.top/api/views \
 ```
 
 空库时 `views/days/pages` 必须是 0,不能返回假数据。
+
+## 主域 API(2026-12-01)
+
+```text
+DNS: api.1kni4r.top AAAA 100:: proxied
+Route: api.1kni4r.top/* → 1kni4r-stats
+GET https://api.1kni4r.top/api/health → 200
+GET https://api.1kni4r.top/api/stats → 空库 0
+```
+
+写接口只接受 `https://1kni4r.top` / `www` 的 Origin;本地预览不会污染统计。测试产生的 580 条假数据已清空。

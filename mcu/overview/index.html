@@ -45,6 +45,7 @@
 <script src="/shared/live-stats.js" defer></script>
 <script src="/shared/live-stats.js" defer></script>
 <script src="/shared/live-stats.js" defer></script>
+<script src="/shared/live-stats.js" defer></script>
 <div id="root"></div>
   <script data-theme-script="1">(function(){var KEY='1kni4r-theme-v1';function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=d?'dark':'light';if(location.pathname.indexOf('/ros')===0){try{localStorage.setItem('ros-learn-theme',d?'dark':'light');}catch(e){}}var b=document.getElementById('theme-toggle');if(b){b.textContent=d?'浅色':'深色';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s==='dark'?'dark':'light');var btn=document.getElementById('theme-toggle');if(btn){btn.addEventListener('click',function(){var cur=document.documentElement.dataset.theme==='dark'?'dark':'light';var n=cur==='dark'?'light':'dark';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>
 <script data-theme-sync="1">(function(){function sync(){var d=document.documentElement.dataset.theme==='dark';document.documentElement.classList.toggle('dark',d);}try{new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});}catch(e){}sync();})();</script>
@@ -63,5 +64,6 @@
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
+<script src="/shared/fix-course-links.js" defer></script>
 </body>
 </html>
