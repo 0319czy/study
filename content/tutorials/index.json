@@ -573,7 +573,7 @@
       "title": "函数",
       "outcome": "定义参数、返回值和调用",
       "category": "Python",
-      "canonical": "/python/syntax/",
+      "canonical": "/python/syntax/functions/",
       "aliases": [
         "/python/syntax/#functions"
       ],
@@ -581,7 +581,7 @@
       "coverPath": "/shared/covers/python-functions.svg",
       "coverAlt": "函数 原创封面",
       "sourceRef": "/python/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "Python 3 实测 add(2,3)=5 add(2)=3",
       "status": "published",
       "prev": "python.lists",
       "next": null,
