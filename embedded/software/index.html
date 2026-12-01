@@ -75,267 +75,217 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 <nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/embedded/">嵌入式总览</a> / 嵌入式软件</nav>
 <header class="article-banner">
   <div>
-    <p class="kicker">EMBEDDED SOFTWARE · FROM RESET TO PRODUCT</p>
-    <h1>嵌入式软件:代码怎样从复位向量走到一台设备</h1>
-    <p class="lead">嵌入式软件不是“在板子上跑一段 C”。它要从启动、时钟、外设、中断、任务、协议、内存、日志一直走到可升级、可恢复、可维护的产品状态。每一层都要对硬件约束负责。</p>
-    <p class="lesson-meta">适合:软件转嵌入式、准备独立做设备的人 · 先修:C 语言、基本电路概念 · 约 45 分钟读完</p>
+    <p class="kicker">LINUX DRIVER · KERNEL TO HARDWARE</p>
+    <h1>嵌入式软件:Linux 驱动怎样把硬件交给用户态</h1>
+    <p class="lead">这一节不写通用应用层,而是写 Linux 内核里的驱动:模块、字符设备、file_operations、中断、设备树、平台驱动、并发和调试。目标是让你能写一个最小可用、可验证、可维护的驱动。</p>
+    <p class="lesson-meta">适合:会 C 与 Linux 用户态的人 · 先修:Linux 命令行、文件/进程、C 指针 · 约 45 分钟读完</p>
   </div>
-  <img src="/shared/covers/embedded-software.svg" alt="嵌入式软件:启动、HAL、状态机、任务、协议与调试" width="360" height="203" loading="eager">
+  <img src="/shared/covers/embedded-software.svg" alt="嵌入式软件:Linux用户态、内核驱动、设备树与硬件" width="360" height="203" loading="eager">
 </header>
 <div class="kg-layout">
 <article class="kg-article">
 
-<section id="what">
-<h2>一、嵌入式软件的边界</h2>
-<p>嵌入式软件是“让硬件在确定约束下完成特定任务”的程序集合。它不只是应用逻辑,还包括启动代码、时钟初始化、外设驱动、中断处理、任务调度、通信协议、状态机、错误处理、日志、升级和测试。一个功能在 PC 上能跑,只证明算法逻辑可能对;在板子上能稳定运行,才证明软件和硬件约束对齐。</p>
-<p>它和通用软件最大的区别是“没有无限资源,也没有无限重启”。PC 程序可以假设内存充足、操作系统会兜底、用户可以重启;嵌入式程序要自己面对栈溢出、堆碎片、中断风暴、电源掉电、通信超时、看门狗复位。代码的失败行为不是抛异常给用户,而是设备停在某个状态。因此,嵌入式软件必须把“失败”当成正常路径来设计。</p>
-<p>嵌入式软件也不是越底层越高级。写寄存器不等于懂系统,调库也不等于不会。关键是知道每一层在做什么、边界在哪、出问题先看哪。能在 HAL 层解决就不要改内核;必须碰寄存器时,要能解释时钟、复用、时序和并发。软件的“深”不是代码行数,而是对约束的掌握。</p>
+<section id="scope">
+<h2>一、驱动在系统里的位置</h2>
+<p>用户态程序通过系统调用访问设备:open、read、write、ioctl、mmap、poll。内核收到调用后,由 VFS 找到对应的设备文件/驱动,再调用驱动实现的 file_operations 回调。驱动负责和硬件寄存器/总线/中断/DMA 打交道,把硬件能力抽象成内核接口。用户态不需要知道寄存器地址,但要遵守驱动定义的语义。</p>
+<p>驱动不是“应用代码放进内核”。内核态没有标准 C 库、没有浮点上下文、栈很小、不能随意睡眠、错误会拖垮系统。驱动要处理并发、内存、生命周期、热插拔和电源管理。写驱动之前,先确认能不能用用户态接口(串口/GPIO/I²C-dev/spidev/IIO)解决;能用用户态就不要写内核驱动。</p>
+<p>这一节以字符设备/平台驱动为主线,因为它是最小、最常见、最容易验证的入口。块设备、网络设备、USB/PCI 驱动更复杂,但基本约束相同:并发、上下文、错误恢复、资源释放。</p>
 </section>
 
-<section id="boot">
-<h2>二、从复位向量到 main</h2>
-<p>上电后,CPU 从复位向量取第一条指令。启动代码通常做:设置栈指针、初始化时钟、配置内存/缓存、复制已初始化数据、清零 BSS、调用 C 运行时初始化、进入 main。不同芯片的启动文件不同,但顺序和风险相似:栈指针没设对会立刻 HardFault;时钟没配对外设全错;BSS 没清零全局变量是随机值;中断向量表偏移错会进错中断。</p>
-<p>启动阶段要尽量“可观察”。很多板子有启动日志、复位原因寄存器、启动模式引脚;软件可以在最早阶段点亮一个灯或翻转 GPIO,证明“至少跑到了这里”。如果连启动都失败,应用层日志没有意义。调试器可以看 PC/SP/复位向量,示波器可以看时钟和复位释放,二者结合最快。</p>
-<p>初始化顺序也有依赖:电源稳定→时钟→GPIO/外设时钟→外设→中断→通信→应用。先使能中断再初始化外设,可能一上电就进中断;先初始化通信再配置引脚,可能发不出数据。把初始化写成有依赖的清单,并在每步失败时进入安全状态,比“全部 init 一遍”可靠。</p>
+<section id="module">
+<h2>二、内核模块:最小骨架</h2>
+<p>驱动通常以可加载模块(.ko)或内建方式编译。模块有入口/出口函数、许可证、参数、作者/描述;入口注册驱动,出口注销并释放资源。模块可以带参数,但生产驱动不应依赖手工参数;硬件信息应来自设备树/ACPI/总线枚举。</p>
+<pre><code>#include &lt;linux/module.h&gt;
+#include &lt;linux/init.h&gt;
+
+static int __init demo_init(void) {
+    pr_info("demo: init\\n");
+    return 0;
+}
+static void __exit demo_exit(void) {
+    pr_info("demo: exit\\n");
+}
+module_init(demo_init);
+module_exit(demo_exit);
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("minimal demo");</code></pre>
+<p>构建需要内核头/Kbuild,用 `make -C /lib/modules/$(uname -r)/build M=$PWD modules` 或 Yocto/Buildroot 的 kernel module 配方。加载用 insmod/modprobe,卸载 rmmod;看 dmesg。模块版本/内核版本/配置不匹配会加载失败;生产要签名/校验。</p>
+<p>入口失败要返回负 errno,并释放已经申请的资源;出口要能处理“部分初始化失败”的状态。不要在入口做长时间阻塞/等待用户态;probe 应尽快完成,重活放工作队列/线程。</p>
 </section>
 
-<section id="bare">
-<h2>三、裸机、超级循环和状态机</h2>
-<p>裸机程序通常是一个超级循环:初始化后,while(1) 里轮询按键、采样、通信、显示。它简单、可预测、没有调度器开销,适合小设备。但轮询会让响应时间取决于最慢的分支;一个阻塞延时会让所有任务停住。裸机不是“低级”,而是“把并发显式写出来”。</p>
-<p>状态机是裸机最重要的组织方式。把设备行为拆成状态(空闲、采样、加热、报警、故障),每个状态定义“进入做什么、循环做什么、什么条件离开”。状态机让复杂流程可读、可测试,也避免一堆 if 嵌套。通信协议、按键、充电、电机启动都适合状态机。状态转移要明确超时、异常和复位条件。</p>
-<p>裸机也要处理“时间”。用定时器产生节拍,在主循环里做非阻塞的时间判断,而不是 delay。把长任务拆成小步,记录上次执行时间,保证每个任务都能在截止时间内被调用。若任务多、依赖复杂,再考虑 RTOS;不要为了“看起来高级”上 RTOS,也不要在裸机里堆出无法分析的并发。</p>
+<section id="char">
+<h2>三、字符设备与 file_operations</h2>
+<p>字符设备按字节流访问,适合传感器、GPIO、控制接口。驱动要申请设备号(动态/静态)、注册 cdev、创建 class/device 节点(如 /dev/demo0),实现 file_operations。用户态 open/read/write/ioctl/release 会落到对应回调。</p>
+<pre><code>static int demo_open(struct inode *inode, struct file *file) {
+    return 0;
+}
+static ssize_t demo_read(struct file *file, char __user *buf,
+                         size_t len, loff_t *ppos) {
+    char kbuf[16] = "hello\\n";
+    if (*ppos &gt;= sizeof(kbuf)) return 0;
+    if (len &gt; sizeof(kbuf) - *ppos) len = sizeof(kbuf) - *ppos;
+    if (copy_to_user(buf, kbuf + *ppos, len)) return -EFAULT;
+    *ppos += len;
+    return len;
+}
+static const struct file_operations demo_fops = {
+    .owner = THIS_MODULE,
+    .open = demo_open,
+    .read = demo_read,
+};</code></pre>
+<p>读要遵守“返回实际字节数/0 表示 EOF/负 errno”;写要检查长度、用户指针、权限;ioctl 要定义命令号/结构体/兼容性;mmap 要映射物理/内核页并处理 cache/权限。所有用户指针必须 copy_to_user/copy_from_user,不能直接解引用。</p>
+<p>设备节点权限/udev 规则要明确;不要默认 0666。设备号/次设备号要能区分多个实例;remove 时要销毁 cdev/device/class,避免 use-after-free。open 可以返回 -EBUSY 做独占,但要有释放路径。</p>
 </section>
 
-<section id="interrupt">
-<h2>四、中断、并发与临界区</h2>
-<p>中断是硬件事件打断 CPU 的机制。按键、串口接收、定时器、ADC 完成、DMA 完成都可能触发中断。ISR 的第一原则是短:清标志、读数据、投递队列、置事件,然后尽快返回。在 ISR 里做浮点运算、打印、延时、动态分配、等锁,都会让系统抖动甚至死锁。</p>
-<p>并发问题来自“主循环和 ISR 同时访问共享数据”。一个 32 位变量在 8 位机上可能分多次读写,主循环读到一半被中断改写,就会得到撕裂值。解决方式包括:关中断的短临界区、原子操作、双缓冲、队列、禁用调度器。临界区要尽可能短,不能在里层调用可能阻塞的函数。</p>
-<p>volatile 只告诉编译器“这个变量可能被外部改变,不要优化掉”,不提供原子性,也不提供内存屏障。用 volatile 修饰寄存器/ISR 共享标志是必要的,但不能拿它替代锁。多核/带 cache 的系统还要考虑内存屏障和 cache 一致性。并发正确性不能靠“看起来没出问题”。</p>
+<section id="ioctl">
+<h2>四、ioctl、阻塞 IO 与 poll</h2>
+<p>ioctl 用于配置/查询,不适合传大量数据。命令号用 _IOR/_IOW/_IOWR 生成,避免魔数;结构体要固定宽度/对齐/版本;用户态/内核态结构体不能直接共用指针。未知命令返回 -ENOTTY;参数越界返回 -EINVAL;权限不足返回 -EPERM。</p>
+<p>阻塞读:没有数据时把进程挂到 waitqueue,条件满足时 wake_up;要处理信号(-ERESTARTSYS)、超时、设备移除。poll/select 要返回可读/可写事件,并注册 waitqueue。不要在持有 spinlock 时睡眠;阻塞操作要在进程上下文。</p>
+<p>非阻塞模式(O_NONBLOCK)要立即返回 -EAGAIN;用户态用 poll 等事件。mmap 适合大缓冲/零拷贝,但要处理页对齐、cache 一致性、权限和释放;不是所有设备都适合。DMA 缓冲要用 dma_alloc_coherent 或流式映射,遵守方向/生命周期。</p>
 </section>
 
-<section id="rtos">
-<h2>五、RTOS:任务、调度与同步</h2>
-<p>RTOS 把程序拆成任务,每个任务有自己的栈和优先级,由调度器决定谁运行。它提供任务、延时、队列、信号量、互斥量、事件组、软件定时器等原语。RTOS 的价值是“可预测的并发组织”,不是自动加速。任务划分不合理,RTOS 会让问题更隐蔽:优先级反转、任务饿死、栈溢出、死锁。</p>
-<p>任务划分按“职责和周期”而不是“函数数量”。高频控制一个任务,通信一个任务,显示/日志一个任务,低频管理一个任务。优先级按截止时间/重要性分配,不要把所有任务设成同一优先级;共享资源用互斥量,ISR 到任务用队列/信号量。临界区和关调度时间要短,避免在高优先级任务里做长阻塞。</p>
-<p>栈大小要按最坏调用链和中断嵌套估算,留余量;运行时可以填魔数/水位检测。队列长度要能吸收突发,满了要有丢弃/阻塞/覆盖策略。软件定时器回调不要做长事。看门狗喂狗要放在能证明系统健康的位置,不能放在一个独立的高优先级“喂狗任务”里掩盖其他任务饿死。</p>
+<section id="concurrency">
+<h2>五、并发与上下文</h2>
+<p>驱动可能被多个进程/中断/工作队列同时调用。共享数据要保护:互斥量(可睡眠,进程上下文)、自旋锁(不可睡眠,中断/原子上下文)、原子变量、RCU。选择取决于上下文和临界区长度;中断里不能用可能睡眠的锁。锁的顺序要统一,避免死锁。</p>
+<p>内核上下文:进程上下文可以睡眠/分配内存/等锁;中断上下文不能睡眠,要快;软中断/任务let 也不能睡眠。工作队列/线程化中断可以把重活放到进程上下文。copy_to_user 可能睡眠,不能在自旋锁/中断里调用。</p>
+<p>引用计数/生命周期:设备文件可能被打开多次,驱动数据结构要在 open 时引用、release 时释放;remove 时等待所有引用/IO 完成。热插拔/卸载时,用户态可能还在使用;要返回 -ENODEV,不能访问已释放内存。</p>
 </section>
 
-<section id="memory">
-<h2>六、内存、栈、堆与生命周期</h2>
-<p>嵌入式内存分静态区、栈、堆和外设缓冲。静态区在编译期确定;栈随函数调用增长;堆由 malloc/free 管理;外设缓冲可能由 DMA/网络/显示占用。链接脚本决定它们在物理内存中的位置。栈溢出可能改坏相邻变量,表现为“随机死机”;堆碎片可能让长时间运行后分配失败。</p>
-<p>嵌入式应尽量少用动态内存。若必须使用,要定义上限、失败行为、对齐和生命周期;避免在中断里分配;避免频繁分配/释放造成碎片。对象池/固定块分配器比通用堆更可预测。DMA 缓冲要注意对齐、cache 一致性和“CPU 与 DMA 不能同时写同一块”的规则。</p>
-<p>内存错误往往不立即报错。数组越界、use-after-free、双重释放、未初始化读取,可能在很久以后才表现。开启编译器警告、静态分析、栈保护、MPU、内存填充和断言,能提前发现。发布版也要保留足够的错误记录,不能把断言全部关掉。</p>
+<section id="irq">
+<h2>六、中断与下半部</h2>
+<p>驱动用 request_irq/request_threaded_irq 注册中断,指定触发方式(上升/下降/双边/电平)、标志(共享/不自动使能)、处理函数和 dev_id。中断处理要清硬件中断源、读数据、唤醒/调度下半部;不能做耗时/睡眠操作。</p>
+<p>下半部:tasklet/软中断(原子上下文)、工作队列(进程上下文)、线程化中断(独立内核线程)。选择看是否能睡眠/耗时。共享中断要检查是不是自己的设备;中断可能“假触发”,要读状态寄存器确认。中断与 remove 的竞态要用 disable_irq/free_irq/同步机制处理。</p>
+<p>中断调试:看 /proc/interrupts、dmesg、GPIO/逻辑分析仪;确认触发方式/极性/去抖;确认中断号/设备树映射。中断风暴会拖垮系统,要有屏蔽/限流/错误计数。</p>
 </section>
 
-<section id="drivers">
-<h2>七、外设驱动、HAL 与总线</h2>
-<p>驱动是软件和硬件之间的翻译层。它要处理:时钟使能、引脚复用、寄存器配置、中断/DMA、错误状态、超时和电源管理。HAL 把寄存器操作封装成函数,让应用不必直接碰位域;但 HAL 不是魔法,配置错、时钟错、引脚错,照样不工作。读参考手册的时序图和寄存器说明,仍然是底层能力。</p>
-<p>一个可靠的驱动接口应该:初始化返回错误、读写有超时、错误可区分、并发安全、可关闭/低功耗。不要把业务逻辑塞进驱动,也不要在驱动里无限重试。总线驱动(UART/I²C/SPI/CAN)要处理总线忙、仲裁丢失、NACK、帧错误、溢出;上层协议负责重试和恢复。</p>
-<p>驱动调试先确认“电气/时序”,再确认“配置”,最后才看“代码”。用逻辑分析仪看波形、用示波器看电平、用调试器看寄存器;不要在没有波形的情况下反复改驱动。一个简单的回环测试/读ID测试,能快速判断是硬件、配置还是协议问题。</p>
+<section id="dt">
+<h2>七、设备树与平台驱动</h2>
+<p>设备树描述硬件:compatible、reg、interrupts、gpios、clocks、resets、dmas、pinctrl。平台驱动通过 of_match_table 匹配 compatible,在 probe 里获取资源、初始化硬件、注册设备;remove 里释放。不要把地址/引脚硬编码在驱动里,除非是极简平台。</p>
+<pre><code>static const struct of_device_id demo_of_match[] = {
+    { .compatible = "vendor,demo" },
+    { }
+};
+MODULE_DEVICE_TABLE(of, demo_of_match);
+
+static int demo_probe(struct platform_device *pdev) {
+    struct resource *r = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+    int irq = platform_get_irq(pdev, 0);
+    void __iomem *base = devm_ioremap_resource(&amp;pdev-&gt;dev, r);
+    if (IS_ERR(base)) return PTR_ERR(base);
+    /* devm_ 自动释放;仍需处理失败路径 */
+    return 0;
+}</code></pre>
+<p>probe 要处理 deferral(-EPROBE_DEFER):时钟/ regulator/GPIO 还没准备好时,返回 defer 让内核稍后重试。资源用 devm_ 管理能简化释放,但不能替代逻辑上的顺序/并发处理。remove 要保证硬件停止、IRQ 释放、用户态不再访问。</p>
 </section>
 
-<section id="protocol">
-<h2>八、协议、帧与通信状态机</h2>
-<p>通信不是“调用 send 就完成”。要定义帧头、长度、命令、负载、校验、超时、重试、序号、分片和错误码。接收要处理粘包/半包、噪声、错位、重复帧和缓冲区溢出。发送要处理忙、队列满、对端不在线。协议状态机要能回答:现在等什么、超时怎么办、收到异常帧怎么办。</p>
-<p>可靠性来自“可检测和可恢复”。校验和/CRC 检测错误,序号/确认检测丢失,超时/重试处理无响应,心跳检测断线,幂等设计避免重复执行。不要用“延时一下再发”代替协议设计。对安全相关命令,要有确认、权限和失效安全。</p>
-<p>调试通信时,先抓包看原始字节,再对照协议;先确认物理层/链路层,再看应用层。串口乱码可能是波特率/电平/线序;I²C 无 ACK 可能是地址/上拉/时序;CAN 错误可能是终端/波特率/共模;TCP 超时可能是路由/防火墙/对端。分层排查,不要一上来改应用代码。</p>
+<section id="bus">
+<h2>八、GPIO、I²C、SPI 与 regmap</h2>
+<p>GPIO 用 gpiod_get/descriptor API,不要用已废弃的整数接口;要处理方向、初值、active-low、去抖。I²C 用 i2c_client/i2c_driver,通过 i2c_transfer/smbus 读写;注意地址、时钟频率、重复起始、错误重试。SPI 用 spi_device/spi_driver,配置模式/字长/速度,用 spi_sync/spi_async。</p>
+<p>regmap 把寄存器读写抽象成统一接口,支持缓存/总线/位域;适合传感器/PMIC。用 regmap_update_bits 做读改写,避免并发丢位。总线驱动要处理 NACK/超时/仲裁丢失,返回明确 errno;不要在原子上下文做可能睡眠的总线传输。</p>
+<p>板级资源(片选/中断/复位/电源)来自设备树/ACPI;驱动不应假设“总线号/地址固定”。多实例要能区分;probe 失败要释放已申请 GPIO/时钟/regulator。</p>
 </section>
 
-<section id="linux">
-<h2>九、Linux 软件栈:用户态、内核与驱动</h2>
-<p>Linux 设备上的软件分为用户态和内核态。用户态程序通过系统调用访问文件、网络、设备;内核负责进程调度、内存管理、文件系统、网络协议栈和设备驱动。驱动把硬件抽象成字符设备/块设备/网络设备等接口,用户态用 open/read/write/ioctl/mmap 操作。用户态崩溃通常不会拖垮内核,但驱动错误可能导致内核 panic。</p>
-<p>Linux 软件工程要关心:进程/线程、权限、systemd/启动脚本、日志、网络配置、文件系统只读/掉电、OTA 升级、看门狗。驱动开发要关心:并发、睡眠上下文、内存分配、DMA、设备树、电源管理、错误恢复。用户态调试可以用 strace/gdb/日志;内核调试用 dmesg/ftrace/kgdb,但生产环境要谨慎。</p>
-<p>不要把 MCU 的实时假设直接搬到 Linux。标准 Linux 的调度和中断延迟不适合微秒级控制;实时控制应放在 MCU/RTOS 或实时核,Linux 负责界面、网络、存储和协调。两者通过串口/以太网/共享内存通信,协议要有超时和降级。</p>
+<section id="dma">
+<h2>九、DMA、mmap 与高性能数据</h2>
+<p>DMA 让外设直接读写内存,减少 CPU 占用。驱动要申请 DMA 通道、映射缓冲、配置方向/长度/回调;注意 cache 一致性(非一致性架构需要 dma_sync_*)、对齐、生命周期和超时。DMA 缓冲不能在传输中被释放/复用;错误要停止通道并恢复。</p>
+<p>mmap 把内核/物理页映射到用户态,适合帧缓冲/大块采样。要处理页对齐、长度、权限、cache 属性;用户态不能通过 mmap 绕过安全检查。mmap 的页在 munmap/进程退出时要释放;设备 remove 时要处理仍映射的情况。</p>
+<p>高性能路径要避免多余拷贝:用户态→内核→硬件多次拷贝会吃带宽。可以用 mmap/DMA/零拷贝,但复杂度和安全风险更高;先用简单实现验证,再优化。</p>
 </section>
 
 <section id="debug">
 <h2>十、调试、日志与测试</h2>
-<p>嵌入式调试的第一手证据是“可观察性”。串口日志、GPIO 翻转、调试器变量、寄存器、复位原因、看门狗记录、通信抓包、电流/波形,都是证据。日志要包含时间、模块、事件、错误码和关键值;高频路径要控制输出量,避免日志改变时序。日志最好有环形缓冲,故障后还能取回。</p>
-<p>测试要分层:单元测试(纯逻辑)、集成测试(驱动+协议)、硬件在环(真实板卡)、长时间老化、故障注入(断线/掉电/过载)。嵌入式测试常被忽略,但没有测试的“能跑”很脆弱。至少给关键状态机、协议解析、错误处理写可重复测试;用脚本自动烧写/采集日志,减少手工。</p>
-<p>断言用于“不可能发生”的条件,发布版可以保留关键断言并记录复位;不要用断言处理用户输入/通信错误。看门狗、独立复位、故障日志和恢复流程,是产品级软件的标配。调试完成后,把根因和修复写进记录,否则同类问题会反复出现。</p>
-</section>
-
-<section id="power">
-<h2>十一、低功耗、可靠性与升级</h2>
-<p>低功耗软件要控制:采样周期、唤醒源、外设时钟、通信占空比、睡眠深度和唤醒后的恢复时间。关闭不用的外设时钟,减少高频轮询,合并唤醒,批量发送。休眠前保存状态,唤醒后重新配置时钟/外设;注意 GPIO 漏电和外部器件待机电流。功耗预算是系统级,不只看 MCU。</p>
-<p>可靠性软件要处理:掉电检测、参数双备份、日志落盘、通信重连、看门狗、异常复位、故障锁存和安全状态。升级要支持断点续传/校验/回滚,升级失败不能变砖。配置要有版本和迁移;不同硬件版本要能识别。现场设备还要有恢复模式/工厂复位。</p>
-<p>低功耗和可靠性经常冲突:休眠会丢状态,唤醒会引入延迟,写 Flash 会耗电且可能掉电。设计要明确“哪些状态必须保持、哪些可以重建、掉电时先保存什么”。不要等到产品测试才发现“电池撑不住”或“升级失败变砖”。</p>
-</section>
-
-<section id="engineering">
-<h2>十二、工程化:接口、版本与可维护性</h2>
-<p>嵌入式代码也要工程化。目录分层(板级/驱动/中间件/应用)、接口清晰、配置集中、错误码统一、日志规范、版本可追溯。硬件相关代码与业务逻辑分离,方便换板/仿真/测试。编译警告要清零,静态分析要跑,代码评审要看并发/边界/错误路径。</p>
-<p>版本管理要覆盖:源码、配置、链接脚本、生成文件、固件版本、硬件版本、校准参数。发布固件要能回答“这台设备跑的是哪个版本、改了什么、如何回滚”。不要只靠文件名/日期。CI 可以自动构建、跑单元测试、检查尺寸、生成升级包;至少要有可重复的构建脚本。</p>
-<p>可维护性还包括“下一个工程师能不能看懂”。注释解释为什么,而不是重复代码;状态机/协议/时序要有图;错误码有表;调试入口有说明。嵌入式项目周期长,人员会变;文档和测试是降低长期成本的工具。</p>
-</section>
-
-<section id="faq">
-<h2>十三、常见问题</h2>
-<h3>先学裸机还是 RTOS</h3>
-<p>先裸机,理解启动、中断、状态机、时间;再 RTOS,理解任务、优先级、同步。直接上 RTOS 容易把“并发问题”误认为“内核问题”。但也不必在裸机停留太久,有多个并发任务/通信/显示时,RTOS 更合适。</p>
-<h3>中断里能不能用 printf</h3>
-<p>通常不建议。printf 可能阻塞、不可重入、耗时,还会改变时序。中断里只做记录/投递,把格式化输出放到任务。调试时可以临时用,但要知道风险。</p>
-<h3>全局变量能不能用</h3>
-<p>可以用,但要有边界:谁写、谁读、是否并发、生命周期。大量全局变量会让状态不可追踪。用结构体封装、明确所有权、加锁/原子访问,比“全部 global”可靠。</p>
-<h3>为什么程序跑久了会死</h3>
-<p>常见:栈溢出、堆碎片、内存泄漏、计数器溢出、队列满、看门狗、通信重连泄漏、Flash 写坏。做长时间老化、监控栈/堆水位、记录复位原因,才能定位。不要只加延时/重启掩盖。</p>
-<h3>Linux 驱动难还是 MCU 难</h3>
-<p>难点不同。MCU 难在实时、资源、硬件细节;Linux 难在并发、内核接口、系统集成。两者都需要 C、调试和硬件基础。先做能闭环的小项目,再扩展。</p>
+<p>内核调试工具:dmesg、printk/dev_dbg、dynamic debug、ftrace、perf、kgdb/kdb、kmemleak、KASAN、lockdep。用户态用 strace 看系统调用,用 gdb 调试应用;内核 oops/panic 要看调用栈/寄存器。生产内核可能关闭 DEBUG,调试版要单独构建。</p>
+<p>日志要带设备名/错误码,避免刷屏;高频路径用 tracepoint/计数,不要 printk。错误路径要能区分“硬件无响应/参数错/资源忙/权限”。测试要覆盖:open/read/write/ioctl 边界、并发、超时、信号、设备 remove、错误注入、长时间老化。</p>
+<p>模块卸载/热插拔要测试:用户态还在读时 rmmod、设备移除、重新插入;不能 panic/use-after-free。驱动质量不是“能读一个字节”,而是异常路径也安全。</p>
 </section>
 
 <section id="check">
-<h2>十四、读完这一节,你应该能</h2>
+<h2>十一、读完这一节,你应该能</h2>
 <ul>
-<li>说清从复位到 main 的启动顺序和常见失败点;</li>
-<li>用状态机组织裸机程序,避免阻塞延时;</li>
-<li>解释 ISR 为什么要短、volatile 为什么不是锁;</li>
-<li>划分 RTOS 任务/优先级,并估算栈和队列;</li>
-<li>设计一个带超时、校验、重试的通信协议;</li>
-<li>区分 Linux 用户态/内核/驱动的职责边界;</li>
-<li>为设备设计日志、看门狗、升级和恢复流程。</li>
+<li>说清用户态系统调用到驱动 file_operations 的路径;</li>
+<li>写一个带 open/read/write/release 的字符设备模块;</li>
+<li>正确处理用户指针、错误码、并发和阻塞;</li>
+<li>用设备树/platform driver 获取资源并处理 probe deferral;</li>
+<li>设计中断上半部/下半部,避免在错误上下文睡眠;</li>
+<li>用 dmesg/ftrace/KASAN 定位驱动问题。</li>
 </ul>
-<p>嵌入式软件的核心不是“写多少功能”,而是让每个功能在资源、时间、故障和升级约束下可预测。能解释失败行为,才算真正写完。</p>
+<p>Linux 驱动的核心是“内核约束”:并发、上下文、生命周期、错误恢复。能写最小驱动只是开始,能让它在异常/热插拔/并发下安全,才是可用。</p>
 </section>
 
 
-<section id="bootfail">
-<h2>十五、启动失败怎么查</h2>
-<p>启动失败分“完全无反应”“能连调试器但不进 main”“进了 main 但外设不对”三类。完全无反应先查电源、复位、BOOT、时钟;能连调试器就看不进 main 的原因:栈指针、向量表、时钟初始化、内存配置、HardFault。进了 main 但外设不对,查外设时钟、引脚复用、配置顺序和中断。</p>
-<p>HardFault 不要只看“死机”,要看故障状态寄存器、压栈的 PC/LR、调用栈和反汇编。常见原因:空指针、未对齐访问、栈溢出、跳到非法地址、外设时钟未开就访问寄存器、中断优先级配置错误。把 HardFault 处理写成记录现场并复位,比无限循环更有用;但调试阶段要能停住看。</p>
-<p>启动日志要尽量早。可以在启动文件之后、HAL 初始化之前翻转一个 GPIO,证明“跑到了这里”;再逐步增加检查点。不要一上来就打印复杂字符串,串口本身可能还没初始化。用最少的代码建立“可观察性”,是嵌入式调试的基本功。</p>
-</section>
+<section id="example">
+<h2>十二、最小字符设备:从注册到读写</h2>
+<p>一个最小驱动要完成:申请设备号→初始化 cdev→add_cdev→创建 class/device→实现 file_operations→在 exit 中反向释放。下面只保留骨架,真实代码要加错误处理和并发保护。</p>
+<pre><code>static dev_t devno;
+static struct cdev demo_cdev;
+static struct class *demo_class;
 
-<section id="case">
-<h2>十六、一个数据采集软件的架构</h2>
-<p>任务:每 100ms 读一次温度/压力,做滤波,超过阈值报警,通过 UART 上报,支持参数保存和固件升级。一个可维护的架构可以分五层:板级初始化、传感器驱动、采集/滤波、业务状态机、通信/升级。每层只暴露必要接口,不把寄存器细节泄漏到业务层。</p>
-<ol>
-<li>板级:时钟、GPIO、UART、定时器、ADC/I²C 初始化;返回错误码。</li>
-<li>驱动:传感器读原始值、状态检查、超时;不负责业务判断。</li>
-<li>采集:定时触发,读取、滤波、单位换算、有效性检查;维护环形缓冲。</li>
-<li>业务:状态机(正常/报警/故障),阈值/回差,报警去抖;输出事件。</li>
-<li>通信:帧封装、校验、发送队列、重试、心跳;升级走独立状态机。</li>
-<li>存储:参数双备份、版本、校验;掉电恢复。</li>
-<li>调试:日志、故障码、看门狗、复位原因。</li>
-</ol>
-<p>这个架构的关键是“数据流清晰”:传感器原始值→工程值→滤波值→判断→事件→通信。每一层都能单独测试:驱动用已知输入,滤波用固定序列,状态机用事件,通信用回环。出问题时,能定位到“数据在哪一层开始不对”,而不是在 main 里到处打日志。</p>
-</section>
-
-<section id="framing">
-<h2>十七、通信帧与状态机示例</h2>
-<p>一个简单可靠的帧可以是:帧头 0xAA55、长度、命令、序号、负载、CRC16。接收状态机:等帧头→收长度→收负载→校验→分发。遇到噪声要能重新同步,长度异常要丢弃,CRC 错要计数,重复序号要按幂等处理。发送侧维护队列和重试,超过次数上报故障。</p>
-<pre><code>typedef struct {
-  uint16_t magic;   // 0xAA55
-  uint8_t  len;     // payload length
-  uint8_t  cmd;
-  uint16_t seq;
-  uint8_t  payload[64];
-  uint16_t crc;
-} frame_t;
-
-// 接收伪代码
-while (uart_read(&byte)) {
-  switch (rx_state) {
-    case WAIT_H1: if (byte == 0xAA) rx_state = WAIT_H2; break;
-    case WAIT_H2: rx_state = (byte == 0x55) ? LEN : WAIT_H1; break;
-    case LEN:      rx_len = byte; rx_pos = 0; rx_state = BODY; break;
-    case BODY:     rx_buf[rx_pos++] = byte;
-                   if (rx_pos >= rx_len + 3) rx_state = CHECK; break;
-    case CHECK:    if (crc_ok(rx_buf, rx_len)) dispatch(rx_buf);
-                   rx_state = WAIT_H1; break;
-  }
+static int __init demo_init(void) {
+    int ret = alloc_chrdev_region(&amp;devno, 0, 1, "demo");
+    if (ret) return ret;
+    cdev_init(&amp;demo_cdev, &amp;demo_fops);
+    ret = cdev_add(&amp;demo_cdev, devno, 1);
+    if (ret) goto err_cdev;
+    demo_class = class_create("demo");
+    if (IS_ERR(demo_class)) { ret = PTR_ERR(demo_class); goto err_class; }
+    device_create(demo_class, NULL, devno, NULL, "demo0");
+    return 0;
+err_class: cdev_del(&amp;demo_cdev);
+err_cdev: unregister_chrdev_region(devno, 1);
+    return ret;
 }</code></pre>
-<p>这段伪代码的重点不是语法,而是“状态、边界、超时、校验”。真实实现还要加接收超时(半包复位)、缓冲区上限、命令权限、应答和错误码。没有这些,通信在实验室能通,现场会因噪声/断线/重连而失效。</p>
+<p>顺序很重要:先申请号,再注册 cdev,再创建节点;失败路径要按相反顺序释放。device_create 失败要销毁 class;class_create 失败要删 cdev;不要漏。open 里可以 kzalloc 私有数据并 file->private_data 保存,release 释放;多实例要按次设备号区分。</p>
 </section>
 
-<section id="ota">
-<h2>十八、升级、参数与恢复</h2>
-<p>固件升级要设计成“失败也能回来”。常见方案:A/B 双分区、 bootloader 校验、升级包签名/CRC、断点续传、回滚。升级时不能覆盖正在运行的唯一副本;掉电后要能判断哪个分区完整。升级完成后先写“待确认”标志,新固件启动自检通过再确认,否则回滚。</p>
-<p>参数存储要处理掉电原子性。双备份+CRC+版本是比较简单的方案:写备份区→校验→切换有效标志。参数要有默认值、范围检查和迁移逻辑;不同固件版本不能读错结构。恢复模式/工厂复位要能清参数但保留校准/序列号,具体看产品。</p>
-<p>升级和参数都属于“现场不可见”的风险。测试要包括:升级中断电、包损坏、版本不匹配、空间不足、回滚、参数损坏。没有这些测试,“支持 OTA”只是一个按钮,不是能力。</p>
+<section id="errors">
+<h2>十三、错误码、并发与中断实战</h2>
+<p>返回负 errno 要准确:-EINVAL 参数错、-EFAULT 用户指针错、-ENOMEM 内存不足、-EBUSY 设备忙、-EAGAIN 非阻塞无数据、-ENODEV 设备移除、-EIO 硬件错误、-ETIMEDOUT 超时。用户态根据 errno 决定重试/报错;错误码混乱会让应用层无法处理。</p>
+<p>并发保护按上下文选:进程上下文共享数据用 mutex;中断/原子上下文用 spinlock;简单计数用 atomic;等待事件用 waitqueue/completion。锁内不要 copy_to_user、不要睡眠、不要调用可能阻塞的总线函数。所有锁都要有明确顺序,避免 ABBA 死锁。</p>
+<p>中断处理:request_irq 的 flags 要匹配触发方式;共享中断要判断设备;中断里只清源/读数据/投递;耗时处理放工作队列/线程化中断。remove 时先 disable_irq 再 free_irq,并等待下半部结束。中断风暴要限流/屏蔽/计数。</p>
 </section>
 
-<section id="secure">
-<h2>十九、安全与代码质量</h2>
-<p>嵌入式安全包括:安全启动、固件签名、调试口保护、密钥存储、通信加密、权限和防回滚。不是所有产品都需要同等强度,但涉及网络/支付/人身安全时要认真设计。密钥不能硬编码在可读 Flash;调试口量产要关闭或加认证;升级包要防篡改。</p>
-<p>代码质量靠工具和习惯:编译警告清零、静态分析、代码评审、单元测试、边界检查、断言、日志。不要用“能跑”作为唯一标准。嵌入式代码的生命周期长,一个小漏洞可能在几年后现场爆发;可读性、错误处理和测试是长期成本最低的做法。</p>
+<section id="dtdebug">
+<h2>十四、设备树与 probe 调试</h2>
+<p>probe 不进:检查 compatible 是否匹配、设备树节点 status、驱动是否编译进内核/模块、依赖的 clock/regulator/gpio 是否就绪。返回 -EPROBE_DEFER 是正常的“稍后再试”,不是错误;不要把它改成 -ENODEV。用 /sys/bus/platform/devices、/proc/device-tree、dmesg 看匹配和设备树。</p>
+<p>资源获取失败:检查 reg 地址/长度、interrupts、gpios、clocks、resets、pinctrl。地址映射用 devm_ioremap_resource;不要直接 ioremap 后忘记释放。多实例要按 platform_device 的 id/设备树节点区分,不能都用全局变量。</p>
+<p>remove/unbind 要能重复加载:释放 IRQ、销毁设备节点、停止 DMA、取消工作队列、释放内存。测试 rmmod 后重新 insmod,再打开设备,确认没有 use-after-free/资源泄漏。</p>
+</section>
+
+<section id="faq">
+<h2>十五、常见问题与验收</h2>
+<p><b>为什么 open 返回 -ENODEV?</b> 设备节点不存在/驱动未加载/设备树未匹配/设备被移除。先看 dmesg、lsmod、/dev 节点、/sys/class。</p>
+<p><b>为什么 read 阻塞不返回?</b> 没有数据且没有 wake_up、waitqueue 条件错、信号未处理、设备已移除。检查唤醒路径/超时/O_NONBLOCK。</p>
+<p><b>为什么 rmmod 后系统崩?</b> 还有用户态引用/定时器/工作队列/中断在用已释放内存。remove 要同步停止所有活动;模块引用计数要正确。</p>
+<p>验收:模块加载/卸载、并发 open/read/write、错误注入、超时、信号、设备移除、长时间读写、dmesg 无 oops、KASAN/lockdep 无报告。能通过这些,才算可用驱动。</p>
 </section>
 
 
-<section id="structure">
-<h2>二十、代码结构:采集、状态机、通信怎么放</h2>
-<p>一个可读的嵌入式工程可以按“板级→驱动→服务→应用”分层。板级只负责时钟/引脚/外设初始化;驱动把寄存器/总线封装成有错误码的接口;服务层做采集、滤波、存储、通信;应用层做业务状态机。层间通过明确的数据结构和事件交互,不让应用直接碰寄存器,也不让驱动知道业务阈值。</p>
-<pre><code>typedef enum { ST_IDLE, ST_SAMPLE, ST_ALARM, ST_FAULT } app_state_t;
-
-void app_step(void) {
-  switch (state) {
-    case ST_IDLE:
-      if (timer_elapsed(100)) { state = ST_SAMPLE; }
-      break;
-    case ST_SAMPLE: {
-      sample_t s;
-      if (sensor_read(&s) == OK &amp;&amp; sample_valid(&s)) {
-        float t = filter_update(s.raw);
-        if (t &gt; limit_high) state = ST_ALARM;
-        else if (t &lt; limit_low) state = ST_IDLE;
-        comm_send_status(t, state);
-      } else {
-        state = ST_FAULT;
-      }
-      break;
-    }
-    case ST_ALARM:
-      gpio_set(LED_RED, 1);
-      if (timer_elapsed(1000)) { comm_send_alarm(); }
-      if (temperature_below(limit_low)) state = ST_IDLE;
-      break;
-    case ST_FAULT:
-      actuator_safe();
-      comm_send_fault(last_error);
-      break;
-  }
-}</code></pre>
-<p>这段示例的重点是“状态明确、超时明确、失败有分支”。真实代码还要处理并发/中断、通信队列、参数保存和看门狗。不要把所有逻辑塞进一个大 while;按职责拆函数,让每个函数可单独测试。</p>
+<section id="userspace">
+<h2>十六、先问:真的需要内核驱动吗</h2>
+<p>很多硬件可以通过用户态接口访问:串口用 termios,GPIO 用 libgpiod/gpiochip,I²C 用 i2c-dev,SPI 用 spidev,ADC 用 IIO。用户态开发快、崩溃不影响内核、调试方便;缺点是实时性/权限/抽象能力有限。只有在需要中断、DMA、内核子系统集成、性能/安全边界时,才写内核驱动。</p>
+<p>如果写驱动,先定义用户态 ABI:设备节点、ioctl 命令、数据结构、错误码、权限、并发语义。ABI 一旦发布就很难改;结构体要固定宽度/版本/对齐,避免直接暴露内核指针。用户态测试程序要能独立验证驱动,不依赖某个应用。</p>
 </section>
 
-<section id="performance">
-<h2>二十一、实时性、性能与资源</h2>
-<p>实时性要量最坏执行时间,不是平均值。用 GPIO 翻转/逻辑分析仪测函数耗时,用定时器计数测中断延迟,用栈水位测最坏栈深。优化前先定位瓶颈:是算法、总线等待、Flash 擦写、打印、动态分配,还是中断太频繁。不要盲目加优先级/提高主频;可能只是临界区太长。</p>
-<p>性能优化要保可读性。先选合适算法/数据结构,再减少拷贝/分配,最后才考虑汇编/内联。浮点在无 FPU 的芯片上可能很慢,定点/查表是常见替代;但定点要注意溢出/精度。DMA/缓存能提高吞吐,也带来一致性/对齐问题。每次优化都要有测量对比,不能凭感觉。</p>
-<p>资源预算要留余量:Flash 给升级/日志/配置留空间,RAM 给栈/队列/峰值留余量,CPU 给突发/通信留余量。不要做到 99% 占用再发布;现场温度/负载/数据量变化会把它推过边界。</p>
-</section>
-
-<section id="terms">
-<h2>二十二、术语与自检</h2>
-<table>
-<tr><th>术语</th><th>一句话</th></tr>
-<tr><td>ISR</td><td>中断服务程序,应短小、可预测。</td></tr>
-<tr><td>临界区</td><td>关中断/关调度保护共享数据的短区段。</td></tr>
-<tr><td>优先级反转</td><td>高优先级任务被低优先级持锁阻塞。</td></tr>
-<tr><td>看门狗</td><td>程序跑飞时复位系统的硬件/定时器。</td></tr>
-<tr><td>BSP</td><td>板级支持包,封装板子的初始化/外设。</td></tr>
-<tr><td>OTA</td><td>远程/现场固件升级,要可回滚。</td></tr>
-<tr><td>幂等</td><td>重复执行同一命令不会产生额外副作用。</td></tr>
-<tr><td>HardFault</td><td>ARM 的严重异常,常由非法访问/栈溢出触发。</td></tr>
-</table>
-<p>自检:能否从复位讲到 main?能否解释 ISR 为什么短?能否为一个采集任务划分状态机?能否设计带超时/校验/重试的协议?能否说清 Linux 用户态/内核/驱动的边界?能回答,才算把嵌入式软件的主干走通。</p>
+<section id="gpioirq">
+<h2>十七、一个 GPIO 中断驱动流程</h2>
+<p>设备树描述 gpio 和 interrupt;probe 获取 gpio、设置方向、申请中断;中断处理清状态、记录时间戳、唤醒等待队列;read 阻塞等待事件,返回时间戳/计数;remove 释放中断/gpio。用户态打开设备、poll/read,就能看到边沿事件。</p>
+<p>要处理:去抖(硬件/软件)、边沿类型、丢失事件、缓冲区满、信号中断、设备移除。中断里不能 sleeping;时间戳用 ktime_get;把事件放入 kfifo/环形缓冲,read 取出。并发 open 要决定独占/共享;remove 要唤醒所有等待者并返回 -ENODEV。</p>
+<p>测试:用信号发生器/按键产生边沿,逻辑分析仪对照时间戳;高频边沿测丢包;rmmod 时用户态仍在 read,确认不会崩。这个流程覆盖了驱动最常见的资源/中断/等待/生命周期问题。</p>
 </section>
 
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
-<a href="#what">软件边界</a>
-<a href="#boot">启动到 main</a>
-<a href="#bare">裸机与状态机</a>
-<a href="#interrupt">中断与并发</a>
-<a href="#rtos">RTOS</a>
-<a href="#memory">内存与栈</a>
-<a href="#drivers">驱动与总线</a>
-<a href="#protocol">协议与通信</a>
-<a href="#linux">Linux 软件栈</a>
+<a href="#scope">驱动的位置</a>
+<a href="#module">内核模块</a>
+<a href="#char">字符设备</a>
+<a href="#ioctl">ioctl/阻塞/poll</a>
+<a href="#concurrency">并发与上下文</a>
+<a href="#irq">中断与下半部</a>
+<a href="#dt">设备树/平台驱动</a>
+<a href="#bus">GPIO/I²C/SPI</a>
+<a href="#dma">DMA/mmap</a>
 <a href="#debug">调试与测试</a>
-<a href="#power">低功耗与升级</a>
-<a href="#engineering">工程化</a>
-<a href="#faq">常见问题</a>
 <a href="#check">自检</a>
 </aside>
 </div>

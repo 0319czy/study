@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="硬件基础:从电压电流、逻辑门、二极管/三极管/运放,到电源、PCB 与测量。" /><title>硬件:电工电子、数字电路、模拟电路与 PCB</title><link rel="stylesheet" href="/shared/site.css" /><style>
+.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}
+.toc{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.toc a{display:flex;gap:9px;align-items:baseline;text-decoration:none;border:1px solid #1e2a38;border-radius:10px;padding:9px 11px;background:#0b1118;font-size:13px;color:#c7d3df}
+.toc a:hover{border-color:#5eead4;color:#5eead4}
+.toc a b{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4;flex:none}
+.toc a span{color:#8b9bb0;font-size:11.5px}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
+.layer{border:1px solid #1e2a38;border-radius:12px;padding:12px 14px;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8));font-size:13px;line-height:1.7;color:#c7d3df}
+.layer .n{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4}
+.layer h3{margin:4px 0 6px;font-size:15px;color:#e6edf3}
+.layer .x{color:#8b9bb0;font-size:12.5px}
+.layer .fail{color:#fbbf24;font-size:12.5px}
+.layer a{font-size:12.5px}
+.game{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip-btn{font:inherit;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip-btn:hover{border-color:#2c4257}
+.chip-btn.sel{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.12)}
+.chip-btn.done{border-color:rgba(94,234,212,.5);color:#5eead4}
+.chip-btn.bad{border-color:rgba(248,113,113,.6);color:#f87171}
+.game-status{font-size:12.5px;line-height:1.7;color:#9fb3c8;border:1px solid #1e2a38;border-radius:8px;padding:8px 10px;background:#0b1118;margin:8px 0 0}
+.game-status.ok{color:#5eead4;border-color:rgba(94,234,212,.4)}
+.game-status.bad{color:#fda4af;border-color:rgba(248,113,113,.45)}
+.plat{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.plat .opts{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.plat .opts button{font:inherit;font-size:12.5px;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:8px;padding:7px 11px;cursor:pointer;text-align:left}
+.plat .opts button.on{border-color:#5eead4;color:#5eead4}
+.plat-explain{font-size:12.5px;line-height:1.8;color:#9fb3c8}
+html[data-theme="light"] .layer{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .layer h3{color:#16211d !important}
+html[data-theme="light"] .game,html[data-theme="light"] .plat,html[data-theme="light"] .game-status{background:#fff !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .chip-btn{background:#f4f6f1 !important;color:#33404a !important;border-color:#d8ded6 !important}
+html[data-theme="light"] .toc a{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .toc a span{color:#5c6a63 !important}
+@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}
+
+html[data-theme="light"] .fit-strip > div { background:#fff !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .fit-strip b { color:#0f766e !important; }
+html[data-theme="light"] .fit-strip .muted { color:#33404a !important; }
+html[data-theme="light"] .three-doors a { color:#33404a !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; border-color:#0f766e !important; }
+
+@media (max-width: 720px) {
+  .page table { display:block; overflow-x:auto; }
+  .page td, .page th { white-space:normal; }
+  .page td:first-child, .page th:first-child { white-space:normal !important; }
+}
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
+</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-embedded-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/embedded/">嵌入式总览</a> / 硬件基础</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">ELECTRONICS FOUNDATIONS · CIRCUIT TO PCB</p>
+    <h1>硬件:电工电子、数字电路、模拟电路与 PCB</h1>
+    <p class="lead">这一节只讲电路与板卡本身:电压电流、逻辑门、二极管/三极管/运放、电源、PCB 与测量。先能算、能测、能解释,再看它在设备里的位置。</p>
+    <p class="lesson-meta">适合:软件转硬件、硬件入门 · 先修:初中物理电学 · 约 45 分钟读完</p>
+  </div>
+  <img src="/shared/covers/embedded-electronics.svg" alt="硬件基础:电路、逻辑门、器件、电源与PCB" width="360" height="203" loading="eager">
+</header>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="why">
+<h2>一、这一节讲什么</h2>
+<p>硬件的基础是:看懂电压电流、会算电阻分压、理解逻辑电平和时序、认得二极管/三极管/运放、知道电源和地去哪、能读原理图和 PCB。没有这些,你只能看到现象,无法解释原因。</p>
+<p>这一节的主线是“从物理量到电路,从器件到板卡”。先建立电工电子模型,再进入数字/模拟电路,然后讲元件、电源、PCB 和测量。所有结论都要能计算、能测量、能解释。</p>
+<p>学习硬件最容易犯的错,是跳过基础直接抄参考电路。参考电路能用,但换一个负载、换一个电源、换一个封装,行为就变了。只有理解“为什么这样接”,才能判断什么时候可以抄、什么时候必须改。</p>
+</section>
+
+<section id="electrical">
+<h2>二、电工电子:电压、电流、功率与网络</h2>
+<p>电压是两点之间的电势差,电流是电荷的定向流动,电阻是对电流的阻碍。欧姆定律 U=IR 是最基本的约束;功率 P=UI=I²R=U²/R 决定发热。一个 5V/1A 的负载消耗 5W,如果通过一个线性稳压器从 12V 降压,多出来的 7V 也会变成热,不是“免费降压”。很多硬件故障不是“芯片坏了”,而是功率和热没算。</p>
+<p>串联分压、并联分流是最常用的电路直觉。两个电阻串联,电压按阻值比例分配;并联,电流按电导分配。分压器可以用来把高电压降到 ADC 量程,但要注意负载效应:后级输入阻抗会并联到下半电阻,改变分压比。分压电阻越小,抗干扰越好但功耗越大;越大越省电但易受噪声/漏电影响。</p>
+<p>基尔霍夫电流定律(KCL)说节点电流代数和为零,电压定律(KVL)说回路电压代数和为零。它们不是公式摆设,而是检查电路“电流从哪来、到哪去”的工具。一个运放电路、一个三极管开关、一个电机驱动,都可以用 KCL/KVL 分析工作点。遇到“电压不对”,先画电流路径,再量节点。</p>
+<p>交流电路要引入频率、相位、阻抗。电容“通交流、隔直流”,电感“通直流、阻交流”;RC/RL 电路有充放电时间常数,滤波器靠它工作。实际电路还有寄生电容/电感、导线电阻、电源内阻,高频时这些“看不见的元件”会主导行为。数字电路的高频回流、开关电源的振铃、长线的反射,都是交流/寄生效应。</p>
+<p>安全是电工电子的一部分。市电、储能电容、电机反电动势都可能致命或损坏设备;测量前确认量程、接地和隔离,不要用普通探头直接测市电,不要在带电情况下焊接。安全不是“注意一下”,而是设计隔离、放电、保险丝、接地和操作流程。</p>
+</section>
+
+<section id="digital">
+<h2>三、数字电路:从逻辑门到时序</h2>
+<p>数字电路把连续电压映射成 0/1,但不是“0V 和 5V 两个点”。器件有输入高/低阈值、输出高/低电平、噪声容限;发送端的最低高电平必须高于接收端的最低输入高电平,否则逻辑上“1”在电气上不成立。3.3V 器件驱动 5V 器件、1.8V 器件接 3.3V 总线,都可能超出范围或无法识别。</p>
+<p>逻辑门是与/或/非/异或;真值表描述所有输入组合下的输出;布尔代数用来化简。组合逻辑的输出只取决于当前输入,时序逻辑的输出还取决于历史状态。触发器、锁存器、计数器、移位寄存器是时序电路的基本单元;时钟决定“什么时候采样”,建立/保持时间决定“数据必须在时钟边沿前后稳定多久”。</p>
+<p>实际数字设计要处理:竞争冒险、亚稳态、跨时钟域、复位同步、去抖、采样。按键是机械触点,按下/松开有毫秒级抖动;直接用边沿计数会多计。RC 滤波+施密特触发器、软件定时采样、状态机去抖,都是常见方案。总线上的数据也有建立/保持、时钟极性/相位、终端匹配要求,不能只看协议文字。</p>
+<p>数字电路和模拟电路不是两个世界。真实信号有上升时间、过冲、振铃、串扰;地弹会让“0”抬高,电源噪声会让“1”塌陷。数字设计的一半是模拟:回流路径、去耦、阻抗、端接。只会画真值表,不会看波形,遇到偶发误码仍然无解。</p>
+</section>
+
+<section id="analog">
+<h2>四、模拟电路:二极管、三极管、MOSFET 与运放</h2>
+<p>二极管的核心是单向导电和正向压降。硅二极管约 0.6–0.8V,肖特基约 0.2–0.4V,LED 更高。它常用于整流、续流、限幅、防反接和稳压(齐纳)。选二极管要看正向电流、反向耐压、恢复时间和压降;续流二极管接反或不装,继电器/电机断电时会产生高压,击穿驱动管。</p>
+<p>BJT 是电流控制器件,常作开关或放大。作为开关,要让基极电流足够饱和,同时限制基极电流;作为放大,要设置静态工作点,避免截止/饱和失真。MOSFET 是电压控制器件,适合大电流/高频开关,但要关心栅极阈值、导通电阻、栅极电荷、米勒效应和散热。栅极不能悬空,否则可能误导通。</p>
+<p>运放是模拟电路的核心。理想运放有无限开环增益、无限输入阻抗、零输出阻抗;实际运放有失调、偏置电流、共模范围、带宽、压摆率、噪声和输出摆幅。负反馈把“虚短/虚断”变成可计算的电路;同相/反相/差分/积分/微分/比较器,都是反馈网络的不同接法。单电源运放还要加偏置,否则负半周被削掉。</p>
+<p>电源是模拟电路的一部分。线性稳压器(LDO)简单、低噪声,但压差大时发热;开关电源(DC-DC)效率高,但纹波和 EMI 大。去耦电容、磁珠、LC 滤波、地平面、屏蔽,都是电源/噪声设计的手段。模拟前端还要考虑参考电压、采样保持、输入滤波和抗混叠;ADC 的位数不等于精度,噪声和参考决定有效位数。</p>
+</section>
+
+<section id="components">
+<h2>五、元件与选型:电阻、电容、电感、连接器</h2>
+<p>电阻限制电流、分压、上拉/下拉、采样。选型看阻值、精度、功率、温漂、封装和耐压。一个 0603 电阻的额定功率通常只有 0.1W,用在电源分压/采样时可能过热;高阻值上拉在潮湿/污染环境会受漏电影响。电阻不是理想元件,高频还有寄生电感/电容。</p>
+<p>电容用于储能、滤波、去耦、耦合、定时。陶瓷电容(MLCC)高频好但有直流偏压/温度特性;电解电容容量大但有 ESR/寿命/极性;钽电容要注意浪涌。选电容不能只看容值,还要看耐压、ESR、纹波电流、温度特性和封装。去耦电容要靠近芯片电源脚,回路要短。</p>
+<p>电感用于储能、滤波、升压/降压;选型看电感量、饱和电流、直流电阻、屏蔽和频率。电感饱和后电流会急剧上升,烧开关管。连接器/继电器/保险丝/开关也要按电流、电压、插拔寿命、接触电阻和安规选;连接器往往是现场故障高发点。</p>
+<table>
+<tr><th>元件</th><th>常见作用</th><th>选型最容易漏的</th></tr>
+<tr><td>电阻</td><td>限流、分压、上拉、采样</td><td>功率、精度、温漂、耐压</td></tr>
+<tr><td>电容</td><td>去耦、滤波、定时、耦合</td><td>ESR、偏压特性、寿命、耐压</td></tr>
+<tr><td>电感</td><td>储能、滤波、升降压</td><td>饱和电流、DCR、屏蔽</td></tr>
+<tr><td>二极管</td><td>整流、续流、限幅、防反</td><td>正向电流、反向耐压、恢复时间</td></tr>
+<tr><td>MOSFET</td><td>开关、驱动</td><td>导通电阻、栅极电荷、散热</td></tr>
+<tr><td>连接器</td><td>板间/线缆连接</td><td>电流、插拔寿命、接触电阻</td></tr>
+</table>
+</section>
+
+<section id="power">
+<h2>六、电源与保护:电从哪里来,异常往哪里去</h2>
+<p>电源设计从输入开始:输入范围、极性、浪涌、ESD、反接、过流、过压。保险丝/PPTC 限制持续过流,TVS 吸收瞬态,反接二极管/MOSFET 防止接反,共模/差模滤波抑制干扰。保护器件要放在“能量进入板子之前”,让瞬态电流在接口处泄放,而不是穿过后面的芯片。</p>
+<p>线性电源和开关电源是两种基本架构。LDO 的功耗=(Vin−Vout)×Iout,压差大/电流大时发热严重;DC-DC 的效率高,但开关节点、电感、布局会带来 EMI。多路电源要算上电顺序、负载瞬态、纹波和热;模拟/射频部分可能需要额外 LDO/滤波。电源不是“接一个芯片就行”,它是整个系统的地基。</p>
+<p>去耦和地是电源设计的另一半。每个芯片电源脚附近放合适电容,给高频电流就近回路;地平面要完整,避免数字回流穿过模拟区;大电流/高 di/dt 回路要小。电源问题常常表现为“随机复位/通信错/ADC跳”,而不是“电源芯片坏了”。先量电源波形,再改电路。</p>
+</section>
+
+<section id="pcb">
+<h2>七、PCB:原理图、封装、布局、布线与制造</h2>
+<p>PCB 设计从原理图开始:器件、网络、电源、地、接口、测试点。原理图要能读懂“信号从哪来、到哪去、参考什么地”。封装必须和实物一致:引脚间距、焊盘、极性、散热焊盘;封装错是新手最常见的返工原因。BOM 要和原理图/PCB 一致,关键器件要有替代料。</p>
+<p>布局决定电流路径和回流。电源入口、保护、DC-DC、负载按电流顺序摆放;去耦电容靠近芯片;晶振/开关电源/电机驱动远离敏感模拟;连接器位置考虑外壳和线缆。布线时,电源线宽按电流算,高速/时钟线短而直,差分对等长/等距,模拟/数字分区但不要盲目割地。地平面是回流路径,换层信号旁边要有回流地过孔。</p>
+<p>EMC/ESD 要从布局开始:减小环路面积、控制边沿、屏蔽/滤波、接口保护、地针。线缆是天线,屏蔽层要360°接地,不能只接一根“猪尾巴”。制造要考虑最小线宽/间距、焊盘、阻焊、丝印、拼板、工艺边和测试点;设计时问工厂能不能做、维修能不能拆、测试能不能夹。</p>
+<p>PCB 不是“画完就完”。要做 ERC/DRC、检查网络、核对封装、看3D、做DFM;打样后先测电源/短路/关键波形,再上电。一个电气正确但无法制造/维修的板子,不是完整设计。</p>
+</section>
+
+<section id="measure">
+<h2>八、测量与焊接:让电路可观察</h2>
+<p>万用表测电压/电阻/通断/电流,是最基本的工具。测电压要并联、测电流要串联,注意量程和表笔位置;测通断前先断电,避免用电阻档测带电电路。示波器看波形、纹波、上升时间、时序;普通探头地线长,测高频要用短地弹簧/差分探头。逻辑分析仪看数字总线和协议;可调电源限流上电,能防止“第一次上电就烧”。</p>
+<p>焊接要控制温度、时间和助焊剂。虚焊、连锡、冷焊、立碑、焊盘脱落,都会让“电路时好时坏”。贴片元件用镊子/热风台,注意极性和静电;插件元件先固定再焊。焊完先目检/放大镜,再测通断/短路,再上电。不要用“闻味道/摸温度”代替测量。</p>
+<p>测量前先问:参考地在哪里?探头会不会短路?量程对不对?被测点是否隔离?一个错误的接地/探头位置,可能让波形完全失真,甚至损坏设备。测量本身也是电路的一部分。</p>
+</section>
+
+<section id="lab">
+<h2>九、一个最小硬件实验</h2>
+<p>实验:5V 电源,两个电阻分压得到约 2.5V,接一个 LED(串限流电阻),一个按键带上拉,RC 去抖,最后用一块带 ADC/GPIO 的开发板读分压/按键,作为测试工具。这个实验覆盖分压、限流、上拉、RC、电平、测量和 PCB 基本概念。</p>
+<ol>
+<li>算:LED 限流电阻 (5−2)/10mA=300Ω,选 330Ω;分压 10k/10k 得 2.5V,但注意后级输入阻抗。</li>
+<li>搭:面包板/洞洞板先验证;电源限流 100mA;万用表测分压,示波器看按键抖动。</li>
+<li>改:把 RC 从 10k/100nF 改成 100k/100nF,看上升时间和抗干扰变化;把 LED 电阻改小,看电流/亮度/发热。</li>
+<li>测:用逻辑分析仪看按键/GPIO 波形,用示波器看 PWM 频率/占空比;记录“电路参数→波形”的对应。</li>
+<li>画:把电路画成原理图,做一块小板,留测试点;打样后重新测量,比较面包板/PCB 差异。</li>
+<li>验:上电测量各点电压/波形,记录计算值与实测值差异;检查焊点/极性/短路。</li>
+</ol>
+<p>这个实验的价值不是“点亮一个灯”,而是把计算、搭接、测量、改参数、画板、验证串起来。能解释每个电阻/电容为什么是这个值,比抄一个电路更重要。</p>
+</section>
+
+<section id="faults">
+<h2>十、常见硬件故障与定位</h2>
+<table>
+<tr><th>现象</th><th>可能原因</th><th>先查</th></tr>
+<tr><td>上电无反应</td><td>反接、保险丝、电源芯片、短路</td><td>输入电压、限流、短路、使能脚</td></tr>
+<tr><td>电压偏低/发热</td><td>负载过大、压差、限流、散热</td><td>电流、压差×电流、封装热阻</td></tr>
+<tr><td>LED 不亮/太亮</td><td>极性、限流、电平</td><td>正反向压降、电阻、驱动能力</td></tr>
+<tr><td>按键抖动/误触</td><td>机械抖动、上拉、RC、软件采样</td><td>波形、上升时间、采样周期</td></tr>
+<tr><td>ADC 跳变</td><td>参考、源阻抗、地、滤波</td><td>基准、输入滤波、回流</td></tr>
+<tr><td>通信误码</td><td>电平、终端、地、干扰</td><td>波形、共地、终端、屏蔽</td></tr>
+<tr><td>电机/继电器干扰</td><td>续流、地弹、电源瞬态</td><td>续流二极管、电源波形、地回路</td></tr>
+</table>
+<p>定位顺序:先电源后信号,先模拟后数字,先输入端后负载,先测量后改电路。每次只改一个参数,记录波形/电压/温度。硬件故障最怕“凭感觉换器件”,那会掩盖真正原因。</p>
+</section>
+
+<section id="check">
+<h2>十一、读完这一节,你应该能</h2>
+<ul>
+<li>用欧姆定律/功率公式算限流、分压和发热;</li>
+<li>解释数字高/低电平、噪声容限、建立/保持时间和去抖;</li>
+<li>说清二极管、BJT、MOSFET、运放各自的基本作用与边界;</li>
+<li>为一个 5V→3.3V/300mA 的负载选择 LDO 或 DC-DC,并估算热;</li>
+<li>画出电源、保护、去耦、地回流的基本路径;</li>
+<li>读懂原理图,检查封装/极性/测试点,做一次 bring-up 测量。</li>
+</ul>
+<p>硬件基础不是背器件,而是建立“电压/电流/功率/时间/回流”的直觉。能算、能测、能解释,再进入更复杂的板级设计。</p>
+</section>
+
+
+<section id="semiconductor">
+<h2>十二、半导体与器件:从 PN 结到开关</h2>
+<p>二极管的核心是一个 PN 结:正向偏置时势垒降低,电流可以通过;反向偏置时只有很小的漏电流,超过击穿电压则可能雪崩/齐纳击穿。正向压降、反向漏电、结电容和恢复时间决定它适合整流、续流、限幅还是高频开关。肖特基二极管压降低、恢复快,但反向漏电大;快恢复二极管适合高频整流;齐纳二极管利用反向击穿做稳压,但要限流。</p>
+<p>BJT 可以看成“电流控制电流”的器件:基极电流控制集电极电流,β 是电流放大倍数。作为开关,要让晶体管进入饱和,CE 压降很小;作为放大,要设置合适的静态工作点。β 随温度/电流变化,不能把电路设计建立在“β 正好是 100”上。基极电阻要兼顾驱动能力和饱和深度。</p>
+<p>MOSFET 是“电压控制”的器件,栅极几乎不耗稳态电流,但栅极电容需要充放电。导通电阻 Rds(on) 决定导通损耗,栅极电荷 Qg 决定开关损耗,米勒电容影响开关速度。栅极不能悬空,驱动要能快速充放电,否则会工作在放大区发热。MOSFET 的体二极管在桥式/电机驱动中可能参与续流,要检查其耐压/恢复。</p>
+<p>器件的“理想模型”只适合入门。真实器件有温度系数、寄生参数、安全工作区(SOA)、降额曲线。选型要留余量:电压/电流/功率/温度都不能贴着极限用。一个在实验台上“刚好不烫”的器件,到高温/密闭外壳里可能立刻失效。</p>
+</section>
+
+<section id="opamp">
+<h2>十三、运放、滤波与比较器的几个典型电路</h2>
+<p>反相放大器:输入经 Rin 接反相端,反馈 Rf 接输出,同相端接地;增益≈−Rf/Rin。同相放大器:输入接同相端,反相端经 R1 接地、R2 接输出;增益≈1+R2/R1。差分放大器用四个电阻匹配,共模抑制取决于电阻匹配。运放电路不是“接上就放大”,要检查输入共模范围、输出摆幅、带宽和负载。</p>
+<p>滤波器:RC 低通截止频率 f≈1/(2πRC),一阶滚降−20dB/dec;二阶/有源滤波更陡,但要注意 Q/稳定性。传感器信号常需要低通抗混叠、高通去零偏、陷波去工频。滤波器参数会引入相位延迟,闭环控制里要算进去。ADC 前加抗混叠滤波,不是为了“更平滑”,而是防止高频折叠到带内。</p>
+<p>比较器用于阈值判断,输出是数字电平。要注意输入共模范围、迟滞(避免噪声导致输出抖动)、上拉和响应时间。比较器不是运放随便接,运放做比较可能太慢/输出不兼容。窗口比较器、过零检测、限流保护,都是常见用法。</p>
+<p>运放/比较器的电源和地同样重要。单电源下要加偏置(虚拟地),否则负半周被削;输入端不能超过共模范围;输出不能驱动超过能力的负载。模拟电路的“奇怪失真”,经常是偏置/共模/负载问题,不是运放型号。</p>
+</section>
+
+<section id="timing">
+<h2>十四、数字时序、电平转换与总线</h2>
+<p>时序电路要满足建立时间(数据在时钟边沿前稳定)、保持时间(边沿后仍稳定)、时钟到输出延迟。组合逻辑的延迟、时钟偏斜、走线长度都会影响时序余量。异步输入(按键、外部中断)要同步到本地时钟,否则可能亚稳态;跨时钟域用双触发器/异步FIFO/握手,不能直接传多位总线。</p>
+<p>电平转换要选对方式:单向/双向、开漏/推挽、速度、电源顺序。I²C 常用 MOS 管双向电平转换;SPI/UART 单向可用电阻分压/专用芯片;高速差分用专用收发器。电阻分压简单,但会受负载/速率影响;直接对接不同电压可能漏电/损坏。电平不匹配是“通信时好时坏”的常见原因。</p>
+<p>总线要区分“协议”和“电气”:UART 有波特率/帧格式,RS-485 还有差分/终端/共模;I²C 有地址/上拉/电容;SPI 有模式/片选;CAN 有差分/终端/仲裁。协议正确不代表电气正确;电气正确也不代表协议正确。调试时先看波形/电平,再看帧格式,最后看应用层。</p>
+</section>
+
+<section id="emc">
+<h2>十五、PCB 叠层、回流、EMC 与热</h2>
+<p>双层板适合低速/低成本;四层板通常有完整地平面和电源平面,回流/EMC 更好。叠层设计要让高速信号有连续参考平面,避免跨分割;电源平面和地平面尽量相邻,形成平板电容。过孔会增加电感,高速信号换层要伴随回流地过孔;连接器处要安排地针。</p>
+<p>EMC 三要素:源、耦合路径、敏感设备。开关电源/电机/时钟是源;线缆、长走线、缝隙是路径;模拟/通信是敏感设备。手段包括:减小环路、降低边沿、滤波、屏蔽、接地、隔离。ESD 要把能量在接口处泄放到地,不要让电流穿过芯片;TVS 的钳位电压、响应时间、结电容要匹配接口。</p>
+<p>热设计常被忽略。功耗=电压×电流,结温=环境温度+热阻×功耗。小封装/密闭外壳/高温环境会让余量迅速消失。铜箔、散热焊盘、过孔、风道、导热垫都是热路径。器件降额、负载曲线、热保护要一起考虑。一个“实验室不烫”的板子,装进壳里可能过热复位。</p>
+</section>
+
+<section id="faq">
+<h2>十六、硬件学习常见问题</h2>
+<h3>要不要先学电路分析</h3>
+<p>需要基本概念,但不必先学完复杂网络理论。先掌握欧姆定律、功率、串并联、分压、RC、二极管/三极管/运放的基本模型,再在做实验中补。纯理论不测量,很难建立直觉;只抄电路不计算,也做不牢。</p>
+<h3>面包板能验证什么</h3>
+<p>能验证低速/低功率逻辑、分压、按键、LED、运放小信号;不适合高频、大电流、开关电源、精密模拟。面包板接触电阻/寄生参数大,问题可能是“面包板本身”。关键设计要上 PCB 验证。</p>
+<h3>为什么万用表测的电压和示波器不一样</h3>
+<p>万用表测平均/有效值,采样慢;示波器看瞬时波形。有纹波/脉冲时,两者读数不同是正常的。要看波形/峰值/纹波,用示波器;要看稳态/通断,用万用表。测量方法不对,读数会误导。</p>
+<h3>PCB 打样前最该检查什么</h3>
+<p>封装/极性、电源/地短路、网络连接、最小线宽/间距、过孔、丝印、测试点、连接器方向、BOM 可采购。再做 ERC/DRC 和3D 检查。封装错是最贵的错误,打样前务必逐项核对。</p>
+</section>
+
+
+<section id="designcheck">
+<h2>十七、从原理图到 PCB 的检查流程</h2>
+<p>原理图评审先看“电源和地”:每个器件是否有供电、每个电源是否有去耦、地是否统一、接口是否有保护。再看“信号”:输入/输出方向、上下拉、电平、终端、测试点。最后看“可制造”:封装、极性、BOM、替代料。原理图不是画给自己看的,是给 PCB、工厂、测试和未来维护看的。</p>
+<p>PCB 布局按电流/信号路径摆放:电源入口→保护→转换→负载;模拟/数字/功率分区;连接器靠板边;晶振/开关电源/电机驱动远离敏感信号。布线先电源/地,再关键信号,最后普通信号;电源线宽按电流和温升算,高速线按阻抗/长度要求。铺地后检查孤岛/回流断裂,不要只看“看起来满”。</p>
+<p>打样前做一次“读板”:假装自己是电流,从输入走到负载,再回到地;假装自己是高频信号,找回流路径;假装自己是维修人员,找测试点和可拆性。很多错误在这个过程就能发现。打样后先测短路/电源,再限流上电;不要直接插电脑/接负载。</p>
+</section>
+
+<section id="math">
+<h2>十八、几个必须会算的数</h2>
+<table>
+<tr><th>场景</th><th>公式/方法</th><th>例子</th></tr>
+<tr><td>LED 限流</td><td>R=(Vcc−Vf)/I</td><td>5V、2V、10mA → 300Ω</td></tr>
+<tr><td>电阻功率</td><td>P=I²R 或 U²/R</td><td>10mA 过 330Ω → 0.033W,0805 足够</td></tr>
+<tr><td>LDO 发热</td><td>P=(Vin−Vout)×Iout</td><td>5→3.3V/0.5A → 0.85W</td></tr>
+<tr><td>RC 截止</td><td>f=1/(2πRC)</td><td>10k/100nF → 约159Hz</td></tr>
+<tr><td>分压</td><td>Vout=Vin×R2/(R1+R2)</td><td>5V、10k/10k → 2.5V</td></tr>
+<tr><td>结温</td><td>Tj=Ta+P×Rth</td><td>0.5W、50°C/W、40°C → 65°C</td></tr>
+</table>
+<p>这些计算不需要精确到小数点后很多位,但必须知道量级和边界。算完再用万用表/示波器验证;算和测不一致,说明模型漏了负载、内阻、压降或测量误差。硬件工程师的直觉,来自“算过+测过”的积累。</p>
+</section>
+
+<section id="terms">
+<h2>十九、术语速查</h2>
+<table>
+<tr><th>术语</th><th>一句话</th></tr>
+<tr><td>KCL/KVL</td><td>节点电流/回路电压守恒,分析电路的基本工具。</td></tr>
+<tr><td>噪声容限</td><td>发送端电平与接收端阈值之间的余量。</td></tr>
+<tr><td>建立/保持</td><td>数据相对时钟边沿必须稳定的时间。</td></tr>
+<tr><td>去耦</td><td>芯片电源脚附近的电容,提供就近高频电流。</td></tr>
+<tr><td>回流</td><td>信号电流从负载返回源的路径。</td></tr>
+<tr><td>ESR</td><td>电容等效串联电阻,影响滤波/纹波/发热。</td></tr>
+<tr><td>SOA</td><td>器件安全工作区,电压/电流/时间不能同时越界。</td></tr>
+<tr><td>ERC/DRC</td><td>原理图电气规则/PCB设计规则检查。</td></tr>
+<tr><td>DFM</td><td>可制造性设计,让工厂能稳定生产。</td></tr>
+<tr><td>Bring-up</td><td>新板首次上电到基本功能可验证的过程。</td></tr>
+</table>
+</section>
+
+<section id="finalcheck">
+<h2>二十、读完这一节,你应该能</h2>
+<ul>
+<li>用欧姆定律/功率公式解释限流、分压、发热;</li>
+<li>说清数字电平、噪声容限、建立/保持、去抖;</li>
+<li>画出二极管/三极管/MOSFET/运放的基本用法和边界;</li>
+<li>为一个电源/接口做保护、去耦、滤波和热估算;</li>
+<li>读懂原理图,检查封装/极性/测试点/回流;</li>
+<li>用万用表/示波器/逻辑分析仪测量并解释波形。</li>
+</ul>
+<p>硬件基础的核心是“算、测、解释”。先把电路本身学明白,再用它做系统。</p>
+</section>
+
+</article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#why">这一节讲什么</a>
+<a href="#electrical">电工电子</a>
+<a href="#digital">数字电路</a>
+<a href="#analog">模拟电路</a>
+<a href="#components">元件与选型</a>
+<a href="#power">电源与保护</a>
+<a href="#pcb">PCB 设计</a>
+<a href="#measure">测量与焊接</a>
+<a href="#lab">最小实验</a>
+<a href="#faults">常见故障</a>
+<a href="#check">自检</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+</main>
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body></html>
