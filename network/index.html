@@ -30,19 +30,24 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 <style data-network-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+<link rel="stylesheet" href="/shared/course-ui.css" data-course-ui="1">
 </head><body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-<main class="page" data-course-directory="network">
-<div class="kicker">嵌入式工程 · 教程 14 / 24</div><h1>网络与通信</h1>
-<p class="lead">先知道数据怎么走,再算帧开销,最后在本机跑通一次 HTTP 请求。根页只做入口,不预埋整本正文。</p>
-<p class="lesson-meta">先修:字节、十六进制、命令行 · 约 30 分钟</p>
-<div class="section"><h2>学习顺序</h2><div class="module-grid">
-<a class="module" href="/network/basics/"><h3>1. 数据怎么走</h3><p>应用数据逐层加头,单位与头部开销;TCP/UDP/HTTP/MQTT 各管什么。</p><span class="go">打开第一课 →</span></a>
-<a class="module" href="/network/frame/"><h3>2. 帧结构与算例</h3><p>14+20+20+1460+4 字节;算每秒帧数与有效带宽。</p><span class="go">打开算例 →</span></a>
-<a class="module" href="/network/http-local/"><h3>3. 本机 HTTP 实验</h3><p>Python 起本机服务,读 status、Content-Type 与字节数,再做排障。</p><span class="go">打开实验 →</span></a>
-</div></div>
-<div class="section"><h2>辅助入口</h2><div class="module-grid"><a class="module" href="/network/overview/"><h3>完整旧页</h3><p>保留旧锚点与全部章节的总览;用于书签兼容。</p><span class="go">打开完整页 →</span></a></div></div>
+<main class="page course-ui">
+<div class="cui-wrap">
+<header class="cui-hero">
+<p class="cui-kicker">MCU UI SAMPLE · COURSE ROOT</p>
+<h1>网络与通信</h1>
+<p class="cui-lead">这是按 MCU 课程站 UI 做的第二层样板:标题区、精选子卡、分组子卡和页脚都锁定版式,正文内容暂不迁移。</p>
+<div class="cui-actions"><a class="cui-btn primary" href="#cui-featured">看精选子卡</a><a class="cui-btn" href="#cui-groups">看分组目录</a></div>
+</header>
+<section class="cui-sec" id="cui-featured"><div class="cui-sec-head"><h2>精选子卡</h2><p>桌面 6 列 / 900px 3 列 / 600px 2 列</p></div>
+<div class="cui-featured"><a class="cui-feature" href="/network/overview/"><div class="cui-cover">课程封面 01</div><b>子课 01</b><small>内容待迁移</small></a><a class="cui-feature" href="/network/overview/"><div class="cui-cover">课程封面 02</div><b>子课 02</b><small>内容待迁移</small></a><a class="cui-feature" href="/network/overview/"><div class="cui-cover">课程封面 03</div><b>子课 03</b><small>内容待迁移</small></a><a class="cui-feature" href="/network/overview/"><div class="cui-cover">课程封面 04</div><b>子课 04</b><small>内容待迁移</small></a><a class="cui-feature" href="/network/overview/"><div class="cui-cover">课程封面 05</div><b>子课 05</b><small>内容待迁移</small></a><a class="cui-feature" href="/network/overview/"><div class="cui-cover">课程封面 06</div><b>子课 06</b><small>内容待迁移</small></a></div></section>
+<section class="cui-sec" id="cui-groups"><div class="cui-sec-head"><h2>分组子卡目录</h2><p>桌面 2 列 / 移动 1 列</p></div>
+<div class="cui-groups"><a class="cui-row" href="/network/overview/"><div class="cui-cover">封面 01</div><span><b>子课 01 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>01</em></a><a class="cui-row" href="/network/overview/"><div class="cui-cover">封面 02</div><span><b>子课 02 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>02</em></a><a class="cui-row" href="/network/overview/"><div class="cui-cover">封面 03</div><span><b>子课 03 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>03</em></a><a class="cui-row" href="/network/overview/"><div class="cui-cover">封面 04</div><span><b>子课 04 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>04</em></a><a class="cui-row" href="/network/overview/"><div class="cui-cover">封面 05</div><span><b>子课 05 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>05</em></a><a class="cui-row" href="/network/overview/"><div class="cui-cover">封面 06</div><span><b>子课 06 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>06</em></a></div></section>
+<p class="cui-note">UI 样板:内容槽全部为占位;旧页正文保留在 <a href="/network/overview/">/network/overview/</a>。</p>
+</div>
 </main>
 <script data-platformviews="1">
 (function(){
