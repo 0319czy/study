@@ -29,209 +29,22 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 </style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-electrotech-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
 </head><body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-<main class="page" data-lesson-id="electrotech">
-<div class="kicker">电工电子 · 基础课</div>
-<h1>电工电子:电路、交流、电机与安全</h1>
-<p class="lead">先看一个真实现象:空载分压输出 3.84 V,接上 1 kΩ 负载却掉到 0.91 V。用欧姆定律和戴维南等效算清原因,再用 15 行 Python 复算一遍,最后知道电阻为什么会发热、220 V 为什么不能带电操作。</p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想打电工/电路底子的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">初中电学、三角函数</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">手算分压,再用负载核对 3.837V/0.914V</p></div></div>
-<!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
-  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
-  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
-  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
-</nav>
-<div class="view-panels">
-  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
-    <h2>从零开始</h2>
-    <p>先做本站第一个任务,再按目录补概念;卡住时到「动手和排障」。</p>
-    <a class="view-cta" href="/electrotech/#lab-divider-load">第一个任务:分压带载计算,核对 3.837V/0.914V →</a>
-    <p class="muted">先修:初中电学、三角函数</p>
-  </section>
-  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
-    <h2>按目录查知识</h2>
-    <p>本章节与课程直达;术语与全站实验在「动手和排障」。</p>
-    <ul><li><a href="#goal">1 目标与成果</a></li><li><a href="#prereq">2 前置知识</a></li><li><a href="#principle">3 现象与原理</a></li><li><a href="#example">4 算例:分压、RC 与 LED</a></li><li><a href="#check">6 结果检查</a></li><li><a href="#quiz-section">10 小测</a></li></ul>
-  </section>
-  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
-    <h2>动手和排障</h2>
-    <p>先做实验/检查,再答一题确认自己真的会;答对才会记录进度。</p>
-    <ul><li><a href="#lab-divider-load">实验:15 行 Python 复算</a></li><li><a href="#trouble">故障排查</a></li><li><a href="/digital/start/">数字电路入门</a></li><li><a href="/labs/">全站实验室</a></li></ul>
-    <div class="check" data-quiz>
-      <p class="check-q">自测:分压器接上负载后输出电压下降,主要原因是?</p>
-      <div class="check-opts"><button type="button" class="check-opt" data-correct="true">负载与下臂并联,等效下臂电阻变小</button><button type="button" class="check-opt" data-correct="false">电源电压自动降低</button><button type="button" class="check-opt" data-correct="false">上臂电阻变大</button></div>
-      <p class="check-fb" role="status"></p>
-    </div>
-  </section>
-</div>
-<!-- VIEWTABS:END -->
-
-<div class="section" id="goal">
-<h2>1. 目标与成果</h2>
-<p>学完这一页,你能:①用分压公式和戴维南等效解释「接上负载电压就掉」;②算 RC 充电时间常数与 LED 限流电阻;③区分有效值、峰值、平均功率,并说出三条安全底线。</p>
-<table>
-<tr><th>项</th><th>完成标志</th></tr>
-<tr><td>会算</td><td>给定 R1/R2/RL,算出空载与带载输出电压;给定 R/C 算出 τ</td></tr>
-<tr><td>会做</td><td>跑通 electro.py,输出与「正常输出」一致</td></tr>
-<tr><td>会排</td><td>看到「电压偏低/电阻发烫/交流数值对不上」能各说出一个检查点</td></tr>
-<tr><td>材料</td><td>Python 3.10+;纸笔;约 25 分钟。安全提示:本页只做低压计算,不接触市电</td></tr>
-</table>
-</div>
-
-<div class="section" id="prereq">
-<h2>2. 前置知识</h2>
-<p>需要会:欧姆定律 <code>U=IR</code>、串联分压、功率 <code>P=UI</code>、指数 <code>e⁻¹≈0.368</code>。第一次出现的词:<b>有效值(RMS)</b>=与直流发热等效的电压值,<b>时间常数 τ</b>=RC 电路充到 63.2% 所需时间,<b>戴维南等效</b>=把复杂网络化成「一个电压源 + 一个电阻」。</p>
-<p>建议先看 <a href="/foundations/analog/">模拟电子</a> 的二极管部分,或 <a href="/digital/start/">数字电路</a> 的电平概念。</p>
-</div>
-
-<div class="section" id="principle">
-<h2>3. 现象与原理</h2>
-<p><b>现象:</b>用 12 V 电源、R1=10 kΩ、R2=4.7 kΩ 搭分压,万用表量到 3.84 V,符合公式;但把 1 kΩ 的负载并在 R2 上,电压立刻掉到 0.91 V。另外,5 V 直接接一颗红色 LED,几秒内 LED 就发烫损坏——这两个现象都来自「电源有内阻/负载会分流」。</p>
-<figure>
-<svg viewBox="0 0 620 210" width="100%" role="img" aria-label="12V 经 R1 与 R2 分压,输出端并联负载 RL">
-<g font-family="ui-monospace,Menlo,monospace" font-size="12">
-<text x="12" y="20" fill="#8b9bb0">12 V ── R1(10 kΩ)──┬── R2(4.7 kΩ)── GND</text>
-<line x1="30" y1="42" x2="30" y2="150" stroke="#5eead4" stroke-width="2"/>
-<line x1="30" y1="42" x2="150" y2="42" stroke="#5eead4" stroke-width="2"/>
-<rect x="150" y="30" width="70" height="24" rx="5" fill="#0e141b" stroke="#5eead4"/><text x="158" y="47" fill="#5eead4">R1 10k</text>
-<line x1="220" y1="42" x2="330" y2="42" stroke="#5eead4" stroke-width="2"/>
-<circle cx="330" cy="42" r="4" fill="#fbbf24"/>
-<line x1="330" y1="42" x2="330" y2="120" stroke="#5eead4" stroke-width="2"/>
-<rect x="300" y="120" width="70" height="24" rx="5" fill="#0e141b" stroke="#5eead4"/><text x="308" y="137" fill="#5eead4">R2 4.7k</text>
-<line x1="330" y1="144" x2="330" y2="170" stroke="#5eead4" stroke-width="2"/>
-<line x1="300" y1="170" x2="360" y2="170" stroke="#8b9bb0" stroke-width="3"/><text x="365" y="175" fill="#8b9bb0">GND</text>
-<line x1="330" y1="80" x2="470" y2="80" stroke="#fbbf24" stroke-width="2"/>
-<rect x="470" y="56" width="80" height="48" rx="6" fill="#0e141b" stroke="#fbbf24"/><text x="478" y="76" fill="#fbbf24">RL 1k</text><text x="478" y="94" fill="#8b9bb0">负载</text>
-<line x1="510" y1="104" x2="510" y2="170" stroke="#fbbf24" stroke-width="2"/>
-<line x1="470" y1="170" x2="550" y2="170" stroke="#8b9bb0" stroke-width="3"/>
-<text x="12" y="200" fill="#c7d3df">空载 Vout = 12×4.7/(10+4.7) = 3.837 V;带 1k 负载后 R2∥RL = 0.8246k,Vout = 0.914 V</text>
-</g>
-</svg>
-<figcaption>图:分压电路。负载 RL 与 R2 并联,等效电阻变小,所以输出被拉低;要带负载,分压电阻必须远小于负载。</figcaption>
-</figure>
-<p><b>原理:</b>分压公式 <code>Vout = Vin × R2/(R1+R2)</code> 只在「输出端不取电流」时成立。真实负载会取电流,相当于把 R2 换小。戴维南等效把分压看成「一个 3.84 V 电源串一个 Rth=R1∥R2=3.2 kΩ」,接 1 kΩ 负载后 <code>Vout=3.84×1/(1+3.2)=0.914 V</code>,与并联算法一致。</p>
-</div>
-
-<div class="section" id="example">
-<h2>4. 算例:分压、RC 与 LED</h2>
-<p>固定输入:Vin=12 V,R1=10 kΩ,R2=4.7 kΩ,RL=1 kΩ;C=100 µF 与 R=10 kΩ 组成 RC;5 V 电源点红色 LED(正向压降 2.0 V,目标 10 mA)。</p>
-<table>
-<tr><th>量</th><th>计算</th><th>结果</th></tr>
-<tr><td>空载输出</td><td>12 × 4.7/(10+4.7)</td><td>3.837 V</td></tr>
-<tr><td>R2 并 1 kΩ</td><td>4.7×1/(4.7+1)</td><td>0.8246 kΩ</td></tr>
-<tr><td>带载输出</td><td>12 × 0.8246/(10+0.8246)</td><td>0.914 V</td></tr>
-<tr><td>时间常数</td><td>τ=RC=10 kΩ×100 µF</td><td>1.0 s</td></tr>
-<tr><td>1τ 电压</td><td>5×(1-e⁻¹)</td><td>3.161 V(63.2%)</td></tr>
-<tr><td>5τ 电压</td><td>5×(1-e⁻⁵)</td><td>4.966 V(99.3%)</td></tr>
-<tr><td>LED 电阻</td><td>(5-2)÷10 mA</td><td>300 Ω,取标准值 330 Ω</td></tr>
-<tr><td>实际电流</td><td>(5-2)÷330</td><td>9.09 mA</td></tr>
-<tr><td>电阻功耗</td><td>I²R=0.00909²×330</td><td>0.0273 W(选 1/4 W 足够)</td></tr>
-</table>
-<p><b>预期:</b>带载后电压只剩空载的约 24%,说明这个分压「只能当参考,不能当电源」。RC 在 1τ 到 63.2%、5τ 到 99.3%,工程上常按 5τ 估算「充满」。LED 限流电阻按最坏情况留 2 倍余量,330 Ω 是常见选择;单位:A、V、Ω、F、W 要统一。</p>
-</div>
-
-<div class="section" id="lab-divider-load" data-lab-data-lab-ref="lab-divider-load">
-<h2>5. 跟做实验:15 行 Python 复算</h2>
-<p class="muted">工具:Python 3.10+(标准库);保存为 <code>electro.py</code>,运行 <code>python3 electro.py</code>。只做数值计算,不接市电。约 5 分钟。</p>
-<ol>
-<li>先手算空载 3.837 V 与带载 0.914 V,写在纸上。</li>
-<li>运行脚本,对照「正常输出」。</li>
-<li>把 RL 从 1 kΩ 改成 100 kΩ,再算一次带载电压,解释为什么接近空载。</li>
-</ol>
-<pre class="code ui-codeblock">Vs, R1, R2, RL = 12.0, 10e3, 4.7e3, 1e3
-def vout(r2):
-    return Vs * r2 / (R1 + r2)
-print('no_load_V', round(vout(R2), 3))
-rp = R2 * RL / (R2 + RL)
-print('parallel_R2_RL', round(rp, 1), 'loaded_V', round(vout(rp), 3))
-R, C = 10e3, 100e-6
-tau = R * C
-print('tau_s', tau, '1tau_V', round(5 * (1 - 2.718281828459045 ** -1), 3), '5tau_V', round(5 * (1 - 2.718281828459045 ** -5), 3))
-i = (5 - 2) / 330
-print('led_mA', round(i * 1000, 2), 'R_W', round(i * i * 330, 4), 'led_W', round(2 * i, 4))</pre>
-<p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code ui-codeblock">no_load_V 3.837
-parallel_R2_RL 824.6 loaded_V 0.914
-tau_s 1.0 1tau_V 3.161 5tau_V 4.966
-led_mA 9.09 R_W 0.0273 led_W 0.0182</pre>
-<p><b>检查:</b>①空载 3.837 V;②并联 824.6 Ω、带载 0.914 V;③τ=1.0 s,1τ=3.161 V,5τ=4.966 V;④LED 9.09 mA,电阻 0.0273 W。把 RL 改成 100 kΩ 后带载电压应接近 3.8 V(负载几乎不取电流)。</p>
-</div>
-
-<div class="section" id="check">
-<h2>6. 结果检查</h2>
-<table>
-<tr><th>检查项</th><th>预期</th><th>不通过先看</th></tr>
-<tr><td>空载分压</td><td>3.837 V</td><td>R1、R2 是否接反;单位是否 kΩ</td></tr>
-<tr><td>带载分压</td><td>0.914 V</td><td>是否忘了并联 RL;并联公式是否用对</td></tr>
-<tr><td>RC 时间</td><td>τ=1.0 s;5τ 约 4.97 V</td><td>µF 是否按 1e-6 代入;R 是否用 Ω</td></tr>
-<tr><td>LED 功耗</td><td>9.09 mA,电阻 0.027 W</td><td>是否用 (5-2) 而不是 5;是否乘错电流单位</td></tr>
-</table>
-</div>
-
-<div class="section" id="trouble">
-<h2>7. 故障排查</h2>
-<table>
-<tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr>
-<tr><td>分压输出比算的低很多</td><td>输出端是否接了负载;测负载电阻</td><td>空载应接近公式值,带载按并联算</td><td>换小阻值分压或用运放缓冲;别用分压直接带电机/LED</td></tr>
-<tr><td>电阻发烫/变色</td><td>实际功率 P=I²R 与电阻额定功率</td><td>实际功耗应 ≤ 额定功率的 50%</td><td>换更大功率或更大阻值;检查是否短路</td></tr>
-<tr><td>交流电压表读数对不上示波器</td><td>表是 RMS 还是峰值;波形是否正弦</td><td>220 V RMS 对应峰值约 311 V</td><td>统一口径;非正弦波要用真有效值表</td></tr>
-<tr><td>LED 一亮就坏</td><td>是否串了限流电阻;电阻阻值</td><td>电流应 ≤ 20 mA(常用 5–10 mA)</td><td>先串 330 Ω–1 kΩ 再上电;用可调电源限流</td></tr>
-</table>
-<p class="muted"><b>安全底线:</b>①不碰带电的市电,测量前断电并验电;②电容断电后要放电,100 µF 以上尤其注意;③手湿、地湿不操作;④不确定就请人复核,不独自试错。</p>
-</div>
-
-<div class="section" id="practice">
-<h2>8. 应用练习(答案折叠)</h2>
-<details>
-<summary>练习 1:要在一个 1 kΩ 负载上得到 3.3 V,用 12 V 分压,分压电阻该怎么选?为什么不能直接用 10 k/4.7 k?</summary>
-<p class="muted">答案:10k/4.7k 的戴维南开路电压 3.84 V、内阻 3.2 kΩ,接 1 kΩ 后只剩 0.91 V。要么把分压电阻整体缩小到负载的 1/10 以下(如 100 Ω/47 Ω),要么用运放/稳压器缓冲。小电阻会增加静态功耗,要一起权衡。</p>
-</details>
-<details>
-<summary>练习 2:5 V 经 1 kΩ 给 100 µF 电容充电,τ 是多少?充到 3.16 V 需要多久?</summary>
-<p class="muted">答案:τ=1000×100e-6=0.1 s;3.16 V 正好是 63.2%,约 1τ=0.1 s。充到 99% 约 5τ=0.5 s。</p>
-</details>
-<details>
-<summary>练习 3:220 V/50 Hz 正弦交流,峰值、周期、一个周期内平均功率(纯电阻 1 kΩ)各是多少?</summary>
-<p class="muted">答案:峰值=220×√2≈311 V;周期=1/50=0.02 s;平均功率=U²/R=220²/1000=48.4 W(用有效值算,不是峰值)。</p>
-</details>
-</div>
-
-<div class="section" id="deeper">
-<h2>9. 深入与迁移</h2>
-<p><b>推导:戴维南等效为什么能替代分压?</b>把 R1 看成从电源到输出端的串联电阻,把 R2 看成到地的电阻;开路电压就是分压值,等效内阻是「电源置零(短路)后从输出端看进去的电阻」=R1∥R2=3.2 kΩ。接任何负载,都变成「3.84 V 源 + 3.2 kΩ 内阻」的简单回路。</p>
-<p><b>失效前提:</b>分压公式假设电阻线性、温度不变、负载不取电流;RC 公式假设理想电容、无漏电。真实电解电容容差可达 ±20%,所以「5τ 充满」只是估算,精密定时要用晶振或专用芯片。</p>
-<p><b>方法对比:</b>分压便宜但不带载;稳压器(LDO)带载强但有效率损耗;开关电源效率高但有纹波。选型看负载电流、精度、成本、噪声四项。</p>
-<p><b>迁移:</b>把 RC 换成 RL,就是电机电流上升的时间常数;把分压换成电桥,就是应变片/热电阻的测量电路。下一步到 <a href="/foundations/analog/">模拟电子</a> 学二极管与三极管,再到 <a href="/mcu/">MCU</a> 学 ADC 采样。</p>
-<h3>速查表(配合小测)</h3>
-<table>
-<tr><th>概念</th><th>公式 / 一句话</th><th>本课数字</th></tr>
-<tr><td>KCL / KVL</td><td>节点电流和为 0;回路电压和为 0</td><td>分压电路</td></tr>
-<tr><td>有效值</td><td>RMS = 峰值 / √2(正弦)</td><td>220 V → 峰值 311 V</td></tr>
-<tr><td>感抗 / 容抗</td><td>XL=2πfL;XC=1/(2πfC)</td><td>频率越高,感抗越大、容抗越小</td></tr>
-<tr><td>功率因数</td><td>P=UIcosφ;φ 是电压电流相位差</td><td>电机类负载 cosφ&lt;1</td></tr>
-<tr><td>变压器</td><td>电压比≈匝数比</td><td>降压/升压</td></tr>
-<tr><td>反电动势</td><td>电机转起来会产生反向电压</td><td>调速时要考虑</td></tr>
-<tr><td>三相</td><td>三路正弦相差 120°</td><td>工业电机常用</td></tr>
-<tr><td>戴维南</td><td>开路电压 + 等效内阻</td><td>分压等效 3.2 kΩ</td></tr>
-</table>
-</div>
-
-<div class="section" id="quiz-section">
-<h2>10. 小测</h2>
-<p class="muted">点选即时判分;答错会标出正确项并给解析。题目覆盖分压、功率、RC、交流与安全。</p>
-<div id="quiz"></div>
-</div>
-
-<div class="section" id="next">
-<h2>11. 下一步</h2>
-<p>接着学:<a href="/foundations/analog/">模拟电子</a>(二极管/三极管/运放)· <a href="/digital/start/">数字电路</a>(电平与逻辑)· <a href="/mcu/">MCU 站</a>(把电压变成 ADC 数字)。</p>
-<p class="muted">完成标准:能解释「为什么分压不能直接带负载」,并算出自己手上 LED 的限流电阻与功耗。</p>
-</div>
-<div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/electrotech/">分压与负载</a></td><td>空载分压;带载后并联改变输出。</td></tr><tr><td><a href="/electrotech/">KVL/KCL</a></td><td>回路电压和为零;节点电流和为零。</td></tr><tr><td><a href="/electrotech/">功率与发热</a></td><td>P=UI=I²R;降额与散热。</td></tr></table></div></div>
+<main class="page" data-course-directory="electrotech">
+<div class="kicker">工程基础 · 教程 05 / 24</div><h1>电工电子</h1>
+<p class="lead">先分清电压、电流、电阻和功率,再看交流与电路器件,最后用带载分压实验把计算和测量对上。根页只做入口。</p>
+<p class="lesson-meta">先修:初中电学、三角函数 · 约 60 分钟</p>
+<div class="section"><h2>学习顺序</h2><div class="module-grid">
+<a class="module" href="/electrotech/foundations/"><h3>1. 直流基础</h3><p>电压/电流/电阻/功率,串并联与 KVL/KCL;单位先统一。</p><span class="go">打开第一课 →</span></a>
+<a class="module" href="/electrotech/ac-circuits/"><h3>2. 交流与电路器件</h3><p>交流、电容/电感、RC 与 LED;波形、相位和量纲。</p><span class="go">打开第二课 →</span></a>
+<a class="module" href="/electrotech/loaded-divider/"><h3>3. 带载分压实验</h3><p>空载/带载分压复算,核对 3.837V 与 0.914V,再做排障。</p><span class="go">打开实验 →</span></a>
+</div></div>
+<div class="section"><h2>辅助入口</h2><div class="module-grid"><a class="module" href="/electrotech/overview/"><h3>完整旧页</h3><p>保留旧锚点与全部章节的总览;用于书签兼容。</p><span class="go">打开完整页 →</span></a></div></div>
 </main>
-<script>(function(){var D=[["欧姆定律?", ["V=IR", "P=VI", "V=IR²", "I=V/R²"], 0, "V=IR。"], ["KCL?", ["节点电流和 0", "回路电压和 0", "功率", "欧姆"], 0, "节点电流。"], ["有效值?", ["幅值", "幅值/√2", "幅值×2", "0"], 1, "幅值/√2。"], ["感抗?", ["jωL", "1/jωC", "R", "ωL²"], 0, "jωL。"], ["功率因数?", ["cosφ", "sinφ", "tanφ", "1"], 0, "cosφ。"], ["变压器?", ["匝数比", "电流比", "功率比", "频率比"], 0, "匝数比。"], ["反电动势?", ["随转速增", "随电流减", "不变", "零"], 0, "随转速。"], ["安全?", ["断电验电", "直接摸", "通电测", "拆线"], 0, "断电验电。"], ["三相?", ["星/三角", "串/并", "正/反", "开/关"], 0, "星/三角。"], ["戴维南?", ["电压源+电阻", "电流源", "电容", "电感"], 0, "等效源。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q[0];b.appendChild(s);q[1].forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q[2];x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q[2]].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q[3];b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script data-platformviews="1">
+<script data-platformviews="1">
 (function(){
   var META={task:'electrotech',href:'/electrotech/#view-practice',lesson:'电工电子:分压带载'};
   var KEY='1kni4r-progress-v1';
@@ -332,4 +145,5 @@ led_mA 9.09 R_W 0.0273 led_W 0.0182</pre>
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
+<script data-electrotech-oldhash="1">(function(){var m={"lab-divider-load":"/electrotech/loaded-divider/",goal:"/electrotech/foundations/",prereq:"/electrotech/foundations/",principle:"/electrotech/foundations/",example:"/electrotech/ac-circuits/",trouble:"/electrotech/loaded-divider/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
 </body></html>

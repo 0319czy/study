@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="直流/交流电路、KCL/KVL、功率因数、变压器/电机、安全用电,为模电与嵌入式打底。" /><title>电工电子:电路、交流、电机与安全 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}</style><style data-platformviews="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+.check{border:1px dashed #2c4257;border-radius:10px;padding:12px 14px;margin-top:12px}
+.check-q{font-size:13.5px;font-weight:600;margin:0 0 8px;color:#e6edf3}
+.check-opts{display:flex;flex-direction:column;gap:6px}
+.check-opt{text-align:left;border:1px solid #26323f;background:#0e141b;color:#c7d3df;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
+.check-opt:hover{border-color:#5eead4}
+.check-opt.ok{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.1)}
+.check-opt.no{border-color:#f87171;color:#f87171;background:rgba(248,113,113,.1)}
+.check-fb{font-size:12.5px;color:#8b9bb0;margin:8px 0 0;line-height:1.7}
+.check-fb.ok{color:#5eead4}
+html[data-theme="light"] .check{border-color:#b9c2b8!important}
+html[data-theme="light"] .check-q{color:#16211d!important}
+html[data-theme="light"] .check-opt{background:#fff;color:#16211d;border-color:#d8ded6}
+html[data-theme="light"] .check-fb{color:#5c6a63!important}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-electrotech-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/electrotech/">电工电子</a> / 带载分压实验</nav>
+<header class="article-banner"><div><div class="kicker">电工电子 · 第三层</div><h1>带载分压实验</h1><p class="lead">15 行 Python 复算空载/带载分压,检查 3.837V 与 0.914V,再排障。</p></div><img src="/shared/covers/module-electronics.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="check">
+<h2>6. 结果检查</h2>
+<table>
+<tr><th>检查项</th><th>预期</th><th>不通过先看</th></tr>
+<tr><td>空载分压</td><td>3.837 V</td><td>R1、R2 是否接反;单位是否 kΩ</td></tr>
+<tr><td>带载分压</td><td>0.914 V</td><td>是否忘了并联 RL;并联公式是否用对</td></tr>
+<tr><td>RC 时间</td><td>τ=1.0 s;5τ 约 4.97 V</td><td>µF 是否按 1e-6 代入;R 是否用 Ω</td></tr>
+<tr><td>LED 功耗</td><td>9.09 mA,电阻 0.027 W</td><td>是否用 (5-2) 而不是 5;是否乘错电流单位</td></tr>
+</table>
+</div>
+<div class="section" id="trouble">
+<h2>7. 故障排查</h2>
+<table>
+<tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr>
+<tr><td>分压输出比算的低很多</td><td>输出端是否接了负载;测负载电阻</td><td>空载应接近公式值,带载按并联算</td><td>换小阻值分压或用运放缓冲;别用分压直接带电机/LED</td></tr>
+<tr><td>电阻发烫/变色</td><td>实际功率 P=I²R 与电阻额定功率</td><td>实际功耗应 ≤ 额定功率的 50%</td><td>换更大功率或更大阻值;检查是否短路</td></tr>
+<tr><td>交流电压表读数对不上示波器</td><td>表是 RMS 还是峰值;波形是否正弦</td><td>220 V RMS 对应峰值约 311 V</td><td>统一口径;非正弦波要用真有效值表</td></tr>
+<tr><td>LED 一亮就坏</td><td>是否串了限流电阻;电阻阻值</td><td>电流应 ≤ 20 mA(常用 5–10 mA)</td><td>先串 330 Ω–1 kΩ 再上电;用可调电源限流</td></tr>
+</table>
+<p class="muted"><b>安全底线:</b>①不碰带电的市电,测量前断电并验电;②电容断电后要放电,100 µF 以上尤其注意;③手湿、地湿不操作;④不确定就请人复核,不独自试错。</p>
+</div>
+<div class="section" id="practice">
+<h2>8. 应用练习(答案折叠)</h2>
+<details>
+<summary>练习 1:要在一个 1 kΩ 负载上得到 3.3 V,用 12 V 分压,分压电阻该怎么选?为什么不能直接用 10 k/4.7 k?</summary>
+<p class="muted">答案:10k/4.7k 的戴维南开路电压 3.84 V、内阻 3.2 kΩ,接 1 kΩ 后只剩 0.91 V。要么把分压电阻整体缩小到负载的 1/10 以下(如 100 Ω/47 Ω),要么用运放/稳压器缓冲。小电阻会增加静态功耗,要一起权衡。</p>
+</details>
+<details>
+<summary>练习 2:5 V 经 1 kΩ 给 100 µF 电容充电,τ 是多少?充到 3.16 V 需要多久?</summary>
+<p class="muted">答案:τ=1000×100e-6=0.1 s;3.16 V 正好是 63.2%,约 1τ=0.1 s。充到 99% 约 5τ=0.5 s。</p>
+</details>
+<details>
+<summary>练习 3:220 V/50 Hz 正弦交流,峰值、周期、一个周期内平均功率(纯电阻 1 kΩ)各是多少?</summary>
+<p class="muted">答案:峰值=220×√2≈311 V;周期=1/50=0.02 s;平均功率=U²/R=220²/1000=48.4 W(用有效值算,不是峰值)。</p>
+</details>
+</div>
+<div class="section" id="quiz-section">
+<h2>10. 小测</h2>
+<p class="muted">点选即时判分;答错会标出正确项并给解析。题目覆盖分压、功率、RC、交流与安全。</p>
+<div id="quiz"></div>
+</div>
+<div class="section" id="next">
+<h2>11. 下一步</h2>
+<p>接着学:<a href="/foundations/analog/">模拟电子</a>(二极管/三极管/运放)· <a href="/digital/start/">数字电路</a>(电平与逻辑)· <a href="/mcu/">MCU 站</a>(把电压变成 ADC 数字)。</p>
+<p class="muted">完成标准:能解释「为什么分压不能直接带负载」,并算出自己手上 LED 的限流电阻与功耗。</p>
+</div>
+</main>
+<script data-platformviews="1">
+(function(){
+  var META={task:'electrotech',href:'/electrotech/#view-practice',lesson:'电工电子:分压带载'};
+  var KEY='1kni4r-progress-v1';
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(tabs.length&&panels.length){
+    document.documentElement.classList.add('js');
+    var VIEWS=['start','topics','practice'];
+    function pick(){
+      try{
+        var q=new URLSearchParams(location.search);
+        var v=q.get('view');
+        if(VIEWS.indexOf(v)<0){
+          var h=location.hash.replace('#','');
+          if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+        }
+        return VIEWS.indexOf(v)>=0?v:'start';
+      }catch(e){return 'start';}
+    }
+    function setActive(v,push){
+      tabs.forEach(function(t){
+        var on=t.getAttribute('data-view')===v;
+        t.setAttribute('aria-selected',String(on));
+        t.tabIndex=on?0:-1;
+        t.classList.toggle('active',on);
+      });
+      panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+      var url=location.pathname+'?view='+v;
+      try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+    }
+    tabs.forEach(function(t){
+      t.addEventListener('click',function(e){
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        setActive(t.getAttribute('data-view'),true);
+        t.focus();
+      });
+      t.addEventListener('keydown',function(e){
+        var idx=tabs.indexOf(t),next=-1;
+        if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+        else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+        else if(e.key==='Home')next=0;
+        else if(e.key==='End')next=tabs.length-1;
+        else return;
+        e.preventDefault();
+        var nt=tabs[next];
+        nt.focus();
+        setActive(nt.getAttribute('data-view'),true);
+      });
+    });
+    window.addEventListener('popstate',function(){setActive(pick(),false);});
+    window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+    setActive(pick(),false);
+  }
+  function remember(){
+    var rec=null;
+    try{rec=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){rec=null;}
+    if(!rec||typeof rec!=='object')rec={};
+    rec.task=META.task;
+    rec.href=META.href;
+    rec.lesson=META.lesson;
+    rec.updatedAt=Date.now();
+    if(!Array.isArray(rec.completed))rec.completed=[];
+    var mark=META.task+':'+META.lesson;
+    if(rec.completed.indexOf(mark)<0)rec.completed.push(mark);
+    try{localStorage.setItem(KEY,JSON.stringify(rec));}catch(e){}
+  }
+  var quiz=document.querySelector('[data-quiz]');
+  if(quiz){
+    var fb=quiz.querySelector('.check-fb');
+    [].slice.call(quiz.querySelectorAll('.check-opt')).forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var ok=btn.getAttribute('data-correct')==='true';
+        var opts=[].slice.call(quiz.querySelectorAll('.check-opt'));
+        if(ok){
+          opts.forEach(function(b){b.classList.remove('no');});
+          btn.classList.add('ok');
+          if(fb){fb.className='check-fb ok';fb.textContent='✓ 答对,已记录到学习进度(可以在首页「继续上次」回到这里)。';}
+          remember();
+        }else{
+          btn.classList.add('no');
+          if(fb){fb.className='check-fb';fb.textContent='再想想:先回到上面的算例/实验,对着条件重算一次,再选。';}
+        }
+      });
+    });
+  }
+})();
+</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+<script data-electrotech-oldhash="1">(function(){var m={"lab-divider-load":"/electrotech/loaded-divider/",goal:"/electrotech/foundations/",prereq:"/electrotech/foundations/",principle:"/electrotech/foundations/",example:"/electrotech/ac-circuits/",trouble:"/electrotech/loaded-divider/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
+</body></html>

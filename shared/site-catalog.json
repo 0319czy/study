@@ -122,9 +122,9 @@
       "audience": "想补电工与电路底子的人",
       "prerequisites": "初中电学、三角函数",
       "firstTask": {
-        "label": "分压带载计算",
-        "href": "/electrotech/",
-        "note": "核对 3.837V / 0.914V"
+        "label": "带载分压:空载与带载差多少",
+        "href": "/electrotech/loaded-divider/",
+        "note": "核对 3.837V / 0.914V 并解释负载效应"
       },
       "cover": "module-electronics"
     },
