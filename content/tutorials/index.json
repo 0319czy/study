@@ -463,7 +463,7 @@
       "title": "数组",
       "outcome": "按下标访问,理解越界",
       "category": "C 语言",
-      "canonical": "/c/syntax/",
+      "canonical": "/c/syntax/arrays/",
       "aliases": [
         "/c/syntax/#arrays"
       ],
@@ -471,7 +471,7 @@
       "coverPath": "/shared/covers/c-arrays.svg",
       "coverAlt": "数组 原创封面",
       "sourceRef": "/c/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "C11 实测 10 40 4",
       "status": "published",
       "prev": "c.break",
       "next": "c.functions",
