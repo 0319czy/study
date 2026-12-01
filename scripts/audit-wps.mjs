@@ -17,6 +17,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPECTED_CARDS = 24;
+const EXPECT_THEME_TOGGLE = false; /* 2026-12-02 UI 决策:去掉浅/深切换,固定单主题 */
 const EXTRA_MODULE = '/terminal/';
 const TERMS = ['for', 'if', 'const int *', '二叉树', '逻辑门', 'PowerShell', '设备树'];
 const EXPECTED_CARD_ROUTES = [
@@ -455,17 +456,17 @@ function buildSummary(cards, modules, details, linkAudit, mobileAudit, themeAudi
   const courseItems = details.filter((d) => d.course && d.course.status === 200);
   const courseNotFound = homeItems.filter((d) => !d.course).map((d) => d.route);
   const themeItems = details.filter((d) => d.theme && d.theme.toggles);
-  const missingToggle = details.filter((d) => d.status === 200 && (!d.theme || !d.theme.toggles)).map((d) => d.route);
-  const missingCourseToggle = details.filter((d) => d.course && d.course.status === 200 && (!d.course.theme || !d.course.theme.toggles)).map((d) => d.course.route);
+  const missingToggle = EXPECT_THEME_TOGGLE ? details.filter((d) => d.status === 200 && (!d.theme || !d.theme.toggles)).map((d) => d.route) : [];
+  const missingCourseToggle = EXPECT_THEME_TOGGLE ? details.filter((d) => d.course && d.course.status === 200 && (!d.course.theme || !d.course.theme.toggles)).map((d) => d.course.route) : [];
   const focusFailures = details.filter((d) => d.theme && d.theme.toggles && d.theme.focus_ok === false).map((d) => d.route);
   const courseFocusFailures = details.filter((d) => d.course && d.course.theme && d.course.theme.toggles && d.course.theme.focus_ok === false).map((d) => d.course.route);
   const bothThemes = themeItems.every((d) => d.theme.bothThemes) && details.filter((d) => d.course && d.course.theme && d.course.theme.toggles).every((d) => d.course.theme.bothThemes);
   const duplicateTerms = search.filter((r) => r.duplicate_routes.length).map((r) => r.term);
   const missingFirst = search.filter((r) => !r.first).map((r) => r.term);
   const wbToggle = themeAudit.toggles || 0;
-  const wbMissing = wbToggle ? [] : ['/'];
+  const wbMissing = !EXPECT_THEME_TOGGLE ? [] : (wbToggle ? [] : ['/']);
   const wbFocusFailures = themeAudit.focus_ok === false ? ['/'] : [];
-  const wbBothThemes = wbToggle ? themeAudit.bothThemes !== false : false;
+  const wbBothThemes = !EXPECT_THEME_TOGGLE ? true : (wbToggle ? themeAudit.bothThemes !== false : false);
   return {
     cards: {
       expected: EXPECTED_CARDS, actual: cards.count, ok: cards.count === EXPECTED_CARDS,
@@ -496,7 +497,7 @@ function buildSummary(cards, modules, details, linkAudit, mobileAudit, themeAudi
       toggle_missing: [...wbMissing, ...missingToggle, ...missingCourseToggle],
       both_themes_ok: wbBothThemes && bothThemes,
       focus_failures: [...wbFocusFailures, ...focusFailures, ...courseFocusFailures],
-      ok: !methods.static_fallback && wbToggle > 0 && missingToggle.length === 0 && missingCourseToggle.length === 0 && wbBothThemes && bothThemes && wbFocusFailures.length === 0 && focusFailures.length === 0 && courseFocusFailures.length === 0,
+      ok: !methods.static_fallback && (!EXPECT_THEME_TOGGLE || wbToggle > 0) && missingToggle.length === 0 && missingCourseToggle.length === 0 && wbBothThemes && bothThemes && wbFocusFailures.length === 0 && focusFailures.length === 0 && courseFocusFailures.length === 0,
     },
     search: { terms: TERMS.length, first_missing: missingFirst, duplicate_terms: duplicateTerms, ok: missingFirst.length === 0 && duplicateTerms.length === 0, results: search },
     methods,
