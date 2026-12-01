@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="嵌入式总览:从传感器/电源/执行器到 MCU、HAL 与外设、中断/RTOS、Linux、通信与界面、调试交付的完整设备链;含岗位方向、推荐顺序与起始课,ADC 931 与 M1 10 字节帧作为项目与知识链接。" /><title>嵌入式:看懂一台设备的全链 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>
+.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}
+.toc{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.toc a{display:flex;gap:9px;align-items:baseline;text-decoration:none;border:1px solid #1e2a38;border-radius:10px;padding:9px 11px;background:#0b1118;font-size:13px;color:#c7d3df}
+.toc a:hover{border-color:#5eead4;color:#5eead4}
+.toc a b{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4;flex:none}
+.toc a span{color:#8b9bb0;font-size:11.5px}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
+.layer{border:1px solid #1e2a38;border-radius:12px;padding:12px 14px;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8));font-size:13px;line-height:1.7;color:#c7d3df}
+.layer .n{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4}
+.layer h3{margin:4px 0 6px;font-size:15px;color:#e6edf3}
+.layer .x{color:#8b9bb0;font-size:12.5px}
+.layer .fail{color:#fbbf24;font-size:12.5px}
+.layer a{font-size:12.5px}
+.game{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip-btn{font:inherit;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip-btn:hover{border-color:#2c4257}
+.chip-btn.sel{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.12)}
+.chip-btn.done{border-color:rgba(94,234,212,.5);color:#5eead4}
+.chip-btn.bad{border-color:rgba(248,113,113,.6);color:#f87171}
+.game-status{font-size:12.5px;line-height:1.7;color:#9fb3c8;border:1px solid #1e2a38;border-radius:8px;padding:8px 10px;background:#0b1118;margin:8px 0 0}
+.game-status.ok{color:#5eead4;border-color:rgba(94,234,212,.4)}
+.game-status.bad{color:#fda4af;border-color:rgba(248,113,113,.45)}
+.plat{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.plat .opts{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.plat .opts button{font:inherit;font-size:12.5px;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:8px;padding:7px 11px;cursor:pointer;text-align:left}
+.plat .opts button.on{border-color:#5eead4;color:#5eead4}
+.plat-explain{font-size:12.5px;line-height:1.8;color:#9fb3c8}
+html[data-theme="light"] .layer{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .layer h3{color:#16211d !important}
+html[data-theme="light"] .game,html[data-theme="light"] .plat,html[data-theme="light"] .game-status{background:#fff !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .chip-btn{background:#f4f6f1 !important;color:#33404a !important;border-color:#d8ded6 !important}
+html[data-theme="light"] .toc a{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .toc a span{color:#5c6a63 !important}
+@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}
+
+html[data-theme="light"] .fit-strip > div { background:#fff !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .fit-strip b { color:#0f766e !important; }
+html[data-theme="light"] .fit-strip .muted { color:#33404a !important; }
+html[data-theme="light"] .three-doors a { color:#33404a !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; border-color:#0f766e !important; }
+
+@media (max-width: 720px) {
+  .page table { display:block; overflow-x:auto; }
+  .page td, .page th { white-space:normal; }
+  .page td:first-child, .page th:first-child { white-space:normal !important; }
+}
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
+</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-embedded-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+<link rel="stylesheet" href="/shared/course-ui.css" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/embedded/">嵌入式总览</a> / 知识关系图谱</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">EMBEDDED KNOWLEDGE MAP · 第一子卡</p>
+    <h1>知识关系图谱:24 门课怎样连成一张嵌入式地图</h1>
+    <p class="lead">这不是课程目录的重复,而是一张“先学什么、为什么学、学完接什么”的关系图。先用文字把 24 门课逐个讲清,再在页尾用可拖拽的知识图谱亲手走一遍。</p>
+    <p class="lesson-meta">适合:刚进入嵌入式、或学过零散课程但串不起来的人 · 先修:会开机、会浏览网页 · 约 40 分钟读完</p>
+  </div>
+  <img src="/shared/covers/module-embedded-overview.svg" alt="嵌入式总览:设备七层链路与知识关系" width="360" height="203" loading="eager">
+</header>
+
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="why">
+<h2>一、为什么先看关系,而不是先背目录</h2>
+<p>嵌入式最容易让人迷路的地方,不是某个寄存器写错,而是不知道眼前这门课在整个系统里站在哪一层。有人一上来学 Linux 驱动,却不知道字符设备最终要落到文件操作;有人把 RTOS 的任务调度背得很熟,却没有意识到它只是“设备全链”里 L3/L4 的一段;也有人学完 C 语法,仍然不知道为什么要关心 volatile、内存对齐和中断上下文。单门课可以讲清一个点,但只有关系能把点连成路径。</p>
+<p>这张图谱解决三个问题。第一,给你一个从上到下的坐标系:一台设备从感知、计算、通信到显示,分别需要哪些知识。第二,标出先后关系:哪些课是另一门课的前置,跳过会带来什么具体的理解缺口。第三,标出并列和交叉关系:同样重要的两条路线不必互相等待,可以在某个节点汇合。图上的一条边不是装饰,它代表一种可以解释的学习依赖或工作依赖。</p>
+<p>读法建议:先通读下面的文字,不要急着记所有课名;读到每一门课时,只问自己“它解决设备链的哪一段、它的前置是谁、它学完会把我送到哪里”。读到第三节的关系线时,再回头看自己不熟的课。最后打开页尾图谱,按“零基础路线”和“机器人路线”各走一遍;能不看文字复述路径,比记住 24 个名字更有用。</p>
+</section>
+
+<section id="map">
+<h2>二、三层地图:基础、工程、方向</h2>
+<p>全站 24 门课分成三层,但三层不是三个互不相通的楼层,而是三种视角。工程基础回答“我需要哪些通用工具和语言”;嵌入式工程回答“我怎样真正和芯片、系统、网络、板子打交道”;方向专题回答“我准备把技术用在哪类产品上”。同一门课可能同时服务多条路线,例如 C 语言既服务 MCU,也服务 Linux 用户态和数据结构;网络既服务 Linux,也服务 ROS 和物联网项目。</p>
+<table>
+<tr><th>层</th><th>课程</th><th>这一层要建立的判断力</th></tr>
+<tr><td>工程基础</td><td>嵌入式总览、终端命令行、C 语言、Python、电工电子、数字电路、模拟电子技术、数据结构</td><td>看懂设备全貌;能在命令行工作;能读写 C/Python;能解释电压、电流、逻辑门、器件和数据组织方式。</td></tr>
+<tr><td>嵌入式工程</td><td>MCU、RTOS、Linux 用户态、Linux 系统构建、Linux 驱动、网络与通信、PCB、控制理论、运动控制</td><td>能把代码落到板子;能解释任务、内存、总线、协议、板级设计、闭环和实时性。</td></tr>
+<tr><td>方向专题</td><td>机器人传感器、ROS、计算机视觉、机器学习、深度学习、边缘 AI、具身智能</td><td>能把感知、估计、决策、执行组合成产品;能判断模型、算力和实时预算是否匹配。</td></tr>
+</table>
+<p>从数量看,基础 8 门、工程 9 门、方向 7 门。这个划分只表示“主要归属”,不表示学习顺序必须严格按层推进。更准确的说法是:基础层给你工具,工程层给你对象,方向层给你任务。一个人可以先学 C,再学 MCU,回头补数字电路;也可以先做机器人方向,再发现自己需要补 Linux 和网络。图谱允许你从任何节点进入,但要求你知道自己缺的边在哪里。</p>
+</section>
+
+<section id="foundations">
+<h2>三、工程基础:八门课分别解决什么</h2>
+<h3>1. 嵌入式总览</h3>
+<p>这是全站的地图课,不是某个具体芯片的手册。它先建立“设备七层链路”:传感器与执行器、电源与保护、MCU/MPU、HAL 与外设、中断与 RTOS、Linux 与网络、界面与调试。然后让你把“采样、排队、传输、显示、报警”五个动作放回对应层。学完它,你应该能在一张白纸上画出一台设备从物理量到用户界面的路径,并指出每一层最可能出问题的地方。</p>
+<p>它和后面所有课都是“总—分”关系。学 MCU 时,你知道 GPIO 属于哪一层;学 RTOS 时,你知道调度器为什么位于中断和外设之间;学 Linux 驱动时,你知道它替代的是 MCU 侧的哪一段;学网络时,你知道“传输”不是抽象概念,而是设备链的通信段。没有这张总图,后面的知识容易变成一堆互不相干的 API。</p>
+<h3>2. 终端命令行</h3>
+<p>命令行是嵌入式的通用工作台。Linux 的编译、烧写、串口、调试、版本管理,几乎都从终端开始;Windows 侧也至少要能分清 PowerShell 和 CMD。课程分 Linux Bash、PowerShell、CMD 三条线,先选自己手上的系统,再学当前目录、列文件、读文本、带空格路径、重定向、管道、环境变量和退出码。它不是“记命令”,而是建立“我在哪个目录、命令把结果写到哪里、失败时退出码是什么”的现场感。</p>
+<p>它是 C 语言、Linux 用户态、Linux 构建和驱动的前置。没有命令行能力,你会在“编译器找不到头文件”“串口设备没有权限”“脚本在哪个目录执行”这些最基础的问题上卡住。它和 Python 是并列关系:两者都能做自动化,但命令行负责驱动工具链,Python 负责处理数据和粘合流程。</p>
+<h3>3. C 语言</h3>
+<p>C 是嵌入式的母语。课程不追求把所有语法一次讲完,而是围绕“可运行、可观察、可排错”组织:变量与类型、表达式、if、for、while、break/continue、数组、函数,再进入指针、内存、结构体、位运算、文件与构建、嵌入式 C。每个知识点都要能编译、运行、看到输出,并知道边界条件在哪里出错。</p>
+<p>它是 MCU、RTOS、Linux 用户态、Linux 驱动、数据结构、控制算法实现的前置。学 C 的重点不是背语法,而是建立三个直觉:值放在哪里(栈、堆、静态区)、指针指向谁、未定义行为为什么会“看起来能跑”。到了驱动层,你会再次遇到这些直觉:用户缓冲区、内核缓冲区、DMA、volatile、内存屏障都不是新语言,而是同一套内存在不同层的约束。</p>
+<h3>4. Python</h3>
+<p>Python 在嵌入式里主要承担三件事:上位机工具、数据处理、算法原型。课程从语法开始,逐步进入文件、CSV、异常、函数、模块和脚本化;不要求你成为 Python 专家,但要求你能把串口日志、传感器数据、实验结果整理成可重复的脚本。它和 C 是并列且互补的关系:C 负责贴近硬件和实时路径,Python 负责“把数据拿回来算清楚”。</p>
+<p>它是机器学习、深度学习、边缘 AI、具身智能和部分控制实验的前置。很多算法先在 Python 里验证,再移植到 C;如果一开始就用 C 写复杂数据处理,调试成本会高很多。反过来,只会 Python 也不够,因为最终要落到设备的实时路径仍然需要 C 或 C++。</p>
+<h3>5. 电工电子</h3>
+<p>电工电子建立“电压、电流、电阻、功率、串并联、交流、电容电感、RC、变压器、安全”的基本模型。课程的重点不是复杂电路分析,而是让你在看到一块板子时能问出正确的问题:这个节点电压是多少、电流走哪条路、功耗和发热在哪里、带载后输出为什么掉、测量应该接在哪里。</p>
+<p>它是数字电路、模拟电子、PCB、传感器、电机与运动控制的前置。没有电工基础,你会在“上拉电阻为什么是 10k”“去耦电容为什么靠近引脚”“电机启动为什么拉低电源”这些问题上失去判断。它和数字/模拟是“先物理、再器件、再系统”的递进关系。</p>
+<h3>6. 数字电路</h3>
+<p>数字电路从逻辑门、真值表、布尔代数、组合逻辑、时序逻辑、采样和去抖出发,让你理解“0/1 不是抽象符号,而是有电平和时间要求的物理量”。课程会反复对照真值表、波形和采样点,帮助你区分“逻辑上成立”和“电气上可靠”。</p>
+<p>它是 MCU、PCB、控制、网络帧结构的前置。MCU 的 GPIO、定时器、总线时序都建立在数字逻辑上;PCB 的完整地、回流、串扰也离不开边沿和电流路径;网络帧的位同步、采样和校验同样需要时序直觉。它和模拟电子是并列关系:数字处理离散电平,模拟处理连续量,真实系统两者必须接口。</p>
+<h3>7. 模拟电子技术</h3>
+<p>模拟电子从二极管、BJT、MOSFET、运放、频率响应、反馈、电源和测量展开。课程的目标不是让你手算所有电路,而是让你能看懂器件在电路中的角色:二极管在整流/限幅/稳压,晶体管在放大/开关,运放在虚短虚断和反馈网络,电源在效率和纹波之间取舍,测量在探头和带宽之间取舍。</p>
+<p>它是电工电子的后继,是传感器、电机驱动、电源、PCB 和运动控制的前置。传感器信号往往先是模拟量,执行器往往需要模拟驱动;如果只懂数字,你会在“为什么 ADC 读数抖动”“为什么电机一启动就复位”“为什么运放输出饱和”这些问题上缺少解释。它和数字电路在混合信号系统里汇合。</p>
+<h3>8. 数据结构</h3>
+<p>数据结构按九章展开:绪论、算法、线性表、栈与队列、串、树、图、查找、排序,并配有顺序表、链表、栈、队列、哈希、树、图、查找、排序等操作页。它训练的不是“背实现”,而是“在给定约束下选结构”:数据规模、插入删除频率、是否需要随机访问、内存是否连续、最坏情况能否接受。</p>
+<p>它是 C 语言的后继,是 RTOS 队列、Linux 内核链表、网络缓冲、控制状态管理、机器人地图和算法实现的前置。MCU 里的环形队列、RTOS 的消息队列、Linux 的链表和红黑树、ROS 的图结构、SLAM 的地图,本质上都是数据结构在不同层的投影。它和算法、操作系统、网络是交叉关系:同一套结构在不同约束下会有不同取舍。</p>
+</section>
+
+<section id="engineering">
+<h2>四、嵌入式工程:九门课怎样落到设备</h2>
+<h3>9. MCU</h3>
+<p>MCU 课程从“芯片怎样和外设通讯”出发,覆盖时钟、GPIO、中断、定时器、UART、I²C、SPI、ADC、DMA、CAN、USB、低功耗、调试和板级总线。它强调先看时序和电气约束,再看寄存器和 HAL;先能解释“为什么要这样配”,再写代码。课程同时提供有板和无板两条路径,避免把“没有硬件”变成不能学的借口。</p>
+<p>它是 C 语言、数字电路、电工电子的后继,是 RTOS、Linux 用户态、网络、PCB、控制、运动控制、机器人传感器、ROS 的前置。MCU 是设备链里最靠近物理世界的一层:采样、PWM、串口帧、中断响应都在这里发生。学完 MCU,你应该能独立完成“传感器→采样→处理→通信/显示”的最小闭环。</p>
+<h3>10. RTOS</h3>
+<p>RTOS 课程从超级循环讲到任务、优先级、调度、同步、队列、中断、时间、内存、低功耗和排障。它不把“实时”说成口号,而是让你能判断:任务周期是多少、最坏执行时间是多少、优先级反转在哪里、临界区有多长、队列深度够不够、中断里到底该做多少事。</p>
+<p>它是 MCU 的后继,是网络协议栈、机器人控制、Linux 用户态多线程和复杂项目的前置。RTOS 和 Linux 是并列关系:两者都提供任务/进程抽象,但资源模型、实时性和隔离边界不同。学 RTOS 不是为了替代 Linux,而是为了在资源受限、响应确定的场景里做正确取舍。</p>
+<h3>11. Linux 用户态</h3>
+<p>Linux 用户态课程讲环境、文件、进程、权限、信号、串口/PTY、系统调用和调试工具。它让你能在 Linux 上“看见”设备:哪个进程占着串口、文件描述符是什么、权限为什么拒绝、pty 怎样模拟串口、程序退出码怎样影响脚本。它和终端命令行是递进关系:命令行让你操作,用户态让你理解操作背后发生了什么。</p>
+<p>它是 Linux 系统构建、Linux 驱动、网络、ROS 的前置。很多嵌入式 Linux 问题在用户态就能定位:权限、路径、进程、串口配置、日志、网络端口。学完它,你应该能独立完成“编译→运行→看日志→定位→复现”的闭环。</p>
+<h3>12. Linux 系统构建</h3>
+<p>Linux 系统构建课程讲交叉编译、工具链、内核、设备树、rootfs、Buildroot、启动链和产物检查。它不只给命令,而是让你知道“哪个文件是给谁用的”:内核 Image、dtb、rootfs、bootloader、模块、固件分别放在哪、怎样验证版本匹配、失败时从哪一层看日志。</p>
+<p>它是 Linux 用户态的后继,是 Linux 驱动、网络、ROS 的前置。不会构建系统,你就很难独立验证驱动和板级配置;会构建但不理解产物,你又会在“内核起来了但 rootfs 挂不上”“dtb 和板子不匹配”这类问题上反复试错。</p>
+<h3>13. Linux 驱动</h3>
+<p>Linux 驱动课程从内核模块、字符设备、file_operations、ioctl、并发、中断、时间、设备模型、设备树、平台驱动、GPIO、I²C、SPI、USB、DMA、阻塞 IO、mmap、调试、性能、安全和移植展开。它强调“用户态一次 read 背后发生了什么”:VFS 怎样找到驱动、驱动怎样拿数据、为什么不能睡在中断里、DMA 缓冲怎样对齐。</p>
+<p>它是 C 语言、Linux 用户态、Linux 系统构建的后继,是网络、ROS、机器人底层、边缘设备的前置。驱动是 Linux 与硬件之间的最后一段;学完它,你应该能写一个最小字符设备,并用真实用户态程序验证读写、错误处理和并发边界。</p>
+<h3>14. 网络与通信</h3>
+<p>网络课程从“数据怎样走”开始,讲以太网帧、IP、TCP/UDP、端口、HTTP、MQTT、socket、抓包和本机回环实验。它让你能算头部开销、看状态码、分辨连接失败与超时、判断是应用层还是链路层的问题。课程强调“先在本机 127.0.0.1 跑通,再谈远端”。</p>
+<p>它是 Linux 用户态、MCU 串口/总线、RTOS 协议栈的后继,是 ROS、物联网、边缘 AI 部署、机器人远程控制的前置。网络和总线是并列关系:UART/I²C/SPI 解决板内短距离,CAN/以太网/WiFi 解决设备间通信;两者都要面对帧、校验、超时和重试。</p>
+<h3>15. PCB</h3>
+<p>PCB 课程从原理图、封装、布局、布线、载流、压降、去耦、回流、ERC/DRC 到制造文件。它强调“布局决定布线,布线决定回流,回流决定EMC”:去耦电容为什么靠近引脚、地平面为什么不能随便割、晶振为什么远离功率环路、线宽和过孔怎样对应电流。</p>
+<p>它是电工电子、数字电路、模拟电子的后继,是 MCU、电源、传感器、机器人硬件的前置。PCB 和嵌入式软件不是两条平行线:软件工程师如果懂布局,就能更快判断“这是代码问题还是板子问题”;硬件工程师如果懂软件,就能在设计阶段留出调试接口和测试点。</p>
+<h3>16. 控制理论</h3>
+<p>控制理论课程从反馈、建模、稳定性、PID、数字控制、状态空间、状态反馈、LQR、估计、MPC、鲁棒性和非线性展开。它用固定算例让你看到:超调从哪里来、稳态误差怎样消、采样周期怎样影响稳定、Q/R 怎样权衡状态压制与控制代价。课程不要求你先成为数学专家,但要求你能把公式和波形对上。</p>
+<p>它是电工电子、模拟电子、C/Python、MCU 的后继,是运动控制、机器人、ROS、具身智能的前置。控制和机器学习是并列关系:控制处理“已知模型的反馈”,学习处理“从数据里拟合模型”;在真实机器人里两者经常结合,但不能互相替代。</p>
+<h3>17. 运动控制</h3>
+<p>运动控制课程从执行器、编码器、减速器、反馈链讲到速度环、位置环、PID 调参和采样间隔。它让你分清“设定值、实测量、控制量、扰动”四个量,并理解单位、量纲、限幅、死区和抖动。课程强调先看闭环结构,再调参数;先保证安全限幅,再追求响应。</p>
+<p>它是控制理论、MCU、RTOS、电工电子的后继,是机器人、ROS、具身智能的前置。运动控制把控制理论落到电机和机械上:同样的 PID,在不同减速比、不同负载、不同采样周期下表现完全不同。它和机器人传感器是交叉关系:没有可靠反馈,再好的控制也只能“盲走”。</p>
+</section>
+
+<section id="directions">
+<h2>五、方向专题:七门课怎样组成产品能力</h2>
+<h3>18. 机器人传感器</h3>
+<p>机器人传感器课程从“测什么、单位是什么”开始,讲 IMU、编码器、测距、视觉、误差、零偏、尺度、噪声、标定和测速实验。它让你能判断:数据是原始值还是融合值、时间戳是否对齐、量纲是否一致、标定后误差是否真的变小。传感器不是“接上就有数据”,而是“有范围、有噪声、有延迟、有失效模式”的物理器件。</p>
+<p>它是电工电子、模拟电子、MCU、控制理论的前置,是 ROS、SLAM、运动控制、具身智能的前置。传感器和执行力是一对:感知给反馈,执行器给动作;两者时间不同步,闭环就会振荡。学完它,你应该能为一个轮式机器人列出传感器清单、采样率和标定步骤。</p>
+<h3>19. ROS</h3>
+<p>ROS 课程从节点、话题、服务、动作、参数、QoS、DDS、TF2、URDF、仿真、SLAM、Nav2、MoveIt2 和 micro-ROS 展开。它让你理解“机器人系统是多个进程通过消息协作”:谁发布、谁订阅、坐标系谁维护、时间戳用哪个时钟、QoS 不匹配为什么收不到数据。课程强调先画计算图,再写代码。</p>
+<p>它是 Linux 用户态、网络、C/Python、控制、传感器、运动控制的后继,是 SLAM、导航、具身智能、机器人项目的前置。ROS 不是操作系统,而是机器人软件的“通信和工具约定”;它把前面各层的模块组织成一个可观察的系统。学完它,你应该能启动一个最小节点图,并用命令行验证话题、TF 和服务。</p>
+<h3>20. 计算机视觉</h3>
+<p>计算机视觉课程从像素、通道、分辨率、坐标开始,讲灰度、阈值、滤波、边缘、形态学和基础图像处理实验。它让你理解“图像是数值矩阵”,每个操作都会改变像素和尺寸;阈值不是万能,光照、噪声和标定会直接影响结果。课程强调同尺寸、同标尺的前后对照。</p>
+<p>它是 Python、线性代数、数字电路/信号基础的后继,是深度学习、ROS 视觉、具身智能的前置。视觉和传感器是交叉关系:相机是传感器的一种,但图像处理需要额外的数据流和算力预算。学完它,你应该能解释一张图从原始像素到二值掩码的每一步。</p>
+<h3>21. 机器学习</h3>
+<p>机器学习课程从数据、特征、模型、训练、验证、评估讲到线性回归、分类、树、聚类、降维和部署。它用实验让你看到损失怎样下降、过拟合怎样发生、指标怎样随阈值变化。课程不把“调包”当目标,而是让你能说明:问题是什么、特征是否泄漏、基线是什么、指标为什么选这个。</p>
+<p>它是 Python、数据结构、概率统计的后继,是深度学习、边缘 AI、具身智能的前置。机器学习和控制是并列关系:控制依赖模型和反馈,学习依赖数据和泛化;在数据不足或安全关键的场景,不能盲目用学习替代控制。</p>
+<h3>22. 深度学习</h3>
+<p>深度学习课程从神经元、层、张量形状、前向传播讲到损失、梯度、反向传播和 SGD 单步。它让你把“形状、参数、中间值、梯度、更新前后”放在同一条学习序列里,而不是只看最终准确率。课程强调先手算一个小例子,再看框架。</p>
+<p>它是机器学习、Python、线性代数的后继,是计算机视觉、边缘 AI、具身智能的前置。深度学习和边缘 AI 是递进关系:前者解决“模型怎样学”,后者解决“模型怎样放进设备的 RAM、Flash 和延迟预算”。</p>
+<h3>23. 边缘 AI</h3>
+<p>边缘 AI 课程讲模型量化、affine、误差、内存压缩、权重/激活预算、算力下限、延迟和降级方案。它让你能算清:一个张量占多少字节、int8 比 float32 省多少、峰值内存为什么大于权重、延迟是算力限制还是内存带宽限制。课程不承诺“量化一定不掉点”,而是要求你测量并说明代价。</p>
+<p>它是机器学习、深度学习、C/嵌入式、MCU/RTOS 的后继,是具身智能、机器人视觉、端侧产品的前置。边缘 AI 和云 AI 是并列关系:前者受功耗、内存、实时性约束,后者受网络和隐私约束;真实产品常常是端云分工。</p>
+<h3>24. 具身智能</h3>
+<p>具身智能课程从感知—决策—执行闭环开始,讲多传感器融合、观测与预测、一维卡尔曼、误差和系统集成。它让你理解:机器人不是“模型+电机”的简单拼接,而是感知延迟、执行误差、任务约束和安全边界共同作用的系统。课程强调先建立状态估计,再谈策略。</p>
+<p>它是机器人传感器、ROS、控制、运动控制、机器学习、深度学习、边缘 AI 的汇合点。具身智能不是第 25 门孤立技术,而是前面所有层的组合能力:传感器给观测,估计给状态,学习/控制给决策,运动控制给执行,边缘 AI 给算力预算。学完它,你应该能画出一个完整闭环,并指出每个环节最可能失效的地方。</p>
+</section>
+
+<section id="relations">
+<h2>六、关系线:递进、并列、汇合与交叉</h2>
+<p>第一类关系是递进。终端命令行→C 语言→MCU 是最典型的工具链递进:命令行让你能编译和烧写,C 让你能写固件,MCU 让你能把代码落到引脚和时序。数字电路→模拟电子→PCB 是另一条递进:先理解逻辑电平和门,再理解连续量和器件,最后把器件放到板子上。Linux 用户态→Linux 系统构建→Linux 驱动是系统层递进:先会用,再会构建,最后会改内核接口。</p>
+<p>第二类关系是并列。C 和 Python 并列,前者贴近硬件,后者处理数据;RTOS 和 Linux 并列,前者资源受限、响应确定,后者生态完整、隔离更好;控制和学习并列,前者依赖模型和反馈,后者依赖数据和泛化;数字和模拟并列,前者处理离散电平,后者处理连续量。并列不意味着可以随便选,而是意味着你要根据任务约束选,并在需要时让两者接口。</p>
+<p>第三类关系是汇合。MCU+RTOS+网络汇合成物联网设备;Linux 用户态+构建+驱动汇合成嵌入式 Linux;电工电子+数字+模拟+PCB 汇合成硬件板卡;控制+运动控制+传感器汇合成机器人执行系统;ROS+CV+ML+DL+边缘 AI 汇合成具身智能。汇合点不是一门课,而是一个项目;项目的价值在于让你同时处理多个层的约束。</p>
+<p>第四类关系是交叉。数据结构横跨 C、RTOS、Linux、网络、SLAM;网络横跨 MCU 串口、Linux socket、ROS 话题、云端部署;控制横跨模拟电路、MCU 定时器、RTOS 任务、机器人运动;传感器横跨模拟前端、ADC、标定、ROS 消息。交叉关系提醒你:不要指望“学完一门课就永久够用”,真实问题总是从多个层同时出现。</p>
+<table>
+<tr><th>关系</th><th>例子</th><th>跳过会发生什么</th></tr>
+<tr><td>递进</td><td>终端→C→MCU</td><td>会写语法但不会编译、烧写、看时序,代码无法落地。</td></tr>
+<tr><td>递进</td><td>Linux 用户态→构建→驱动</td><td>会敲命令但不知道产物从哪来,驱动失败时无法定位是内核、dtb 还是 rootfs。</td></tr>
+<tr><td>并列</td><td>RTOS / Linux</td><td>容易把“实时”当成“快”,忽略资源模型和隔离边界。</td></tr>
+<tr><td>并列</td><td>控制 / 机器学习</td><td>容易用数据拟合替代反馈,在安全关键场景缺少稳定性保证。</td></tr>
+<tr><td>汇合</td><td>ROS+CV+控制+边缘 AI</td><td>单模块能跑,整机延迟、坐标系、算力预算对不上。</td></tr>
+<tr><td>交叉</td><td>数据结构 × 所有层</td><td>队列、链表、图、哈希在不同层反复出现,却每次重新学一遍。</td></tr>
+</table>
+</section>
+
+<section id="routes">
+<h2>七、四条可执行的走法</h2>
+<p><b>零基础到单片机:</b>终端命令行→C 语言→数字电路→MCU→RTOS→PCB。这条路线先建立工具和语言,再理解电平和时序,最后把代码、任务和板子连起来。每学完一层,做一个最小项目:命令行整理日志、C 写一个串口解析、数字电路看一次真值表、MCU 点灯并读按键、RTOS 做两个任务通信、PCB 画一块最小系统板。</p>
+<p><b>Linux 与驱动:</b>终端→C→Linux 用户态→Linux 系统构建→Linux 驱动→网络。这条路线先学会在 Linux 上工作,再理解系统怎样构建,最后进入内核接口和网络。关键不是背 API,而是每次都能回答“用户态发生了什么、内核做了什么、硬件做了什么”。</p>
+<p><b>机器人:</b>电工电子→数字/模拟→C/Python→MCU→RTOS→控制→运动控制→机器人传感器→ROS→CV→具身智能。这条路线最长,但可以在 MCU 之后分叉:偏执行走控制/运动控制,偏感知走传感器/CV,偏系统走 ROS。具身智能是汇合点,不建议作为第一门课。</p>
+<p><b>边缘 AI:</b>Python→机器学习→深度学习→C/嵌入式→边缘 AI→具身智能。这条路线先建立数据和模型直觉,再回到设备约束:量化、内存、延迟、功耗。不要从“部署一个大模型”开始,先从一个小张量的内存计算开始。</p>
+</section>
+
+<section id="projects">
+<h2>八、M0–M5:把关系走成一条项目链</h2>
+<p>M0 是环境与工具:终端、编辑器、编译、烧写、串口日志。M1 是感知与采集:传感器、ADC、滤波、标定。M2 是执行与闭环:GPIO、PWM、电机、编码器、PID。M3 是通信与网关:UART/CAN/以太网、帧、协议、本机 HTTP/MQTT。M4 是系统与实时:RTOS 任务、队列、中断、优先级、低功耗。M5 是集成与交付:Linux/ROS/视觉/模型部署、日志、测试、复盘。</p>
+<p>这条链不是六门新课,而是把已有课按项目顺序重新组合。你可以在 M1 补模拟电子,在 M2 补控制,在 M3 补网络,在 M4 补 RTOS,在 M5 补 Linux/ROS。每完成一个 M,都应该留下可复核产物:电路图、代码、日志、测量数据、失败记录。没有产物的“学完”不算完成。</p>
+</section>
+
+<section id="howto">
+<h2>九、怎样使用页尾图谱</h2>
+<p>页尾是一个可拖拽、可缩放的知识图谱。每个圆点代表一门课,颜色代表三层归属,连线代表关系。鼠标悬停会高亮相邻节点,点击会在右侧显示这门课的作用、前置和去向。拖动节点可以重新排布,滚轮缩放,拖动画布平移;移动端可以用手指拖动,按钮可以重置布局。</p>
+<p>建议做三次练习。第一次只看基础层,按“终端→C→MCU”走,确认每条边都有文字依据。第二次看工程层,找出一条从 MCU 到 Linux 驱动的路径,注意中间必须经过哪些课。第三次看方向层,从“机器人”或“边缘 AI”倒推,列出你缺的三门课。图谱不是装饰,它是你对自己知识缺口的检查表。</p>
+<p>最后提醒:图谱中的“前置”是学习依赖,不是绝对门槛。你可以先学后面的课,但要知道自己缺哪条边,并在项目中补回来。真正重要的不是把 24 个节点都点亮,而是能在一个具体设备上,把感知、计算、通信、执行和调试连成闭环。</p>
+</section>
+
+<section id="graph">
+<h2>十、互动知识图谱</h2>
+<p class="kg-hint">拖动节点、滚轮缩放、拖动画布;点击节点查看关系。移动端可单指拖动。</p>
+<div class="kg-shell">
+  <div class="kg-toolbar">
+    <button type="button" id="kg-reset">重置布局</button>
+    <span class="kg-legend"><i class="g1"></i>工程基础 <i class="g2"></i>嵌入式工程 <i class="g3"></i>方向专题</span>
+  </div>
+  <div class="kg-canvas-wrap"><canvas id="kg-canvas" aria-label="嵌入式 24 门课知识关系图谱"></canvas></div>
+  <aside class="kg-detail" id="kg-detail" aria-live="polite"><b>点一个节点</b><p>这里会显示课程作用、前置和去向。</p></aside>
+</div>
+</section>
+
+</article>
+
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#why">为什么看关系</a>
+<a href="#map">三层地图</a>
+<a href="#foundations">工程基础八门</a>
+<a href="#engineering">嵌入式工程九门</a>
+<a href="#directions">方向专题七门</a>
+<a href="#relations">关系线</a>
+<a href="#routes">四条走法</a>
+<a href="#projects">M0–M5</a>
+<a href="#howto">怎样用图谱</a>
+<a href="#graph">互动图谱</a>
+</aside>
+</div>
+
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<script src="/shared/embedded-kg.js" defer></script>
+</main>
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body></html>

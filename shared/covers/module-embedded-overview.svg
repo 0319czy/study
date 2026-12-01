@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="模块封面"><rect width="480" height="270" rx="16" fill="#EAF2FF"/><g fill="none" stroke="#234F9C" stroke-width="4"><rect x="28" y="92" width="78" height="86" rx="10"/><rect x="146" y="76" width="94" height="118" rx="10"/><rect x="284" y="92" width="78" height="86" rx="10"/><rect x="398" y="104" width="54" height="62" rx="8"/></g><path d="M106 135h40M240 135h44M362 135h36" stroke="#465C71" stroke-width="4" marker-end="url(#a)"/><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="#465C71"/></marker></defs><circle cx="193" cy="135" r="10" fill="#157F5B"/><path d="M170 118h46v34h-46z" fill="none" stroke="#157F5B" stroke-width="3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="嵌入式总览:设备七层链路、MCU 与云端关系图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F4FAF8"/></linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#234F9C"/><stop offset="1" stop-color="#163B74"/></linearGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect x="18" y="18" width="444" height="234" rx="16" fill="#FFFFFF" stroke="#D7E1EE"/>
+  <path d="M70 84h70M70 122h70M70 160h70" stroke="#B8C9DD" stroke-width="2" stroke-dasharray="4 5"/>
+  <g fill="#FFFFFF" stroke="#234F9C" stroke-width="2">
+    <rect x="38" y="66" width="38" height="36" rx="7"/><rect x="38" y="104" width="38" height="36" rx="7"/><rect x="38" y="142" width="38" height="36" rx="7"/>
+    <rect x="142" y="104" width="28" height="34" rx="6"/><rect x="142" y="146" width="28" height="34" rx="6"/>
+    <rect x="302" y="92" width="42" height="72" rx="8"/><rect x="364" y="92" width="42" height="72" rx="8"/>
+  </g>
+  <rect x="196" y="86" width="80" height="84" rx="12" fill="url(#chip)"/>
+  <g stroke="#7FA7DB" stroke-width="3"><path d="M212 86V70M228 86V70M244 86V70M260 86V70"/><path d="M212 170v16M228 170v16M244 170v16M260 170v16"/><path d="M196 102h-16M196 118h-16M196 134h-16M196 150h-16"/><path d="M276 102h16M276 118h16M276 134h16M276 150h16"/></g>
+  <g fill="#EAF2FF" stroke="#234F9C" stroke-width="2"><circle cx="236" cy="128" r="13"/><path d="M229 128h14M236 121v14"/></g>
+  <g stroke="#234F9C" stroke-width="2.2" fill="none"><path d="M76 84h22"/><path d="M76 122h22"/><path d="M76 160h22"/><path d="M170 121h26"/><path d="M170 163h26"/><path d="M276 121h26"/><path d="M276 158h26"/></g>
+  <g fill="#0F766E"><circle cx="118" cy="84" r="4"/><circle cx="118" cy="122" r="4"/><circle cx="118" cy="160" r="4"/><circle cx="292" cy="121" r="4"/><circle cx="292" cy="158" r="4"/></g>
+  <g stroke="#0F766E" stroke-width="2.2" fill="none"><path d="M324 128h30M354 128a14 14 0 0 1 0 28h-30"/><path d="M324 142h30"/></g>
+  <g stroke="#B8C9DD" stroke-width="1.5" stroke-dasharray="3 4"><path d="M236 56V30M236 214v-26"/><path d="M118 30h236"/><path d="M118 214h236"/></g>
+  <g fill="#F59E0B"><circle cx="118" cy="30" r="4"/><circle cx="354" cy="30" r="4"/><circle cx="118" cy="214" r="4"/><circle cx="354" cy="214" r="4"/></g>
+  <path d="M430 46l14 10-14 10" fill="none" stroke="#234F9C" stroke-width="2.2"/>
+  <path d="M430 206l14 10-14 10" fill="none" stroke="#234F9C" stroke-width="2.2"/>
+  <g fill="#94A3B8"><rect x="222" y="36" width="28" height="8" rx="4"/><rect x="222" y="226" width="28" height="8" rx="4"/></g>
+</svg>
