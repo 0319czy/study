@@ -195,6 +195,18 @@ memcpy(&amp;bits, &amp;f, sizeof bits);          /* 安全的位模式复制 */<
 <pre><code>int *p = NULL;
 if (p) { /* 只有非空才解引用 */ }
 free(p); p = NULL;</code></pre>
+
+<h3>指针与整数、地址运算的边界</h3>
+<p>`uintptr_t` 可容纳指针的整数类型;把指针转整数再转回,只有在实现支持且地址有效时才有意义。不要用整数运算“造指针”访问任意内存(寄存器/内存映射除外)。地址加 1 是 1 字节;指针加 1 是 1 个元素。打印地址用 `%p`,先转 `void*`。</p>
+<pre><code>#include &lt;stdint.h&gt;
+int x=1;
+uintptr_t u=(uintptr_t)&amp;x;
+int *p=(int*)u;
+printf("%p %d\n",(void*)p,*p);</code></pre>
+<h3>对象表示与序列化</h3>
+<p>C 对象在内存中的字节表示受类型、对齐、字节序、填充影响。把结构体直接 `fwrite`/`send` 到另一平台,可能因字节序/填充/宽度不一致而错。协议序列化要逐字段写固定宽度/指定字节序;或用文本(JSON/CSV)避免二进制布局。</p>
+<pre><code>/* 不推荐跨平台 */ fwrite(&amp;s, sizeof s, 1, f);
+/* 推荐:逐字段写 */ uint32_t be = htonl((uint32_t)s.id); fwrite(&amp;be,4,1,f);</code></pre>
 </section>
 
 <section id="types">
@@ -257,6 +269,16 @@ uint32_t v = *reg;   /* 每次都读 */</code></pre>
 <pre><code>size_t count(const char *s) {
     size_t n=0; for (; *s; s++) n++; return n;
 }</code></pre>
+
+<h3>指针数组、二维指针与容器模式</h3>
+<p>`char *names[3]` 是指针数组,每个元素指向字符串;`char **` 可遍历/传给函数。`int **` 不等于二维数组,除非逐行分配。容器常用 `<code>void *data</code> + 元素大小/数量` 实现泛型,访问时转 `char*` 做字节偏移;要保证对齐/生命周期。</p>
+<pre><code>const char *names[3]={"Ada","Bob","Cy"};
+for (size_t i=0;i&lt;3;i++) puts(names[i]);
+void *at(void *base,size_t i,size_t esize){ return (char*)base+i*esize; }</code></pre>
+<h3>container_of 思想</h3>
+<p>已知结构体成员地址,反推结构体地址:用 `offsetof` 减偏移。Linux 内核 `container_of` 就是这个思路。只在成员确实嵌入结构体、地址有效时使用;不要对任意指针用。</p>
+<pre><code>#define container_of(ptr,type,member) \
+ ((type*)((char*)(ptr)-offsetof(type,member)))</code></pre>
 </section>
 
 <section id="arrays">
@@ -325,6 +347,18 @@ void vec_free(Vec *v){ free(v-&gt;data); v-&gt;data=NULL; v-&gt;len=v-&gt;cap=0;
 <pre><code>int rows=2, cols=3;
 int *flat = malloc((size_t)rows*cols*sizeof *flat);
 if (flat) { flat[1*cols+2]=6; free(flat); }</code></pre>
+
+<h3>字符串数组与排序:qsort/bsearch</h3>
+<p>`char *arr[]` 排序比较的是指针/字符串;`qsort` 需要元素大小和比较器。字符串比较用 `strcmp`,不要比较指针。`bsearch` 要求数组已排序,比较器返回值语义与 qsort 一致。</p>
+<pre><code>int cmp_str(const void *a,const void *b){
+    return strcmp(*(const char *const*)a, *(const char *const*)b);
+}
+const char *names[]={"Cy","Ada","Bob"};
+qsort(names,3,sizeof names[0],cmp_str); /* Ada Bob Cy */</code></pre>
+<h3>环形缓冲区:指针/下标与边界</h3>
+<p>环形队列用 `head/tail/size/cap`;写入 `buf[tail]=x; tail=(tail+1)%cap;`;读 `x=buf[head]; head=(head+1)%cap;`。判空/判满要区分(牺牲一个槽或单独 count);并发时用原子/锁。不要用指针回绕越界。</p>
+<pre><code>typedef struct { int *buf; size_t cap, head, tail, size; } Ring;
+int ring_push(Ring *r,int v){ if(r-&gt;size==r-&gt;cap)return -1; r-&gt;buf[r-&gt;tail]=v; r-&gt;tail=(r-&gt;tail+1)%r-&gt;cap; r-&gt;size++; return 0; }</code></pre>
 </section>
 
 <section id="strings">
@@ -380,6 +414,26 @@ int n = snprintf(out, sizeof out, "%s", "0123456789");
 if (n &gt;= (int)sizeof out) puts("truncated");
 int id; char name[16];
 if (sscanf("7 Ada", "%d %15s", &amp;id, name) == 2) printf("%d %s\n", id, name);</code></pre>
+
+<h3>字符串构造器:长度/容量/扩容</h3>
+<p>频繁 `strcat` 是 O(n²);用 builder 保存 `buf/len/cap`,append 时确保容量(2 倍扩容),最后补 `' '`。失败要保留原缓冲;释放用 free。不要返回指向 builder 内部栈/临时缓冲的指针。</p>
+<pre><code>typedef struct { char *s; size_t len, cap; } Str;
+int str_append(Str *b,const char *x){
+    size_t n=strlen(x), need=b-&gt;len+n+1;
+    if(need&gt;b-&gt;cap){ size_t nc=b-&gt;cap?b-&gt;cap*2:16; while(nc&lt;need)nc*=2;
+        char *p=realloc(b-&gt;s,nc); if(!p)return -1; b-&gt;s=p; b-&gt;cap=nc; }
+    memcpy(b-&gt;s+b-&gt;len,x,n+1); b-&gt;len+=n; return 0;
+}</code></pre>
+<h3>解析实战:按行/按字段拆分</h3>
+<p>读文件用 `fgets`;去换行用 `strcspn`;找分隔符用 `strchr/strtok_r`;转换用 `strtol/strtod` 并检查 end/errno。不要假设字段一定存在/数字一定合法;缺失/空字段要跳过或报错。</p>
+<pre><code>char line[256];
+while (fgets(line,sizeof line,f)) {
+    line[strcspn(line,"\r\n")]=0;
+    char *p=strchr(line,','); if(!p) continue;
+    *p=0; const char *name=line; const char *val=p+1;
+    char *end; long v=strtol(val,&amp;end,10);
+    if(end!=val) printf("%s=%ld\n",name,v);
+}</code></pre>
 </section>
 
 <section id="functions">
@@ -450,6 +504,18 @@ state = table[state](5);   /* idle -&gt; 6 */</code></pre>
     if (p) memcpy(p, s, n);
     return p; /* caller free */
 }</code></pre>
+
+<h3>回调上下文:把 void* 传回去</h3>
+<p>通用回调常带 `void *ctx`,让库把调用者上下文传回;回调里转回具体类型。ctx 的生命周期必须覆盖回调;不要在回调注册后释放 ctx。类型转换要匹配,不要用全局变量替代上下文(可重入/多实例会串)。</p>
+<pre><code>typedef void (*cb_t)(void *ctx,int v);
+void emit(cb_t cb,void *ctx,int v){ cb(ctx,v); }
+void on_value(void *ctx,int v){ int *sum=ctx; *sum+=v; }</code></pre>
+<h3>函数指针表与命令分发</h3>
+<p>命令表 `{name, handler}` 按名字查找,避免长 if/switch;查找失败返回错误。handler 签名统一,参数用结构体/上下文传递。表是只读的,放 `const`;不要在运行时改表。</p>
+<pre><code>typedef struct { const char *name; int (*fn)(int); } Cmd;
+const Cmd cmds[]={{"inc",inc},{"dec",dec}};
+for (size_t i=0;i&lt;sizeof cmds/sizeof cmds[0];i++)
+    if(!strcmp(cmds[i].name,"inc")) return cmds[i].fn(1);</code></pre>
 </section>
 
 <section id="layout">
@@ -494,6 +560,14 @@ REG = 1;              /* 每次写都发生 */
 uint32_t v = REG;</code></pre>
 <h3>栈帧与调用约定(概念)</h3>
 <p>调用约定规定参数放寄存器/栈、谁清理、返回值放哪;不同架构/编译器可能不同。C 代码不需要手写,但调试汇编/回调/ABI 时要懂。不要依赖未定义的结构体布局/参数顺序做跨语言调用。</p>
+
+<h3>内存对齐与 packed 结构体</h3>
+<p>结构体成员按对齐排列,可能有填充;`__attribute__((packed))`/`#pragma pack` 去掉填充,但成员可能未对齐,访问慢/异常。协议解析可 packed + 逐字段读取/`memcpy`,不要直接解引用未对齐指针。`offsetof` 查偏移,`sizeof` 含填充。</p>
+<pre><code>struct __attribute__((packed)) Hdr { uint8_t type; uint32_t len; };
+/* sizeof=5,但 &amp;hdr.len 可能未对齐;用 memcpy 读 */
+uint32_t len; memcpy(&amp;len, buf+1, 4);</code></pre>
+<h3>链接脚本与段</h3>
+<p>嵌入式链接脚本把 `.text/.rodata/.data/.bss/.stack/.heap` 放到 Flash/RAM 地址;启动代码把 `.data` 从 Flash 复制到 RAM、清零 `.bss`。大数组/栈/堆的地址由链接决定,不是“随便放”。内存不够时先看 map 文件/段大小,不要盲目加 RAM。</p>
 </section>
 
 <section id="malloc">
@@ -556,6 +630,13 @@ void heap_init(void) {
 <p>`malloc(n * sizeof *p)` 的乘法可能溢出(size_t 回绕),导致分配过小后越界。检查 `n &gt; SIZE_MAX / sizeof *p` 再分配。`calloc` 会检查乘法溢出(实现通常)。长度来自不可信输入时尤其要防。</p>
 <pre><code>if (n &gt; SIZE_MAX / sizeof *p) return NULL;
 int *p = malloc(n * sizeof *p);</code></pre>
+
+<h3>空闲链表分配器:split/merge</h3>
+<p>在堆上维护空闲块链表;alloc 找足够大的块,切分;free 标记空闲,尝试与相邻块合并,减少碎片。要处理对齐/块头/最小块/边界;真实实现还要线程安全/页管理。这个练习能解释“为什么 free 不需要大小”。</p>
+<pre><code>typedef struct Block { size_t size; struct Block *next; int free; } Block;
+/* free: 标记 free,遍历合并相邻;alloc: first-fit + split */</code></pre>
+<h3>失败处理与降级</h3>
+<p>分配失败不是“不可能”:嵌入式 RAM 小、长时间运行会碎片。失败时返回错误/降级(丢弃低优先级数据/重启服务),不要继续解引用 NULL。关键路径预分配/对象池,避免运行时失败。记录失败次数/高水位,便于定位。</p>
 </section>
 
 <section id="ownership">
@@ -618,6 +699,13 @@ void destroy(Node *h){ while(h){ Node *n=h-&gt;next; free(h); h=n; } }</code></p
 <pre><code>typedef struct Obj { int refs; } Obj;
 void retain(Obj *o){ if(o) o-&gt;refs++; }
 void release(Obj *o){ if(o &amp;&amp; --o-&gt;refs==0) free(o); }</code></pre>
+
+<h3>栈、队列、树的释放顺序</h3>
+<p>栈:pop 保存 next 再 free;队列:从 head 出队,更新 head/tail,空队列置 tail=NULL;树:后序释放左右再根。删除节点前先断开链接,避免 free 后还通过链表访问。多线程要加锁/无锁算法,不能只靠所有权。</p>
+<pre><code>typedef struct N { struct N *next; } N;
+void free_list(N *h){ while(h){ N *n=h-&gt;next; free(h); h=n; } }</code></pre>
+<h3>所有权模式:拥有/借用/转移</h3>
+<p>函数参数标注:拥有(负责释放)、借用(不释放)、转移(调用后源失效)。返回堆指针=转移给调用者;返回内部指针=借用。结构体销毁释放拥有成员,不释放借用成员。没有标注时,团队会在“谁 free”上出错。</p>
 </section>
 
 <section id="debug">
@@ -654,6 +742,13 @@ gdb ./app
 valgrind --leak-check=full ./test</code></pre>
 <h3>常见错误清单</h3>
 <p>1) 未初始化指针;2) 释放后使用;3) 双重释放;4) 越界 1;5) 忘记结尾 `' '`;6) `sizeof` 指针当数组;7) `realloc` 直接覆盖原指针;8) 分配大小乘法溢出;9) 浅拷贝 double free;10) 错误路径泄漏。逐项写测试,比背规则有效。</p>
+
+<h3>整数溢出导致的分配错误</h3>
+<p>`n*size` 溢出会分配过小,随后越界写。分配前检查 `n &gt; SIZE_MAX/size`;长度来自输入时限制上限。`realloc` 大小计算同样;循环计数/下标用 `size_t` 时注意下溢。</p>
+<pre><code>if (n &gt; SIZE_MAX/sizeof *p) return NULL;
+p = malloc(n*sizeof *p);</code></pre>
+<h3>内存测试用例模板</h3>
+<p>每个模块至少测:空指针参数、0 长度、最大长度、扩容、失败注入、重复释放、越界 1 字节、字符串无结尾。用 ASan 跑;用 Valgrind 查泄漏;用 gdb 看崩溃栈。测试要可重复,不依赖手工页面。</p>
 </section>
 
 </article>
