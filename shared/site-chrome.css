@@ -257,3 +257,7 @@ footer:not([data-unified-footer]){display:none!important}
 /* 六站正文头:对已有 H1 容器上色带,不复制 H1 */
 .lesson-header,.lesson-head,header.border-b,header.mb-6{background:linear-gradient(135deg,#EAF2FF,#F4FAF8)!important;border:1px solid var(--tok-line,#D8E2EF)!important;border-radius:18px!important;padding:20px 24px!important;margin:14px 0 18px!important}
 @media(max-width:720px){.lesson-header,.lesson-head,header.border-b,header.mb-6{padding:14px 16px!important;margin:10px 0 14px!important}}
+.site-intro{max-width:1280px;margin:14px auto 4px;padding:20px 32px;box-sizing:border-box;background:linear-gradient(135deg,#EAF2FF,#F4FAF8);border:1px solid var(--tok-line);border-radius:18px}
+.site-intro h2{font-size:clamp(24px,2.6vw,32px);margin:0 0 6px}
+.site-intro p{margin:0 0 10px;color:var(--tok-muted);font-size:14px;line-height:1.7;max-width:760px}
+@media(max-width:600px){.site-intro{margin:10px 16px 4px;padding:14px 16px}.site-intro h2{font-size:24px}}
