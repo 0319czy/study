@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="嵌入式总览:从传感器/电源/执行器到 MCU、HAL 与外设、中断/RTOS、Linux、通信与界面、调试交付的完整设备链;含岗位方向、推荐顺序与起始课,ADC 931 与 M1 10 字节帧作为项目与知识链接。" /><title>内容待定 · 嵌入式学习工坊</title><link rel="stylesheet" href="/shared/site.css" /><style>
+.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}
+.toc{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.toc a{display:flex;gap:9px;align-items:baseline;text-decoration:none;border:1px solid #1e2a38;border-radius:10px;padding:9px 11px;background:#0b1118;font-size:13px;color:#c7d3df}
+.toc a:hover{border-color:#5eead4;color:#5eead4}
+.toc a b{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4;flex:none}
+.toc a span{color:#8b9bb0;font-size:11.5px}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
+.layer{border:1px solid #1e2a38;border-radius:12px;padding:12px 14px;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8));font-size:13px;line-height:1.7;color:#c7d3df}
+.layer .n{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4}
+.layer h3{margin:4px 0 6px;font-size:15px;color:#e6edf3}
+.layer .x{color:#8b9bb0;font-size:12.5px}
+.layer .fail{color:#fbbf24;font-size:12.5px}
+.layer a{font-size:12.5px}
+.game{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip-btn{font:inherit;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip-btn:hover{border-color:#2c4257}
+.chip-btn.sel{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.12)}
+.chip-btn.done{border-color:rgba(94,234,212,.5);color:#5eead4}
+.chip-btn.bad{border-color:rgba(248,113,113,.6);color:#f87171}
+.game-status{font-size:12.5px;line-height:1.7;color:#9fb3c8;border:1px solid #1e2a38;border-radius:8px;padding:8px 10px;background:#0b1118;margin:8px 0 0}
+.game-status.ok{color:#5eead4;border-color:rgba(94,234,212,.4)}
+.game-status.bad{color:#fda4af;border-color:rgba(248,113,113,.45)}
+.plat{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.plat .opts{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.plat .opts button{font:inherit;font-size:12.5px;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:8px;padding:7px 11px;cursor:pointer;text-align:left}
+.plat .opts button.on{border-color:#5eead4;color:#5eead4}
+.plat-explain{font-size:12.5px;line-height:1.8;color:#9fb3c8}
+html[data-theme="light"] .layer{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .layer h3{color:#16211d !important}
+html[data-theme="light"] .game,html[data-theme="light"] .plat,html[data-theme="light"] .game-status{background:#fff !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .chip-btn{background:#f4f6f1 !important;color:#33404a !important;border-color:#d8ded6 !important}
+html[data-theme="light"] .toc a{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .toc a span{color:#5c6a63 !important}
+@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}
+
+html[data-theme="light"] .fit-strip > div { background:#fff !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .fit-strip b { color:#0f766e !important; }
+html[data-theme="light"] .fit-strip .muted { color:#33404a !important; }
+html[data-theme="light"] .three-doors a { color:#33404a !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; border-color:#0f766e !important; }
+
+@media (max-width: 720px) {
+  .page table { display:block; overflow-x:auto; }
+  .page td, .page th { white-space:normal; }
+  .page td:first-child, .page th:first-child { white-space:normal !important; }
+}
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
+</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-embedded-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page course-ui"><div class="cui-wrap"><header class="cui-hero"><p class="cui-kicker">COMING SOON · 内容待定</p><h1 id="pending-title">子课内容待定</h1><p class="cui-lead">这个位置已经保留好 UI 入口。你点进来后,页面会显示当前课程和卡片编号;正文等你指定内容后再写。</p><div class="cui-actions"><a class="cui-btn primary" href="/">回首页</a><a class="cui-btn" href="/route/">去看学习路线</a></div></header><section class="cui-sec"><div class="cui-sec-head"><h2>当前入口</h2><p id="pending-meta">课程 / 卡片</p></div><div class="cui-placeholder" style="min-height:180px;border:1px dashed #cfdceb;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5a6b7f">正文占位区</div></section><p class="cui-note">内容尚未编写。此页只是可点击的占位页。</p></div></main>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+<script data-pending="1">(function(){var q=new URLSearchParams(location.search);var c=q.get("course")||"课程";var n=q.get("card")||"";document.getElementById("pending-title").textContent=c+" · 子课内容待定";document.getElementById("pending-meta").textContent="课程:"+c+(n?" · 卡片:"+n:"")+" · 正文尚未编写";})();</script>
+</body></html>

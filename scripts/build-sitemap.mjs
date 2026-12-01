@@ -11,7 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOMAIN = 'https://1kni4r.top';
 
 const PAGES = [
-  '/', '/start/', '/route/', '/knowledge/', '/labs/', '/projects/', '/terminal/', '/languages/', '/electronics/', '/linux-track/',
+  '/', '/pending/', '/start/', '/route/', '/knowledge/', '/labs/', '/projects/', '/terminal/', '/languages/', '/electronics/', '/linux-track/',
   '/projects/collect/', '/projects/m1/', '/projects/m2/', '/projects/m3/',
   '/projects/m4/', '/projects/m5/', '/tools/', '/search/', '/archive/', '/workbench/', '/announcements/', '/updates/',
   '/foundations/', '/foundations/analog/',
