@@ -397,7 +397,7 @@
       "title": "if / else",
       "outcome": "用条件分支处理不同区间",
       "category": "C 语言",
-      "canonical": "/c/syntax/",
+      "canonical": "/c/syntax/if/",
       "aliases": [
         "/c/syntax/#if"
       ],
@@ -405,7 +405,7 @@
       "coverPath": "/shared/covers/c-if.svg",
       "coverAlt": "if / else 原创封面",
       "sourceRef": "/c/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "C11 实测 t=31 输出 hot",
       "status": "published",
       "prev": "c.expressions",
       "next": "c.for",

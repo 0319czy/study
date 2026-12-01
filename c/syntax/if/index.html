@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" /><script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script><title>C if / else · C 语言 · 嵌入式学习工坊</title><meta name="description" content="C if/else:条件分支与严格比较;C11 实测。" /></head><body><nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav><main class="page"><nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/c/">C 语言</a> / <a href="/c/syntax/">C11 基础语法</a> / if / else</nav>
+<header class="article-banner">
+<div class="banner-copy"><div class="crumb">课程正文 · C11 基础</div><h1>C 的 if / else:只走一条分支</h1><p class="banner-out">目标:用 31℃ 读数判断是否超温;看清 <code>&gt;</code> 与 <code>&gt;=</code> 的差别,以及 if 只执行一个分支。</p><p class="banner-meta">C11 实测 · 31 &gt; 28 输出 hot</p><a class="btn btn-primary" href="#main">看第一个例子</a></div>
+<div class="banner-fig"><img src="/shared/covers/c-if.svg" alt="C if/else 封面" width="280" height="157" loading="eager"></div>
+</header>
+<div class="lesson-two"><article class="section" id="main">
+<h2>第一个例子:超温判断</h2>
+<pre class="code">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int t = 31;
+    if (t &gt; 28) {
+        printf("hot\n");
+    } else {
+        printf("normal\n");
+    }
+    return 0;
+}</pre>
+<h3>编译与运行</h3><pre class="code">gcc -std=c11 -Wall -Wextra -Wpedantic -Werror cond.c -o cond
+./cond</pre>
+<h3>预期输出</h3><pre class="code">hot</pre>
+<h3>分支表</h3><table><thead><tr><th>t</th><th>条件</th><th>输出</th></tr></thead><tbody><tr><td>31</td><td>31 &gt; 28 为真</td><td>hot</td></tr><tr><td>28</td><td>28 &gt; 28 为假(严格大于)</td><td>normal</td></tr><tr><td>27</td><td>为假</td><td>normal</td></tr></tbody></table>
+<h3>边界与常见错</h3><ul><li>把 <code>&gt;</code> 写成 <code>&gt;=</code> 会把 28 也算超温;</li><li>把 <code>==</code> 写成 <code>=</code> 是赋值,条件可能恒真;</li><li>if/else 只执行一个分支,不是两个都跑;</li><li>条件表达式用括号包住,避免优先级误读。</li></ul>
+<h3>检查</h3><p>把 <code>t</code> 改成 28,预测输出;再把 <code>&gt;</code> 改成 <code>&gt;=</code>,重新编译,确认 28 的输出变化。</p>
+</article></div>
+</main><nav class="tutorial-prevnext" aria-label="上下篇"><a class="pn prev" href="/c/syntax/#expressions"><small>上一篇</small><b>表达式</b></a><a class="pn next" href="/c/syntax/#for"><small>下一篇</small><b>用 for 数出超温读数</b></a></nav>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer><script src="/shared/theme.js"></script></body></html>
