@@ -85,6 +85,15 @@ h1 { margin: 5px 0 6px; font-size: clamp(27px, 3vw, 36px); line-height: 1.16; le
   .course-row .status { grid-column: 2; justify-self: start; }
 }
 html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
+
+/* 课程总站知识点封面列表 */
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 18px}
+.cover-card{display:block;border:1px solid var(--tok-line);border-radius:10px;background:var(--tok-surface);color:var(--tok-text);text-decoration:none;padding:10px;min-width:0}
+.cover-card:hover{border-color:var(--tok-brand)}
+.cover-card svg{display:block;width:100%;height:72px;border-radius:7px;margin-bottom:7px}
+.cover-card b{display:block;font-size:14px}
+.cover-card span{display:block;color:var(--tok-muted);font-size:12px;line-height:1.45;margin-top:2px}
+@media(max-width:700px){.cover-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 <style data-nav-mobile-fix="1">
 @media (max-width: 720px) {
@@ -136,6 +145,7 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 
   <section class="panel" id="panel-topics" role="tabpanel" aria-labelledby="tab-topics" data-panel="topics">
     <div class="section-title"><h2>课程目录</h2><p>按教材章组;每行是一个可打开的课节。</p></div>
+    <div class="cover-grid" aria-label="知识点封面列表"><a class="cover-card" href="/python/syntax/#variables"><svg viewBox="0 0 160 72" role="img" aria-label="变量与类型 封面"><rect width="160" height="72" rx="7" fill="#EAF2FF"/><circle cx="30" cy="36" r="14" fill="none" stroke="#234F9C" stroke-width="2"/><path d="M52 36h86M120 26l18 10-18 10" fill="none" stroke="#234F9C" stroke-width="2"/></svg><b>1. 变量与类型</b><span>打开知识点</span></a><a class="cover-card" href="/python/syntax/#if"><svg viewBox="0 0 160 72" role="img" aria-label="if / else 封面"><rect width="160" height="72" rx="7" fill="#EAF2FF"/><circle cx="30" cy="36" r="14" fill="none" stroke="#234F9C" stroke-width="2"/><path d="M52 36h86M120 26l18 10-18 10" fill="none" stroke="#234F9C" stroke-width="2"/></svg><b>2. if / else</b><span>打开知识点</span></a><a class="cover-card" href="/python/syntax/#for"><svg viewBox="0 0 160 72" role="img" aria-label="for / range 封面"><rect width="160" height="72" rx="7" fill="#EAF2FF"/><circle cx="30" cy="36" r="14" fill="none" stroke="#234F9C" stroke-width="2"/><path d="M52 36h86M120 26l18 10-18 10" fill="none" stroke="#234F9C" stroke-width="2"/></svg><b>3. for / range</b><span>打开知识点</span></a><a class="cover-card" href="/python/syntax/#lists"><svg viewBox="0 0 160 72" role="img" aria-label="列表 封面"><rect width="160" height="72" rx="7" fill="#EAF2FF"/><circle cx="30" cy="36" r="14" fill="none" stroke="#234F9C" stroke-width="2"/><path d="M52 36h86M120 26l18 10-18 10" fill="none" stroke="#234F9C" stroke-width="2"/></svg><b>4. 列表</b><span>打开知识点</span></a><a class="cover-card" href="/python/syntax/#functions"><svg viewBox="0 0 160 72" role="img" aria-label="函数 封面"><rect width="160" height="72" rx="7" fill="#EAF2FF"/><circle cx="30" cy="36" r="14" fill="none" stroke="#234F9C" stroke-width="2"/><path d="M52 36h86M120 26l18 10-18 10" fill="none" stroke="#234F9C" stroke-width="2"/></svg><b>5. 函数</b><span>打开知识点</span></a></div>
     <div class="course-group"><h3>第 1 章 · 基础语法 <span>变量、条件、迭代、列表和函数;先把 Python 的语法读法练熟。</span></h3><a class="course-row" href="/python/syntax/" data-course="python:syntax"><span class="no">01</span><span class="main"><b>Python 3.12 基础语法</b><small>任务:变量/类型、if、for/range、while、列表、函数;逐词可运行 + 练习</small></span><span class="status" data-status-for="python:syntax">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 2 章 · 数据项目 <span>围绕同一份传感器 CSV,把读文件、清洗和输出串起来。</span></h3><a class="course-row" href="/python/start/" data-course="python:start"><span class="no">02</span><span class="main"><b>Python 入门:CSV 项目</b><small>任务:csv.DictReader、坏行、统计、JSON/CSV 输出、argparse</small></span><span class="status" data-status-for="python:start">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 3 章 · 脚本工程化 <span>把清洗逻辑拆成函数,加 pytest 和命令行。</span></h3><a class="course-row" href="/python/scripting/" data-course="python:scripting"><span class="no">03</span><span class="main"><b>实用脚本:argparse 与 pytest</b><small>任务:清洗函数、命令行、pytest 6 passed、可复用输出</small></span><span class="status" data-status-for="python:scripting">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div>
   </section>
 
