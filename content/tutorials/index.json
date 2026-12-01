@@ -310,6 +310,226 @@
       "status": "published",
       "prev": null,
       "next": null
+    },
+    {
+      "lessonId": "c.variables",
+      "tutorialId": "c",
+      "chapter": "基础语法",
+      "title": "变量与类型",
+      "outcome": "声明变量并读懂 int/float/char 的存储",
+      "category": "C 语言",
+      "canonical": "/c/syntax/",
+      "aliases": [
+        "/c/syntax/#variables"
+      ],
+      "coverId": "cover:c-variables",
+      "coverPath": "/shared/covers/c-variables.svg",
+      "coverAlt": "变量与类型 原创封面",
+      "sourceRef": "/c/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "c.expressions",
+      "tutorialId": "c",
+      "chapter": "基础语法",
+      "title": "表达式",
+      "outcome": "读懂算术、关系、逻辑运算和优先级",
+      "category": "C 语言",
+      "canonical": "/c/syntax/",
+      "aliases": [
+        "/c/syntax/#expressions"
+      ],
+      "coverId": "cover:c-expressions",
+      "coverPath": "/shared/covers/c-expressions.svg",
+      "coverAlt": "表达式 原创封面",
+      "sourceRef": "/c/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "c.if",
+      "tutorialId": "c",
+      "chapter": "基础语法",
+      "title": "if / else",
+      "outcome": "用条件分支处理不同区间",
+      "category": "C 语言",
+      "canonical": "/c/syntax/",
+      "aliases": [
+        "/c/syntax/#if"
+      ],
+      "coverId": "cover:c-if",
+      "coverPath": "/shared/covers/c-if.svg",
+      "coverAlt": "if / else 原创封面",
+      "sourceRef": "/c/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "c.while",
+      "tutorialId": "c",
+      "chapter": "基础语法",
+      "title": "while",
+      "outcome": "写出先判断后执行的循环,避免死循环",
+      "category": "C 语言",
+      "canonical": "/c/syntax/",
+      "aliases": [
+        "/c/syntax/#while"
+      ],
+      "coverId": "cover:c-while",
+      "coverPath": "/shared/covers/c-while.svg",
+      "coverAlt": "while 原创封面",
+      "sourceRef": "/c/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "c.break",
+      "tutorialId": "c",
+      "chapter": "基础语法",
+      "title": "break / continue",
+      "outcome": "区分提前结束与跳过本次",
+      "category": "C 语言",
+      "canonical": "/c/syntax/",
+      "aliases": [
+        "/c/syntax/#break-continue"
+      ],
+      "coverId": "cover:c-break",
+      "coverPath": "/shared/covers/c-break.svg",
+      "coverAlt": "break / continue 原创封面",
+      "sourceRef": "/c/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "c.arrays",
+      "tutorialId": "c",
+      "chapter": "基础语法",
+      "title": "数组",
+      "outcome": "按下标访问,理解越界",
+      "category": "C 语言",
+      "canonical": "/c/syntax/",
+      "aliases": [
+        "/c/syntax/#arrays"
+      ],
+      "coverId": "cover:c-arrays",
+      "coverPath": "/shared/covers/c-arrays.svg",
+      "coverAlt": "数组 原创封面",
+      "sourceRef": "/c/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "c.functions",
+      "tutorialId": "c",
+      "chapter": "基础语法",
+      "title": "函数",
+      "outcome": "定义参数、返回值与调用",
+      "category": "C 语言",
+      "canonical": "/c/syntax/",
+      "aliases": [
+        "/c/syntax/#functions"
+      ],
+      "coverId": "cover:c-functions",
+      "coverPath": "/shared/covers/c-functions.svg",
+      "coverAlt": "函数 原创封面",
+      "sourceRef": "/c/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "python.variables",
+      "tutorialId": "python",
+      "chapter": "基础语法",
+      "title": "变量与类型",
+      "outcome": "给变量赋值并读懂类型",
+      "category": "Python",
+      "canonical": "/python/syntax/",
+      "aliases": [
+        "/python/syntax/#variables"
+      ],
+      "coverId": "cover:python-variables",
+      "coverPath": "/shared/covers/python-variables.svg",
+      "coverAlt": "变量与类型 原创封面",
+      "sourceRef": "/python/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "python.if",
+      "tutorialId": "python",
+      "chapter": "基础语法",
+      "title": "if / else",
+      "outcome": "用缩进组织条件分支",
+      "category": "Python",
+      "canonical": "/python/syntax/",
+      "aliases": [
+        "/python/syntax/#if"
+      ],
+      "coverId": "cover:python-if",
+      "coverPath": "/shared/covers/python-if.svg",
+      "coverAlt": "if / else 原创封面",
+      "sourceRef": "/python/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "python.lists",
+      "tutorialId": "python",
+      "chapter": "基础语法",
+      "title": "列表",
+      "outcome": "创建列表、索引与遍历",
+      "category": "Python",
+      "canonical": "/python/syntax/",
+      "aliases": [
+        "/python/syntax/#lists"
+      ],
+      "coverId": "cover:python-lists",
+      "coverPath": "/shared/covers/python-lists.svg",
+      "coverAlt": "列表 原创封面",
+      "sourceRef": "/python/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "python.functions",
+      "tutorialId": "python",
+      "chapter": "基础语法",
+      "title": "函数",
+      "outcome": "定义参数、返回值和调用",
+      "category": "Python",
+      "canonical": "/python/syntax/",
+      "aliases": [
+        "/python/syntax/#functions"
+      ],
+      "coverId": "cover:python-functions",
+      "coverPath": "/shared/covers/python-functions.svg",
+      "coverAlt": "函数 原创封面",
+      "sourceRef": "/python/syntax/",
+      "evidence": "静态知识点页",
+      "status": "published",
+      "prev": null,
+      "next": null
     }
   ]
 }
