@@ -35,7 +35,8 @@ count = 2</pre>
 <h2>每次拿到什么</h2><table><tr><th>轮次</th><th>t</th><th>t&gt;28?</th><th>count</th></tr><tr><td>第 1 次</td><td>22</td><td>否</td><td>0</td></tr><tr><td>第 2 次</td><td>31</td><td>是</td><td>1</td></tr><tr><td>第 3 次</td><td>29</td><td>是</td><td>2</td></tr></table><p><code>for t in temps</code> 每次把列表元素交给 t;没有 <code>i++</code>,也没有“先执行一次再判断”。</p>
 <h2>range 的边界</h2><p><code>range(3)</code> 产生 0、1、2,不包含 3。不要把它当成 C 的 <code>i&lt;=3</code>。需要索引时写 <code>for i in range(len(temps))</code>。</p>
 <h2>变式与错因</h2><p>阈值改 29,预期 1;写成 <code>&gt;=29</code> 会得到 2。把 <code>t &gt; 28</code> 缩进错误,Python 会报 IndentationError;把列表写成字符串会逐字符遍历。</p>
-<nav class="lesson-foot"><a href="/python/syntax/">回 Python 语法总站</a><a href="/python/start/">前一节:数据项目</a><a href="/python/scripting/">下一节:脚本工程化</a></nav></article><aside aria-label="本页目录"><a href="#main">第一个小例</a><a href="/python/syntax/">总站目录</a></aside></div></main><footer class="site-footer" data-unified-footer="1">
+<nav class="lesson-foot"><a href="/python/syntax/">回 Python 语法总站</a><a href="/python/start/">前一节:数据项目</a><a href="/python/scripting/">下一节:脚本工程化</a></nav></article><aside aria-label="本页目录"><a href="#main">第一个小例</a><a href="/python/syntax/">总站目录</a></aside></div></main><nav class="tutorial-prevnext" aria-label="上下篇"><a class="pn prev" href="/python/syntax/#if"><small>上一篇</small><b>if / else</b></a><a class="pn next" href="/python/syntax/#lists"><small>下一篇</small><b>列表</b></a></nav>
+<footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
 <nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
 <div class="footer-groups">

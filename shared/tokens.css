@@ -126,3 +126,12 @@
 /* 固定顶栏下的锚点留白(平台页) */
 h1[id],h2[id],h3[id],h4[id],section[id],article[id],[id^="sec-toc-"]{scroll-margin-top:88px}
 @media(max-width:720px){h1[id],h2[id],h3[id],h4[id],section[id],article[id],[id^="sec-toc-"]{scroll-margin-top:72px}}
+
+/* 课文上下篇 */
+.tutorial-prevnext{max-width:900px;margin:26px auto 8px;padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:10px;box-sizing:border-box}
+.tutorial-prevnext .pn{display:block;border:1px solid var(--tok-line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--tok-text);background:var(--tok-surface);min-width:0}
+.tutorial-prevnext .pn:hover{border-color:var(--tok-brand)}
+.tutorial-prevnext .pn.next{text-align:right;grid-column:2}
+.tutorial-prevnext small{display:block;color:var(--tok-muted);font-size:11.5px;margin-bottom:2px}
+.tutorial-prevnext b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.tutorial-prevnext{grid-template-columns:1fr;padding:0 16px}.tutorial-prevnext .pn.next{grid-column:1;text-align:left}}

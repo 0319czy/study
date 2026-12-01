@@ -39,7 +39,8 @@ count=2</pre>
 <h2>三部分怎么走</h2><table><tr><th>轮次</th><th>i</th><th>t[i]</th><th>&gt;28?</th><th>count</th></tr><tr><td>初值</td><td>0</td><td>22</td><td>否</td><td>0</td></tr><tr><td>第 1 次循环后</td><td>1</td><td>31</td><td>是</td><td>1</td></tr><tr><td>第 2 次循环后</td><td>2</td><td>29</td><td>是</td><td>2</td></tr><tr><td>i=3</td><td>3</td><td>—</td><td>条件 3&lt;3 假</td><td>2</td></tr></table>
 <h2>变式与错因</h2><p>把阈值改成 29,预期 count=1;若仍写 <code>&gt;28</code> 会得到 2。把 <code>i&lt;3</code> 写成 <code>i&lt;=3</code> 会读 t[3],越界;把 <code>i++</code> 忘记会死循环。</p>
 <h2>自己改一项</h2><p>把 29 改成 28:严格大于 28 的仍是 31,count=1,因为 28 不大于 28。先预测,再改数组运行。</p>
-<nav class="lesson-foot"><a href="/c/syntax/">回 C11 语法总站</a><a href="/c/quickstart/">前一节:快速台阶</a><a href="/c/memory-debug/">下一节:指针与内存</a></nav></article><aside aria-label="本页目录"><a href="#main">第一个小例</a><a href="/c/syntax/">总站目录</a></aside></div></main><footer class="site-footer" data-unified-footer="1">
+<nav class="lesson-foot"><a href="/c/syntax/">回 C11 语法总站</a><a href="/c/quickstart/">前一节:快速台阶</a><a href="/c/memory-debug/">下一节:指针与内存</a></nav></article><aside aria-label="本页目录"><a href="#main">第一个小例</a><a href="/c/syntax/">总站目录</a></aside></div></main><nav class="tutorial-prevnext" aria-label="上下篇"><a class="pn prev" href="/c/syntax/#if"><small>上一篇</small><b>if / else</b></a><a class="pn next" href="/c/syntax/#while"><small>下一篇</small><b>while</b></a></nav>
+<footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
 <nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
 <div class="footer-groups">
