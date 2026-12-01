@@ -162,6 +162,25 @@ printf("p=%p &amp;p=%p\n", (void*)p, (void*)&amp;p);</code></pre>
 <pre><code>char c = 'A';
 int a[2] = {1,2};
 printf("%p %p\n", (void*)(&amp;c + 1), (void*)(a + 1));</code></pre>
+
+<h3>地址是字节编号:指针算术、字节序与对齐</h3>
+<p>内存可以看成一排字节,每个字节有地址。`int *p` 指向“一个 int 的起始字节”;`p+1` 跳过 `sizeof(int)` 个字节,不是 1 个字节。用 `(char *)p` 可以把指针转成字节指针,逐字节观察对象;这常用于序列化/调试,但不要用来绕过类型安全。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    uint32_t x = 0x01020304;
+    unsigned char *b = (unsigned char *)&amp;x;
+    for (size_t i = 0; i &lt; sizeof x; i++)
+        printf("%02X ", b[i]);
+    printf("\n");   /* 小端常见:04 03 02 01 */
+    return 0;
+}</code></pre>
+<p>新概念:`uint32_t` 固定 4 字节;`unsigned char *` 可以合法访问任意对象的字节;字节序(小端/大端)决定多字节整数在内存中的排列。协议/文件跨平台时不能直接写结构体,要按字节序逐字段序列化。</p>
+<p>对齐:类型通常要求地址是其大小的倍数;编译器会在结构体成员间插入填充。`malloc` 返回适合任何类型的对齐;把 `char*` 强转成 `int*` 并解引用,若地址未对齐可能是 UB/慢。`uintptr_t` 可把指针转整数做地址运算/打印,但不要伪造指针。</p>
+<pre><code>#include &lt;stdint.h&gt;
+uintptr_t addr = (uintptr_t)p;
+printf("0x%llx\n", (unsigned long long)addr);</code></pre>
 </section>
 
 <section id="types">
@@ -194,6 +213,23 @@ const int *const p3=&amp;a; /* 都不能改 */</code></pre>
 <pre><code>int row[3]={1,2,3};
 int (*prow)[3]=&amp;row;
 printf("%d\n", (*prow)[1]); /* 2 */</code></pre>
+
+<h3>指针的层级:二级指针、指针数组、数组指针、函数指针</h3>
+<p>`int **pp` 指向“int *”;`int *a[5]` 是数组,元素是 int*;`int (*p)[5]` 是指针,指向含 5 个 int 的数组;`int (*f)(int)` 是函数指针。读声明从名字开始:先看右边 `[]`/`()`,再看左边 `*`;括号改变结合顺序。</p>
+<pre><code>int x = 1;
+int *p = &amp;x;
+int **pp = &amp;p;              /* 二级指针 */
+int *arr[3] = {&amp;x, &amp;x, &amp;x}; /* 指针数组 */
+int row[5] = {1,2,3,4,5};
+int (*prow)[5] = &amp;row;      /* 数组指针 */
+int (*fn)(int) = NULL;      /* 函数指针 */</code></pre>
+<p>二级指针用于“修改指针本身”(函数分配返回)或“指针数组的数组”。数组指针用于二维数组传参:`void f(int (*m)[3], int rows)`;不能写成 `int **`。函数指针用于回调/表驱动;调用 `fn(x)` 或 `(*fn)(x)` 等价。</p>
+<pre><code>void set_ptr(int **out, int *v) { *out = v; }
+int *q = NULL; set_ptr(&amp;q, &amp;x); /* q 指向 x */</code></pre>
+<h3>const、volatile 与指针组合</h3>
+<p>`volatile` 告诉编译器“对象可能被外部改变”,每次访问都要真的读/写;它不提供原子性/内存屏障。寄存器/中断共享标志常用 `volatile uint32_t *`;多线程/多核仍要原子/锁。`const volatile` 表示“只读但可能变化”(如只读状态寄存器)。</p>
+<pre><code>volatile uint32_t *reg = (volatile uint32_t *)0x40000000;
+uint32_t v = *reg;   /* 每次都读 */</code></pre>
 </section>
 
 <section id="arrays">
@@ -226,6 +262,22 @@ int (*whole)[3]=&amp;a;   /* whole+1 跳过 12 字节 */
 <p>合法指针:指向数组元素,或指向末尾后一位置(one-past),用于比较/结束循环,但不能解引用。越过末尾再加减/解引用是 UB。`a[n]` 是越界;`a+n` 合法。倒序遍历用 `for (size_t i=n; i--&gt;0;)` 避免 `i&gt;=0` 恒真。</p>
 <pre><code>int a[3]={1,2,3};
 for (int *p=a; p&lt;a+3; p++) printf("%d ", *p); /* 1 2 3 */</code></pre>
+
+<h3>指针运算的边界:one-past、差值、比较</h3>
+<p>指针加减只在同一数组(或一个对象)内有定义;`a+n` 指向末尾后一位置,合法但不可解引用;`a+n+1` 越界,UB。两个指针相减得到元素个数(`ptrdiff_t`,格式 `%td`);只有同一数组的两个指针相减才有意义。指针比较同理。</p>
+<pre><code>int a[5] = {1,2,3,4,5};
+int *begin = a, *end = a + 5;
+printf("%td\n", end - begin);          /* 5 */
+for (int *p = begin; p != end; p++) printf("%d ", *p);</code></pre>
+<p>二维数组:`int m[2][3]` 是连续 6 个 int;`m[i]` 是“含 3 个 int 的数组”,退化为 `int*`;`m` 退化为“指向含 3 个 int 的数组的指针”`int (*)[3]`。函数参数写 `int m[][3]`;不能写 `int **` 后直接索引,除非你真的构造了指针数组。</p>
+<pre><code>int m[2][3] = {{1,2,3},{4,5,6}};
+printf("%d\n", m[1][2]);       /* 6 */
+printf("%d\n", *(*(m+1)+2));   /* 6 */</code></pre>
+<h3>变长数组与动态二维数组</h3>
+<p>C99 变长数组(VLA)长度是运行时变量,分配在栈上;大尺寸会栈溢出,C11 可选。工程里大数组用堆:先分配行指针数组,再逐行分配;释放时反过来。也可以分配一块连续 `rows*cols` 内存,用 `m[i*cols+j]` 访问,缓存更友好。</p>
+<pre><code>int rows=3, cols=4;
+int *flat = malloc((size_t)rows*cols*sizeof *flat);
+if (flat) { flat[1*cols+2] = 7; free(flat); }</code></pre>
 </section>
 
 <section id="strings">
@@ -253,6 +305,20 @@ putchar('\n');
 char buf[8]="hello"; buf[0]='H'; puts(buf); /* Hello */</code></pre>
 <h3>strlen vs sizeof</h3>
 <p>`strlen` 运行时数到 `' '`;`sizeof` 编译期求数组总字节(指针只是指针大小)。`char s[16]="hi"` 的 `strlen=2`,`sizeof=16`;`char *p=s` 的 `sizeof(p)=8`,不包含内容。目标缓冲容量要 ≥ 字符数+1。</p>
+
+<h3>字符串函数逐个讲:strlen/strcmp/strcpy/strcat/strncpy</h3>
+<p>`strlen` 返回长度(不含 `' '`);`strcmp` 返回负/0/正,不要用 `==` 比较字符串;`strcpy` 复制到目标并补 `' '`,不检查容量;`strcat` 追加,不检查容量;`strncpy` 最多复制 n 字节,若源长度 ≥ n 则**不补** `' '`。安全写法:`snprintf` 或显式检查容量+手动结尾。</p>
+<pre><code>char dst[8];
+strncpy(dst, "abcdefgh", sizeof dst - 1);
+dst[sizeof dst - 1] = '\0';        /* 必须手动补 */
+if (strcmp(dst, "abcdefg") == 0) puts("equal");</code></pre>
+<h3>内存函数:memcpy/memmove/memset/memcmp</h3>
+<p>`memcpy` 按字节复制,源/目标不能重叠;`memmove` 可重叠;`memset` 按 unsigned char 填充,不能把 int 数组设成 1;`memcmp` 按字节比较,返回负/0/正。长度以字节为单位,不是元素个数;`memcpy(dst, src, n*sizeof *dst)`。</p>
+<pre><code>int a[3]={1,2,3}, b[3];
+memcpy(b, a, sizeof a);          /* 12 字节 */
+memmove(a+1, a, 2*sizeof *a);    /* 可重叠 */
+memset(b, 0, sizeof b);          /* 全 0 字节 */</code></pre>
+<p>常见错误:目标容量不足、源没有 `' '`、`strncpy` 没补结尾、`memcpy` 重叠、长度用元素数当字节数。用 `sizeof`/显式容量,开启 ASan。</p>
 </section>
 
 <section id="functions">
@@ -293,6 +359,19 @@ int main(void) {
 }</code></pre>
 <h3>双重指针修改指针本身</h3>
 <p>`int **out` 让函数修改“调用者的指针变量”。`*out = p` 把新地址写回;调用前 `int *q=NULL; f(&amp;q);`。函数内要检查 out 非 NULL;失败时不要把 `*out` 改成无效值。</p>
+
+<h3>函数指针与回调:类型、调用、表驱动</h3>
+<p>函数指针保存函数地址,类型必须匹配返回值和参数。声明 `int (*op)(int,int)`;赋值 `op = add;`;调用 `op(1,2)`。`typedef int (*binop)(int,int)` 简化。函数指针可用于回调、状态机表、命令表;不要返回局部函数(不存在),也不要在对象销毁后调用其回调。</p>
+<pre><code>int add(int a,int b){return a+b;}
+int sub(int a,int b){return a-b;}
+typedef int (*binop)(int,int);
+int apply(binop f,int a,int b){return f(a,b);}
+printf("%d\n", apply(add,3,2));</code></pre>
+<h3>不透明指针与 API 边界</h3>
+<p>头文件只声明 `typedef struct Handle Handle;`,实现文件定义结构体;调用者只能拿指针,不能看字段。这叫不透明指针,能隐藏实现/保持 ABI。创建/销毁成对:`Handle *handle_new(void); void handle_free(Handle *);`;销毁后指针悬空,调用者置 NULL。</p>
+<pre><code>/* api.h */ typedef struct Handle Handle;
+Handle *handle_new(void); void handle_free(Handle *h);
+/* api.c */ struct Handle { int fd; };</code></pre>
 </section>
 
 <section id="layout">
@@ -322,6 +401,13 @@ int main(void) {
 static int g=1; int *ok(void){ return &amp;g; }</code></pre>
 <h3>栈与堆的选择</h3>
 <p>小、短生命周期、大小编译期已知 → 栈/静态数组;大、运行时才知道大小、需要跨函数存活 → 堆。堆分配慢、会碎片、要手动释放;嵌入式中尽量静态分配/对象池。栈很小(几 KB~几 MB),大数组放栈会溢出。</p>
+
+<h3>栈帧、递归深度与缓冲区溢出</h3>
+<p>每次函数调用建立栈帧:返回地址、保存寄存器、参数、局部变量。递归每层占栈;深度过大/大局部数组会栈溢出。局部数组越界可能改坏返回地址/相邻变量;栈保护(canary)、ASan 能检测一部分。不要用“多开一点数组”代替边界检查。</p>
+<pre><code>void recurse(int n){ char buf[256]; if(n) recurse(n-1); }
+/* 递归太深/大 buf 可能栈溢出 */</code></pre>
+<h3>静态区、堆与生命周期</h3>
+<p>全局/`static` 在静态区,程序启动到结束;`malloc` 在堆,手动释放;局部在栈,函数返回失效。把栈地址存到全局/返回给调用者是悬空指针;把堆指针丢了是泄漏。选择:小且短命用栈/静态,大/跨函数/运行时大小用堆;嵌入式中优先静态/对象池,避免碎片。</p>
 </section>
 
 <section id="malloc">
@@ -356,6 +442,19 @@ int *b = realloc(a, 10 * sizeof *b);
 if (!b) { free(a); /* 原块仍有效 */ } else a = b;</code></pre>
 <h3>对齐、越界与 free 规则</h3>
 <p>`malloc` 返回适合任何类型的对齐;`free` 只能释放 malloc/calloc/realloc 返回的指针,不能释放栈/全局/偏移后的指针。释放后指针悬空,置 NULL;重复 free/释放非堆地址是 UB。不要用 `sizeof(指针)` 计算数组字节。</p>
+
+<h3>分配器行为:对齐、0 字节、失败、碎片</h3>
+<p>`malloc(n)` 返回至少 n 字节、适合任何类型对齐的块;失败返回 NULL。`malloc(0)` 可能返回 NULL 或可 free 的指针,不要解引用。`calloc` 会清零但可能更慢;`realloc` 可能原地扩展或搬家,失败时原块不变。频繁分配/释放不同大小会产生碎片,长时间运行可能“总空闲够但连续块不够”。</p>
+<pre><code>size_t n = 100;
+int *p = malloc(n * sizeof *p);
+if (!p) { /* 记录/降级 */ }
+int *q = realloc(p, 2*n*sizeof *q);
+if (!q) { free(p); } else p = q;</code></pre>
+<h3>对象池/竞技场:嵌入式常用替代</h3>
+<p>固定大小对象用对象池:预分配大块,空闲链表管理,分配/释放 O(1)、无碎片;适合队列节点/网络包。竞技场(arena)一次分配大块,按顺序切分,统一释放;适合请求级临时数据。它们牺牲通用性换可预测性,但所有权仍要清晰。</p>
+<pre><code>typedef struct Node { struct Node *next; int v; } Node;
+Node pool[64]; Node *free_list;
+/* 初始化时把 pool 串成 free_list;alloc 取头,free 放回 */</code></pre>
 </section>
 
 <section id="ownership">
@@ -394,6 +493,15 @@ User user_clone(const User *src) {
 }</code></pre>
 <h3>所有权约定</h3>
 <p>函数注释写清:返回的指针谁释放;借用的指针调用期间有效;结构体销毁时释放哪些成员。没有所有权约定,团队里必然泄漏/双释放。优先“谁分配谁释放”,或提供 `_new/_free` 成对 API。</p>
+
+<h3>链表/树的所有权与释放顺序</h3>
+<p>链表节点 `malloc` 后,链表拥有节点;销毁时从 head 开始逐个保存 next 再 free,不能 free 后还读 next。树销毁用后序遍历:先释放子节点,再释放父节点。共享节点需要引用计数/明确“谁拥有”,否则 double free/泄漏。</p>
+<pre><code>typedef struct Node { struct Node *next; } Node;
+void list_free(Node *head) {
+    while (head) { Node *next = head-&gt;next; free(head); head = next; }
+}</code></pre>
+<h3>引用计数与借用</h3>
+<p>引用计数:`retain` 加 1,`release` 减 1,到 0 释放;要防循环引用。借用指针只在调用期间有效,不 retain/release;跨线程/异步要复制或转移所有权。没有统一所有权模型时,接口注释写清“返回/借用/转移”。</p>
 </section>
 
 <section id="debug">
@@ -411,6 +519,17 @@ User user_clone(const User *src) {
 ASAN_OPTIONS=detect_leaks=1 ./app</code></pre>
 <h3>排查顺序</h3>
 <p>先确认指针是否初始化/是否为 NULL;再看指向对象是否还活着;再看下标/长度/结尾;最后看所有权/释放。每次只改一个点,保留最小复现。不要用“加个 sleep/重启”掩盖内存错误。</p>
+
+<h3>用 gdb/Valgrind 定位内存错误</h3>
+<p>ASan 编译期插桩,报第一处越界/悬空/双重释放;Valgrind 不需要重编译,能查非法读写/泄漏但慢;gdb 用 `run/bt/frame/info locals/x` 看崩溃栈和内存。先复现最小案例,再看第一处错误,不要被后续连锁报告带偏。</p>
+<pre><code>gcc -g -fsanitize=address,undefined main.c -o app
+./app
+valgrind --leak-check=full ./app
+gdb ./app
+(gdb) run
+(gdb) bt</code></pre>
+<h3>内存错误排查顺序</h3>
+<p>1) 指针是否初始化/NULL;2) 指向对象是否还活着(栈返回/已 free);3) 下标/长度/结尾是否正确;4) 分配大小是否 `n*sizeof`;5) 所有权/释放是否成对;6) 是否越界写破坏元数据。每次只改一处,保留最小复现。</p>
 </section>
 
 </article>
