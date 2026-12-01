@@ -862,6 +862,123 @@ gcc a.o b.o -Llib -lmylib -o app</code></pre>
 <p><b>练习 16:</b>写一个头文件 + 两个源文件的小工程,用 include guard、`static` 内部函数、`extern` 全局变量,用 Makefile 或命令行编译。</p>
 </section>
 
+<section id="bitflags">
+<h2>三十四、位运算综合:标志位与寄存器风格</h2>
+<p>嵌入式代码常用一个整数保存多个布尔标志。置位、清位、翻转、检测要成对出现;宏参数加括号,移位数用无符号。读寄存器时先读-改-写,避免影响其他位;多任务/中断共享的寄存器还要考虑原子性。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+#define BIT(n) (1u &lt;&lt; (n))
+#define SET(f,b)   ((f) |= BIT(b))
+#define CLEAR(f,b) ((f) &amp;= ~BIT(b))
+#define TOGGLE(f,b) ((f) ^= BIT(b))
+#define TEST(f,b)  (((f) &amp; BIT(b)) != 0)
+
+int main(void) {
+    uint32_t flags = 0;
+    SET(flags, 2); SET(flags, 5);
+    TOGGLE(flags, 2);
+    if (TEST(flags, 5)) printf("bit5 on\n");
+    CLEAR(flags, 5);
+    printf("0x%08X\n", flags);   /* 0x00000000 */
+    return 0;
+}</code></pre>
+<p>新语法点:函数式宏;`~BIT(b)` 取反;`TEST` 用 `!=0` 得布尔;`uint32_t` 固定宽度。不要用有符号数做位运算;右移负数实现定义。</p>
+<pre><code>uint32_t reg = read_reg();
+reg &amp;= ~(0x3u &lt;&lt; 4);     /* 清 bit4-5 */
+reg |= (0x2u &lt;&lt; 4);       /* 设为 10 */
+write_reg(reg);</code></pre>
+<p>读-改-写不是原子操作;中断/多核并发要加临界区/原子指令。寄存器位定义以芯片手册为准,不要猜。</p>
+</section>
+
+<section id="preproc2">
+<h2>三十五、预处理与编译期检查</h2>
+<p>`#if/#elif/#else/#endif` 按常量表达式选择代码;`defined(X)` 判断宏是否定义;`#error` 主动终止编译;`#pragma once` 是非标准但常用的头文件守卫;`_Static_assert` 编译期断言;`inline` 建议内联,`static inline` 适合头文件。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+#if INT_MAX &lt; 2147483647
+#error "need 32-bit int"
+#endif
+
+_Static_assert(sizeof(int) &gt;= 4, "int too small");
+
+int main(void) {
+#ifdef DEBUG
+    printf("debug build\n");
+#else
+    printf("release build\n");
+#endif
+    return 0;
+}</code></pre>
+<p>新语法点:`#if` 里的表达式在预处理阶段求值;`#error` 输出消息并失败;`_Static_assert` 在编译期检查;`#ifdef DEBUG` 由 `-DDEBUG` 定义。不要用 `#if` 判断运行时变量。</p>
+<pre><code>gcc -std=c11 -DDEBUG -Wall -Wextra main.c -o app
+./app   # debug build</code></pre>
+</section>
+
+<section id="errors10">
+<h2>三十六、十个高频错误与修法</h2>
+<p><b>1. 忘分号/括号:</b>看编译器第一处错误,常常后面是连锁反应。</p>
+<p><b>2. `=` 写成 `==`:</b>`if (x = 1)` 永远真;开 `-Wall` 会警告。</p>
+<p><b>3. 数组越界:</b>下标 0..n-1;`<=` 是常见错;用 sanitiser 定位。</p>
+<p><b>4. 字符串没结尾:</b>`strncpy`/`memcpy` 后手动补 `'\0'`;容量要含结尾。</p>
+<p><b>5. `scanf` 忘 `&amp;`:</b>除数组/指针外要传地址;检查返回值。</p>
+<p><b>6. 返回局部数组地址:</b>函数结束即失效;用调用者缓冲/静态/动态(动态要释放)。</p>
+<p><b>7. `printf` 格式不匹配:</b>`%d` 对 int、`%f` 对 double、`%zu` 对 size_t;不匹配是 UB。</p>
+<p><b>8. 有符号溢出:</b>UB;改用更宽类型/检查边界;无符号才回绕。</p>
+<p><b>9. 头文件放定义:</b>多文件重复定义;头文件放声明/宏/`static inline`。</p>
+<p><b>10. 忘记释放/关闭:</b>`fclose`、`free`、`fclose` 错误路径也要释放。</p>
+</section>
+
+<section id="project">
+<h2>三十七、小项目:CSV 分数统计</h2>
+<p>任务:命令行传入 CSV 文件,每行 `name,score`,输出人数/平均分/最高分。用到文件、字符串、结构体、数组、`strtod`、错误处理。固定容量数组,不引入动态内存;为下一门课留扩展点。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct { char name[32]; double score; } Student;
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) { fprintf(stderr, "usage: %s file.csv\n", argv[0]); return 1; }
+    FILE *f = fopen(argv[1], "r");
+    if (!f) { perror(argv[1]); return 1; }
+
+    Student s[100];
+    int n = 0;
+    char line[128];
+    while (fgets(line, sizeof line, f) &amp;&amp; n &lt; 100) {
+        char *comma = strchr(line, ',');
+        if (!comma) continue;
+        *comma = '\0';
+        snprintf(s[n].name, sizeof s[n].name, "%s", line);
+        s[n].score = strtod(comma + 1, NULL);
+        n++;
+    }
+    fclose(f);
+
+    if (n == 0) { fprintf(stderr, "no data\n"); return 1; }
+    double sum = 0, max = s[0].score;
+    for (int i = 0; i &lt; n; i++) {
+        sum += s[i].score;
+        if (s[i].score &gt; max) max = s[i].score;
+    }
+    printf("n=%d avg=%.2f max=%.2f\n", n, sum / n, max);
+    return 0;
+}</code></pre>
+<p>新语法点:`strchr` 找逗号;`*comma='\0'` 切分;`strtod` 转 double;固定数组+计数。真实工程要检查 `strtod` 的 end/errno、行超长、字段缺失、重名/容量;这就是下一门“指针与内存”和“文件与构建”的接口。</p>
+<pre><code>printf "Ada,90\nBob,82\n" &gt; scores.csv
+./app scores.csv
+# n=2 avg=86.00 max=90.00</code></pre>
+</section>
+
+<section id="answers">
+<h2>三十八、练习答案要点与自测</h2>
+<p>最值/平均:先初始化 `max=a[0]`,循环从 1 开始;平均用 `double`。字符统计:遍历到 `'\0'`,用 `isalpha/isdigit/isspace` 并转 `unsigned char`。素数:1 不是素数,循环 `i*i&lt;=n`。位计数:`while(x){x&amp;=x-1;count++;}`。数组长度宏:只在定义作用域有效,函数参数退化指针后失效。</p>
+<p>结构体排序:按分数比较,交换整个结构体;字符串复制用 `snprintf`。函数指针计算器:检查除零/非法运算符/参数个数。多文件:头文件守卫、`extern` 声明、`static` 内部函数、`-I` 路径。CSV:检查字段/行长度/转换失败,不要假设输入干净。</p>
+<p>自测:能否不看资料写出“读文件→解析→统计→错误处理”的完整程序?能否解释 `sizeof` 数组/指针差异、`static` 双重含义、`const` 指针读法、`malloc/free` 配对?能,再进入下一门。</p>
+</section>
+
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -874,7 +991,7 @@ gcc a.o b.o -Llib -lmylib -o app</code></pre>
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a></aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
