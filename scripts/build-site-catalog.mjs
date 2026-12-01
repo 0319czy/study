@@ -133,6 +133,7 @@ function renderIndexCards() {
       }).join('');
       out.push('        <article class="card" data-card="' + esc(c.id) + '" data-tags="' + esc(c.tags.join('|')) + '">');
       out.push('          <a class="card-hit" href="' + esc(c.href) + '" aria-label="进入「' + esc(c.name) + '」"></a>');
+      out.push('          <img class="card-cover" src="/shared/covers/module-' + esc(c.id) + '.svg" alt="" width="320" height="100" loading="lazy">');
       out.push('          <h3 id="card-' + esc(c.id) + '">' + esc(c.name) + '</h3>');
       out.push('          <p class="card-desc">' + esc(c.summary) + '</p>');
       out.push('          <p class="card-first">首个任务:<a href="' + esc(first.firstTask.href) + '">' + esc(first.firstTask.label) + '</a></p>');
@@ -227,6 +228,7 @@ function renderKnowledge() {
       }).join('');
       out.push('        <div class="card ui-card">');
       out.push('          <a class="card-hit" href="' + esc(c.href) + '" aria-label="进入「' + pad(c.order) + ' ' + esc(c.name) + '」"></a>');
+      out.push('          <img class="card-cover" src="/shared/covers/module-' + esc(c.id) + '.svg" alt="" width="320" height="100" loading="lazy">');
       out.push('          <div class="t">' + pad(c.order) + ' ' + esc(c.name) + '</div>');
       out.push('          <div class="d">' + esc(c.summary) + '</div>');
       out.push('          <ul class="kb-modules">' + mods + '</ul>');
