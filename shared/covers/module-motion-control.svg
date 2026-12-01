@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="运动控制:电机、编码器脉冲与闭环">
+<rect width="480" height="270" fill="#F4F7FC"/>
+<rect x="24" y="24" width="432" height="222" rx="14" fill="#FFFFFF" stroke="#D7E1EE"/>
+<circle cx="150" cy="130" r="58" fill="none" stroke="#234F9C" stroke-width="6"/>
+<circle cx="150" cy="130" r="10" fill="#234F9C"/>
+<g stroke="#234F9C" stroke-width="4"><path d="M150 72v18M150 170v18M92 130h18M190 130h18M109 89l13 13M178 158l13 13M191 89l-13 13M122 158l-13 13"/></g>
+<path d="M226 110h36l20 20-20 20h-36z" fill="#0F766E"/>
+<path d="M226 130h18" stroke="#FFFFFF" stroke-width="4"/>
+<g fill="none" stroke="#0F766E" stroke-width="4"><path d="M292 154h28v-26h28v26h28v-26h28"/></g>
+<g fill="#234F9C"><circle cx="320" cy="74" r="5"/><circle cx="354" cy="74" r="5"/><circle cx="388" cy="74" r="5"/></g>
+<path d="M92 206h272" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 8"/>
+</svg>

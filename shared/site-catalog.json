@@ -145,7 +145,7 @@
         "href": "/digital/start/#lab-gate",
         "note": "2 开关 + 1 个 AND + 1 个输出灯,4 行真值表全对"
       },
-      "cover": "module-electronics"
+      "cover": "module-digital"
     },
     {
       "slug": "analog",
@@ -355,7 +355,7 @@
         "href": "/motion-control/actuators/",
         "note": "电机/编码器/减速器各在哪一层"
       },
-      "cover": "module-control-motion"
+      "cover": "module-motion-control"
     },
     {
       "slug": "robot-sensors",

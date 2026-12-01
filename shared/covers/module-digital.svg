@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="数字电路:两个逻辑门与真值表网格">
+<rect width="480" height="270" fill="#F4F7FC"/>
+<rect x="24" y="24" width="432" height="222" rx="14" fill="#FFFFFF" stroke="#D7E1EE"/>
+<g fill="none" stroke="#234F9C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M70 94h40m0 0 36 20-36 20H70z"/><path d="M110 114h46"/>
+<path d="M190 74h34a30 30 0 0 1 0 64h-34z"/><circle cx="190" cy="80" r="4" fill="#234F9C"/><circle cx="190" cy="132" r="4" fill="#234F9C"/>
+<path d="M224 106h44"/><path d="M268 100l22 12-22 12z"/>
+</g>
+<g fill="#0F766E"><rect x="290" y="154" width="82" height="46" rx="8"/><rect x="378" y="154" width="34" height="46" rx="8" fill="#94A3B8"/></g>
+<g stroke="#94A3B8" stroke-width="2"><path d="M56 190h350" stroke-dasharray="5 7"/><path d="M56 230h350" stroke-dasharray="5 7"/></g>
+<g fill="#D7E1EE"><rect x="318" y="66" width="26" height="26" rx="4"/><rect x="350" y="66" width="26" height="26" rx="4"/><rect x="382" y="66" width="26" height="26" rx="4"/></g>
+</svg>
