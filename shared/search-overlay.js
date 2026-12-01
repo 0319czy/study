@@ -47,11 +47,15 @@
     var sites=[{url:'/data/search-index-platform.json'},{url:'/data/search-index-c.json'}];
     sites=sites.concat(['linux','mcu','analog','ml','ros','rtos'].map(function(s){return {url:'/data/search-index-'+s+'.json'};}));
     Promise.all(sites.map(function(s){return fetch(s.url).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})})).then(function(parts){
-      parts.forEach(function(p){if(p&&p.items)all=all.concat(p.items);}); loaded=true; status.textContent='已载入 '+all.length+' 条;输入关键词筛选,回车打开第一条。'; render();
+      var failed=parts.filter(function(p){return !p;}).length;
+      parts.forEach(function(p){if(p&&p.items)all=all.concat(p.items);}); loaded=true;
+      if(!all.length){status.innerHTML='索引载入失败 · <a href="/search/">打开完整搜索页</a>';return;}
+      status.textContent='已载入 '+all.length+' 条'+(failed?'('+failed+' 个分片失败)':'')+' ;输入关键词筛选,回车打开第一条。'; render();
     });
   }
   function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function render(){
+    if(!loaded){status.textContent='正在载入索引…';return;}
     var q=(input.value||'').trim().toLowerCase(); list.innerHTML='';
     if(!q){status.textContent='输入关键词,例如 设备树、for、UART。';return;}
     var hits=all.filter(function(x){return ((x.search||'')+' '+(x.title||'')+' '+(x.summary||'')).toLowerCase().indexOf(q)>=0;}).slice(0,8);
