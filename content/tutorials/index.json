@@ -595,7 +595,7 @@
       "title": "绪论",
       "outcome": "逻辑结构与存储结构",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch01/",
       "aliases": [
         "/ds/#ch01-intro"
       ],
@@ -617,7 +617,7 @@
       "title": "算法",
       "outcome": "增长数量级与时间/空间",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch02/",
       "aliases": [
         "/ds/#ch02-algo"
       ],
@@ -639,7 +639,7 @@
       "title": "线性表",
       "outcome": "顺序表与单链表操作",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch03/",
       "aliases": [
         "/ds/#ch03-list"
       ],
@@ -661,7 +661,7 @@
       "title": "栈与队列",
       "outcome": "后进先出/先进先出与回绕",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch04/",
       "aliases": [
         "/ds/#ch04-stack-queue"
       ],
@@ -683,7 +683,7 @@
       "title": "串",
       "outcome": "朴素匹配与 KMP 前缀表",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch05/",
       "aliases": [
         "/ds/#ch05-string"
       ],
@@ -705,7 +705,7 @@
       "title": "树",
       "outcome": "BST/AVL 与遍历",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch06/",
       "aliases": [
         "/ds/#ch06-tree"
       ],
@@ -727,7 +727,7 @@
       "title": "图",
       "outcome": "BFS/DFS/最短路/拓扑",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch07/",
       "aliases": [
         "/ds/#ch07-graph"
       ],
@@ -749,7 +749,7 @@
       "title": "查找",
       "outcome": "二分/BST/哈希",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch08/",
       "aliases": [
         "/ds/#ch08-search"
       ],
@@ -771,7 +771,7 @@
       "title": "排序",
       "outcome": "冒泡/插入/快排",
       "category": "数据结构",
-      "canonical": "/ds/",
+      "canonical": "/ds/ch09/",
       "aliases": [
         "/ds/#ch09-sort"
       ],

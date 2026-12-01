@@ -1,0 +1,216 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="数据结构系统课:按《大话数据结构》九章重编(绪论/算法/线性表/栈与队列/串/树/图/查找/排序);保留 8 槽环形队列与查找/排序/图动画;固定顺序表夹具 [10,30,40] 容量 5 插 20 删下标 2;每章有可操作练习、答案、C11 代码与旧锚映射。" /><title>数据结构:从线性表到图与排序 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>
+.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}
+.toc{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.toc a{display:flex;gap:9px;align-items:baseline;text-decoration:none;border:1px solid #1e2a38;border-radius:10px;padding:9px 11px;background:#0b1118;font-size:13px;color:#c7d3df}
+.toc a:hover{border-color:#5eead4;color:#5eead4}
+.toc a b{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4;flex:none}
+.toc a span{color:#8b9bb0;font-size:11.5px}
+.demo{background:#0b1117;border:1px solid #16212c;border-radius:12px;padding:14px;margin:14px 0}
+.demo-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}
+.demo-btn{font:inherit;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:8px;padding:6px 10px;cursor:pointer}
+.demo-btn:hover{border-color:#2c4257}
+.demo-btn.on{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.1)}
+.demo-btn.primary{background:#5eead4;color:#06231f;border-color:#5eead4;font-weight:700}
+.demo-stage{min-height:70px;margin:8px 0}
+.demo-status{font-size:12.5px;line-height:1.7;color:#9fb3c8;border:1px solid #1e2a38;border-radius:8px;padding:8px 10px;background:#0b1118;margin:8px 0 0}
+.demo-status.bad{color:#fda4af;border-color:rgba(248,113,113,.45)}
+.demo-log{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#8b9bb0;line-height:1.7}
+.cells{display:flex;gap:6px;flex-wrap:wrap}
+.cell{position:relative;min-width:44px;height:44px;border:1px solid #26323f;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#e6edf3;background:#0e141b;padding:0 6px}
+.cell .idx{position:absolute;top:1px;left:4px;font-size:9px;color:#5f7183}
+.cell.hl{border-color:#5eead4;background:rgba(94,234,212,.12);color:#5eead4}
+.cell.dim{opacity:.35}
+.cell.empty{color:#3b4d61;border-style:dashed}
+.cell .tag{position:absolute;bottom:1px;right:4px;font-size:9px;color:#fbbf24}
+.str-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:6px 0;font-family:ui-monospace,Menlo,monospace}
+.ch{min-width:22px;height:28px;line-height:28px;text-align:center;border:1px solid #1e2a38;border-radius:5px;background:#0e141b;font-size:13px;color:#c7d3df;padding:0 2px}
+.ch.cur{border-color:#fbbf24;color:#fbbf24;background:rgba(251,191,36,.1)}
+.ch.pat{color:#7dd3fc;border-color:#1d3a4a}
+.ch.blank{border-color:transparent;background:transparent;color:#3b4d61}
+.stack-box{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.stack-label{font-size:12px;color:#8b9bb0;font-family:ui-monospace,Menlo,monospace}
+.stack-list{display:flex;flex-direction:column;gap:4px}
+.stack-item{border:1px solid #26323f;border-radius:6px;padding:3px 10px;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#0e141b}
+.tree-svg,.graph-svg{width:100%;max-width:620px;height:auto;display:block;margin:8px auto}
+.tnode circle{fill:#0e141b;stroke:#2c4257;stroke-width:1.6}
+.tnode text{fill:#e6edf3;font-family:ui-monospace,Menlo,monospace;font-size:13px;text-anchor:middle}
+.tnode.visited circle{fill:rgba(94,234,212,.16);stroke:#5eead4}
+.tnode.visited text{fill:#5eead4}
+.tnode.cur circle{stroke:#fbbf24;stroke-width:2.6}
+.tnode .mark{fill:#5eead4;font-size:10px}
+.gnode circle{fill:#0e141b;stroke:#2c4257;stroke-width:1.6}
+.gnode text{fill:#e6edf3;font-family:ui-monospace,Menlo,monospace;font-size:13px;text-anchor:middle}
+.gnode.visited circle{fill:rgba(94,234,212,.16);stroke:#5eead4}
+.gnode.cur circle{stroke:#fbbf24;stroke-width:2.6}
+.forest{display:flex;flex-wrap:wrap;gap:6px}
+.forest-node{border:1px solid #26323f;border-radius:8px;padding:5px 9px;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#0e141b}
+.cplx-bar{display:inline-block;height:8px;border-radius:4px;background:linear-gradient(90deg,#5eead4,#7dd3fc);vertical-align:middle}
+#cplxOut table td.num{font-family:ui-monospace,Menlo,monospace;color:#5eead4}
+.ring-demo{background:#0b1117;border:1px solid #16212c;border-radius:12px;padding:14px;margin:14px 0}
+.ring-slots{display:flex;gap:8px;flex-wrap:wrap}
+.ring-slot{width:56px;height:56px;border:1px solid #26323f;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#c7d3df;font-weight:700;position:relative}
+.ring-slot .idx{position:absolute;top:2px;left:5px;font-size:10px;color:#8b9bb0;font-weight:400}
+.ring-slot .ptr{position:absolute;bottom:-18px;font-size:10px;color:#5eead4;left:50%;transform:translateX(-50%)}
+.ring-slot.filled{background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.5)}
+.ring-readout{margin:24px 0 10px;color:#9fb3c8;font-family:ui-monospace,monospace;font-size:13px}
+.ring-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ring-btns button{background:#111a22;border:1px solid #26323f;color:#e6edf3;border-radius:8px;padding:8px 12px;cursor:pointer}
+.ring-btns button:hover{border-color:#5eead4;color:#5eead4}
+html[data-theme="light"] .demo,html[data-theme="light"] .ring-demo,html[data-theme="light"] .demo-status{background:#fff !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .demo-btn{background:#f4f6f1 !important;color:#33404a !important;border-color:#d8ded6 !important}
+html[data-theme="light"] .demo-btn.on{border-color:#0f766e !important;color:#0f766e !important;background:#e9f3ef !important}
+html[data-theme="light"] .demo-btn.primary{background:#0f766e !important;color:#fff !important;border-color:#0f766e !important}
+html[data-theme="light"] .cell{background:#f4f6f1 !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .cell.hl{border-color:#0f766e !important;background:#e9f3ef !important;color:#0f766e !important}
+html[data-theme="light"] .ch{background:#f4f6f1 !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .ch.cur{border-color:#b45309 !important;color:#b45309 !important;background:#fef3c7 !important}
+html[data-theme="light"] .tnode circle,html[data-theme="light"] .gnode circle{fill:#fff !important;stroke:#8b9a92 !important}
+html[data-theme="light"] .tnode text,html[data-theme="light"] .gnode text{fill:#16211d !important}
+html[data-theme="light"] .tnode.visited circle,html[data-theme="light"] .gnode.visited circle{fill:#d9f2ea !important;stroke:#0f766e !important}
+html[data-theme="light"] .tnode.visited text,html[data-theme="light"] .gnode.visited text{fill:#0f766e !important}
+html[data-theme="light"] .stack-item,html[data-theme="light"] .forest-node{background:#f4f6f1 !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .toc a{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .toc a span{color:#5c6a63 !important}
+@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}
+
+html[data-theme="light"] .fit-strip > div { background:#fff !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .fit-strip b { color:#0f766e !important; }
+html[data-theme="light"] .fit-strip .muted { color:#33404a !important; }
+html[data-theme="light"] .three-doors a { color:#33404a !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; border-color:#0f766e !important; }
+
+@media (max-width: 720px) {
+  .page table { display:block; overflow-x:auto; }
+  .page td, .page th { white-space:normal; }
+  .page td:first-child, .page th:first-child { white-space:normal !important; }
+}
+
+/* ===== UI shell / 首屏 / 操作卡 (tokens only; 2026-11-30) ===== */
+.reading-shell-on .page { max-width: 1240px; }
+.reading-toc-toggle { display: none; align-items: center; gap: 7px; margin: 10px 0 2px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); font: inherit; font-size: 13px; cursor: pointer; }
+.reading-shell-on .reading-toc-toggle { display: inline-flex; }
+.reading-shell-on .lesson-body > .toc { display: none; }
+.lesson-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr) 180px; gap: 24px; align-items: start; }
+.reading-rail { position: sticky; top: 74px; max-height: calc(100vh - 90px); overflow: auto; padding: 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius); background: var(--tok-surface); color: var(--tok-text); box-shadow: var(--tok-shadow); }
+.reading-rail h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; color: var(--tok-muted); font-family: var(--tok-font-mono); font-weight: 700; }
+.reading-rail a { display: block; padding: 6px 7px; margin: 1px 0; border-left: 2px solid transparent; border-radius: 6px; color: var(--tok-muted); text-decoration: none; font-size: 12.5px; line-height: 1.45; }
+.reading-rail a:hover { color: var(--tok-text); background: var(--tok-surface-2); }
+.reading-rail a[aria-current="location"] { color: var(--tok-brand); border-left-color: var(--tok-brand); background: var(--tok-brand-soft); font-weight: 700; }
+.reading-rail a .n { display: inline-block; min-width: 2em; color: var(--tok-brand); font-family: var(--tok-font-mono); font-size: 11px; }
+.lesson-body { min-width: 0; max-width: 760px; }
+.lesson-body > .breadcrumb { margin-top: 2px; }
+.reading-drawer[hidden] { display: none; }
+.reading-drawer { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: flex-start; background: rgba(8, 11, 16, .62); padding: 16px; }
+.reading-drawer-panel { width: min(92vw, 430px); max-height: calc(100vh - 32px); overflow: auto; background: var(--tok-surface); color: var(--tok-text); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); padding: 16px; }
+.reading-drawer-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+.reading-drawer-head h3 { margin:0; font-size:16px; }
+.reading-drawer-close { min-width:44px; min-height:44px; border:1px solid var(--tok-line); background:var(--tok-surface); color:var(--tok-text); border-radius:var(--tok-radius-sm); cursor:pointer; font:inherit; }
+.reading-drawer .reading-rail { position:static; max-height:none; box-shadow:none; border:0; padding:8px 0; background:transparent; }
+.reading-drawer .reading-rail + .reading-rail { border-top:1px solid var(--tok-line); margin-top:10px; padding-top:14px; }
+body.reading-drawer-open { overflow: hidden; }
+.reading-toc-toggle:focus-visible, .reading-drawer-close:focus-visible, .reading-rail a:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.lesson-brief { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0 4px; }
+.lesson-brief .brief { min-width:0; padding:11px 13px; border:1px solid var(--tok-line); border-radius:var(--tok-radius); background:var(--tok-surface); color:var(--tok-text); }
+.lesson-brief .lbl { display:block; margin-bottom:4px; color:var(--tok-brand); font:700 11px/1.4 var(--tok-font-mono); letter-spacing:.05em; }
+.lesson-brief b, .lesson-brief p { display:block; margin:0; font-size:13px; line-height:1.65; color:var(--tok-text); }
+.lesson-brief p { color:var(--tok-muted); }
+.lesson-brief a { color:var(--tok-brand); text-decoration:underline; text-underline-offset:2px; }
+
+/* 数据结构操作卡:插入/删除同布局,开始 → 执行 → 结束 */
+.op-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+.op-card { min-width:0; border:1px solid var(--tok-line); border-radius:var(--tok-radius); background:var(--tok-surface); color:var(--tok-text); overflow:hidden; }
+.op-card header { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; padding:11px 13px; border-bottom:1px solid var(--tok-line); background:var(--tok-surface-2); }
+.op-card header h4 { margin:0; font-size:14px; line-height:1.4; }
+.op-tag { font:700 10.5px/1 var(--tok-font-mono); letter-spacing:.06em; color:var(--tok-brand); border:1px solid var(--tok-brand); border-radius:999px; padding:4px 7px; }
+.op-seq { margin-left:auto; font:11px/1.3 var(--tok-font-mono); color:var(--tok-muted); }
+.op-flow { display:grid; grid-template-columns:1fr 1fr 1fr; }
+.op-phase, .op-exec { min-width:0; padding:11px 12px; border-right:1px solid var(--tok-line); }
+.op-flow > :last-child { border-right:0; }
+.op-phase h5, .op-exec h5 { margin:0 0 6px; color:var(--tok-muted); font:700 11px/1.4 var(--tok-font-mono); }
+.op-phase p { margin:5px 0; font-size:12px; line-height:1.65; color:var(--tok-muted); }
+.op-value { display:inline-block; max-width:100%; padding:3px 6px; border:1px solid var(--tok-line); border-radius:6px; background:var(--ui-code); color:var(--tok-text); font:12px/1.5 var(--tok-font-mono); overflow-wrap:anywhere; }
+.op-exec ol { margin:0; padding-left:17px; color:var(--tok-text); font-size:12px; line-height:1.7; }
+.op-exec li + li { margin-top:3px; }
+.op-errors { margin:0; padding:9px 12px; border-top:1px solid var(--tok-line); color:var(--tok-warning); font-size:11.5px; line-height:1.65; }
+.op-live-title { margin:18px 0 6px; font-size:14px; }
+@media (max-width:900px) { .op-compare { grid-template-columns:1fr; } .op-flow { grid-template-columns:1fr; } .op-phase, .op-exec { border-right:0; border-bottom:1px solid var(--tok-line); } .op-flow > :last-child { border-bottom:0; } }
+
+html[data-theme="light"] body pre.code, html[data-theme="light"] body .code { background:var(--ui-code) !important; border-color:var(--tok-line) !important; color:var(--tok-text) !important; }
+
+pre.code, .code { background:var(--ui-code); border-color:var(--tok-line); color:var(--tok-text); border-left:3px solid var(--tok-brand); }
+.page :focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+@media (min-width:1280px) { .reading-shell-on .reading-toc-toggle { display:none; } }
+    .lesson-body .section, .lesson-body section[id] { scroll-margin-top:82px; }
+    @media (max-width:1279px) { .reading-shell-on .page { max-width:1080px; } .lesson-shell { grid-template-columns:190px minmax(0,1fr); } .page-rail { display:none; } }
+@media (max-width:1023px) { .lesson-shell { grid-template-columns:minmax(0,1fr); gap:0; } .course-rail { display:none; } .lesson-body { max-width:none; } .reading-toc-toggle { display:inline-flex; } }
+@media (max-width:900px) { .lesson-brief { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:560px) { .lesson-brief { grid-template-columns:1fr; } .reading-drawer { padding:8px; } .reading-drawer-panel { width:100%; max-height:calc(100vh - 16px); } }
+</style>
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+
+.demo-btn.correct { border-color:#5eead4; color:#5eead4; background:rgba(94,234,212,.12); }
+.demo-btn.wrong { border-color:#fb7185; color:#fb7185; background:rgba(251,113,133,.10); }
+html[data-theme="light"] .demo-btn.correct { border-color:#0f766e !important; color:#0f766e !important; background:#e9f3ef !important; }
+html[data-theme="light"] .demo-btn.wrong { border-color:#b91c1c !important; color:#b91c1c !important; background:#fdecec !important; }
+
+/* WPS 浅色可读性:操作结果/索引不得用低对比灰 */
+.demo-log{color:var(--tok-muted,#465C71)!important;font-size:13.5px!important}
+.stack-label{color:var(--tok-muted,#465C71)!important;font-size:12.5px!important}
+.ring-slot{color:var(--tok-text,#1C2F44)!important;border-color:var(--tok-line,#D8E2EF)!important}
+.ring-slot .idx{color:var(--tok-muted,#465C71)!important;font-size:11.5px!important}
+html[data-theme="dark"] .demo-log{color:#aebdcd!important}
+html[data-theme="dark"] .stack-label{color:#aebdcd!important}
+html[data-theme="dark"] .ring-slot{color:#dfe8f1!important;border-color:#3b4a5a!important}
+
+/* 图2/图4: DS 首屏封面列表 */
+.ds-cover-list{margin:18px 0 22px;border-top:1px solid var(--tok-line)}
+.cover-head{padding:14px 0 8px}
+.cover-head h2{font-size:20px;margin:0 0 4px}.cover-head p{margin:0;color:var(--tok-muted);font-size:13px}
+.cover-row{display:grid;grid-template-columns:144px minmax(0,1fr) 32px;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--tok-line);text-decoration:none;color:var(--tok-text);min-height:96px}
+.cover-row:hover .cover-copy b{color:var(--tok-brand)}
+.cover-thumb svg{display:block;width:144px;height:81px;border-radius:8px}
+.cover-copy b{display:block;font-size:17px;font-weight:600;margin-bottom:5px}
+.cover-copy span{display:block;font-size:14px;color:var(--tok-muted);line-height:1.55}
+.cover-row em{font-style:normal;color:var(--tok-muted);font-size:12px;text-align:right}
+.ds-cover-list + .view-tabs{margin-top:4px}
+@media(max-width:600px){.cover-row{grid-template-columns:96px minmax(0,1fr) 24px;gap:10px;min-height:78px}.cover-thumb svg{width:96px;height:54px}.cover-copy b{font-size:15px}.cover-copy span{font-size:12.5px}}
+
+/* WPS: DS 首屏只保留封面列表,不再重复左右目录 */
+.lesson-shell > .reading-rail { display:none !important; }
+.side.course-side, .toc { display:none !important; }
+.lesson-shell{grid-template-columns:minmax(0,1fr) !important;}
+
+/* T1:DS 默认封面目录;旧 开始/目录/练习 切换退出首屏,旧锚与长课保留 */
+.view-tabs,.view-panels{display:none!important}
+.ds-cover-list{margin-bottom:26px!important}
+<style>.ds-cover-list .cover-thumb img{display:block;width:144px;height:81px;border-radius:8px;object-fit:cover}
+@media(max-width:600px){.ds-cover-list .cover-thumb img{width:96px;height:54px}}
+</style><style>/* 旧 ?view=start/practice 显式恢复旧视图 */
+body.legacy-view .view-tabs{display:flex!important}
+body.legacy-view .view-panels{display:block!important}
+</style></style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<script data-ds-view-init="1">window.__DS_INITIAL_VIEW__=new URLSearchParams(location.search).get("view");</script>
+<style>.ch-hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:center;background:linear-gradient(135deg,#0e141b,#101d26);border:1px solid #1e2a38;border-radius:16px;padding:22px 24px;margin:14px 0 18px}.ch-hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,38px)}.ch-hero img{width:300px;height:auto;border-radius:10px}.ch-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}@media(max-width:720px){.ch-hero{grid-template-columns:1fr}.ch-hero img{display:none}}</style></head><body>
+<nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+<main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/ds/">数据结构</a> / 图</nav>
+<header class="ch-hero"><div><div class="kicker">数据结构 · 第 07 章</div><h1>图:邻接矩阵/表、DFS/BFS 与最短路</h1><p class="lead">这一页是独立章节入口,保留本章的目标、封面与完整正文锚点;详细演示和练习仍在完整章节。</p><div class="ch-links"><a class="btn btn-primary" href="/ds/#ch07-graph">进入完整章节</a><a class="btn" href="/ds/">返回九章目录</a></div></div><img src="/shared/covers/ds-ch07.svg" alt="" width="480" height="270" loading="eager"></header>
+<section class="section"><h2>本章要解决什么</h2><p>邻接矩阵/表、DFS/BFS 与最短路。先判断逻辑关系,再选存储方式,最后比较操作代价。</p><h3>学习顺序</h3><ul><li>看现象与任务;</li><li>画结构和操作过程;</li><li>读 C11/Python 示例;</li><li>做本章练习并检查输出。</li></ul></section>
+<nav class="tutorial-prevnext" aria-label="上下篇"><a class="pn prev" href="/ds/avl/"><small>上一篇</small><b>AVL 树</b></a><a class="pn next" href="/ds/graph/"><small>下一篇</small><b>图 BFS/DFS</b></a></nav>
+</main></body></html>
