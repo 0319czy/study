@@ -250,3 +250,5 @@ footer:not([data-unified-footer]){display:none!important}
 .site-cover small{font-size:11px;color:var(--tok-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){.site-cover-grid{padding:0 24px}.site-cover-grid .sc-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.site-cover-grid{padding:0 16px}.site-cover-grid .sc-grid{grid-template-columns:repeat(2,1fr)}}
+.site-cover .cv-thumb{display:block;border-radius:7px;overflow:hidden;margin-bottom:4px}
+.site-cover .cv-thumb svg{display:block;width:100%;height:auto}

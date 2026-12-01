@@ -56,7 +56,10 @@ const SITE_COVERS = {
 function coversNav(file){
   const m=file.match(/(?:^|\/)(linux|mcu|analog|ml|ros|rtos)\/index\.html$/);
   if(!m) return '';
-  const items=SITE_COVERS[m[1]].map(function(x,i){return '<a class="site-cover" href="'+x[1]+'"><span class="cv">'+String(i+1).padStart(2,'0')+'</span><b>'+x[0]+'</b><small>'+x[2]+'</small></a>';}).join('');
+  const items=SITE_COVERS[m[1]].map(function(x,i){
+    var hue=['#234F9C','#157F5B','#7F4308','#5E3A8C','#0F6B78','#A23B3B'][i%6];
+    var thumb='<span class="cv-thumb" aria-hidden="true"><svg viewBox="0 0 160 90"><rect width="160" height="90" rx="7" fill="#EAF2FF"/><path d="M18 62h24V38h24v24h24V26h24v36h28" fill="none" stroke="'+hue+'" stroke-width="2"/><circle cx="42" cy="38" r="4" fill="'+hue+'"/><circle cx="90" cy="26" r="4" fill="'+hue+'"/></svg></span>';
+    return '<a class="site-cover" href="'+x[1]+'">'+thumb+'<span class="cv">'+String(i+1).padStart(2,'0')+'</span><b>'+x[0]+'</b><small>'+x[2]+'</small></a>';}).join('');
   return '<section class="site-cover-grid" aria-label="课程知识点封面"><div class="sc-head"><b>课程知识点</b><a href="/'+m[1]+'/paths">看完整路径 →</a></div><div class="sc-grid">'+items+'</div></section>';
 }
 
