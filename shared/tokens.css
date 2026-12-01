@@ -109,3 +109,6 @@
 .topnav>.navlinks{margin-right:auto!important;margin-left:0!important}
 .topnav>[data-theme-toggle]{margin-left:0!important}
 .topnav>.navsearch{margin-left:0!important}
+
+/* 主按钮白字,避免浅色主色底上出现深色字 */
+.btn-primary,.btn.btn-primary{color:#fff!important}
