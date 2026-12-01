@@ -7,8 +7,8 @@ let chars=0, pagesFound=0;
 for(const p of pages){
   const f='.'+p+'index.html'; if(!existsSync(f)) continue;
   const html=readFileSync(f,'utf8'); const m=html.match(/<main[^>]*>([\s\S]*?)<\/main>/); if(!m) continue;
-  let s=m[1].replace(/<script[\s\S]*?<\/script>/g,'').replace(/<style[\s\S]*?<\/style>/g,'').replace(/<pre[\s\S]*?<\/pre>/g,'').replace(/<code[\s\S]*?<\/code>/g,'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-  chars+=(s.match(/[\u4e00-\u9fff]/g)||[]).length+(s.match(/[A-Za-z0-9_]+/g)||[]).length; pagesFound++;
+  let s=m[1].replace(/<script[\s\S]*?<\/script>/g,'').replace(/<style[\s\S]*?<\/style>/g,'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+  chars += s.replace(/\s+/g,'').length; pagesFound++;
 }
 const out={registeredLessons:pagesFound,registeredPages:pagesFound,registeredChars:chars,generatedAt:new Date().toISOString()};
 writeFileSync('data/site-stats.json',JSON.stringify(out,null,2)+'\n');
