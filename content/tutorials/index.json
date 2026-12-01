@@ -551,7 +551,7 @@
       "title": "列表",
       "outcome": "创建列表、索引与遍历",
       "category": "Python",
-      "canonical": "/python/syntax/",
+      "canonical": "/python/syntax/lists/",
       "aliases": [
         "/python/syntax/#lists"
       ],
@@ -559,7 +559,7 @@
       "coverPath": "/shared/covers/python-lists.svg",
       "coverAlt": "列表 原创封面",
       "sourceRef": "/python/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "Python 3 实测 [10,20,30,40] 40 4",
       "status": "published",
       "prev": "python.for",
       "next": "python.functions",

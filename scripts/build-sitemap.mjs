@@ -30,7 +30,7 @@ const PAGES = [
   '/pcb/', '/pcb/start/', '/pcb/check/',
   '/edge-ai/', '/edge-ai/quantize/', '/edge-ai/budget/',
   '/linux/', '/mcu/', '/analog/', '/ml/', '/ros/', '/rtos/',
-  '/curriculum/', '/directions/edge-ai/', '/directions/linux-build-deep/', '/directions/linux-build/', '/directions/pcb/', '/foundations/c-advanced/', '/foundations/c/', '/foundations/circuits-practice/', '/foundations/circuits/', '/foundations/linux-user/', '/projects/car-loop/', '/projects/pendulum-loop/', '/projects/relay/', '/python/syntax/', '/python/syntax/variables/', '/python/syntax/if/',
+  '/curriculum/', '/directions/edge-ai/', '/directions/linux-build-deep/', '/directions/linux-build/', '/directions/pcb/', '/foundations/c-advanced/', '/foundations/c/', '/foundations/circuits-practice/', '/foundations/circuits/', '/foundations/linux-user/', '/projects/car-loop/', '/projects/pendulum-loop/', '/projects/relay/', '/python/syntax/', '/python/syntax/variables/', '/python/syntax/if/', '/python/syntax/lists/',
 ];
 
 function mtime(page) {
