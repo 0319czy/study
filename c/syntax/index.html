@@ -648,6 +648,105 @@ int main(void) {
 <p><b>练习 5:</b>写一个宏/函数求数组长度,说明为什么宏对指针无效。</p>
 </section>
 
+<section id="aggregate">
+<h2>二十四、结构体、联合、枚举与 typedef</h2>
+<p>`struct` 把多个不同类型字段组合成一个对象;`union` 让多个字段共享同一块内存;`enum` 定义命名的整数常量;`typedef` 给类型起别名。结构体用 `.` 访问,结构体指针用 `-&gt;`;联合同一时刻只应使用一个成员;枚举值默认从 0 开始递增。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Point { int x; int y; };
+typedef struct Point Point;
+enum Color { RED, GREEN = 5, BLUE };
+union Number { int i; float f; };
+
+int main(void) {
+    Point p = {1, 2};
+    Point *q = &amp;p;
+    printf("%d %d %d\n", p.x, q-&gt;y, BLUE);   /* 1 2 6 */
+    union Number n;
+    n.i = 42;
+    printf("%d\n", n.i);
+    return 0;
+}</code></pre>
+<p>新语法点:`struct` 定义字段;`typedef` 省去 `struct` 关键字;`.`, `-&gt;` 访问;`enum` 常量;`union` 共享内存。不要先写 `n.f` 再读 `n.i` 还假设有意义;联合的类型双关在 C 中要谨慎。</p>
+<pre><code>typedef struct {
+    char name[16];
+    int age;
+} Person;
+
+Person a = {.name = "Ada", .age = 36};  /* 指定初始化器 C99 */
+printf("%s %d\n", a.name, a.age);</code></pre>
+<p>新语法点:匿名结构体 + typedef;指定初始化器 `.name=`;数组字段不能直接赋值,要用 `strcpy/snprintf`。</p>
+</section>
+
+<section id="argv">
+<h2>二十五、命令行参数、退出码与 main</h2>
+<p>`main(int argc, char *argv[])` 接收参数个数和字符串数组;`argv[0]` 通常是程序名;`argc` 至少为 1。返回 0/`EXIT_SUCCESS` 表示成功,非 0/`EXIT_FAILURE` 表示失败;脚本和 CI 依赖退出码。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s NAME\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+    printf("hello, %s\n", argv[1]);
+    return EXIT_SUCCESS;
+}</code></pre>
+<pre><code>gcc -std=c11 -Wall -Wextra main.c -o hello
+./hello Ada        # hello, Ada
+echo $?            # 0
+./hello            # usage..., 退出码 1</code></pre>
+<p>新语法点:`argc/argv`;`argv[i]` 是 `char *`;`EXIT_FAILURE/SUCCESS` 在 `<stdlib.h>`;`fprintf(stderr,...)` 输出错误。需要数字参数用 `strtol` 并检查范围,不要直接 `atoi` 后假设成功。</p>
+</section>
+
+<section id="funcptr">
+<h2>二十六、函数指针与回调初步</h2>
+<p>函数也有地址,函数指针保存“调用哪个函数”。声明 `int (*op)(int,int)` 表示指向“返回 int、接收两个 int”的函数。函数指针常用于回调、表驱动、`qsort` 比较器。typedef 能让声明更可读。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int add(int a, int b) { return a + b; }
+int mul(int a, int b) { return a * b; }
+
+typedef int (*binop)(int, int);
+
+int apply(binop op, int a, int b) { return op(a, b); }
+
+int main(void) {
+    printf("%d %d\n", apply(add, 2, 3), apply(mul, 2, 3)); /* 5 6 */
+    return 0;
+}</code></pre>
+<p>新语法点:`(*op)` 的括号不能少,否则变成“返回指针的函数”;`typedef` 简化;函数名作参数会退化为指针。回调要保证函数签名/生命周期匹配;不要把局部函数(不存在的概念)返回出去。</p>
+<pre><code>#include &lt;stdlib.h&gt;
+int cmp(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x &gt; y) - (x &lt; y);
+}
+int a[5] = {3,1,4,2,5};
+qsort(a, 5, sizeof a[0], cmp);</code></pre>
+<p>新语法点:`const void *` 通用指针;`qsort` 比较器返回负数/0/正数;`sizeof a[0]` 元素大小。`void *` 不能直接解引用,要先转成具体类型。</p>
+</section>
+
+<section id="practice2">
+<h2>二十七、第二轮练习</h2>
+<p><b>练习 6:</b>定义 `struct Student`(姓名/分数),读 3 个学生,输出最高分。参考:数组 + 循环 + 比较。</p>
+<pre><code>#include &lt;stdio.h&gt;
+typedef struct { char name[16]; int score; } Student;
+int main(void) {
+    Student s[3];
+    for (int i = 0; i &lt; 3; i++)
+        scanf("%15s %d", s[i].name, &amp;s[i].score);
+    int best = 0;
+    for (int i = 1; i &lt; 3; i++)
+        if (s[i].score &gt; s[best].score) best = i;
+    printf("%s %d\n", s[best].name, s[best].score);
+    return 0;
+}</code></pre>
+<p><b>练习 7:</b>用 `enum` 表示星期,输入 1..7 输出名称;处理越界。</p>
+<p><b>练习 8:</b>用函数指针写一个简易计算器:读两个数和一个运算符,选择 add/sub/mul/div;除数为 0 要报错。</p>
+<p><b>练习 9:</b>读命令行参数 `argc/argv`,把每个参数打印出来,并返回参数个数。</p>
+<p><b>练习 10:</b>用 `struct` + 数组实现一个固定容量的待办列表(添加/列出),不涉及动态内存;为下一门“指针与内存”留接口。</p>
+</section>
+
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -660,7 +759,7 @@ int main(void) {
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a></aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
