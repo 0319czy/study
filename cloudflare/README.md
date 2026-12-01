@@ -10,6 +10,17 @@ schema: page_views,空库已验证 0 行 / 0 views
 
 本机当前到 workers.dev 的 TLS 握手失败(curl/Chrome 均 0),所以 HTTP 端到端未验证;D1 空库已用 Cloudflare API 直接验证。
 
+## Access
+
+2026-12-01 已通过 API 启用 Zero Trust 组织:
+
+```text
+name: 1kni4r
+auth_domain: 1kni4r.cloudflareaccess.com
+```
+
+尚未创建应用/策略;自定义域名仍需要拥有 1kni4r.top 的 zone。
+
 
 用途:给平台提供真实浏览计数,不连接第三方分析,不伪造数据。
 
