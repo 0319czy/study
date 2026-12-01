@@ -67,3 +67,5 @@
   });
   window.__kTheme = { current: current, set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); } };
 })();
+
+try{if(document.querySelector('.navsearch')&&!window.__searchOverlayInit){var so=document.createElement('script');so.src='/shared/search-overlay.js';so.defer=true;document.head.appendChild(so);}}catch(e){}
