@@ -29,219 +29,22 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 </style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-motion-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
 </head><body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-<main class="page" data-lesson-id="motion-control">
-<div class="kicker">机器人 · 核心课</div>
-<h1>机器人运动控制基础:让机器人动得准</h1>
-<p class="lead">先算一台差速小车「左右轮 0.4 / 0.6 m/s」会走出多大的圆弧,再看 P 控制为什么留下 25% 静差、PI 为什么能消掉;最后用 20 行 Python 同时验证运动学与闭环。示例只做本地数值仿真,不接真机。</p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想让机器人动得准的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">控制理论、线代</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">左右轮速 0.4/0.6 → 车速/角速度/弯曲轨迹</p></div></div>
-<!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
-  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
-  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
-  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
-</nav>
-<div class="view-panels">
-  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
-    <h2>从零开始</h2>
-    <p>先做本站第一个任务,再按目录补概念;卡住时到「动手和排障」。</p>
-    <a class="view-cta" href="/motion-control/#lab-pid-step">第一个任务:差速转向与 PI 阶跃 →</a>
-    <p class="muted">先修:控制理论、线性代数</p>
-  </section>
-  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
-    <h2>按目录查知识</h2>
-    <p>本章节与课程直达;术语与全站实验在「动手和排障」。</p>
-    <ul><li><a href="#goal">1 目标与成果</a></li><li><a href="#prereq">2 前置知识</a></li><li><a href="#principle">3 现象与原理</a></li><li><a href="#example">4 算例:转弯半径与 PI 阶跃</a></li><li><a href="#check">6 结果检查</a></li><li><a href="#quiz-section">10 小测</a></li></ul>
-  </section>
-  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
-    <h2>动手和排障</h2>
-    <p>先做实验/检查,再答一题确认自己真的会;答对才会记录进度。</p>
-    <ul><li><a href="#lab-pid-step">实验:20 行 Python 验证</a></li><li><a href="#trouble">故障排查</a></li><li><a href="/control/">控制理论</a></li><li><a href="/labs/">全站实验室</a></li></ul>
-    <div class="check" data-quiz>
-      <p class="check-q">自测:vL=0.4 m/s、vR=0.6 m/s,轮距 0.2 m,车体线速度 v 与角速度 ω 是?</p>
-      <div class="check-opts"><button type="button" class="check-opt" data-correct="true">v=0.5 m/s,ω=1.0 rad/s</button><button type="button" class="check-opt" data-correct="false">v=1.0 m/s,ω=0.5 rad/s</button><button type="button" class="check-opt" data-correct="false">v=0.2 m/s,ω=0.2 rad/s</button></div>
-      <p class="check-fb" role="status"></p>
-    </div>
-  </section>
-</div>
-<!-- VIEWTABS:END -->
-
-<div class="section" id="goal">
-<h2>1. 目标与成果</h2>
-<p>学完这一页,你能:①由左右轮速算出车体线速度、角速度和转弯半径;②把目标速度换算成每周期编码器计数;③解释 P 的静差、PI 的积分作用与振荡的来源。</p>
-<table>
-<tr><th>项</th><th>完成标志</th></tr>
-<tr><td>会算</td><td>给定 vL、vR、轮距,算出 v、ω、R;给定 v 算出 counts/10ms</td></tr>
-<tr><td>会做</td><td>跑通 motion.py,输出与「正常输出」一致</td></tr>
-<tr><td>会排</td><td>跑偏、振荡、静差、饱和各能说出一个检查点</td></tr>
-<tr><td>材料</td><td>Python 3.10+;纸笔;约 30 分钟</td></tr>
-</table>
-</div>
-
-<div class="section" id="prereq">
-<h2>2. 前置知识</h2>
-<p>需要会:速度=位移/时间、角速度单位 rad/s、比例控制 <code>u=Kp×e</code>。第一次出现的词:<b>差速驱动</b>=两个独立轮子靠速度差转向,<b>轮距 b</b>=左右轮中心距离,<b>静差</b>=稳定后仍存在的误差,<b>积分饱和</b>=积分项累积过大导致超调。</p>
-<p>建议先看 <a href="/robot-sensors/">机器人传感器</a> 的编码器部分,或 <a href="/control/">控制理论</a> 的反馈入门。</p>
-</div>
-
-<div class="section" id="principle">
-<h2>3. 现象与原理</h2>
-<p><b>现象:</b>让小车走直线,它却慢慢向左偏;把 Kp 调大想「更准」,车却开始左右画龙;把 Kp 调小,车倒是稳了,但目标 1 m/s 实际只跑 0.75 m/s。三个现象分别对应:轮速标定/符号、闭环稳定性、P 控制静差。</p>
-<figure>
-<svg viewBox="0 0 640 230" width="100%" role="img" aria-label="差速驱动俯视图与闭环控制框图">
-<g font-family="ui-monospace,Menlo,monospace" font-size="12">
-<text x="10" y="20" fill="#8b9bb0">A. 差速驱动(俯视)</text>
-<rect x="40" y="50" width="160" height="90" rx="10" fill="#0e141b" stroke="#2c4257"/>
-<circle cx="70" cy="95" r="14" fill="#0e141b" stroke="#5eead4"/><circle cx="170" cy="95" r="14" fill="#0e141b" stroke="#fbbf24"/>
-<text x="50" y="99" fill="#5eead4">L</text><text x="150" y="99" fill="#fbbf24">R</text>
-<text x="40" y="165" fill="#5eead4">vL=0.4 m/s</text><text x="130" y="165" fill="#fbbf24">vR=0.6 m/s</text>
-<text x="40" y="188" fill="#c7d3df">v=(vL+vR)/2=0.5 m/s</text>
-<text x="40" y="210" fill="#c7d3df">ω=(vR-vL)/b=0.667 rad/s,R=v/ω=0.75 m</text>
-<text x="260" y="20" fill="#8b9bb0">B. 闭环:目标 → 误差 → 控制器 → 电机 → 编码器反馈</text>
-<rect x="260" y="50" width="80" height="40" rx="8" fill="#0e141b" stroke="#5eead4"/><text x="270" y="75" fill="#5eead4">目标 v*</text>
-<circle cx="380" cy="70" r="16" fill="#0e141b" stroke="#8b9bb0"/><text x="374" y="75" fill="#8b9bb0">Σ</text>
-<rect x="420" y="50" width="110" height="40" rx="8" fill="#0e141b" stroke="#fbbf24"/><text x="430" y="75" fill="#fbbf24">PI 控制器</text>
-<rect x="550" y="50" width="70" height="40" rx="8" fill="#0e141b" stroke="#5eead4"/><text x="560" y="75" fill="#5eead4">电机</text>
-<line x1="340" y1="70" x2="362" y2="70" stroke="#2c4257" stroke-width="2"/><line x1="396" y1="70" x2="418" y2="70" stroke="#2c4257" stroke-width="2"/><line x1="530" y1="70" x2="548" y2="70" stroke="#2c4257" stroke-width="2"/>
-<path d="M585 90 L585 140 L380 140 L380 88" fill="none" stroke="#8b9bb0" stroke-width="2"/><text x="430" y="158" fill="#8b9bb0">编码器反馈 v</text>
-<text x="260" y="195" fill="#c7d3df">P: u=3e,稳态 0.75 m/s(静差 25%)</text>
-<text x="260" y="217" fill="#c7d3df">PI: u=3e+6∫e,稳态 1.00 m/s,2% 调节时间 1.41 s</text>
-</g>
-</svg>
-<figcaption>图:左为差速驱动运动学,右为速度闭环。P 控制靠误差维持输出,所以稳态必须有误差;积分项累积到「不需要误差也能维持输出」时才消除静差。</figcaption>
-</figure>
-<p><b>原理:</b>差速运动学:<code>v=(vL+vR)/2</code>,<code>ω=(vR-vL)/b</code>,<code>R=v/ω</code>。控制部分:误差 <code>e=v*-v</code>,P 输出 <code>Kp·e</code>,I 累加 <code>∫e dt</code>。被控对象是一阶惯性 <code>τ·dv/dt + v = u</code>,τ=0.2 s。</p>
-</div>
-
-<div class="section" id="example">
-<h2>4. 算例:转弯半径与 PI 阶跃</h2>
-<p>固定输入:轮距 b=0.3 m,左轮 0.4 m/s、右轮 0.6 m/s;轮径 65 mm、编码器 2000 counts/rev;控制周期 10 ms;目标速度 1.0 m/s,对象 τ=0.2 s。</p>
-<table>
-<tr><th>量</th><th>计算</th><th>结果</th></tr>
-<tr><td>车体速度 v</td><td>(0.4+0.6)/2</td><td>0.5 m/s</td></tr>
-<tr><td>角速度 ω</td><td>(0.6-0.4)/0.3</td><td>0.667 rad/s</td></tr>
-<tr><td>转弯半径 R</td><td>0.5/0.667</td><td>0.75 m</td></tr>
-<tr><td>轮周长</td><td>π×0.065</td><td>0.2042 m</td></tr>
-<tr><td>0.5 m/s 的计数率</td><td>0.5/0.2042×2000</td><td>4897 counts/s</td></tr>
-<tr><td>每 10 ms 计数</td><td>4897×0.01</td><td>约 49 counts</td></tr>
-<tr><td>P 控制终值</td><td>Kp=3 仿真</td><td>0.75 m/s(静差 25%)</td></tr>
-<tr><td>PI 终值</td><td>Kp=3,Ki=6 仿真</td><td>1.00 m/s,2% 调节 1.41 s</td></tr>
-</table>
-<p><b>预期:</b>P 控制终值 0.75、误差 25%;PI 终值 1.00、误差 0%、无超调、1.41 s 进入 ±2% 带。单位:速度 m/s、角速度 rad/s、半径 m、计数 counts;rad 是无量纲的,乘半径得弧长。</p>
-</div>
-
-<div class="section" id="lab-pid-step" data-lab-data-lab-ref="lab-pid-step">
-<h2>5. 跟做实验:20 行 Python 验证</h2>
-<p class="muted">工具:Python 3.10+(标准库 math);保存为 <code>motion.py</code>,运行 <code>python3 motion.py</code>。约 5 分钟。</p>
-<ol>
-<li>先手算第 4 节的 v、ω、R 与 counts/10ms。</li>
-<li>运行脚本,对照「正常输出」。</li>
-<li>把 PI 的 Ki 从 6 改成 0(退化成 P),再跑;把 Kp 改成 15,观察是否出现超调/振荡。</li>
-</ol>
-<pre class="code ui-codeblock">import math
-vL, vR, b = 0.4, 0.6, 0.3
-v, w = (vL + vR) / 2, (vR - vL) / b
-print('v', round(v, 2), 'omega', round(w, 3), 'R', round(v / w, 2))
-circ = math.pi * 0.065
-cps = 0.5 / circ * 2000
-print('circ_m', round(circ, 4), 'counts_per_s', round(cps, 1), 'counts_10ms', round(cps * 0.01, 1))
-dt, tau = 0.01, 0.2
-def sim(Kp, Ki, steps=400):
-    v, integ, rows = 0.0, 0.0, []
-    for _ in range(steps):
-        e = 1.0 - v
-        integ += e * dt
-        u = Kp * e + Ki * integ
-        v += dt / tau * (u - v)
-        rows.append(v)
-    return rows
-for label, Kp, Ki in [('P', 3.0, 0.0), ('PI', 3.0, 6.0)]:
-    rows = sim(Kp, Ki)
-    peak = max(rows)
-    settle = next((i for i in range(len(rows)) if all(abs(x - 1.0) &lt;= 0.02 for x in rows[i:])), -1)
-    print(label, 'final', round(rows[-1], 3), 'error_pct', round((1 - rows[-1]) * 100, 1), 'peak', round(peak, 3), 'settle_s', round(settle * dt, 2) if settle &gt;= 0 else 'never')</pre>
-<p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code ui-codeblock">v 0.5 omega 0.667 R 0.75
-circ_m 0.2042 counts_per_s 4897.1 counts_10ms 49.0
-P final 0.75 error_pct 25.0 peak 0.75 settle_s never
-PI final 1.0 error_pct 0.0 peak 1.0 settle_s 1.41</pre>
-<p><b>检查:</b>①v=0.5、ω=0.667、R=0.75;②counts_per_s≈4897、每 10 ms 约 49;③P 终值 0.75、误差 25%、永不进 ±2%;④PI 终值 1.0、1.41 s 进入 ±2%。把 Kp 改成 15 后,peak 应明显超过 1.0,说明增益过大引起超调。</p>
-</div>
-
-<div class="section" id="check">
-<h2>6. 结果检查</h2>
-<table>
-<tr><th>检查项</th><th>预期</th><th>不通过先看</th></tr>
-<tr><td>ω 符号</td><td>右轮快于左轮 → ω&gt;0(逆时针)</td><td>是否把 (vL-vR) 写成 (vR-vL)</td></tr>
-<tr><td>半径</td><td>R=0.75 m</td><td>v/ω 顺序;ω 是否漏除 b</td></tr>
-<tr><td>计数率</td><td>4897 counts/s</td><td>周长是否用直径;counts/rev 是否 2000</td></tr>
-<tr><td>P 静差</td><td>25%</td><td>对象增益是否 1;Kp 是否 3</td></tr>
-<tr><td>PI 调节</td><td>1.41 s 进 ±2%,无超调</td><td>积分是否乘 dt;顺序是否先积分后输出</td></tr>
-</table>
-</div>
-
-<div class="section" id="trouble">
-<h2>7. 故障排查</h2>
-<table>
-<tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr>
-<tr><td>直线跑偏</td><td>左右轮「正方向」定义、编码器符号、轮径标定</td><td>同给正速度时两轮同向前进</td><td>先统一符号,再直线标定 10 m;别用转向增益补偿机械偏差</td></tr>
-<tr><td>速度画龙/振荡</td><td>Kp 是否过大、控制周期是否抖动、是否有延迟</td><td>阶跃响应应单调或轻微超调</td><td>先降 Kp;固定周期;加低通/前馈;必要时加 D</td></tr>
-<tr><td>稳态差一截</td><td>是否只有 P;积分是否被限幅/清零</td><td>PI 稳态误差应接近 0</td><td>加 Ki;给积分限幅;检查执行器是否饱和</td></tr>
-<tr><td>起步猛冲/超调</td><td>积分饱和、目标阶跃、限幅</td><td>输出应在允许范围内平滑上升</td><td>积分分离/抗饱和;目标做斜坡;限制加速度</td></tr>
-</table>
-</div>
-
-<div class="section" id="practice">
-<h2>8. 应用练习(答案折叠)</h2>
-<details>
-<summary>练习 1:目标 v=0.3 m/s、ω=1.0 rad/s、b=0.3 m,左右轮速各是多少?</summary>
-<p class="muted">答案:vR=v+ωb/2=0.3+0.15=0.45 m/s;vL=v-ωb/2=0.3-0.15=0.15 m/s。</p>
-</details>
-<details>
-<summary>练习 2:轮径 65 mm、2000 counts/rev,目标 0.3 m/s,每 10 ms 应收到多少计数?若实际只有 12 个,速度约多少?</summary>
-<p class="muted">答案:0.3/0.2042×2000≈2938 counts/s,每 10 ms 约 29.4 个。若只有 12 个,速度≈12/0.01×0.2042/2000≈0.1225 m/s,明显偏低,先查轮径/计数倍频/丢计数。</p>
-</details>
-<details>
-<summary>练习 3:为什么「把 Kp 调到最大」不能消除静差,反而可能振荡?</summary>
-<p class="muted">答案:P 的输出靠误差维持:稳态要输出 u=1,就必须有 e=u/Kp;Kp 越大静差越小,但环路增益过大时相位滞后(对象 τ、采样延迟)会让闭环极点跑到右半平面,表现为振荡甚至发散。消静差要靠积分或前馈。</p>
-</details>
-</div>
-
-<div class="section" id="deeper">
-<h2>9. 深入与迁移</h2>
-<p><b>推导:差速运动学从哪来?</b>设左轮走 <code>vL·dt</code>、右轮走 <code>vR·dt</code>,车体中心走两者平均;车体转过的角度等于「左右轮路程差 / 轮距」,即 <code>dθ=(vR-vL)·dt/b</code>,两边除以 dt 得 ω。积分这组方程就得到轨迹,这也是里程计(odometry)的最小模型。</p>
-<p><b>失效前提:</b>模型假设轮子纯滚动、无打滑、轮距/轮径准确。打滑时编码器里程会偏大,转弯时外侧轮实际速度与模型不符;需要 IMU/视觉融合。</p>
-<p><b>方法对比:</b>P 简单但有静差;PI 消静差但可能积分饱和;PID 加快响应但噪声敏感;前馈+反馈能用模型直接给主要控制量,反馈只修残差,适合已知负载。工程上常「前馈打底、PI 修偏、限幅保安全」。</p>
-<p><b>迁移:</b>把两轮换成四轮麦轮,运动学变成 3×4 矩阵;把速度环套在位置环里面,就是串级控制。下一步到 <a href="/control/">控制理论</a> 学稳定性,或到 <a href="/ros/">ROS</a> 看 nav2 的轨迹跟踪。</p>
-<h3>速查表(配合小测)</h3>
-<table>
-<tr><th>概念</th><th>一句话</th><th>本课数字</th></tr>
-<tr><td>正 / 逆运动学</td><td>关节→末端 / 末端→关节</td><td>v=0.5 m/s,ω=0.667 rad/s,R=0.75 m</td></tr>
-<tr><td>雅可比</td><td>关节速度映射到末端速度</td><td>奇异点附近会失控</td></tr>
-<tr><td>梯形 / S 曲线</td><td>限制加速度/加加速度,减少冲击</td><td>轨迹规划</td></tr>
-<tr><td>串级控制</td><td>位置环在外、速度环在内</td><td>伺服常见三环</td></tr>
-<tr><td>前馈</td><td>用模型直接给主要控制量</td><td>反馈只修残差</td></tr>
-<tr><td>阻抗控制</td><td>控制力与位置的关系</td><td>柔顺交互</td></tr>
-<tr><td>采样周期</td><td>离散化后延迟与稳定性相关</td><td>本课 dt=10 ms</td></tr>
-</table>
-</div>
-
-<div class="section" id="quiz-section">
-<h2>10. 小测</h2>
-<p class="muted">点选即时判分;答错会标出正确项并给解析。题目覆盖运动学、轨迹、控制环与 PID。</p>
-<div id="quiz"></div>
-</div>
-
-<div class="section" id="next">
-<h2>11. 下一步</h2>
-<p>接着学:<a href="/control/">控制理论</a>(稳定性与频域)· <a href="/robot-sensors/">机器人传感器</a>(编码器/IMU 标定)· <a href="/ros/">ROS</a>(把速度指令接到真实底盘)。</p>
-<p class="muted">完成标准:能手算一组 vL/vR 对应的 v、ω、R,并解释 P 的 25% 静差从哪来。</p>
-</div>
-<div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/motion-control/">差速运动学</a></td><td>v=(vL+vR)/2;ω=(vR−vL)/L。</td></tr><tr><td><a href="/motion-control/">轨迹跟踪</a></td><td>前馈+反馈;限速/限加速度;横向误差。</td></tr><tr><td><a href="/motion-control/">里程计</a></td><td>编码器计数→位移/角度;累积误差。</td></tr></table></div></div>
+<main class="page" data-course-directory="motion-control">
+<div class="kicker">嵌入式工程 · 教程 17 / 24</div><h1>运动控制</h1>
+<p class="lead">从执行器与反馈开始,再看速度/位置环,最后做 PID 调参实验。根页只做入口。</p>
+<p class="lesson-meta">先修:电工电子、基础控制 · 约 45 分钟</p>
+<div class="section"><h2>学习顺序</h2><div class="module-grid">
+<a class="module" href="/motion-control/actuators/"><h3>1. 执行器与反馈</h3><p>电机、编码器、减速器与反馈链;先分清执行器和传感器。</p><span class="go">打开第一课 →</span></a>
+<a class="module" href="/motion-control/loops/"><h3>2. 速度与位置环</h3><p>速度环、位置环、采样间隔与单位;设定值与实测量同步。</p><span class="go">打开第二课 →</span></a>
+<a class="module" href="/motion-control/pid-step/"><h3>3. PID 调参实验</h3><p>观察 P/I/D 对超调、稳态误差和抖动的影响。</p><span class="go">打开实验 →</span></a>
+</div></div>
+<div class="section"><h2>辅助入口</h2><div class="module-grid"><a class="module" href="/motion-control/overview/"><h3>完整旧页</h3><p>保留旧锚点与全部章节的总览;用于书签兼容。</p><span class="go">打开完整页 →</span></a></div></div>
 </main>
-<script>(function(){var D=[["正运动学?", ["关节角→位姿", "位姿→关节角", "速度→力", "力→速度"], 0, "角到位姿。"], ["逆运动学?", ["位姿→关节角", "角→位姿", "速度", "力"], 0, "位姿到角。"], ["雅可比?", ["关节速度→末端速度", "角度→位置", "力→力矩", "时间→速度"], 0, "速度映射。"], ["梯形速度?", ["加速-匀速-减速", "只加速", "只减速", "随机"], 0, "三段。"], ["位置环外环?", ["位置", "电流", "速度", "力"], 0, "外环位置。"], ["前馈作用?", ["减小跟踪误差", "增加噪声", "降带宽", "省电"], 0, "补偿。"], ["奇异点?", ["雅可比退化", "电机坏", "编码器坏", "电源"], 0, "退化。"], ["阻抗控制用于?", ["接触/柔顺", "高速", "省电", "通信"], 0, "接触任务。"], ["S 曲线优点?", ["加速度连续", "更快", "更省", "更简单"], 0, "平滑。"], ["伺服三环?", ["位置/速度/电流", "位置/力/温度", "速度/电压/电流", "位置/速度/力"], 0, "三环。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q[0];b.appendChild(s);q[1].forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q[2];x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q[2]].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q[3];b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script data-platformviews="1">
+<script data-platformviews="1">
 (function(){
   var META={task:'motion-control',href:'/motion-control/#view-practice',lesson:'机器人运动控制:差速转向'};
   var KEY='1kni4r-progress-v1';
@@ -342,4 +145,5 @@ PI final 1.0 error_pct 0.0 peak 1.0 settle_s 1.41</pre>
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
+<script data-motion-oldhash="1">(function(){var m={"lab-pid-step":"/motion-control/pid-step/",goal:"/motion-control/actuators/",prereq:"/motion-control/actuators/",principle:"/motion-control/actuators/",example:"/motion-control/loops/",trouble:"/motion-control/pid-step/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
 </body></html>

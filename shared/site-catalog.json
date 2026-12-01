@@ -351,9 +351,9 @@
       "audience": "想让机器人动得准的人",
       "prerequisites": "控制理论、线性代数",
       "firstTask": {
-        "label": "差速转向计算",
-        "href": "/motion-control/",
-        "note": "由 vL/vR 算 v/ω"
+        "label": "分清执行器与反馈链",
+        "href": "/motion-control/actuators/",
+        "note": "电机/编码器/减速器各在哪一层"
       },
       "cover": "module-control-motion"
     },
