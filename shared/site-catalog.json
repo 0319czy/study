@@ -408,9 +408,9 @@
       "audience": "想做图像处理/机器视觉的人",
       "prerequisites": "Python、矩阵基础",
       "firstTask": {
-        "label": "5×5 阈值分割",
-        "href": "/cv/",
-        "note": "逐像素数前景点"
+        "label": "看一张图的像素与通道",
+        "href": "/cv/pixels/",
+        "note": "把图像当矩阵,先认坐标和通道"
       },
       "cover": "module-cv"
     },

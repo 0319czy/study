@@ -43,223 +43,22 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 </style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-cv-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
 </head><body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-<main class="page" data-lesson-id="cv">
-<div class="kicker">机器视觉 · 核心课</div>
-<h1>数字图像处理与机器视觉:让机器看见</h1>
-<p class="lead">先在一张 5×5 的固定灰度图上手算阈值与均值滤波,再用 20 行纯 Python 复算;最后算一次针孔相机成像尺寸,知道「像素」和「毫米」怎么通过标定连起来。示例不装 OpenCV 也能跑。</p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想做图像处理/机器视觉的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">Python、矩阵基础</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">5×5 图阈值:逐像素数前景点</p></div></div>
-<!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
-  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
-  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
-  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
-</nav>
-<div class="view-panels">
-  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
-    <h2>从零开始</h2>
-    <p>先做本站第一个任务,再按目录补概念;卡住时到「动手和排障」。</p>
-    <a class="view-cta" href="/cv/#lab-threshold-blur">第一个任务:5×5 图阈值分割与 3×3 均值 →</a>
-    <p class="muted">先修:Python、矩阵基础</p>
-  </section>
-  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
-    <h2>按目录查知识</h2>
-    <p>本章节与课程直达;术语与全站实验在「动手和排障」。</p>
-    <ul><li><a href="#goal">1 目标与成果</a></li><li><a href="#prereq">2 前置知识</a></li><li><a href="#principle">3 现象与原理</a></li><li><a href="#example">4 算例:5×5 图与针孔尺寸</a></li><li><a href="#check">6 结果检查</a></li><li><a href="#quiz-section">10 小测</a></li></ul>
-  </section>
-  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
-    <h2>动手和排障</h2>
-    <p>先做实验/检查,再答一题确认自己真的会;答对才会记录进度。</p>
-    <ul><li><a href="#lab-threshold-blur">实验:20 行纯 Python 复算</a></li><li><a href="#trouble">故障排查</a></li><li><a href="/python/start/">Python 入门</a></li><li><a href="/labs/">全站实验室</a></li></ul>
-    <div class="check" data-quiz>
-      <p class="check-q">自测:5×5 图像按阈值分割后,前景点数应该怎么数?</p>
-      <div class="check-opts"><button type="button" class="check-opt" data-correct="true">统计像素值 ≥ 阈值的像素个数</button><button type="button" class="check-opt" data-correct="false">统计图像的行数</button><button type="button" class="check-opt" data-correct="false">统计不同颜色的种类数</button></div>
-      <p class="check-fb" role="status"></p>
-    </div>
-  </section>
-</div>
-<!-- VIEWTABS:END -->
-
-<div class="section" id="goal">
-<h2>1. 目标与成果</h2>
-<p>学完这一页,你能:①对一张小图手算阈值分割与 3×3 均值;②用针孔模型把物体尺寸、距离、焦距换算成像素;③说清「图像全黑/坐标偏移/颜色不对」三类问题的排查顺序。</p>
-<table>
-<tr><th>项</th><th>完成标志</th></tr>
-<tr><td>会算</td><td>给定 5×5 灰度矩阵,算出二值图与中心 3×3 均值</td></tr>
-<tr><td>会做</td><td>跑通 cv.py,输出 row_counts、center_mean、pinhole_px 三项一致</td></tr>
-<tr><td>会排</td><td>看到全黑、边缘坐标偏移、颜色通道反了能各说出一个检查点</td></tr>
-<tr><td>材料</td><td>Python 3.10+(纯标准库);纸笔;约 25 分钟</td></tr>
-</table>
-</div>
-
-<div class="section" id="prereq">
-<h2>2. 前置知识</h2>
-<p>需要会:二维列表(矩阵)下标、平均值、比例式。第一次出现的词:<b>灰度</b>=0(黑)到 255(白)的亮度值,<b>阈值</b>=把灰度分成前景/背景的分界,<b>卷积</b>=用一个小窗口在图上滑动做加权求和。</p>
-<p>建议先看 <a href="/python/start/">Python 入门</a> 的列表与循环,或 <a href="/robot-sensors/">机器人传感器</a> 的相机部分。</p>
-</div>
-
-<div class="section" id="principle">
-<h2>3. 现象与原理</h2>
-<p><b>现象:</b>同一张灰底白块的图,阈值设 128 能干净分开,设 100 却把背景噪点也算成前景;另一个常见现象是:用尺子量 100 mm 的物体,在 500 mm 外拍出来是 160 px,靠近到 250 mm 却变成 320 px——像素不是长度,必须经过焦距和距离换算。</p>
-<figure>
-<svg viewBox="0 0 620 210" width="100%" role="img" aria-label="5×5 灰度图阈值 128 的结果:第 2 行 3 个、第 3/4 行各 5 个像素为白">
-<g font-family="ui-monospace,Menlo,monospace" font-size="11">
-<text x="12" y="20" fill="#8b9bb0">5×5 灰度(阈值 128:≥128 记为白)</text>
-<g>
-<rect x="20" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="36" y="52" fill="#8b9bb0">10</text>
-<rect x="60" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="76" y="52" fill="#8b9bb0">20</text>
-<rect x="100" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="116" y="52" fill="#8b9bb0">30</text>
-<rect x="140" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="156" y="52" fill="#8b9bb0">40</text>
-<rect x="180" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="196" y="52" fill="#8b9bb0">50</text>
-<rect x="20" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="36" y="82" fill="#8b9bb0">60</text>
-<rect x="60" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="76" y="82" fill="#8b9bb0">70</text>
-<rect x="100" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="116" y="82" fill="#8b9bb0">80</text>
-<rect x="140" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="156" y="82" fill="#8b9bb0">90</text>
-<rect x="180" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="196" y="82" fill="#8b9bb0">100</text>
-<rect x="20" y="92" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="36" y="112" fill="#8b9bb0">110</text>
-<rect x="60" y="92" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="76" y="112" fill="#8b9bb0">120</text>
-<rect x="100" y="92" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="116" y="112" fill="#08201d">130</text>
-<rect x="140" y="92" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="156" y="112" fill="#08201d">140</text>
-<rect x="180" y="92" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="196" y="112" fill="#08201d">150</text>
-<rect x="20" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="36" y="142" fill="#08201d">160</text>
-<rect x="60" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="76" y="142" fill="#08201d">170</text>
-<rect x="100" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="116" y="142" fill="#08201d">180</text>
-<rect x="140" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="156" y="142" fill="#08201d">190</text>
-<rect x="180" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="196" y="142" fill="#08201d">200</text>
-<rect x="20" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="36" y="172" fill="#08201d">210</text>
-<rect x="60" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="76" y="172" fill="#08201d">220</text>
-<rect x="100" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="116" y="172" fill="#08201d">230</text>
-<rect x="140" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="156" y="172" fill="#08201d">240</text>
-<rect x="180" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="196" y="172" fill="#08201d">250</text>
-</g>
-<text x="250" y="60" fill="#c7d3df">白像素:第 2 行 3 个,第 3/4 行各 5 个</text>
-<text x="250" y="82" fill="#c7d3df">合计 13 个;中心 3×3 均值 = 130.0</text>
-<text x="250" y="104" fill="#8b9bb0">针孔:f=800 px,Z=500 mm,W=100 mm → 160 px</text>
-<text x="250" y="126" fill="#8b9bb0">x_img = f × W / Z(所有长度同一单位)</text>
-</g>
-</svg>
-<figcaption>图:固定 5×5 灰度图与阈值 128 的二值化结果。阈值不是魔法数字,它取决于光照、相机增益和背景。</figcaption>
-</figure>
-<p><b>原理:</b>阈值分割把「灰度 ≥T」记为前景;卷积把邻域像素加权求和,均值滤波就是每个像素取 3×3 平均。针孔模型把三维点投影到像素平面:<code>x_img = f·X/Z</code>。这三件事都不依赖深度学习,却是所有视觉流水线的前两步。</p>
-</div>
-
-<div class="section" id="example">
-<h2>4. 算例:5×5 图与针孔尺寸</h2>
-<p>固定输入:5×5 灰度矩阵(10,20,…,250 按行排);阈值 T=128;3×3 均值中心像素取第 2–4 行、第 2–4 列;相机 f=800 px,物体宽 100 mm,距离 500 mm。</p>
-<table>
-<tr><th>量</th><th>计算</th><th>结果</th></tr>
-<tr><td>第 0 行白点数</td><td>10..50 全部 &lt;128</td><td>0</td></tr>
-<tr><td>第 1 行白点数</td><td>60..100 全部 &lt;128</td><td>0</td></tr>
-<tr><td>第 2 行白点数</td><td>110,120 黑;130,140,150 白</td><td>3</td></tr>
-<tr><td>第 3/4 行白点数</td><td>160..200、210..250 全白</td><td>5 + 5</td></tr>
-<tr><td>白点总数</td><td>0+0+3+5+5</td><td>13</td></tr>
-<tr><td>中心 3×3 均值</td><td>(70+80+90+120+130+140+170+180+190)/9</td><td>130.0</td></tr>
-<tr><td>像宽</td><td>800×100/500</td><td>160 px</td></tr>
-</table>
-<p><b>预期:</b>白点 13 个、中心均值 130.0、像宽 160 px。单位:灰度是 0–255 无量纲;像素与毫米通过 f、Z、W 的比例换算,三者必须同一长度单位(这里 f 用像素,Z 和 W 用 mm,比例仍然成立,因为 f 已按像素标定)。</p>
-</div>
-
-<div class="section" id="lab-threshold-blur" data-lab-data-lab-ref="lab-threshold-blur">
-<h2>5. 跟做实验:20 行纯 Python 复算</h2>
-<p class="muted">工具:Python 3.10+(不需要 numpy/OpenCV);保存为 <code>cv.py</code>,运行 <code>python3 cv.py</code>。约 5 分钟。</p>
-<ol>
-<li>先在第 4 节表格里手算第 2 行白点数和中心均值。</li>
-<li>运行脚本,对照「正常输出」。</li>
-<li>把阈值 128 改成 100,重新手算白点总数;解释为什么背景开始被算成前景。</li>
-</ol>
-<pre class="code ui-codeblock">img = [
-    [10, 20, 30, 40, 50],
-    [60, 70, 80, 90, 100],
-    [110, 120, 130, 140, 150],
-    [160, 170, 180, 190, 200],
-    [210, 220, 230, 240, 250],
-]
-binimg = [[1 if v &gt;= 128 else 0 for v in row] for row in img]
-print('row_counts', [sum(r) for r in binimg], 'total', sum(map(sum, binimg)))
-patch = [img[r][c] for r in range(1, 4) for c in range(1, 4)]
-print('center_mean', round(sum(patch) / len(patch), 1))
-print('pinhole_px', round(800 * 100 / 500, 1))</pre>
-<p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
-<pre class="code ui-codeblock">row_counts [0, 0, 3, 5, 5] total 13
-center_mean 130.0
-pinhole_px 160.0</pre>
-<p><b>检查:</b>①row_counts 必须是 [0,0,3,5,5];②total=13;③center_mean=130.0;④pinhole_px=160.0。把阈值改成 100 后,total 应变成 17(第 2 行的 110、120 也变白,再加 4 个)——如果数字对不上,先检查 <code>&gt;=</code> 和行列下标。</p>
-</div>
-
-<div class="section" id="check">
-<h2>6. 结果检查</h2>
-<table>
-<tr><th>检查项</th><th>预期</th><th>不通过先看</th></tr>
-<tr><td>阈值结果</td><td>[0,0,3,5,5],总 13</td><td>是否用了严格 &gt; 而不是 ≥;行列是否转置</td></tr>
-<tr><td>均值</td><td>130.0</td><td>窗口是否取 3×3;是否把中心也算错行</td></tr>
-<tr><td>针孔</td><td>160 px</td><td>f、Z、W 单位是否统一;是否把直径当半径</td></tr>
-<tr><td>可复现</td><td>同一输入两次运行输出相同</td><td>是否用了随机数/时间</td></tr>
-</table>
-</div>
-
-<div class="section" id="trouble">
-<h2>7. 故障排查</h2>
-<table>
-<tr><th>现象</th><th>看哪里</th><th>预期</th><th>下一步</th></tr>
-<tr><td>整张图全黑/全白</td><td>曝光时间、增益、阈值、镜头盖</td><td>灰度直方图应覆盖多个区间</td><td>先关自动曝光,手动调;用直方图选阈值</td></tr>
-<tr><td>检测框总是偏几像素</td><td>镜头畸变、安装角度、标定参数</td><td>标定板重投影误差应 &lt;1 px</td><td>做相机标定;把坐标转换写在一处</td></tr>
-<tr><td>颜色不对(红蓝反)</td><td>OpenCV 默认 BGR,其他库常用 RGB</td><td>同一像素三通道顺序一致</td><td>读入后立刻统一成 RGB,再处理</td></tr>
-<tr><td>滤波后边缘变糊</td><td>卷积核大小、边界处理</td><td>3×3 均值只轻微模糊</td><td>缩小核;边缘用复制/反射填充;需要保边换中值/双边</td></tr>
-</table>
-</div>
-
-<div class="section" id="practice">
-<h2>8. 应用练习(答案折叠)</h2>
-<details>
-<summary>练习 1:同样 5×5 图,阈值改成 100,白点总数是多少?列出新增的白点。</summary>
-<p class="muted">答案:17 个。新增第 2 行的 110、120(2 个),以及第 1 行的 100?注意 100 ≥ 100,所以第 1 行最后 1 个也变白,共 3 个新增 → 13+3=16?逐步数:第 1 行 60,70,80,90 黑、100 白 →1;第 2 行 110,120,130,140,150 全白 →5;第 3/4 行 5+5;合计 1+5+5+5=16。原 13,新增 3(100、110、120)。</p>
-</details>
-<details>
-<summary>练习 2:f=600 px、物体宽 200 mm、距离 1.5 m,像宽多少像素?若想让它占 400 px,距离应多少?</summary>
-<p class="muted">答案:像宽=600×200/1500=80 px(注意 mm 与 m 统一成 mm:1.5 m=1500 mm)。要 400 px,则 Z=600×200/400=300 mm。</p>
-</details>
-<details>
-<summary>练习 3:为什么 3×3 均值滤波不能去掉椒盐噪声,而中值滤波可以?</summary>
-<p class="muted">答案:均值会把一个极大/极小值平均到周围,噪声只是被摊开;中值取 9 个数排序后的中间值,孤立的极值会被直接丢弃,所以对椒盐噪声更有效,但计算量更大。</p>
-</details>
-</div>
-
-<div class="section" id="deeper">
-<h2>9. 深入与迁移</h2>
-<p><b>推导:卷积为什么能提取边缘?</b>把 3×3 核设成 <code>[-1,0,1;-1,0,1;-1,0,1]</code>,输出是「右列减左列」;平坦区域相减为 0,竖直边缘处差异大。Sobel 只是在这个基础上给中间行更大权重,并分离 x/y 方向。</p>
-<p><b>失效前提:</b>阈值法假设前景背景灰度可分;光照变化、反光、阴影都会破坏这个假设。针孔模型假设无畸变、主点在图像中心;广角镜头必须标定。</p>
-<p><b>方法对比:</b>传统流水线(阈值→形态学→轮廓)可解释、算力低;深度学习检测精度高但需要数据和算力,且难以解释。嵌入式视觉常先用传统方法做触发/粗定位,再用小模型做分类。</p>
-<p><b>迁移:</b>把 5×5 换成 640×480,算法不变,只是循环变多;把灰度换成三通道,就是彩色阈值(HSV 更稳)。下一步到 <a href="/deep-learning/">深度学习</a> 学可学习的卷积核,或到 <a href="/robot-sensors/">传感器</a> 学相机标定。</p>
-<h3>速查表(配合小测)</h3>
-<table>
-<tr><th>概念</th><th>一句话</th><th>本课例子</th></tr>
-<tr><td>高斯滤波</td><td>平滑去噪,核越大越糊</td><td>3×3 均值/高斯</td></tr>
-<tr><td>Canny</td><td>多步边缘检测(梯度+双阈值)</td><td>阈值过高会丢边</td></tr>
-<tr><td>HSV</td><td>按色调/饱和度分割,比 RGB 抗光照</td><td>颜色阈值</td></tr>
-<tr><td>SIFT / ORB</td><td>特征点+描述子,用于匹配</td><td>尺度/旋转不变</td></tr>
-<tr><td>内参 / 外参</td><td>f、主点 / R、t</td><td>f=800 px</td></tr>
-<tr><td>形态学开闭</td><td>先腐蚀后膨胀去噪;先膨胀后腐蚀填洞</td><td>二值图后处理</td></tr>
-<tr><td>标定</td><td>求相机参数,看重投影误差</td><td>通常要求 &lt;1 px</td></tr>
-<tr><td>模板匹配</td><td>滑窗算相似度</td><td>固定模板、固定尺度</td></tr>
-</table>
-</div>
-
-<div class="section" id="quiz-section">
-<h2>10. 小测</h2>
-<p class="muted">点选即时判分;答错会标出正确项并给解析。题目覆盖阈值、滤波、特征、相机模型与标定。</p>
-<div id="quiz"></div>
-</div>
-
-<div class="section" id="next">
-<h2>11. 下一步</h2>
-<p>接着学:<a href="/python/start/">Python 入门</a>(把脚本做成函数)· <a href="/deep-learning/">深度学习</a>(卷积核如何学出来)· <a href="/robot-sensors/">机器人传感器</a>(相机标定与坐标变换)。</p>
-<p class="muted">完成标准:能对任意 5×5 小图手算阈值结果,并解释「像素偏移」为什么不能靠调阈值解决。</p>
-</div>
-<div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/cv/">阈值分割</a></td><td>灰度阈值;前景计数;光照影响。</td></tr><tr><td><a href="/cv/">均值滤波</a></td><td>邻域平均降噪;边缘变糊。</td></tr><tr><td><a href="/cv/">直方图/对比度</a></td><td>分布与拉伸;过曝/欠曝判断。</td></tr></table></div></div>
+<main class="page" data-course-directory="cv">
+<div class="kicker">方向专题 · 教程 19 / 24</div><h1>计算机视觉</h1>
+<p class="lead">先理解图像是像素矩阵,再看基础处理,最后做阈值与滤波实验。根页只做入口。</p>
+<p class="lesson-meta">先修:Python、数组/矩阵基础 · 约 45 分钟</p>
+<div class="section"><h2>学习顺序</h2><div class="module-grid">
+<a class="module" href="/cv/pixels/"><h3>1. 图像与像素</h3><p>像素、通道、分辨率与坐标;图像是数值矩阵。</p><span class="go">打开第一课 →</span></a>
+<a class="module" href="/cv/image-processing/"><h3>2. 基础图像处理</h3><p>灰度、阈值、滤波与前后对照;同尺寸同标尺。</p><span class="go">打开第二课 →</span></a>
+<a class="module" href="/cv/threshold-blur/"><h3>3. 阈值与滤波实验</h3><p>固定输入,观察阈值和滤波前后像素变化。</p><span class="go">打开实验 →</span></a>
+</div></div>
+<div class="section"><h2>辅助入口</h2><div class="module-grid"><a class="module" href="/cv/overview/"><h3>完整旧页</h3><p>保留旧锚点与全部章节的总览;用于书签兼容。</p><span class="go">打开完整页 →</span></a></div></div>
 </main>
-<script>(function(){var D=[["图像基本单位?", ["像素", "字节", "帧", "位"], 0, "像素。"], ["高斯滤波目的?", ["去噪", "锐化", "分割", "压缩"], 0, "去噪。"], ["Canny 是?", ["边缘检测", "分割", "匹配", "标定"], 0, "边缘。"], ["HSV 适合?", ["颜色分割", "压缩", "加密", "匹配"], 0, "颜色。"], ["SIFT/ORB 是?", ["特征点", "滤波器", "相机", "网络"], 0, "特征。"], ["相机内参?", ["焦距/主点", "外参", "畸变", "曝光"], 0, "内部参数。"], ["外参描述?", ["相机位姿", "焦距", "像素", "增益"], 0, "位姿。"], ["形态学开运算?", ["先腐蚀后膨胀", "先膨胀后腐蚀", "只腐蚀", "只膨胀"], 0, "开运算。"], ["标定误差指标?", ["重投影误差", "PSNR", "MSE", "IoU"], 0, "重投影。"], ["模板匹配?", ["找相似区域", "去噪", "标定", "分割"], 0, "相似区域。"]];var r=document.getElementById('quiz');D.forEach(function(q,i){var b=document.createElement('div');b.className='q';var s=document.createElement('p');s.className='stem';s.textContent=(i+1)+'. '+q[0];b.appendChild(s);q[1].forEach(function(o,oi){var x=document.createElement('button');x.type='button';x.className='opt';x.textContent=String.fromCharCode(65+oi)+'. '+o;x.addEventListener('click',function(){if(b.dataset.done)return;b.dataset.done='1';var ok=oi===q[2];x.className+=ok?' right':' wrong';if(!ok)b.querySelectorAll('.opt')[q[2]].className+=' right';var e=document.createElement('p');e.className='explain show';e.textContent=q[3];b.appendChild(e);});b.appendChild(x);});r.appendChild(b);});})();</script><script data-platformviews="1">
+<script data-platformviews="1">
 (function(){
   var META={task:'cv',href:'/cv/#view-practice',lesson:'机器视觉:5×5 阈值分割'};
   var KEY='1kni4r-progress-v1';
@@ -360,4 +159,5 @@ pinhole_px 160.0</pre>
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
+<script data-cv-oldhash="1">(function(){var m={"lab-threshold-blur":"/cv/threshold-blur/",goal:"/cv/pixels/",prereq:"/cv/pixels/",principle:"/cv/pixels/",example:"/cv/image-processing/",trouble:"/cv/threshold-blur/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
 </body></html>

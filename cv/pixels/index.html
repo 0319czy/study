@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="像素/色彩/滤波/边缘/特征/相机模型/标定/检测;用 OpenCV 做小实验。" /><title>数字图像处理与机器视觉:让机器看见 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}</style><style data-platformviews="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+.check{border:1px dashed #2c4257;border-radius:10px;padding:12px 14px;margin-top:12px}
+.check-q{font-size:13.5px;font-weight:600;margin:0 0 8px;color:#e6edf3}
+.check-opts{display:flex;flex-direction:column;gap:6px}
+.check-opt{text-align:left;border:1px solid #26323f;background:#0e141b;color:#c7d3df;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
+.check-opt:hover{border-color:#5eead4}
+.check-opt.ok{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.1)}
+.check-opt.no{border-color:#f87171;color:#f87171;background:rgba(248,113,113,.1)}
+.check-fb{font-size:12.5px;color:#8b9bb0;margin:8px 0 0;line-height:1.7}
+.check-fb.ok{color:#5eead4}
+html[data-theme="light"] .check{border-color:#b9c2b8!important}
+html[data-theme="light"] .check-q{color:#16211d!important}
+html[data-theme="light"] .check-opt{background:#fff;color:#16211d;border-color:#d8ded6}
+html[data-theme="light"] .check-fb{color:#5c6a63!important}
+</style>
+<style data-nav-mobile-fix="1">
+@media (max-width: 720px) {
+  .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
+  .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
+  .topnav .navlinks { display:none !important; }
+  .topnav .nav-toggle { display:inline-flex !important; }
+  .topnav .navsearch { display:inline-flex !important; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks { display:flex !important; position:absolute; left:0; right:0; top:100%; flex-direction:column; gap:2px; padding:8px 12px 10px; background:var(--tok-surface); border-bottom:1px solid var(--tok-line); box-shadow:0 10px 24px rgba(0,0,0,.25); z-index:71; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a { padding:10px 4px; border-bottom:1px solid var(--tok-line); }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a:last-child { border-bottom:0; }
+  pre.code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+}
+@media (min-width: 721px) { .topnav .nav-toggle { display:none !important; } }
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-cv-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/cv/">计算机视觉</a> / 图像与像素</nav>
+<header class="article-banner"><div><div class="kicker">计算机视觉 · 第三层</div><h1>图像与像素</h1><p class="lead">像素、通道、分辨率与坐标;先建立图像是数值矩阵的直觉。</p></div><img src="/shared/covers/module-cv.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="goal">
+<h2>1. 目标与成果</h2>
+<p>学完这一页,你能:①对一张小图手算阈值分割与 3×3 均值;②用针孔模型把物体尺寸、距离、焦距换算成像素;③说清「图像全黑/坐标偏移/颜色不对」三类问题的排查顺序。</p>
+<table>
+<tr><th>项</th><th>完成标志</th></tr>
+<tr><td>会算</td><td>给定 5×5 灰度矩阵,算出二值图与中心 3×3 均值</td></tr>
+<tr><td>会做</td><td>跑通 cv.py,输出 row_counts、center_mean、pinhole_px 三项一致</td></tr>
+<tr><td>会排</td><td>看到全黑、边缘坐标偏移、颜色通道反了能各说出一个检查点</td></tr>
+<tr><td>材料</td><td>Python 3.10+(纯标准库);纸笔;约 25 分钟</td></tr>
+</table>
+</div>
+<div class="section" id="prereq">
+<h2>2. 前置知识</h2>
+<p>需要会:二维列表(矩阵)下标、平均值、比例式。第一次出现的词:<b>灰度</b>=0(黑)到 255(白)的亮度值,<b>阈值</b>=把灰度分成前景/背景的分界,<b>卷积</b>=用一个小窗口在图上滑动做加权求和。</p>
+<p>建议先看 <a href="/python/start/">Python 入门</a> 的列表与循环,或 <a href="/robot-sensors/">机器人传感器</a> 的相机部分。</p>
+</div>
+<div class="section" id="principle">
+<h2>3. 现象与原理</h2>
+<p><b>现象:</b>同一张灰底白块的图,阈值设 128 能干净分开,设 100 却把背景噪点也算成前景;另一个常见现象是:用尺子量 100 mm 的物体,在 500 mm 外拍出来是 160 px,靠近到 250 mm 却变成 320 px——像素不是长度,必须经过焦距和距离换算。</p>
+<figure>
+<svg viewBox="0 0 620 210" width="100%" role="img" aria-label="5×5 灰度图阈值 128 的结果:第 2 行 3 个、第 3/4 行各 5 个像素为白">
+<g font-family="ui-monospace,Menlo,monospace" font-size="11">
+<text x="12" y="20" fill="#8b9bb0">5×5 灰度(阈值 128:≥128 记为白)</text>
+<g>
+<rect x="20" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="36" y="52" fill="#8b9bb0">10</text>
+<rect x="60" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="76" y="52" fill="#8b9bb0">20</text>
+<rect x="100" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="116" y="52" fill="#8b9bb0">30</text>
+<rect x="140" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="156" y="52" fill="#8b9bb0">40</text>
+<rect x="180" y="32" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="196" y="52" fill="#8b9bb0">50</text>
+<rect x="20" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="36" y="82" fill="#8b9bb0">60</text>
+<rect x="60" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="76" y="82" fill="#8b9bb0">70</text>
+<rect x="100" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="116" y="82" fill="#8b9bb0">80</text>
+<rect x="140" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="156" y="82" fill="#8b9bb0">90</text>
+<rect x="180" y="62" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="196" y="82" fill="#8b9bb0">100</text>
+<rect x="20" y="92" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="36" y="112" fill="#8b9bb0">110</text>
+<rect x="60" y="92" width="40" height="30" fill="#0e141b" stroke="#1e2a38"/><text x="76" y="112" fill="#8b9bb0">120</text>
+<rect x="100" y="92" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="116" y="112" fill="#08201d">130</text>
+<rect x="140" y="92" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="156" y="112" fill="#08201d">140</text>
+<rect x="180" y="92" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="196" y="112" fill="#08201d">150</text>
+<rect x="20" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="36" y="142" fill="#08201d">160</text>
+<rect x="60" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="76" y="142" fill="#08201d">170</text>
+<rect x="100" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="116" y="142" fill="#08201d">180</text>
+<rect x="140" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="156" y="142" fill="#08201d">190</text>
+<rect x="180" y="122" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="196" y="142" fill="#08201d">200</text>
+<rect x="20" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="36" y="172" fill="#08201d">210</text>
+<rect x="60" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="76" y="172" fill="#08201d">220</text>
+<rect x="100" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="116" y="172" fill="#08201d">230</text>
+<rect x="140" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="156" y="172" fill="#08201d">240</text>
+<rect x="180" y="152" width="40" height="30" fill="#5eead4" stroke="#5eead4"/><text x="196" y="172" fill="#08201d">250</text>
+</g>
+<text x="250" y="60" fill="#c7d3df">白像素:第 2 行 3 个,第 3/4 行各 5 个</text>
+<text x="250" y="82" fill="#c7d3df">合计 13 个;中心 3×3 均值 = 130.0</text>
+<text x="250" y="104" fill="#8b9bb0">针孔:f=800 px,Z=500 mm,W=100 mm → 160 px</text>
+<text x="250" y="126" fill="#8b9bb0">x_img = f × W / Z(所有长度同一单位)</text>
+</g>
+</svg>
+<figcaption>图:固定 5×5 灰度图与阈值 128 的二值化结果。阈值不是魔法数字,它取决于光照、相机增益和背景。</figcaption>
+</figure>
+<p><b>原理:</b>阈值分割把「灰度 ≥T」记为前景;卷积把邻域像素加权求和,均值滤波就是每个像素取 3×3 平均。针孔模型把三维点投影到像素平面:<code>x_img = f·X/Z</code>。这三件事都不依赖深度学习,却是所有视觉流水线的前两步。</p>
+</div>
+</main>
+<script data-platformviews="1">
+(function(){
+  var META={task:'cv',href:'/cv/#view-practice',lesson:'机器视觉:5×5 阈值分割'};
+  var KEY='1kni4r-progress-v1';
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(tabs.length&&panels.length){
+    document.documentElement.classList.add('js');
+    var VIEWS=['start','topics','practice'];
+    function pick(){
+      try{
+        var q=new URLSearchParams(location.search);
+        var v=q.get('view');
+        if(VIEWS.indexOf(v)<0){
+          var h=location.hash.replace('#','');
+          if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+        }
+        return VIEWS.indexOf(v)>=0?v:'start';
+      }catch(e){return 'start';}
+    }
+    function setActive(v,push){
+      tabs.forEach(function(t){
+        var on=t.getAttribute('data-view')===v;
+        t.setAttribute('aria-selected',String(on));
+        t.tabIndex=on?0:-1;
+        t.classList.toggle('active',on);
+      });
+      panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+      var url=location.pathname+'?view='+v;
+      try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+    }
+    tabs.forEach(function(t){
+      t.addEventListener('click',function(e){
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        setActive(t.getAttribute('data-view'),true);
+        t.focus();
+      });
+      t.addEventListener('keydown',function(e){
+        var idx=tabs.indexOf(t),next=-1;
+        if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+        else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+        else if(e.key==='Home')next=0;
+        else if(e.key==='End')next=tabs.length-1;
+        else return;
+        e.preventDefault();
+        var nt=tabs[next];
+        nt.focus();
+        setActive(nt.getAttribute('data-view'),true);
+      });
+    });
+    window.addEventListener('popstate',function(){setActive(pick(),false);});
+    window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+    setActive(pick(),false);
+  }
+  function remember(){
+    var rec=null;
+    try{rec=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){rec=null;}
+    if(!rec||typeof rec!=='object')rec={};
+    rec.task=META.task;
+    rec.href=META.href;
+    rec.lesson=META.lesson;
+    rec.updatedAt=Date.now();
+    if(!Array.isArray(rec.completed))rec.completed=[];
+    var mark=META.task+':'+META.lesson;
+    if(rec.completed.indexOf(mark)<0)rec.completed.push(mark);
+    try{localStorage.setItem(KEY,JSON.stringify(rec));}catch(e){}
+  }
+  var quiz=document.querySelector('[data-quiz]');
+  if(quiz){
+    var fb=quiz.querySelector('.check-fb');
+    [].slice.call(quiz.querySelectorAll('.check-opt')).forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var ok=btn.getAttribute('data-correct')==='true';
+        var opts=[].slice.call(quiz.querySelectorAll('.check-opt'));
+        if(ok){
+          opts.forEach(function(b){b.classList.remove('no');});
+          btn.classList.add('ok');
+          if(fb){fb.className='check-fb ok';fb.textContent='✓ 答对,已记录到学习进度(可以在首页「继续上次」回到这里)。';}
+          remember();
+        }else{
+          btn.classList.add('no');
+          if(fb){fb.className='check-fb';fb.textContent='再想想:先回到上面的算例/实验,对着条件重算一次,再选。';}
+        }
+      });
+    });
+  }
+})();
+</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+<script data-cv-oldhash="1">(function(){var m={"lab-threshold-blur":"/cv/threshold-blur/",goal:"/cv/pixels/",prereq:"/cv/pixels/",principle:"/cv/pixels/",example:"/cv/image-processing/",trouble:"/cv/threshold-blur/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
+</body></html>
