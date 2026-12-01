@@ -6,11 +6,12 @@
  * 注意:六站重新 build 后需重跑本脚本(与 finalize 一起)。
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REG = (()=>{try{return JSON.parse(readFileSync(join(ROOT,'content/tutorials/index.json'),'utf8')).tutorials||[];}catch(e){return [];}})();
 const SLUGS = ['linux', 'mcu', 'analog', 'ml', 'ros', 'rtos'];
 const LINK = '<link rel="stylesheet" href="/shared/site-nav-light.css" data-platform-nav-style="1" />';
 const RTOS_FIX = '<style data-rtos-fix="1">html[data-theme="dark"] a.btn-primary,html[data-theme="dark"] button.btn-primary,html[data-theme="dark"] .btn-primary.btn-primary{color:#fff !important}html[data-theme="dark"] a.btn-primary *,html[data-theme="dark"] button.btn-primary *,html[data-theme="dark"] .btn-primary.btn-primary *{color:#fff !important}</style>';
@@ -47,22 +48,15 @@ const SITE_FOOTER = `<footer class="site-footer" data-unified-footer="1">
 const SITE_FOOTER_COMPACT = SITE_FOOTER.replace(/<section class="site-stats"[\s\S]*?<\/section>/, '').replace('本机学习记录,无账号、无云同步', '本机学习记录 · <a href="/#site-stats">本站统计</a>');
 
 
-const SITE_COVERS = {
-  linux:[['设备树','/linux/learn/device-tree/','compatible/reg/probe'],['字符设备','/linux/learn/char-devices/','cdev/file_ops'],['平台驱动','/linux/learn/platform-driver/','匹配与 probe'],['中断/并发','/linux/learn/interrupts/','顶半/底半、锁'],['I2C 驱动','/linux/learn/i2c/','client/regmap'],['DMA','/linux/learn/dma/','缓冲与完成']],
-  mcu:[['GPIO','/mcu/gpio/','推挽/上下拉'],['定时器','/mcu/timer/','PWM/捕获'],['UART','/mcu/uart/','帧与中断'],['I2C','/mcu/i2c/','地址/ACK'],['ADC','/mcu/adc/','采样/换算'],['DMA','/mcu/dma/','搬运/完成']],
-  analog:[['二极管','/analog/learn/diode/','伏安/极性'],['BJT','/analog/learn/bjt/','偏置/放大'],['MOSFET','/analog/learn/mosfet/','阈值/开关'],['运放','/analog/learn/opamp/','虚短/虚断'],['频率响应','/analog/learn/frequency/','波特图'],['电源','/analog/learn/supply/','整流/稳压']],
-  ml:[['算法地图','/ml/algorithms/','回归/分类'],['梯度下降','/ml/lab/','学习率'],['评估指标','/ml/metrics/','P/R/F1'],['学习路径','/ml/paths/','路线'],['小测','/ml/quiz/','即时判分'],['术语','/ml/glossary/','概念索引']],
-  ros:[['节点/话题','/ros/basics/','计算图'],['服务/动作','/ros/communication/','请求/反馈'],['调试','/ros/debug/','QoS/日志'],['TF/导航','/ros/path/','坐标/路线'],['概念地图','/ros/map/','关系'],['小测','/ros/quiz/','即时判分']],
-  rtos:[['任务/调度','/rtos/learn/basics/','优先级/时间片'],['同步','/rtos/learn/sync/','队列/信号量'],['中断','/rtos/learn/interrupts/','ISR/延迟'],['内存','/rtos/learn/memory/','堆/栈'],['低功耗','/rtos/learn/lowpower/','tickless'],['小测','/rtos/quiz/','即时判分']],
-};
 const HERO_HIDE={linux:'.home-hero',mcu:'main > section.relative.overflow-hidden.border-b:first-of-type',analog:'.hero.container',ml:'main > .container.home > .hero',ros:'main > section.relative.overflow-hidden.border-b:first-of-type',rtos:'main > section.relative.overflow-hidden.pb-12:first-of-type'};
 function coversNav(file){
   const m=file.match(/(?:^|\/)(linux|mcu|analog|ml|ros|rtos)\/index\.html$/);
   if(!m) return '';
-  const items=SITE_COVERS[m[1]].map(function(x,i){
-    var hue=['#234F9C','#157F5B','#7F4308','#5E3A8C','#0F6B78','#A23B3B'][i%6];
-    var thumb='<span class="cv-thumb" aria-hidden="true"><svg viewBox="0 0 160 90"><rect width="160" height="90" rx="7" fill="#EAF2FF"/><path d="M18 62h24V38h24v24h24V26h24v36h28" fill="none" stroke="'+hue+'" stroke-width="2"/><circle cx="42" cy="38" r="4" fill="'+hue+'"/><circle cx="90" cy="26" r="4" fill="'+hue+'"/></svg></span>';
-    return '<a class="site-cover" href="'+x[1]+'">'+thumb+'<span class="cv">'+String(i+1).padStart(2,'0')+'</span><b>'+x[0]+'</b><small>'+x[2]+'</small></a>';}).join('');
+  let list=REG.filter(function(t){return t.tutorialId===m[1];}).slice(0,6);
+  if(!list.length) return '';
+  const items=list.map(function(t,i){
+    return '<a class="site-cover" href="'+t.canonical+'"><span class="cv-thumb"><img src="'+t.coverPath+'" alt="" width="160" height="90" loading="lazy"></span><span class="cv">'+String(i+1).padStart(2,'0')+'</span><b>'+t.title+'</b><small>'+t.outcome+'</small></a>';
+  }).join('');
   return '<style data-site-hero-hide="1">'+HERO_HIDE[m[1]]+'{display:none!important}</style><section class="site-cover-grid" aria-label="课程知识点封面"><div class="sc-head"><b>课程知识点</b><a href="/'+m[1]+'/paths">看完整路径 →</a></div><div class="sc-grid">'+items+'</div></section>';
 }
 
