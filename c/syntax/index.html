@@ -488,6 +488,166 @@ printf("%d\n", 3.14);     /* 格式不匹配 */</code></pre>
 ./app</code></pre>
 </section>
 
+<section id="pointers-preview">
+<h2>十七、指针初步:地址、解引用与数组退化</h2>
+<p>指针保存地址。`&amp;x` 取地址,`*p` 解引用,`NULL` 表示空指针。数组名在大多数表达式里退化为首元素地址,但 `sizeof(数组名)` 在定义作用域内仍是整个数组。函数参数里的数组会退化为指针,所以函数内不能再 `sizeof` 求长度。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+void show(int *p, size_t n) {
+    for (size_t i = 0; i &lt; n; i++)
+        printf("%d ", p[i]);          /* p[i] 等价 *(p+i) */
+    printf("\n");
+}
+
+int main(void) {
+    int a[3] = {10, 20, 30};
+    int *p = a;                       /* 数组退化为首元素地址 */
+    printf("%d %d\n", *p, p[2]);      /* 10 30 */
+    p++;                              /* 指向下一个 int */
+    printf("%d\n", *p);               /* 20 */
+    show(a, sizeof a / sizeof a[0]);
+    return 0;
+}</code></pre>
+<p>新语法点:`int *p` 是指针类型;`&amp;`/`*` 互为逆操作;`p[i]` 等价 `*(p+i)`;指针加减以元素为单位。不要解引用 NULL/野指针;不要返回局部数组地址;数组越界是 UB。</p>
+<pre><code>const char *s = "hello";   /* 指向只读字符串,不能改内容 */
+const char *const q = s;   /* 指针本身也不能改 */
+printf("%c\n", s[1]);      /* e */</code></pre>
+<p>`const char *` 是“指向 const char 的指针”,不是“const 指针”;读法从名字往左看。字符串字面量不要写。</p>
+</section>
+
+<section id="stack">
+<h2>十八、函数调用、栈与递归</h2>
+<p>函数调用会压栈保存返回地址/参数/局部变量;递归每层都占栈,必须有终止条件。参数按值传递,函数内改参数不影响调用者;要改调用者变量需传指针。返回局部变量地址是悬空指针,离开函数后不可用。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+
+long factorial(int n) {
+    if (n &lt; 0) return -1;          /* 错误输入 */
+    if (n &lt;= 1) return 1;          /* 终止 */
+    return n * factorial(n - 1);
+}
+
+int main(void) {
+    int x = 1, y = 2;
+    swap(&amp;x, &amp;y);
+    printf("%d %d %ld\n", x, y, factorial(5));
+    return 0;
+}</code></pre>
+<p>新语法点:`&amp;x` 传地址;`*a` 解引用;递归终止;返回类型 `long`。递归太深会栈溢出;能用循环优先循环。不要在函数返回后使用局部数组指针。</p>
+</section>
+
+<section id="variadic">
+<h2>十九、可变参数与 `stdarg.h`</h2>
+<p>可变参数函数用 `...` 和 `va_list/va_start/va_arg/va_end`。调用者必须提供“数量/格式”信息,编译器不会检查类型;格式不匹配是 UB。工程里优先用固定参数或 `vsnprintf` 封装。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdarg.h&gt;
+
+int sum(int n, ...) {
+    va_list ap;
+    va_start(ap, n);
+    int total = 0;
+    for (int i = 0; i &lt; n; i++) total += va_arg(ap, int);
+    va_end(ap);
+    return total;
+}
+
+int main(void) {
+    printf("%d\n", sum(3, 1, 2, 3)); /* 6 */
+    return 0;
+}</code></pre>
+<p>新语法点:`...` 表示可变参数;`va_list` 保存参数状态;`va_arg` 按类型取;必须 `va_end`。`va_arg` 类型写错会读错栈,不要把它当安全接口。</p>
+</section>
+
+<section id="precedence">
+<h2>二十、优先级、结合性与表达式陷阱</h2>
+<p>优先级决定先算谁,结合性决定同级从左还是从右。常见坑:`*p++` 是 `*(p++)`;`*p++` 与 `(*p)++` 不同;`&amp;` 与 `==` 的优先级;`a &amp; b == c` 实际是 `a &amp; (b == c)`。不确定就加括号。</p>
+<pre><code>int a = 1, b = 2, c = 3;
+int x = a + b * c;       /* 7,先乘后加 */
+int y = (a + b) * c;     /* 9 */
+int z = a &lt; b &amp;&amp; b &lt; c;   /* 1 */
+int w = a &amp; b == c;      /* 先 == 后 &,别这么写 */
+/* int q = *p++; */       /* 先取 p 指向值,再 p 自增 */</code></pre>
+<p>新语法点:`++` 后缀先取值再自增,前缀先自增再取值;`&amp;&amp;`/`||` 短路;逗号运算符从左到右,结果为最后一个。同一表达式里对同一变量多次修改是 UB。</p>
+</section>
+
+<section id="input">
+<h2>二十一、健壮输入:循环读取与校验</h2>
+<p>输入不可信。`scanf` 返回成功项数,`fgets` 返回 NULL 表示失败/EOF;要处理空行、非法字符、超长行、缓冲区残留。读数字推荐 `fgets` + `strtol`,能检查结束位置和范围。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;errno.h&gt;
+
+int main(void) {
+    char line[64];
+    while (fgets(line, sizeof line, stdin)) {
+        char *end;
+        errno = 0;
+        long v = strtol(line, &amp;end, 10);
+        if (end == line || errno == ERANGE) {
+            fprintf(stderr, "bad number\n");
+            continue;
+        }
+        printf("v=%ld\n", v);
+    }
+    return 0;
+}</code></pre>
+<p>新语法点:`strtol` 返回 long,`end` 指向未消费字符,`errno` 检测溢出;`fgets` 包含换行;`continue` 跳过本次循环。不要用 `gets`(已移除)。</p>
+</section>
+
+<section id="const-static">
+<h2>二十二、`const`、`static inline` 与头文件</h2>
+<p>`const` 表示通过该名字不能修改;`static inline` 适合头文件里的小函数,避免多文件重复定义;普通 `static` 函数只在当前文件可见。头文件只放声明/宏/`static inline`,不要把函数定义/全局变量定义放进去。</p>
+<pre><code>/* util.h */
+#ifndef UTIL_H
+#define UTIL_H
+static inline int clamp(int x, int lo, int hi) {
+    return x &lt; lo ? lo : (x &gt; hi ? hi : x);
+}
+int square(int x);
+#endif
+
+/* util.c */
+#include "util.h"
+int square(int x) { return x * x; }</code></pre>
+<p>新语法点:`static inline` 每个翻译单元有自己的副本;`#ifndef` 守卫;`const` 不是“编译期常量”的同义词。C 的 `const int n=5; int a[n];` 不是标准变长数组常量表达式,别依赖。</p>
+</section>
+
+<section id="exercises">
+<h2>二十三、练习与参考代码</h2>
+<p><b>练习 1:</b>读入 5 个整数,输出最大值/平均值。参考:数组 + 循环 + 累加;平均值用 double。</p>
+<pre><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int a[5], max, sum = 0;
+    for (int i = 0; i &lt; 5; i++) scanf("%d", &amp;a[i]);
+    max = a[0];
+    for (int i = 0; i &lt; 5; i++) {
+        if (a[i] &gt; max) max = a[i];
+        sum += a[i];
+    }
+    printf("max=%d avg=%.2f\n", max, sum / 5.0);
+    return 0;
+}</code></pre>
+<p><b>练习 2:</b>统计字符串中字母/数字/空格个数。参考:遍历到 `'\0'`,用 `<ctype.h>` 的 `isalpha/isdigit/isspace`。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;ctype.h&gt;
+int main(void) {
+    char s[128];
+    fgets(s, sizeof s, stdin);
+    int letters = 0, digits = 0, spaces = 0;
+    for (int i = 0; s[i] != '\0'; i++) {
+        if (isalpha((unsigned char)s[i])) letters++;
+        else if (isdigit((unsigned char)s[i])) digits++;
+        else if (isspace((unsigned char)s[i])) spaces++;
+    }
+    printf("%d %d %d\n", letters, digits, spaces);
+    return 0;
+}</code></pre>
+<p><b>练习 3:</b>用函数判断素数,输出 1..100 的素数。注意 1 不是素数,循环到 `i*i &lt;= n`。</p>
+<p><b>练习 4:</b>用位运算统计一个无符号整数的 1 的个数。参考:`x &amp;= x - 1` 每次清最低位。</p>
+<p><b>练习 5:</b>写一个宏/函数求数组长度,说明为什么宏对指针无效。</p>
+</section>
+
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -500,7 +660,7 @@ printf("%d\n", 3.14);     /* 格式不匹配 */</code></pre>
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a></aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
