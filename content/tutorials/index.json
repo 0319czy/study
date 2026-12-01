@@ -419,7 +419,7 @@
       "title": "while",
       "outcome": "写出先判断后执行的循环,避免死循环",
       "category": "C 语言",
-      "canonical": "/c/syntax/",
+      "canonical": "/c/syntax/while/",
       "aliases": [
         "/c/syntax/#while"
       ],
@@ -427,7 +427,7 @@
       "coverPath": "/shared/covers/c-while.svg",
       "coverAlt": "while 原创封面",
       "sourceRef": "/c/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "C11 实测 sum=15",
       "status": "published",
       "prev": "c.for",
       "next": "c.break",
