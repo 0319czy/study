@@ -336,6 +336,158 @@ int main(void) {
 <p>调试顺序:最小复现→打印/断点→检查输入/边界→看内存/返回值→修一处→回归。不要一次改很多行;不要用“加个 printf 就好了”掩盖未定义行为。</p>
 </section>
 
+<section id="conversion">
+<h2>十、类型转换、整数提升与定长类型</h2>
+<p>C 的算术会在不同类型之间转换:小整数先提升为 int,有符号/无符号相遇时可能转成无符号。转换可能截断、丢精度或改变符号;显式转换用 `(类型)表达式`,但显式转换不等于安全。工程里优先用 `<stdint.h>` 的 `int8_t/uint8_t/int32_t/uint32_t`,让宽度明确。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    double d = 3.9;
+    int i = (int)d;                 /* 截断为 3 */
+    uint8_t u8 = 300;               /* 实现定义/截断,别依赖 */
+    int32_t n = -1;
+    uint32_t u = (uint32_t)n;       /* 变成很大的无符号数 */
+    printf("%d %u %u\n", i, (unsigned)u8, u);
+    return 0;
+}</code></pre>
+<p>新语法点:`(int)` 是强制转换;`uint8_t` 等是定长类型;`(unsigned)` 改变解释方式。`%u` 对应 unsigned,`%d` 对应 int;格式不匹配是未定义行为。把负数转无符号再比较,是常见 bug。</p>
+<pre><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int a = -1;
+    unsigned b = 1;
+    if (a &lt; b) printf("expected\n");
+    else printf("actually unsigned conversion\n"); /* 常见结果 */
+    return 0;
+}</code></pre>
+</section>
+
+<section id="scope">
+<h2>十一、作用域、存储期与链接</h2>
+<p>作用域决定“名字在哪里可见”:块作用域、函数作用域、文件作用域。存储期决定“对象活多久”:自动(栈)、静态(整个程序)、动态(堆)。链接决定“跨文件能否看见”:external/internal/none。`auto` 是默认局部存储,现代 C 很少写;`register` 只是建议,不能取地址;`static`/`extern` 更常用。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int g = 10;                 /* 文件作用域,外部链接 */
+static int s = 20;          /* 文件作用域,内部链接 */
+
+void f(void) {
+    int a = 1;              /* 自动存储,每次调用重新初始化 */
+    static int b = 1;       /* 静态存储,只初始化一次 */
+    printf("%d %d\n", a++, b++);
+}
+
+int main(void) {
+    f(); f(); f();          /* 1 1 / 1 2 / 1 3 */
+    printf("%d %d\n", g, s);
+    return 0;
+}</code></pre>
+<p>新语法点:`static` 局部变量跨调用保留;文件范围 `static` 限制其他文件访问;`extern int g;` 是声明(定义在别处);`register int x` 不能 `&amp;x`。不要返回局部数组/局部变量的地址。</p>
+</section>
+
+<section id="bitwise">
+<h2>十二、位运算、掩码与位域基础</h2>
+<p>位运算直接操作二进制:`&amp;` 与、`|` 或、`^` 异或、`~` 取反、`&lt;&lt;` 左移、`&gt;&gt;` 右移。常用掩码:置位 `flags |= (1u &lt;&lt; n)`,清位 `flags &amp;= ~(1u &lt;&lt; n)`,翻转 `flags ^= (1u &lt;&lt; n)`,检测 `if (flags &amp; (1u &lt;&lt; n))`。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    uint32_t flags = 0;
+    flags |= (1u &lt;&lt; 3);              /* 置位 bit3 */
+    flags |= (1u &lt;&lt; 5);
+    printf("0x%08X\n", flags);        /* 0x00000028 */
+    flags &amp;= ~(1u &lt;&lt; 3);             /* 清 bit3 */
+    int on = (flags &amp; (1u &lt;&lt; 5)) != 0;
+    printf("0x%08X on=%d\n", flags, on);
+    return 0;
+}</code></pre>
+<p>新语法点:`1u` 是无符号,避免符号位移;移位数必须小于类型位宽,否则未定义;有符号负数右移是实现定义。位域 `struct { unsigned a:3; }` 的布局依赖编译器,跨平台协议不要直接依赖。</p>
+</section>
+
+<section id="strings">
+<h2>十三、字符串与内存函数</h2>
+<p>字符串是 `char` 数组 + `'\0'`;`strlen` 数长度,`strcmp` 比较,`strcpy/strncpy` 复制,`strcat` 拼接。`strncpy` 不保证结尾 `'\0'`,`strcat` 不检查容量;工程里优先 `snprintf` 或显式长度。`memcpy` 复制字节,`memmove` 处理重叠,`memset` 按字节填充。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char a[16] = "hello";
+    char b[16];
+    snprintf(b, sizeof b, "%s-%d", a, 42);
+    printf("%s len=%zu cmp=%d\n", b, strlen(b), strcmp(a, "hello"));
+    char c[8];
+    memcpy(c, "abc", 4);              /* 含 '\0' */
+    printf("%s\n", c);
+    return 0;
+}</code></pre>
+<pre><code>char buf[8];
+strcpy(buf, "this is too long");   /* 溢出,错误示范 */
+strncpy(buf, "this is too long", sizeof buf - 1);
+buf[sizeof buf - 1] = '\0';        /* 手动保证结尾 */</code></pre>
+<p>新语法点:`sizeof b` 得数组容量;`snprintf` 返回“想写多长”,不是实际写入长度;`memcpy` 不处理重叠;`memset` 第二个参数是 int,按 unsigned char 填充,不能用来把 int 数组设成 1。</p>
+</section>
+
+<section id="files">
+<h2>十四、文件读写与错误处理</h2>
+<p>文件用 `FILE *` 表示。`fopen` 打开,模式 `"r"` 读、`"w"` 覆盖写、`"a"` 追加、`"rb"/"wb"` 二进制。打开后必须检查 NULL;用完 `fclose`。文本用 `fgets/fprintf`,二进制用 `fread/fwrite`;错误用 `perror`/`strerror(errno)`。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    FILE *f = fopen("data.txt", "w");
+    if (!f) { perror("fopen"); return 1; }
+    fprintf(f, "id=%d\n", 7);
+    fclose(f);
+
+    f = fopen("data.txt", "r");
+    if (!f) { perror("fopen"); return 1; }
+    char line[64];
+    while (fgets(line, sizeof line, f)) fputs(line, stdout);
+    if (ferror(f)) fprintf(stderr, "read: %s\n", strerror(errno));
+    fclose(f);
+    return 0;
+}</code></pre>
+<p>新语法点:`FILE *` 是指针;`fopen` 失败返回 NULL;`perror` 用 errno 解释;`fgets` 最多读 size-1;`fputs` 写字符串;`ferror` 检查流错误。写文件后要 `fclose`/`fflush` 才能保证落盘。</p>
+<pre><code>typedef struct { int id; float value; } rec_t;
+rec_t r = {1, 2.5f};
+FILE *f = fopen("data.bin", "wb");
+fwrite(&amp;r, sizeof r, 1, f);
+fclose(f);</code></pre>
+<p>二进制读写要注意结构体填充/字节序/对齐,跨平台不要直接写结构体;协议要逐字段序列化。</p>
+</section>
+
+<section id="macros">
+<h2>十五、宏、条件编译与常见陷阱</h2>
+<p>`#define` 是文本替换,不是函数。宏参数必须加括号,多语句宏用 `do { ... } while (0)`。`#ifdef/#ifndef/#if/#elif/#else/#endif` 做条件编译;`#` 字符串化,`##` 连接 token。宏没有类型检查/作用域,复杂逻辑用函数或 `static inline`。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#define SQUARE(x) ((x) * (x))
+#define MAX(a,b) ((a) &gt; (b) ? (a) : (b))
+#define LOG(fmt, ...) printf("[log] " fmt "\n", __VA_ARGS__)
+
+int main(void) {
+    printf("%d\n", SQUARE(3 + 1));   /* 16;若不加括号会错 */
+    printf("%d\n", MAX(2, 5));
+    LOG("x=%d", 7);
+    return 0;
+}</code></pre>
+<p>新语法点:`...`/`__VA_ARGS__` 是可变参数宏;C99 起支持;`#`/`##` 用于字符串化/拼接;`defined(X)` 用于条件编译。不要用宏替代有类型的安全函数;不要写 `#define true 1` 这类污染。</p>
+</section>
+
+<section id="more-errors">
+<h2>十六、更多未定义行为与调试</h2>
+<p>未定义行为(UB)包括:数组越界、解引用空/野指针、有符号溢出、移位越界、未初始化读取、返回局部地址、`printf` 格式不匹配、同一表达式多次修改同一变量。UB 不是“结果随机”,而是编译器可以假设它不会发生,优化后行为不可预测。</p>
+<pre><code>int a[3];
+a[3] = 1;                 /* 越界 */
+int x;
+if (x &gt; 0) { }            /* 未初始化读取 */
+int y = 2147483647 + 1;   /* 有符号溢出 */
+printf("%d\n", 3.14);     /* 格式不匹配 */</code></pre>
+<p>调试:开 `-Wall -Wextra -Werror`;用 `-fsanitize=address,undefined`;用 `gdb` 看断点/栈;把输入缩到最小;每次只改一个变量。先修警告,再跑 sanitizer,最后才猜逻辑。</p>
+<pre><code>gcc -std=c11 -Wall -Wextra -Werror -g \
+    -fsanitize=address,undefined main.c -o app
+./app</code></pre>
+</section>
+
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -348,7 +500,7 @@ int main(void) {
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-</aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
