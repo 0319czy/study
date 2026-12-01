@@ -485,7 +485,7 @@
       "title": "函数",
       "outcome": "定义参数、返回值与调用",
       "category": "C 语言",
-      "canonical": "/c/syntax/",
+      "canonical": "/c/syntax/functions/",
       "aliases": [
         "/c/syntax/#functions"
       ],
@@ -493,7 +493,7 @@
       "coverPath": "/shared/covers/c-functions.svg",
       "coverAlt": "函数 原创封面",
       "sourceRef": "/c/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "C11 实测 add(2,3)=5",
       "status": "published",
       "prev": "c.arrays",
       "next": null,
