@@ -64,7 +64,7 @@ const HERO_HIDE={linux:'.home-hero',mcu:'main > section.relative.overflow-hidden
 function coversNav(file){
   const m=file.match(/(?:^|\/)(linux|mcu|analog|ml|ros|rtos)\/index\.html$/);
   if(!m) return '';
-  if(m[1]==='linux' || m[1]==='analog' || m[1]==='mcu') return '';
+  if(m[1]==='linux' || m[1]==='analog' || m[1]==='mcu' || m[1]==='ml') return '';
   let list=REG.filter(function(t){return t.tutorialId===m[1];}).slice(0,6);
   if(!list.length) return '';
   const items=list.map(function(t,i){
