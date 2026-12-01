@@ -1665,6 +1665,26 @@
       "next": null,
       "type": "lesson",
       "order": 88
+    },
+    {
+      "lessonId": "c.syntax",
+      "tutorialId": "c",
+      "chapter": "语法",
+      "title": "C 语法",
+      "outcome": "语法、类型、控制流、函数、预处理",
+      "category": "C 语言",
+      "canonical": "/c/syntax/",
+      "aliases": [],
+      "coverId": "cover:c-syntax",
+      "coverPath": "/shared/covers/c-variables.svg",
+      "coverAlt": "C 语法",
+      "sourceRef": "/c/syntax/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 82
     }
   ]
 }

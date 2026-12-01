@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="C 语言学科主页:正式语法、快速台阶、工程工具、指针内存、结构体位运算、文件构建与嵌入式 C;按教材章组可点课节,进度续学。" />
+<title>C 语法 · C 语言</title>
+<link rel="stylesheet" href="/shared/tokens.css" />
+<style>
+:root { --subject-max: 1120px; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--tok-bg); color: var(--tok-text); font-family: var(--tok-font-sans); font-size: 17px; line-height: 1.72; }
+a { color: var(--tok-brand-strong); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 50; background: var(--tok-surface); color: var(--tok-text); padding: 10px 14px; border-radius: var(--tok-radius-sm); }
+.skip:focus { top: 12px; }
+.topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--tok-surface) 94%, transparent); border-bottom: 1px solid var(--tok-line); backdrop-filter: blur(8px); }
+.topbar-inner { max-width: var(--subject-max); margin: 0 auto; padding: 9px 24px; display: flex; align-items: center; gap: 18px; }
+.brand { font-weight: 700; color: var(--tok-text); text-decoration: none; white-space: nowrap; }
+.brand i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tok-brand); margin-right: 8px; }
+.topnav { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 14px; }
+.topnav a { color: var(--tok-muted); text-decoration: none; padding: 5px 2px; }
+.topnav a:hover, .topnav a[aria-current="page"] { color: var(--tok-brand-strong); border-bottom: 2px solid var(--tok-brand); }
+.theme-btn { border: 1px solid var(--tok-line); background: var(--tok-surface); color: var(--tok-text); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+main { max-width: var(--subject-max); margin: 0 auto; padding: 20px 24px 56px; }
+.hero { min-height: 180px; max-height: 260px; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 20px 22px; background: var(--tok-surface); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); }
+.hero-copy { min-width: 0; }
+.kicker { font-size: 12.5px; font-family: var(--tok-font-mono); color: var(--tok-brand-strong); letter-spacing: .04em; text-transform: uppercase; }
+h1 { margin: 5px 0 6px; font-size: clamp(27px, 3vw, 36px); line-height: 1.16; letter-spacing: -.01em; }
+.hero-summary { margin: 0; color: var(--tok-muted); font-size: 14.5px; line-height: 1.6; max-width: 65ch; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--tok-muted); }
+.hero-meta b { color: var(--tok-text); font-weight: 600; }
+.hero-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 190px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: var(--tok-radius-sm); padding: 8px 13px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--tok-brand); color: var(--ui-on-accent); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; border-color: var(--tok-line); color: var(--tok-text); }
+.continue { display: none; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--tok-brand); background: var(--tok-brand-soft); border-radius: var(--tok-radius-sm); font-size: 13.5px; line-height: 1.5; }
+.continue a { font-weight: 650; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 0; border-bottom: 1px solid var(--tok-line); }
+.tab { appearance: none; border: 0; background: transparent; color: var(--tok-muted); font: inherit; font-size: 14.5px; padding: 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--tok-text); border-bottom-color: var(--tok-brand); font-weight: 700; }
+.panel { display: none; padding-top: 18px; }
+.panel.active { display: block; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.section-title h2 { margin: 0; font-size: 21px; }
+.section-title p { margin: 0; color: var(--tok-muted); font-size: 13px; }
+.path { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.path li { border: 1px solid var(--tok-line); background: var(--tok-surface); border-radius: var(--tok-radius-sm); padding: 12px 14px 12px 48px; position: relative; font-size: 14px; line-height: 1.65; }
+.path li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 14px; top: 12px; color: var(--tok-brand-strong); font-family: var(--tok-font-mono); font-size: 13px; }
+.path b { color: var(--tok-text); }
+.course-group { margin: 18px 0 0; }
+.course-group h3 { margin: 0 0 7px; font-size: 15.5px; color: var(--tok-text); }
+.course-group h3 span { color: var(--tok-muted); font-weight: 400; font-size: 13px; }
+.course-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 22px; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); text-decoration: none; margin: 7px 0; }
+.course-row:hover { border-color: var(--tok-brand); background: var(--tok-surface-2); }
+.course-row .no { font-family: var(--tok-font-mono); color: var(--tok-brand-strong); font-size: 14px; }
+.course-row .main b { display: block; font-size: 15.5px; line-height: 1.4; }
+.course-row .main small { display: block; margin-top: 2px; color: var(--tok-muted); font-size: 12.5px; line-height: 1.5; }
+.course-row .status { font-size: 12px; color: var(--tok-muted); border: 1px solid var(--tok-line); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.course-row .status.done { color: var(--tok-success); border-color: var(--tok-success); background: var(--tok-brand-soft); }
+.course-row .arrow { color: var(--tok-muted); font-size: 18px; }
+.practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 12px; }
+.practice { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); padding: 14px; }
+.practice h3 { margin: 0 0 5px; font-size: 15px; }
+.practice p { margin: 0 0 8px; color: var(--tok-muted); font-size: 13px; line-height: 1.65; }
+.practice a { font-weight: 600; font-size: 13.5px; }
+.foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--tok-line); color: var(--tok-muted); font-size: 12.5px; line-height: 1.8; }
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; max-height: none; min-height: 0; }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; }
+  .hero-actions .btn { flex: 1 1 150px; }
+  .topnav { display: none; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  main { padding: 14px 14px 40px; }
+  .hero { padding: 13px 14px; gap: 12px; }
+  .hero-summary { font-size: 14px; line-height: 1.5; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tab { white-space: nowrap; }
+  .course-row { grid-template-columns: 34px minmax(0,1fr) auto; }
+  .course-row .arrow { display: none; }
+  .course-row .status { grid-column: 2; justify-self: start; }
+}
+html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
+
+/* 课程总站知识点封面列表 */
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 18px}
+.cover-card{display:block;border:1px solid var(--tok-line);border-radius:10px;background:var(--tok-surface);color:var(--tok-text);text-decoration:none;padding:10px;min-width:0}
+.cover-card:hover{border-color:var(--tok-brand)}
+.cover-card svg{display:block;width:100%;height:72px;border-radius:7px;margin-bottom:7px}
+.cover-card b{display:block;font-size:14px}
+.cover-card span{display:block;color:var(--tok-muted);font-size:12px;line-height:1.45;margin-top:2px}
+@media(max-width:700px){.cover-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style data-nav-mobile-fix="1">
+@media (max-width: 720px) {
+  .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
+  .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
+  .topnav .navlinks { display:none !important; }
+  .topnav .nav-toggle { display:inline-flex !important; }
+  .topnav .navsearch { display:inline-flex !important; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks { display:flex !important; position:absolute; left:0; right:0; top:100%; flex-direction:column; gap:2px; padding:8px 12px 10px; background:var(--tok-surface); border-bottom:1px solid var(--tok-line); box-shadow:0 10px 24px rgba(0,0,0,.25); z-index:71; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a { padding:10px 4px; border-bottom:1px solid var(--tok-line); }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a:last-child { border-bottom:0; }
+  pre.code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+}
+@media (min-width: 721px) { .topnav .nav-toggle { display:none !important; } }
+<style>.cover-card img{display:block;width:100%;max-width:100%;height:72px;object-fit:cover;border-radius:7px;margin-bottom:7px}
+</style></style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/c/">C 语言</a> / 语法</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">C FUNDAMENTALS · SYNTAX WITH EXAMPLES</p>
+    <h1>C 语法:每个新语法都配一个能跑的示例</h1>
+    <p class="lead">这一门只解决“看得懂、写得出、编译得过”。变量、类型、运算符、控制流、数组、函数、预处理,每遇到一个新关键词就给代码、预期输出和常见错误。</p>
+    <p class="lesson-meta">适合:零基础 · 先修:会打开终端 · 建议:GCC/Clang + 编辑器</p>
+  </div>
+  <img src="/shared/covers/c-variables.svg" alt="C 语法:变量、类型、控制流与函数" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="C 语言五门课"><b>C 五门</b><a href="/c/syntax/" class="active">语法</a><a href="/c/pointers/">指针与内存</a><a href="/c/struct/">结构体与位运算</a><a href="/c/files-build/">文件与构建</a><a href="/c/embedded/">嵌入式 C</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="program">
+<h2>一、程序结构:从源文件到可执行文件</h2>
+<p>一个最小 C 程序包含预处理、函数定义和语句。`#include` 把标准库声明引入;`int main(void)` 是入口;`return 0` 表示成功;每条语句以分号结束;注释用 `/* ... */` 或 `//`。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf("hello, C\n");   /* 标准输出 */
+    return 0;               /* 0 = 成功 */
+}</code></pre>
+<p>编译运行:</p>
+<pre><code>gcc -std=c11 -Wall -Wextra -Werror hello.c -o hello
+./hello
+# 输出: hello, C</code></pre>
+<p>新语法点:`#include` 是预处理指令,不是语句;`stdio.h` 提供 `printf` 声明;`main` 返回 `int`;`printf` 的 `\n` 是换行转义。不要省略 `return 0` 后在脚本里依赖未定义退出码。</p>
+</section>
+
+<section id="types">
+<h2>二、变量、类型与常量</h2>
+<p>变量必须先声明后使用;声明由类型和名字组成。C 的基本类型有 `char`、`short`、`int`、`long`、`long long`、`float`、`double`,以及 `signed/unsigned`、`const`、`sizeof`。类型决定取值范围、内存大小和运算方式。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void) {
+    int age = 20;                 /* 有符号整数 */
+    unsigned int count = 10u;     /* 无符号 */
+    char grade = 'A';             /* 字符常量用单引号 */
+    double pi = 3.14159;          /* 双精度 */
+    const int MAX = 100;          /* 只读变量 */
+    printf("%d %u %c %.2f %d\n", age, count, grade, pi, MAX);
+    printf("int bytes=%zu min=%d max=%d\n", sizeof(int), INT_MIN, INT_MAX);
+    return 0;
+}</code></pre>
+<p>新语法点:`=` 是初始化;`u` 后缀表示无符号;`'A'` 是字符;`const` 表示不能通过该名字修改;`sizeof` 返回字节数,格式用 `%zu`;`INT_MIN/INT_MAX` 来自 `limits.h`。整数溢出是未定义行为,不要依赖回绕(无符号除外)。</p>
+<pre><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int a = 7, b = 2;
+    printf("%d %d %d %d\n", a / b, a % b, a * b, a - b); /* 3 1 14 5 */
+    printf("%.2f\n", (double)a / b);                     /* 3.50 */
+    return 0;
+}</code></pre>
+<p>整数除法会截断;要得到小数,至少一个操作数转成浮点。`%` 只能用于整数。`float` 通常 4 字节、`double` 8 字节,精度不同;金额/精确小数不要直接用二进制浮点。</p>
+</section>
+
+<section id="operators">
+<h2>三、运算符与表达式</h2>
+<p>算术:`+ - * / %`;比较:`== != &lt; &lt;= &gt; &gt;=`;逻辑:`&amp;&amp; || !`;位运算:`&amp; | ^ ~ &lt;&lt; &gt;&gt;`;赋值:`= += -= *= /= %=`;自增自减:`++ --`;条件:`?:`;取地址/解引用:`&amp; *`;成员:`.`/`-&gt;`。</p>
+<pre><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int x = 5, y = 3;
+    printf("%d\n", x &gt; y &amp;&amp; y &gt; 0);  /* 1 */
+    printf("%d\n", x == 5 || y == 0);  /* 1 */
+    printf("%d\n", x &amp; y);             /* 1: 0101 &amp; 0011 */
+    printf("%d\n", x | y);             /* 7 */
+    printf("%d\n", x ^ y);             /* 6 */
+    printf("%d\n", x &lt;&lt; 1);            /* 10 */
+    printf("%d\n", x &gt; 2 ? 100 : 200); /* 100 */
+    return 0;
+}</code></pre>
+<p>新语法点:`&amp;&amp;`/`||` 有短路:左边能决定结果时右边不执行;`&amp;`/`|` 是按位,不是逻辑;`&lt;&lt;` 左移,移位数不能为负/超过位宽;`?:` 是表达式不是语句。不要把 `=` 写成 `==`;编译器警告要开。</p>
+<pre><code>int i = 0;
+int a = i++;  /* 先取值 0,再 i=1 */
+int b = ++i;  /* i=2,再取值 2 */
+/* 同一表达式里对同一变量多次修改是未定义行为,不要写 i = i++ + ++i; */</code></pre>
+</section>
+
+<section id="control">
+<h2>四、控制流:if、switch、循环</h2>
+<p>`if/else` 按条件选择;`switch` 按整数/字符常量分支,`case` 后要 `break`,否则贯穿;`for` 适合已知次数;`while` 先判断;`do...while` 至少执行一次;`break` 跳出循环/switch;`continue` 跳过本次循环剩余部分。</p>
+<pre><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int score = 82;
+    if (score &gt;= 90) printf("A\n");
+    else if (score &gt;= 80) printf("B\n");
+    else printf("C\n");
+
+    switch (score / 10) {
+        case 9: printf("excellent\n"); break;
+        case 8: printf("good\n"); break;
+        default: printf("keep going\n"); break;
+    }
+    for (int i = 0; i &lt; 3; i++) printf("%d ", i);
+    printf("\n");
+    return 0;
+}</code></pre>
+<p>新语法点:`else if` 是嵌套 if 的常见写法;`switch` 的表达式必须是整数类型;`case` 标签是常量;漏 `break` 会继续执行下一个 case;`for (int i=...)` 的 `i` 只在循环内可见(C99 起)。</p>
+<pre><code>int n = 0;
+while (n &lt; 3) { printf("%d", n); n++; }
+do { printf("once"); } while (0);
+for (int i = 0; i &lt; 5; i++) {
+    if (i == 2) continue;  /* 跳过 2 */
+    if (i == 4) break;     /* 到 4 停止 */
+    printf("%d", i);
+}</code></pre>
+<p>循环边界最容易错一位:想执行 0..4 写 `i &lt; 5`;想包含 5 写 `i &lt;= 5`。循环变量在循环后是否可用取决于作用域,不要假设。</p>
+</section>
+
+<section id="arrays">
+<h2>五、数组与字符串</h2>
+<p>数组是一段连续同类型元素;下标从 0 开始;定义时可用初始化列表;数组名在大多数表达式里退化为首元素指针,但 `sizeof(数组名)` 在定义作用域内得到总字节。C 字符串是以 `'\0'` 结尾的 `char` 数组,不是独立类型。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main(void) {
+    int a[5] = {1, 2, 3};          /* 其余为 0 */
+    char s[] = "hello";            /* 6 字节,含 '\0' */
+    char buf[16];
+    printf("%zu %zu\n", sizeof(a), sizeof(a[0])); /* 20 4(常见) */
+    printf("%s len=%zu\n", s, strlen(s));         /* hello len=5 */
+    snprintf(buf, sizeof buf, "%s-%d", s, 42);
+    printf("%s\n", buf);
+    return 0;
+}</code></pre>
+<p>新语法点:`{}` 初始化;`sizeof` 得字节;`strlen` 数到 `'\0'` 不含结尾;`snprintf` 限制写入长度,避免溢出;`%s` 输出字符串。`strcpy` 不检查目标容量,工程里优先 `snprintf`/显式长度。</p>
+<pre><code>int a[3] = {1,2,3};
+for (size_t i = 0; i &lt; sizeof(a)/sizeof(a[0]); i++) {
+    printf("%d\n", a[i]);
+}</code></pre>
+<p>`size_t` 是无符号类型,适合表示大小/下标;倒序循环要小心 `i &gt;= 0` 恒真,使用 `for (size_t i = n; i-- &gt; 0; )` 或带符号下标。</p>
+</section>
+
+<section id="functions">
+<h2>六、函数、作用域与递归</h2>
+<p>函数声明(原型)告诉编译器参数/返回类型;定义提供实现;调用按值传参;数组参数会退化为指针;`return` 返回值;`void` 表示无返回值/无参数。`static` 在函数内让局部变量跨调用保留,在文件范围限制链接。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int add(int a, int b);          /* 原型 */
+
+static int counter(void) {
+    static int n = 0;           /* 只初始化一次 */
+    return ++n;
+}
+
+int add(int a, int b) { return a + b; }
+
+int main(void) {
+    int sum = add(2, 3);
+    int c1 = counter();              /* 先算再打印,避免参数求值顺序问题 */
+    printf("%d %d\n", sum, c1);      /* 5 1 */
+    printf("%d\n", counter());               /* 2 */
+    return 0;
+}</code></pre>
+<p>新语法点:原型末尾分号;`static` 局部变量生命周期是整个程序;`return` 结束函数;参数是副本,函数内改参数不影响调用者。需要修改调用者变量时传指针(下一门课)。</p>
+<pre><code>int fact(int n) {
+    if (n &lt;= 1) return 1;       /* 递归终止 */
+    return n * fact(n - 1);     /* 递归调用 */
+}</code></pre>
+<p>递归必须有终止条件,并注意栈深度;能用循环就别用深递归。函数返回类型不是 `void` 时,所有路径都要有返回值,否则未定义行为。</p>
+</section>
+
+<section id="preprocessor">
+<h2>七、预处理、头文件与多文件</h2>
+<p>预处理在编译前执行:`#define` 定义宏/常量,`#include` 引入头文件,`#ifdef/#ifndef/#endif` 条件编译。头文件放声明,源文件放定义;用 include guard 或 `#pragma once` 防止重复包含。`extern` 声明外部定义,`static` 限制文件可见。</p>
+<pre><code>/* math_utils.h */
+#ifndef MATH_UTILS_H
+#define MATH_UTILS_H
+int square(int x);
+#define MAX(a,b) ((a) &gt; (b) ? (a) : (b))
+#endif
+
+/* math_utils.c */
+#include "math_utils.h"
+int square(int x) { return x * x; }
+
+/* main.c */
+#include &lt;stdio.h&gt;
+#include "math_utils.h"
+int main(void) {
+    printf("%d %d\n", square(4), MAX(3, 7));
+    return 0;
+}</code></pre>
+<pre><code>gcc -std=c11 -Wall -Wextra main.c math_utils.c -o app
+./app   # 16 7</code></pre>
+<p>新语法点:`#ifndef/#define/#endif` 是 include guard;宏参数要加括号,否则 `MAX(x+1,y)` 可能展开错;宏没有类型检查,复杂逻辑优先函数/`static inline`。`extern int g;` 是声明,`int g;` 才是定义(视上下文)。</p>
+</section>
+
+<section id="io">
+<h2>八、输入输出、格式化与错误</h2>
+<p>`printf` 格式化输出,`scanf` 格式化输入,`fgets` 读一行更安全。格式符必须和类型匹配:`%d` int、`%u` unsigned、`%ld` long、`%zu` size_t、`%f` double、`%c` char、`%s` 字符串。`scanf` 的 `%s` 不限制长度,工程里避免。</p>
+<pre><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int age;
+    char name[32];
+    printf("name: ");
+    if (fgets(name, sizeof name, stdin) == NULL) return 1;
+    printf("age: ");
+    if (scanf("%d", &amp;age) != 1) {            /* 返回成功项数 */
+        fprintf(stderr, "bad age\n");        /* 错误输出 */
+        return 1;
+    }
+    printf("%s%d\n", name, age);
+    return 0;
+}</code></pre>
+<p>新语法点:`&amp;age` 取地址传给 `scanf`;`fgets` 保留换行;`fprintf(stderr,...)` 写错误流;检查返回值是输入健壮性的第一步。`printf` 的 `%` 要写成 `%%` 才能输出百分号。</p>
+</section>
+
+<section id="errors">
+<h2>九、常见错误、警告与调试</h2>
+<p>先让编译器帮你:`-Wall -Wextra -Werror -std=c11`。常见错误:忘分号、`=`/`==`、数组越界、字符串没 `'\0'`、`printf` 格式不匹配、未初始化变量、返回局部数组地址、整数溢出、`scanf` 忘 `&amp;`。未定义行为可能“看起来正常”,也可能随机崩溃。</p>
+<pre><code>gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -g main.c -o app
+./app</code></pre>
+<p>`-g` 保留调试信息;AddressSanitizer 查越界/释放后使用;UBSan 查未定义行为;`gdb ./app` 可运行、断点、看栈。先修警告,再跑 sanitizer,最后才猜逻辑。</p>
+<p>调试顺序:最小复现→打印/断点→检查输入/边界→看内存/返回值→修一处→回归。不要一次改很多行;不要用“加个 printf 就好了”掩盖未定义行为。</p>
+</section>
+
+</article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#program">程序结构</a>
+<a href="#types">变量与类型</a>
+<a href="#operators">运算符</a>
+<a href="#control">控制流</a>
+<a href="#arrays">数组与字符串</a>
+<a href="#functions">函数</a>
+<a href="#preprocessor">预处理与多文件</a>
+<a href="#io">输入输出</a>
+<a href="#errors">错误与调试</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body>
+</html>
