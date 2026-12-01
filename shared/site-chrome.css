@@ -253,3 +253,7 @@ footer:not([data-unified-footer]){display:none!important}
 .site-cover .cv-thumb{display:block;border-radius:7px;overflow:hidden;margin-bottom:4px}
 .site-cover .cv-thumb svg{display:block;width:100%;height:auto}
 .site-cover .cv-thumb img{display:block;width:100%;height:auto;border-radius:7px}
+
+/* 六站正文头:对已有 H1 容器上色带,不复制 H1 */
+.lesson-header,.lesson-head,header.border-b,header.mb-6{background:linear-gradient(135deg,#EAF2FF,#F4FAF8)!important;border:1px solid var(--tok-line,#D8E2EF)!important;border-radius:18px!important;padding:20px 24px!important;margin:14px 0 18px!important}
+@media(max-width:720px){.lesson-header,.lesson-head,header.border-b,header.mb-6{padding:14px 16px!important;margin:10px 0 14px!important}}
