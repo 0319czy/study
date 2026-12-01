@@ -121,6 +121,13 @@ for (const file of files) {
   const html = await readFile(file, 'utf8');
   if (!/<\/body>/i.test(html)) { skipped++; continue; }
   let next = html;
+  // 非 Article 旧快照兜底:六站源 header 缺失时补平台导航/页脚,避免只剩旧静态内容
+  const siteMatch = file.match(/\/(linux|analog|mcu|ml|ros|rtos)\//);
+  const site = siteMatch ? siteMatch[1] : '';
+  const rel = site ? file.split('/' + site + '/')[1] || '' : '';
+  const isRootShell = site && rel === 'index.html';
+  const hasSourceHeader = /source-header/.test(next);
+  const bridgeHeader = Boolean(site && !isRootShell && !hasSourceHeader);
   // 移除旧块,保证幂等
   next = next.replace(/<link[^>]*data-platform-nav-style="1"[^>]*>\s*/gi, '');
   next = next.replace(/<link[^>]*data-six-tokens="1"[^>]*>\s*/gi, '');
@@ -150,6 +157,10 @@ for (const file of files) {
   next = next.replace(/<\/body>/i, (file.includes('/linux/') || file.includes('/analog/') || file.includes('/mcu/') || file.includes('/ml/') || file.includes('/ros/') || file.includes('/rtos/') ? '' : SITE_FOOTER_COMPACT) + '\n</body>');
   next = next.replace(/<\/body>/i, '<script data-six-footer-clean="1">(function(){function rm(){document.querySelectorAll(\'footer:not([data-unified-footer])\').forEach(function(e){e.remove();});}rm();new MutationObserver(rm).observe(document.body,{childList:true,subtree:true});})();</script>\n</body>');
   next = next.replace(/<\/body>/i, SITE_TOC + '\n</body>');
+  if (bridgeHeader) {
+    next = next.replace(/(<body[^>]*>)/i, '$1\n' + NAV + secondaryNav(file) + '\n');
+    next = next.replace(/<\/body>/i, SITE_FOOTER_COMPACT + '\n</body>');
+  }
   if (next !== html) {
     await writeFile(file, next, 'utf8');
     changed++;
