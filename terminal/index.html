@@ -55,32 +55,18 @@
     html[data-theme="light"] .sim-tasks li { background: #fff !important; border-color: #d8ded6 !important; }
   </style>
 <style data-terminal-dir-style="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid var(--tok-line,#d8e2ef);border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}</style>
+<link rel="stylesheet" href="/shared/course-ui.css" data-course-ui="1">
 </head>
 <body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-  <main class="page" data-course-directory="terminal">
-    <div class="kicker">工程基础 · 教程 02 / 24</div>
-    <h1>终端命令行</h1>
-    <p class="lead">编译器、烧写器、串口工具、版本管理都在命令行里。先选你手上的系统,进入对应正课;再回来做三系统对照。页面本身只做入口,不预埋整本命令正文。</p>
-    <p class="lesson-meta">先修:<b>无</b> · 先选系统:<b>Linux Bash / Windows PowerShell / CMD</b> · 每门 20–30 分钟</p>
-
-    <div class="section" id="system-courses">
-      <h2>选择你的系统</h2>
-      <div class="module-grid">
-        <a class="module" href="/terminal/linux/"><h3>Linux Bash</h3><p>从打开终端到文件、权限、进程、环境、标准流、管道重定向和脚本;pwd/cd/ls 与退出码有实测上下文。</p><span class="go">打开 Linux Bash 正课 →</span></a>
-        <a class="module" href="/terminal/windows/"><h3>Windows PowerShell</h3><p>Get-Location / Get-ChildItem / Get-Content / Set-Location、对象管道、脚本和 $LASTEXITCODE;标注未在 Windows 实机跑。</p><span class="go">打开 PowerShell 正课 →</span></a>
-        <a class="module" href="/terminal/cmd/"><h3>Windows CMD</h3><p>cmd.exe 的 dir/type/copy/findstr、%ERRORLEVEL%、重定向和批处理;不与 PowerShell 语法混用。</p><span class="go">打开 CMD 正课 →</span></a>
-      </div>
-    </div>
-
-    <div class="section">
-      <h2>辅助入口</h2>
-      <div class="module-grid">
-        <a class="module" href="/terminal/overview/"><h3>三系统完整对照</h3><p>保留原总览、命令对照表和受限模拟练习;需要横向比较三种 Shell 时再进入。</p><span class="go">打开完整对照 →</span></a>
-      </div>
-    </div>
-  </main>
+  <main class="page course-ui">
+<div class="cui-wrap">
+<header class="cui-hero"><p class="cui-kicker">MCU UI · COURSE ROOT</p><h1>终端命令行</h1><p class="cui-lead">Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:列目录、切目录、看文件、查找、重定向、管道、环境变量与退出码。</p><div class="cui-actions"><a class="cui-btn primary" href="#cui-featured">看精选子卡</a><a class="cui-btn" href="#cui-groups">看分组目录</a></div></header>
+<section class="cui-sec" id="cui-featured"><div class="cui-sec-head"><h2>精选子卡</h2><p>桌面 6 列 / 900px 3 列 / 600px 2 列</p></div><div class="cui-featured"><a class="cui-feature" href="/terminal/linux/"><div class="cui-cover">课程封面 01</div><b>子课 01</b><small>内容待迁移</small></a><a class="cui-feature" href="/terminal/windows/"><div class="cui-cover">课程封面 02</div><b>子课 02</b><small>内容待迁移</small></a><a class="cui-feature" href="/terminal/cmd/"><div class="cui-cover">课程封面 03</div><b>子课 03</b><small>内容待迁移</small></a><a class="cui-feature" href="/terminal/overview/"><div class="cui-cover">课程封面 04</div><b>子课 04</b><small>内容待迁移</small></a><a class="cui-feature" href="/terminal/linux/"><div class="cui-cover">课程封面 05</div><b>子课 05</b><small>内容待迁移</small></a><a class="cui-feature" href="/terminal/windows/"><div class="cui-cover">课程封面 06</div><b>子课 06</b><small>内容待迁移</small></a></div></section>
+<section class="cui-sec" id="cui-groups"><div class="cui-sec-head"><h2>分组子卡目录</h2><p>桌面 2 列 / 移动 1 列</p></div><div class="cui-groups"><a class="cui-row" href="/terminal/linux/"><div class="cui-cover">封面 01</div><span><b>子课 01 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>01</em></a><a class="cui-row" href="/terminal/windows/"><div class="cui-cover">封面 02</div><span><b>子课 02 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>02</em></a><a class="cui-row" href="/terminal/cmd/"><div class="cui-cover">封面 03</div><span><b>子课 03 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>03</em></a><a class="cui-row" href="/terminal/overview/"><div class="cui-cover">封面 04</div><span><b>子课 04 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>04</em></a><a class="cui-row" href="/terminal/linux/"><div class="cui-cover">封面 05</div><span><b>子课 05 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>05</em></a><a class="cui-row" href="/terminal/windows/"><div class="cui-cover">封面 06</div><span><b>子课 06 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>06</em></a></div></section>
+<p class="cui-note">UI 样板:内容槽为占位;旧页正文保留在 <a href="/terminal/overview/">/terminal/overview/</a>。</p>
+</div></main>
 
   <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
@@ -94,6 +80,5 @@
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
-<script data-terminal-oldhash="1">(function(){var m={powershell:"/terminal/windows/#powershell",practice:"/terminal/overview/",practice2:"/terminal/overview/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h] + (m[h].indexOf("#")>=0 ? "" : "#"+h));})();</script>
 </body>
 </html>

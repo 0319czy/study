@@ -7,7 +7,7 @@
 .cui-lead{max-width:760px;color:var(--cui-muted);line-height:1.75;margin:0 0 12px;font-size:15px}
 .cui-actions{display:flex;gap:10px;flex-wrap:wrap}
 .cui-btn{display:inline-flex;align-items:center;min-height:42px;padding:0 15px;border-radius:9px;text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--cui-line);color:var(--cui-brand);background:#fff}
-.cui-btn.primary{background:var(--cui-brand);border-color:var(--cui-brand);color:#fff}
+.cui-btn.primary{background:#234f9c!important;border-color:#234f9c!important;color:#fff!important}
 .cui-sec{margin:0 0 20px}
 .cui-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 10px}
 .cui-sec-head h2{font-size:20px;margin:0}

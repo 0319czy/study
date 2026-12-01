@@ -83,75 +83,19 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 <style data-digital-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}</style>
+<link rel="stylesheet" href="/shared/course-ui.css" data-course-ui="1">
 </head>
 <body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-  <main class="page" data-course-directory="digital">
-<div class="kicker">工程基础 · 教程 06 / 24</div><h1>数字电路</h1>
-<p class="lead">先从逻辑门和真值表开始,再到时序、采样与去抖。根页只做入口,不预埋正文。</p>
-<p class="lesson-meta">先修:初中电学、二进制 · 约 45 分钟</p>
-<div class="section"><h2>学习顺序</h2><div class="module-grid">
-<a class="module" href="/digital/start/"><h3>1. 逻辑门与组合逻辑</h3><p>真值表、门电路与卡诺图;先能看输入推出输出。</p><span class="go">打开第一课 →</span></a>
-<a class="module" href="/digital/sampling-debounce/"><h3>2. 采样与去抖</h3><p>采样点、RC 去抖与时间图;区分原始/滤波/采样。</p><span class="go">打开第二课 →</span></a>
-</div></div>
-<div class="section"><h2>辅助入口</h2><div class="module-grid"><a class="module" href="/digital/overview/"><h3>完整旧页</h3><p>保留旧锚点与全部章节;用于书签兼容。</p><span class="go">打开完整页 →</span></a></div></div>
-</main>
-  <script data-viewtabs="1">
-(function(){
-  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
-  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
-  if(!tabs.length||!panels.length)return;
-  document.documentElement.classList.add('js');
-  var VIEWS=['start','topics','practice'];
-  function pick(){
-    try{
-      var q=new URLSearchParams(location.search);
-      var v=q.get('view');
-      if(VIEWS.indexOf(v)<0){
-        var h=location.hash.replace('#','');
-        if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
-      }
-      return VIEWS.indexOf(v)>=0?v:'start';
-    }catch(e){return 'start';}
-  }
-  function setActive(v,push){
-    tabs.forEach(function(t){
-      var on=t.getAttribute('data-view')===v;
-      t.setAttribute('aria-selected',String(on));
-      t.tabIndex=on?0:-1;
-      t.classList.toggle('active',on);
-    });
-    panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
-    var url=location.pathname+'?view='+v;
-    try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
-  }
-  tabs.forEach(function(t){
-    t.addEventListener('click',function(e){
-      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-      e.preventDefault();
-      setActive(t.getAttribute('data-view'),true);
-      t.focus();
-    });
-    t.addEventListener('keydown',function(e){
-      var idx=tabs.indexOf(t),next=-1;
-      if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
-      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
-      else if(e.key==='Home')next=0;
-      else if(e.key==='End')next=tabs.length-1;
-      else return;
-      e.preventDefault();
-      var nt=tabs[next];
-      nt.focus();
-      setActive(nt.getAttribute('data-view'),true);
-    });
-  });
-  window.addEventListener('popstate',function(){setActive(pick(),false);});
-  window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
-  setActive(pick(),false);
-})();
-</script>
-<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+  <main class="page course-ui">
+<div class="cui-wrap">
+<header class="cui-hero"><p class="cui-kicker">MCU UI · COURSE ROOT</p><h1>数字电路</h1><p class="cui-lead">数制、逻辑门、布尔化简、组合/时序逻辑、触发器、计数器与时序分析。</p><div class="cui-actions"><a class="cui-btn primary" href="#cui-featured">看精选子卡</a><a class="cui-btn" href="#cui-groups">看分组目录</a></div></header>
+<section class="cui-sec" id="cui-featured"><div class="cui-sec-head"><h2>精选子卡</h2><p>桌面 6 列 / 900px 3 列 / 600px 2 列</p></div><div class="cui-featured"><a class="cui-feature" href="/digital/start/"><div class="cui-cover">课程封面 01</div><b>子课 01</b><small>内容待迁移</small></a><a class="cui-feature" href="/digital/sampling-debounce/"><div class="cui-cover">课程封面 02</div><b>子课 02</b><small>内容待迁移</small></a><a class="cui-feature" href="/digital/overview/"><div class="cui-cover">课程封面 03</div><b>子课 03</b><small>内容待迁移</small></a><a class="cui-feature" href="/digital/start/"><div class="cui-cover">课程封面 04</div><b>子课 04</b><small>内容待迁移</small></a><a class="cui-feature" href="/digital/sampling-debounce/"><div class="cui-cover">课程封面 05</div><b>子课 05</b><small>内容待迁移</small></a><a class="cui-feature" href="/digital/overview/"><div class="cui-cover">课程封面 06</div><b>子课 06</b><small>内容待迁移</small></a></div></section>
+<section class="cui-sec" id="cui-groups"><div class="cui-sec-head"><h2>分组子卡目录</h2><p>桌面 2 列 / 移动 1 列</p></div><div class="cui-groups"><a class="cui-row" href="/digital/start/"><div class="cui-cover">封面 01</div><span><b>子课 01 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>01</em></a><a class="cui-row" href="/digital/sampling-debounce/"><div class="cui-cover">封面 02</div><span><b>子课 02 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>02</em></a><a class="cui-row" href="/digital/overview/"><div class="cui-cover">封面 03</div><span><b>子课 03 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>03</em></a><a class="cui-row" href="/digital/start/"><div class="cui-cover">封面 04</div><span><b>子课 04 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>04</em></a><a class="cui-row" href="/digital/sampling-debounce/"><div class="cui-cover">封面 05</div><span><b>子课 05 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>05</em></a><a class="cui-row" href="/digital/overview/"><div class="cui-cover">封面 06</div><span><b>子课 06 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>06</em></a></div></section>
+<p class="cui-note">UI 样板:内容槽为占位;旧页正文保留在 <a href="/digital/overview/">/digital/overview/</a>。</p>
+</div></main>
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
 <nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
@@ -163,6 +107,5 @@ html[data-theme="light"] .view-panel p{color:#33404a!important}
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
-<script data-digital-oldhash="1">(function(){var m={"lab-gate":"/digital/start/","topics":"/digital/overview/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
 </body>
 </html>

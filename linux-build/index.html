@@ -8,46 +8,18 @@
   <link rel="stylesheet" href="/shared/site.css" />
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<link rel="stylesheet" href="/shared/course-ui.css" data-course-ui="1">
 </head>
 <body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-  <main class="page">
-    <div class="kicker">SUBJECT · Linux 构建</div>
-    <h1>Linux 系统构建:从命令到能启动的镜像</h1>
-    <p class="lead">构建不是背命令:工具链、内核、DTB、rootfs 和启动参数要对得上。两门课从 Buildroot 流水线到启动失败排障,产物可核对。</p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想自己构建内核/rootfs 的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">Linux 用户态、交叉编译概念</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">从固定产物中找内核、DTB、rootfs</p></div></div>
-<div class="three-doors" data-three="1" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><a href="/linux-build/start/" style="text-decoration:none;border:1px solid #5eead4;color:#5eead4;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px">① 从零开始</a><a href="#topics" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">② 按目录查知识</a><a href="/labs/" style="text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px">③ 动手和排障</a></div>
-    <div class="section">
-      <h2>两门课</h2>
-      <div class="grid">
-        <a class="card" href="/linux-build/start/">
-          <div class="t">Linux 系统构建入门</div>
-          <div class="d">交叉编译、Buildroot 配置、内核与 rootfs、镜像与启动日志;8 段。</div>
-          <div class="tagline">从零开始 →</div>
-        </a>
-        <a class="card" href="/linux-build/buildroot/">
-          <div class="t">Buildroot 与启动深入</div>
-          <div class="d">产物核对、DTB 匹配、启动链排障;8 段 + 小测。</div>
-          <div class="tagline">继续深入 →</div>
-        </a>
-      </div>
-    </div>
-    <div class="section">
-      <h2>先修与兼容</h2>
-      <table>
-        <tr><th>项</th><th>说明</th></tr>
-        <tr><td>先修</td><td><a href="/linux-user/start/">Linux 用户态入门</a></td></tr>
-        <tr><td>旧地址</td><td><a href="/directions/linux-build/">/directions/linux-build/</a> 与 <a href="/directions/linux-build-deep/">/directions/linux-build-deep/</a> 继续可用;主地址为本站两门课</td></tr>
-        <tr><td>证据</td><td>principle / hardware-pending(实板启动需硬件)</td></tr>
-      </table>
-    </div>
-    <div class="section">
-      <h2>下一步</h2>
-      <p><a href="/linux/">Linux 内核驱动站</a> · <a href="/projects/m5/">项目 M5 交付</a> · <a href="/directions/">方向进阶</a></p>
-    </div>
-  <div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/linux-build/start/">内核/DTB/rootfs</a></td><td>配置/编译/产物位置;版本对应。</td></tr><tr><td><a href="/linux-build/start/">交叉编译</a></td><td>工具链前缀;sysroot;架构一致。</td></tr><tr><td><a href="/linux-build/">烧录与启动</a></td><td>镜像/分区/启动参数;串口日志。</td></tr></table></div></div>
-</main>
+  <main class="page course-ui">
+<div class="cui-wrap">
+<header class="cui-hero"><p class="cui-kicker">MCU UI · COURSE ROOT</p><h1>Linux 系统构建</h1><p class="cui-lead">交叉编译、Buildroot、内核/DTB、rootfs 与启动排障。</p><div class="cui-actions"><a class="cui-btn primary" href="#cui-featured">看精选子卡</a><a class="cui-btn" href="#cui-groups">看分组目录</a></div></header>
+<section class="cui-sec" id="cui-featured"><div class="cui-sec-head"><h2>精选子卡</h2><p>桌面 6 列 / 900px 3 列 / 600px 2 列</p></div><div class="cui-featured"><a class="cui-feature" href="/linux-build/start/"><div class="cui-cover">课程封面 01</div><b>子课 01</b><small>内容待迁移</small></a><a class="cui-feature" href="/linux-build/buildroot/"><div class="cui-cover">课程封面 02</div><b>子课 02</b><small>内容待迁移</small></a><a class="cui-feature" href="/linux-build/start/"><div class="cui-cover">课程封面 03</div><b>子课 03</b><small>内容待迁移</small></a><a class="cui-feature" href="/linux-build/buildroot/"><div class="cui-cover">课程封面 04</div><b>子课 04</b><small>内容待迁移</small></a><a class="cui-feature" href="/linux-build/start/"><div class="cui-cover">课程封面 05</div><b>子课 05</b><small>内容待迁移</small></a><a class="cui-feature" href="/linux-build/buildroot/"><div class="cui-cover">课程封面 06</div><b>子课 06</b><small>内容待迁移</small></a></div></section>
+<section class="cui-sec" id="cui-groups"><div class="cui-sec-head"><h2>分组子卡目录</h2><p>桌面 2 列 / 移动 1 列</p></div><div class="cui-groups"><a class="cui-row" href="/linux-build/start/"><div class="cui-cover">封面 01</div><span><b>子课 01 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>01</em></a><a class="cui-row" href="/linux-build/buildroot/"><div class="cui-cover">封面 02</div><span><b>子课 02 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>02</em></a><a class="cui-row" href="/linux-build/start/"><div class="cui-cover">封面 03</div><span><b>子课 03 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>03</em></a><a class="cui-row" href="/linux-build/buildroot/"><div class="cui-cover">封面 04</div><span><b>子课 04 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>04</em></a><a class="cui-row" href="/linux-build/start/"><div class="cui-cover">封面 05</div><span><b>子课 05 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>05</em></a><a class="cui-row" href="/linux-build/buildroot/"><div class="cui-cover">封面 06</div><span><b>子课 06 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>06</em></a></div></section>
+<p class="cui-note">UI 样板:内容槽为占位;旧页正文保留在 <a href="/linux-build/overview/">/linux-build/overview/</a>。</p>
+</div></main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">

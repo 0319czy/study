@@ -112,113 +112,18 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 </style></style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<link rel="stylesheet" href="/shared/course-ui.css" data-course-ui="1">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main id="main">
-  <section class="hero" aria-labelledby="subject-title">
-    <div class="hero-copy">
-      <div class="kicker">SUBJECT · C 语言</div>
-      <h1 id="subject-title">C 语言:从读懂一行到写出嵌入式工程</h1>
-      <p class="hero-summary"><b>学完能做什么:</b>读懂、编译和调试 C 程序,并写嵌入式外设、队列和内存相关代码。</p>
-      <div class="hero-meta"><span>先修:<b>无;会终端即可</b></span><span>首课:<b>变量与类型</b></span><span>7 个课节 · 6 章</span></div>
-      <div class="continue" id="continue"><b>继续上次:</b><a id="continue-link" href="/c/syntax/variables/">变量与类型</a></div>
-    </div>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/c/syntax/variables/">开始学习 →</a>
-      <a class="btn btn-ghost" href="#catalog" data-tab-link="topics">浏览课程目录</a>
-    </div>
-  </section>
-
-  <div class="tabs" role="tablist" aria-label="学科页面视图">
-    <button class="tab" role="tab" id="tab-start" aria-selected="true" aria-controls="panel-start" data-tab="start">开始学习</button>
-    <button class="tab" role="tab" id="tab-topics" aria-selected="false" aria-controls="panel-topics" tabindex="-1" data-tab="topics">目录</button>
-    <button class="tab" role="tab" id="tab-practice" aria-selected="false" aria-controls="panel-practice" tabindex="-1" data-tab="practice">练习与排障</button>
-  </div>
-
-  <section class="panel active" id="panel-start" role="tabpanel" aria-labelledby="tab-start" data-panel="start">
-    <div class="section-title"><h2>从这一课开始</h2><p>先做完第一个小例,再按顺序学。</p></div>
-    <ol class="path"><li><b><a href="/c/syntax/">C11 基础语法</a></b> — 变量、表达式、if、for、while、数组、函数;每词有可运行例和练习。</li><li><b><a href="/c/quickstart/">快速台阶</a></b> — 10 分钟跑通 hello;需要时再补编译四阶段、位掩码和边界。</li><li><b><a href="/c/start/">C 与工程工具</a></b> — 编译、链接、gdb 和五类真实错误。</li><li><b><a href="/c/syntax/#for">第一个任务</a></b> — 用 [22,31,29] 数出大于 28 的读数,预期 2;再做阈值 29 变式。</li></ol>
-    <div class="section-title" style="margin-top:24px"><h2>本机进度</h2><p>只读取真实记录的完成项,访问页面不算完成。</p></div>
-    <div id="progress-summary" style="border:1px solid var(--tok-line);border-radius:var(--tok-radius-sm);padding:12px 14px;background:var(--tok-surface);font-size:13.5px;color:var(--tok-muted)">正在读取进度…</div>
-  </section>
-
-  <section class="panel" id="panel-topics" role="tabpanel" aria-labelledby="tab-topics" data-panel="topics">
-    <div class="section-title"><h2>课程目录</h2><p>按教材章组;每行是一个可打开的课节。</p></div>
-    <div class="cover-grid" aria-label="知识点封面列表"><a class="cover-card" href="/c/syntax/variables/"><img src="/shared/covers/c-variables.svg" alt="" width="160" height="90" loading="eager"><b>1. 变量与类型</b><span>打开知识点</span></a><a class="cover-card" href="/c/syntax/expressions/"><img src="/shared/covers/c-expressions.svg" alt="" width="160" height="90" loading="lazy"><b>2. 表达式</b><span>打开知识点</span></a><a class="cover-card" href="/c/syntax/if/"><img src="/shared/covers/c-if.svg" alt="" width="160" height="90" loading="lazy"><b>3. if / else</b><span>打开知识点</span></a><a class="cover-card" href="/c/syntax/#for"><img src="/shared/covers/c-for.svg" alt="" width="160" height="90" loading="lazy"><b>4. for</b><span>打开知识点</span></a><a class="cover-card" href="/c/syntax/while/"><img src="/shared/covers/c-while.svg" alt="" width="160" height="90" loading="lazy"><b>5. while</b><span>打开知识点</span></a><a class="cover-card" href="/c/syntax/break-continue/"><img src="/shared/covers/c-break.svg" alt="" width="160" height="90" loading="lazy"><b>6. break / continue</b><span>打开知识点</span></a><a class="cover-card" href="/c/syntax/arrays/"><img src="/shared/covers/c-arrays.svg" alt="" width="160" height="90" loading="lazy"><b>7. 数组</b><span>打开知识点</span></a><a class="cover-card" href="/c/syntax/functions/"><img src="/shared/covers/c-functions.svg" alt="" width="160" height="90" loading="lazy"><b>8. 函数</b><span>打开知识点</span></a></div>
-    <div class="course-group"><h3>第 1 章 · 基础语法 <span>从变量、表达式到 for/while 和函数;先建立可运行的语法地图。</span></h3><a class="course-row" href="/c/syntax/" data-course="c:syntax"><span class="no">01</span><span class="main"><b>C11 基础语法</b><small>任务:变量、if、for、while、数组、函数;逐词可运行 + 练习</small></span><span class="status" data-status-for="c:syntax">可开始</span><span class="arrow" aria-hidden="true">→</span></a><a class="course-row" href="/c/quickstart/" data-course="c:quickstart"><span class="no">02</span><span class="main"><b>C 快速台阶</b><small>任务:10 分钟跑通 hello;if/for/函数、编译四阶段与位掩码</small></span><span class="status" data-status-for="c:quickstart">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 2 章 · C 与工程工具 <span>把源文件变成可执行文件,并用 gdb 定位第一现场。</span></h3><a class="course-row" href="/c/start/" data-course="c:start"><span class="no">03</span><span class="main"><b>C 与工程工具</b><small>任务:编译、链接、运行、调试与 5 类真实错误</small></span><span class="status" data-status-for="c:start">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 3 章 · 指针、内存与调试 <span>画清对象、地址、指针和生命周期,再用 ASan 定位。</span></h3><a class="course-row" href="/c/memory-debug/" data-course="c:memory-debug"><span class="no">04</span><span class="main"><b>指针、内存与调试</b><small>任务:p/q 别名、UAF、double free、泄漏、越界与 ASan</small></span><span class="status" data-status-for="c:memory-debug">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 4 章 · 结构体与位运算 <span>从 sizeof/对齐到寄存器位掩码。</span></h3><a class="course-row" href="/c/struct-bit/" data-course="c:struct-bit"><span class="no">05</span><span class="main"><b>结构体、位运算与寄存器</b><small>任务:sizeof/offsetof、对齐、位域、union、位掩码</small></span><span class="status" data-status-for="c:struct-bit">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 5 章 · 文件与构建 <span>标准 I/O、坏行处理、多文件和 Make。</span></h3><a class="course-row" href="/c/files-build/" data-course=""><span class="no">06</span><span class="main"><b>文件、多文件与构建</b><small>任务:读写 CSV、链接错误、Makefile 与增量构建</small></span><span class="status">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div><div class="course-group"><h3>第 6 章 · 嵌入式 C <span>volatile、ISR 与环形缓冲的平台边界。</span></h3><a class="course-row" href="/c/embedded/" data-course="c:embedded"><span class="no">07</span><span class="main"><b>嵌入式 C</b><small>任务:volatile、原子性、临界区、顺序、SPSC 环形缓冲</small></span><span class="status" data-status-for="c:embedded">可开始</span><span class="arrow" aria-hidden="true">→</span></a></div>
-  </section>
-
-  <section class="panel" id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" data-panel="practice">
-    <div class="section-title"><h2>练习与排障</h2><p>先做一个小任务,遇到错误再按现象查。</p></div>
-    <div class="practice-grid"><div class="practice"><h3>边界题:for 的 i&lt;n / i&lt;=n</h3><p>先预测再改代码;正例不读 a[n],错例只做安全说明。</p><a href="/c/quickstart/#for">打开边界练习 →</a></div><div class="practice"><h3>超温计数:for 与阈值</h3><p>22/31/29 °C,阈值 28 严格大于,预期 2;再做阈值 29 的变式。</p><a href="/c/syntax/#for">打开 for 课 →</a></div><div class="practice"><h3>内存错误:ASan 四类</h3><p>UAF/double free/泄漏/越界,先看错误再修。</p><a href="/c/memory-debug/">打开指针与内存 →</a></div><div class="practice"><h3>术语与排障索引</h3><p>按关键词查 static/const/volatile/指针等。</p><a href="/c/glossary/">打开 C 术语 →</a></div></div>
-  </section>
-
-  <div class="foot">C 语言 · 更新 2026-11-30 · 例子用 GCC 13.3.0 实测;嵌入式硬件部分标 hardware-pending。</div>
-</main>
-<script>
-(function () {
-  var KEY = '1kni4r-progress-v1';
-  var TASK = 'c';
-  var PREFIX = 'c:';
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tab]'));
-  var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
-  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
-  function setTab(name, push) {
-    if (!tabs.some(function (t) { return t.getAttribute('data-tab') === name; })) name = 'start';
-    tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-tab') === name)); t.tabIndex = t.getAttribute('data-tab') === name ? 0 : -1; });
-    panels.forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === name); });
-    if (push) {
-      try { var u = new URL(location.href); u.searchParams.set('view', name); history.replaceState(null, '', u); } catch (e) {}
-    }
-  }
-  tabs.forEach(function (t) {
-    t.addEventListener('click', function () { setTab(t.getAttribute('data-tab'), true); });
-    t.addEventListener('keydown', function (e) {
-      var idx = tabs.indexOf(t), next = -1;
-      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = tabs.length - 1;
-      if (next >= 0) { e.preventDefault(); tabs[next].focus(); setTab(tabs[next].getAttribute('data-tab'), true); }
-    });
-  });
-  document.querySelectorAll('[data-tab-link]').forEach(function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); setTab(a.getAttribute('data-tab-link'), true); var t = document.getElementById('tab-' + a.getAttribute('data-tab-link')); if (t) t.focus(); });
-  });
-  function render() {
-    var p = load();
-    var list = p && Array.isArray(p.completed) ? p.completed.filter(function (e) { return e && typeof e.lessonId === 'string' && e.lessonId.indexOf(PREFIX) === 0; }) : [];
-    var done = list.map(function (e) { return e.lessonId; });
-    document.querySelectorAll('[data-status-for]').forEach(function (el) {
-      var id = el.getAttribute('data-status-for');
-      var ok = done.indexOf(id) >= 0;
-      el.textContent = ok ? '已记录' : '可开始';
-      el.classList.toggle('done', ok);
-    });
-    var box = document.getElementById('continue');
-    var link = document.getElementById('continue-link');
-    if (p && p.task === TASK && p.href && link) {
-      box.style.display = 'block';
-      link.href = p.href;
-      link.textContent = p.lesson ? p.lesson + ' →' : '继续上次 →';
-    } else if (box) {
-      box.style.display = 'none';
-    }
-    var summary = document.getElementById('progress-summary');
-    if (summary) {
-      if (!p || !list.length) summary.textContent = '本机还没有完成记录。先打开「' + '变量与类型' + '」做出第一个可运行结果;完成后再回来,这里会显示可续学位置。';
-      else summary.textContent = '本机已记录 ' + list.length + ' 项:' + list.map(function (e) { return e.label || e.lessonId; }).join('、') + '。首页顶部「继续上次」会回到最后记录的精确锚点。';
-    }
-  }
-  var q = new URLSearchParams(location.search).get('view');
-  setTab(q || 'topics', false);
-  window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
-  window.addEventListener('pageshow', render);
-  render();
-})();
-</script>
+<main class="page course-ui">
+<div class="cui-wrap">
+<header class="cui-hero"><p class="cui-kicker">MCU UI · COURSE ROOT</p><h1>C 语言</h1><p class="cui-lead">语法、指针与内存、结构体与位运算、文件与构建、嵌入式 C——五门课,从入门到能写工程。</p><div class="cui-actions"><a class="cui-btn primary" href="#cui-featured">看精选子卡</a><a class="cui-btn" href="#cui-groups">看分组目录</a></div></header>
+<section class="cui-sec" id="cui-featured"><div class="cui-sec-head"><h2>精选子卡</h2><p>桌面 6 列 / 900px 3 列 / 600px 2 列</p></div><div class="cui-featured"><a class="cui-feature" href="/c/syntax/variables/"><div class="cui-cover">课程封面 01</div><b>子课 01</b><small>内容待迁移</small></a><a class="cui-feature" href="/c/syntax/"><div class="cui-cover">课程封面 02</div><b>子课 02</b><small>内容待迁移</small></a><a class="cui-feature" href="/c/quickstart/"><div class="cui-cover">课程封面 03</div><b>子课 03</b><small>内容待迁移</small></a><a class="cui-feature" href="/c/start/"><div class="cui-cover">课程封面 04</div><b>子课 04</b><small>内容待迁移</small></a><a class="cui-feature" href="/c/syntax/expressions/"><div class="cui-cover">课程封面 05</div><b>子课 05</b><small>内容待迁移</small></a><a class="cui-feature" href="/c/syntax/if/"><div class="cui-cover">课程封面 06</div><b>子课 06</b><small>内容待迁移</small></a></div></section>
+<section class="cui-sec" id="cui-groups"><div class="cui-sec-head"><h2>分组子卡目录</h2><p>桌面 2 列 / 移动 1 列</p></div><div class="cui-groups"><a class="cui-row" href="/c/syntax/variables/"><div class="cui-cover">封面 01</div><span><b>子课 01 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>01</em></a><a class="cui-row" href="/c/syntax/"><div class="cui-cover">封面 02</div><span><b>子课 02 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>02</em></a><a class="cui-row" href="/c/quickstart/"><div class="cui-cover">封面 03</div><span><b>子课 03 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>03</em></a><a class="cui-row" href="/c/start/"><div class="cui-cover">封面 04</div><span><b>子课 04 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>04</em></a><a class="cui-row" href="/c/syntax/expressions/"><div class="cui-cover">封面 05</div><span><b>子课 05 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>05</em></a><a class="cui-row" href="/c/syntax/if/"><div class="cui-cover">封面 06</div><span><b>子课 06 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>06</em></a></div></section>
+<p class="cui-note">UI 样板:内容槽为占位;旧页正文保留在 <a href="/c/overview/">/c/overview/</a>。</p>
+</div></main>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">

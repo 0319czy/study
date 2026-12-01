@@ -30,20 +30,17 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 <style data-deep-learning-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+<link rel="stylesheet" href="/shared/course-ui.css" data-course-ui="1">
 </head><body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-<main class="page" data-course-directory="deep-learning">
-<div class="kicker">方向专题 · 教程 21 / 24</div><h1>深度学习</h1>
-<p class="lead">从神经元和张量形状开始,再看一次前向/反向,最后用 SGD 单步实验检查参数更新。根页只做入口。</p>
-<p class="lesson-meta">先修:Python、线性代数基础 · 约 60 分钟</p>
-<div class="section"><h2>学习顺序</h2><div class="module-grid">
-<a class="module" href="/deep-learning/network-basics/"><h3>1. 神经网络入门</h3><p>神经元、层、张量形状与前向传播;先建立参数直觉。</p><span class="go">打开第一课 →</span></a>
-<a class="module" href="/deep-learning/forward-backward/"><h3>2. 前向与反向</h3><p>一次前向的值、损失、梯度与反向传播;中间量对齐。</p><span class="go">打开第二课 →</span></a>
-<a class="module" href="/deep-learning/sgd-step/"><h3>3. SGD 单步实验</h3><p>固定输入,观察损失、梯度和参数更新前后的数值。</p><span class="go">打开实验 →</span></a>
-</div></div>
-<div class="section"><h2>辅助入口</h2><div class="module-grid"><a class="module" href="/deep-learning/overview/"><h3>完整旧页</h3><p>保留旧锚点与全部章节的总览;用于书签兼容。</p><span class="go">打开完整页 →</span></a></div></div>
-</main>
+<main class="page course-ui">
+<div class="cui-wrap">
+<header class="cui-hero"><p class="cui-kicker">MCU UI · COURSE ROOT</p><h1>深度学习</h1><p class="cui-lead">神经网络、反向传播、CNN/Transformer、训练与部署先修。</p><div class="cui-actions"><a class="cui-btn primary" href="#cui-featured">看精选子卡</a><a class="cui-btn" href="#cui-groups">看分组目录</a></div></header>
+<section class="cui-sec" id="cui-featured"><div class="cui-sec-head"><h2>精选子卡</h2><p>桌面 6 列 / 900px 3 列 / 600px 2 列</p></div><div class="cui-featured"><a class="cui-feature" href="/deep-learning/network-basics/"><div class="cui-cover">课程封面 01</div><b>子课 01</b><small>内容待迁移</small></a><a class="cui-feature" href="/deep-learning/forward-backward/"><div class="cui-cover">课程封面 02</div><b>子课 02</b><small>内容待迁移</small></a><a class="cui-feature" href="/deep-learning/sgd-step/"><div class="cui-cover">课程封面 03</div><b>子课 03</b><small>内容待迁移</small></a><a class="cui-feature" href="/deep-learning/overview/"><div class="cui-cover">课程封面 04</div><b>子课 04</b><small>内容待迁移</small></a><a class="cui-feature" href="/deep-learning/network-basics/"><div class="cui-cover">课程封面 05</div><b>子课 05</b><small>内容待迁移</small></a><a class="cui-feature" href="/deep-learning/forward-backward/"><div class="cui-cover">课程封面 06</div><b>子课 06</b><small>内容待迁移</small></a></div></section>
+<section class="cui-sec" id="cui-groups"><div class="cui-sec-head"><h2>分组子卡目录</h2><p>桌面 2 列 / 移动 1 列</p></div><div class="cui-groups"><a class="cui-row" href="/deep-learning/network-basics/"><div class="cui-cover">封面 01</div><span><b>子课 01 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>01</em></a><a class="cui-row" href="/deep-learning/forward-backward/"><div class="cui-cover">封面 02</div><span><b>子课 02 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>02</em></a><a class="cui-row" href="/deep-learning/sgd-step/"><div class="cui-cover">封面 03</div><span><b>子课 03 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>03</em></a><a class="cui-row" href="/deep-learning/overview/"><div class="cui-cover">封面 04</div><span><b>子课 04 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>04</em></a><a class="cui-row" href="/deep-learning/network-basics/"><div class="cui-cover">封面 05</div><span><b>子课 05 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>05</em></a><a class="cui-row" href="/deep-learning/forward-backward/"><div class="cui-cover">封面 06</div><span><b>子课 06 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>06</em></a></div></section>
+<p class="cui-note">UI 样板:内容槽为占位;旧页正文保留在 <a href="/deep-learning/overview/">/deep-learning/overview/</a>。</p>
+</div></main>
 <script data-platformviews="1">
 (function(){
   var META={task:'deep-learning',href:'/deep-learning/#view-practice',lesson:'深度学习:单神经元前向/反向'};
@@ -145,5 +142,4 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
-<script data-deep-learning-oldhash="1">(function(){var m={"lab-sgd-step":"/deep-learning/sgd-step/",goal:"/deep-learning/network-basics/",prereq:"/deep-learning/network-basics/",principle:"/deep-learning/network-basics/",example:"/deep-learning/forward-backward/",trouble:"/deep-learning/sgd-step/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
 </body></html>

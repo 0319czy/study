@@ -1,37 +1,146 @@
-<!doctype html>
-<html lang="zh-CN" class="scroll-smooth">
-  <head>
-  <script id="1kni4r-spa-restore">(function(){try{var p=sessionStorage.getItem('1kni4r-spa-path');if(p&&p.indexOf('/mcu/')===0){sessionStorage.removeItem('1kni4r-spa-path');history.replaceState(null,'',p);}}catch(e){}})();</script>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/mcu/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="MCU Playground · 单片机与通讯协议教学站：内核、GPIO、中断、DMA、定时器、ADC，以及 UART/I2C/SPI/CAN/USB 的时序动画与交互实验。"
-    />
-    <title>MCU Playground · 单片机与外设通讯教学站</title>
-    <script type="module" crossorigin src="/mcu/assets/index-CyRPSD0d.js"></script>
-    <link rel="modulepreload" crossorigin href="/mcu/assets/vendor-DA6J0J9U.js">
-    <link rel="modulepreload" crossorigin href="/mcu/assets/react-vendor-CQecgewl.js">
-    <link rel="modulepreload" crossorigin href="/mcu/assets/icons-gtDCtzxs.js">
-    <link rel="stylesheet" crossorigin href="/mcu/assets/index-6lw76HiP.css">
-  <link rel="stylesheet" href="/shared/six-tokens.css" data-six-tokens="1" />
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="以太网、IP、TCP/UDP、WiFi、HTTP、MQTT、socket 与抓包,结合网关项目。" /><title>MCU · 嵌入式学习工坊</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}</style><style data-platformviews="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+.check{border:1px dashed #2c4257;border-radius:10px;padding:12px 14px;margin-top:12px}
+.check-q{font-size:13.5px;font-weight:600;margin:0 0 8px;color:#e6edf3}
+.check-opts{display:flex;flex-direction:column;gap:6px}
+.check-opt{text-align:left;border:1px solid #26323f;background:#0e141b;color:#c7d3df;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
+.check-opt:hover{border-color:#5eead4}
+.check-opt.ok{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.1)}
+.check-opt.no{border-color:#f87171;color:#f87171;background:rgba(248,113,113,.1)}
+.check-fb{font-size:12.5px;color:#8b9bb0;margin:8px 0 0;line-height:1.7}
+.check-fb.ok{color:#5eead4}
+html[data-theme="light"] .check{border-color:#b9c2b8!important}
+html[data-theme="light"] .check-q{color:#16211d!important}
+html[data-theme="light"] .check-opt{background:#fff;color:#16211d;border-color:#d8ded6}
+html[data-theme="light"] .check-fb{color:#5c6a63!important}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-network-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+<link rel="stylesheet" href="/shared/course-ui.css" data-course-ui="1">
+<link rel="stylesheet" href="/shared/six-tokens.css" data-six-tokens="1" />
 <style data-dark-fix="1">html[data-theme="dark"] svg text{fill:#e6edf3 !important}html[data-theme="dark"] a[class*="btn-primary"]{color:#06231f !important}html[data-theme="dark"] [class*="btn-primary"][class*="shrink-0"]{color:#fff !important}html[data-theme="dark"] [class*="text-purple-"],html[data-theme="dark"] [class*="text-blue-"],html[data-theme="dark"] [class*="text-amber-"]{color:#fbbf24 !important}html[data-theme="dark"] .eyebrow,html[data-theme="dark"] .eyebrow *{color:#99f6e4 !important}html[data-theme="dark"] .site-header{background:#111815 !important}html[data-theme="dark"] .why-number{color:#99f6e4 !important}</style>
 <link rel="stylesheet" href="/shared/site-nav-light.css" data-platform-nav-style="1" />
-</head>
-  <body>
+</head><body>
 <script src="/shared/search-overlay.js" defer></script>
 <script src="/shared/live-stats.js" defer></script>
 <script data-platform-menu="1">(function(){var b=document.getElementById("platform-menu-toggle"),n=document.getElementById("platform-nav");if(!b||!n)return;function close(){n.classList.remove("menu-open");b.setAttribute("aria-expanded","false");}b.addEventListener("click",function(){var o=n.classList.toggle("menu-open");b.setAttribute("aria-expanded",String(o));});document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});document.addEventListener("click",function(e){if(!n.contains(e.target))close();});n.querySelectorAll(".navlinks a").forEach(function(a){a.addEventListener("click",close);});})();</script>
 
-<script src="/shared/live-stats.js" defer></script>
-<script src="/shared/live-stats.js" defer></script>
-<script src="/shared/live-stats.js" defer></script>
-<div id="root"></div>
-  <script data-theme-script="1">(function(){var KEY='1kni4r-theme-v1';function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=d?'dark':'light';if(location.pathname.indexOf('/ros')===0){try{localStorage.setItem('ros-learn-theme',d?'dark':'light');}catch(e){}}var b=document.getElementById('theme-toggle');if(b){b.textContent=d?'浅色':'深色';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s==='dark'?'dark':'light');var btn=document.getElementById('theme-toggle');if(btn){btn.addEventListener('click',function(){var cur=document.documentElement.dataset.theme==='dark'?'dark':'light';var n=cur==='dark'?'light':'dark';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page course-ui">
+<div class="cui-wrap">
+<header class="cui-hero"><p class="cui-kicker">MCU UI · COURSE ROOT</p><h1>MCU</h1><p class="cui-lead">单片机结构、GPIO/定时器/ADC/DMA、UART/I2C/SPI/CAN 协议与时序。</p><div class="cui-actions"><a class="cui-btn primary" href="#cui-featured">看精选子卡</a><a class="cui-btn" href="#cui-groups">看分组目录</a></div></header>
+<section class="cui-sec" id="cui-featured"><div class="cui-sec-head"><h2>精选子卡</h2><p>桌面 6 列 / 900px 3 列 / 600px 2 列</p></div><div class="cui-featured"><a class="cui-feature" href="/mcu/paths"><div class="cui-cover">课程封面 01</div><b>子课 01</b><small>内容待迁移</small></a><a class="cui-feature" href="/mcu/gpio"><div class="cui-cover">课程封面 02</div><b>子课 02</b><small>内容待迁移</small></a><a class="cui-feature" href="/mcu/uart"><div class="cui-cover">课程封面 03</div><b>子课 03</b><small>内容待迁移</small></a><a class="cui-feature" href="/mcu/i2c"><div class="cui-cover">课程封面 04</div><b>子课 04</b><small>内容待迁移</small></a><a class="cui-feature" href="/mcu/adc"><div class="cui-cover">课程封面 05</div><b>子课 05</b><small>内容待迁移</small></a><a class="cui-feature" href="/mcu/dma"><div class="cui-cover">课程封面 06</div><b>子课 06</b><small>内容待迁移</small></a></div></section>
+<section class="cui-sec" id="cui-groups"><div class="cui-sec-head"><h2>分组子卡目录</h2><p>桌面 2 列 / 移动 1 列</p></div><div class="cui-groups"><a class="cui-row" href="/mcu/paths"><div class="cui-cover">封面 01</div><span><b>子课 01 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>01</em></a><a class="cui-row" href="/mcu/gpio"><div class="cui-cover">封面 02</div><span><b>子课 02 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>02</em></a><a class="cui-row" href="/mcu/uart"><div class="cui-cover">封面 03</div><span><b>子课 03 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>03</em></a><a class="cui-row" href="/mcu/i2c"><div class="cui-cover">封面 04</div><span><b>子课 04 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>04</em></a><a class="cui-row" href="/mcu/adc"><div class="cui-cover">封面 05</div><span><b>子课 05 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>05</em></a><a class="cui-row" href="/mcu/dma"><div class="cui-cover">封面 06</div><span><b>子课 06 · 待迁移</b><small>这里放子课结果型摘要;当前只演示 UI 版式。</small></span><em>06</em></a></div></section>
+<p class="cui-note">UI 样板:内容槽为占位;旧页正文保留在 <a href="/mcu/overview/">/mcu/overview/</a>。</p>
+</div></main>
+<script data-platformviews="1">
+(function(){
+  var META={task:'network',href:'/network/#view-practice',lesson:'网络技术:HTTP 请求/响应'};
+  var KEY='1kni4r-progress-v1';
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(tabs.length&&panels.length){
+    document.documentElement.classList.add('js');
+    var VIEWS=['start','topics','practice'];
+    function pick(){
+      try{
+        var q=new URLSearchParams(location.search);
+        var v=q.get('view');
+        if(VIEWS.indexOf(v)<0){
+          var h=location.hash.replace('#','');
+          if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+        }
+        return VIEWS.indexOf(v)>=0?v:'start';
+      }catch(e){return 'start';}
+    }
+    function setActive(v,push){
+      tabs.forEach(function(t){
+        var on=t.getAttribute('data-view')===v;
+        t.setAttribute('aria-selected',String(on));
+        t.tabIndex=on?0:-1;
+        t.classList.toggle('active',on);
+      });
+      panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+      var url=location.pathname+'?view='+v;
+      try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+    }
+    tabs.forEach(function(t){
+      t.addEventListener('click',function(e){
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        setActive(t.getAttribute('data-view'),true);
+        t.focus();
+      });
+      t.addEventListener('keydown',function(e){
+        var idx=tabs.indexOf(t),next=-1;
+        if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+        else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+        else if(e.key==='Home')next=0;
+        else if(e.key==='End')next=tabs.length-1;
+        else return;
+        e.preventDefault();
+        var nt=tabs[next];
+        nt.focus();
+        setActive(nt.getAttribute('data-view'),true);
+      });
+    });
+    window.addEventListener('popstate',function(){setActive(pick(),false);});
+    window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+    setActive(pick(),false);
+  }
+  function remember(){
+    var rec=null;
+    try{rec=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){rec=null;}
+    if(!rec||typeof rec!=='object')rec={};
+    rec.task=META.task;
+    rec.href=META.href;
+    rec.lesson=META.lesson;
+    rec.updatedAt=Date.now();
+    if(!Array.isArray(rec.completed))rec.completed=[];
+    var mark=META.task+':'+META.lesson;
+    if(rec.completed.indexOf(mark)<0)rec.completed.push(mark);
+    try{localStorage.setItem(KEY,JSON.stringify(rec));}catch(e){}
+  }
+  var quiz=document.querySelector('[data-quiz]');
+  if(quiz){
+    var fb=quiz.querySelector('.check-fb');
+    [].slice.call(quiz.querySelectorAll('.check-opt')).forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var ok=btn.getAttribute('data-correct')==='true';
+        var opts=[].slice.call(quiz.querySelectorAll('.check-opt'));
+        if(ok){
+          opts.forEach(function(b){b.classList.remove('no');});
+          btn.classList.add('ok');
+          if(fb){fb.className='check-fb ok';fb.textContent='✓ 答对,已记录到学习进度(可以在首页「继续上次」回到这里)。';}
+          remember();
+        }else{
+          btn.classList.add('no');
+          if(fb){fb.className='check-fb';fb.textContent='再想想:先回到上面的算例/实验,对着条件重算一次,再选。';}
+        }
+      });
+    });
+  }
+})();
+</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<script data-theme-script="1">(function(){var KEY='1kni4r-theme-v1';function apply(t){var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=d?'dark':'light';if(location.pathname.indexOf('/ros')===0){try{localStorage.setItem('ros-learn-theme',d?'dark':'light');}catch(e){}}var b=document.getElementById('theme-toggle');if(b){b.textContent=d?'浅色':'深色';}}var s=null;try{s=localStorage.getItem(KEY);}catch(e){}apply(s==='dark'?'dark':'light');var btn=document.getElementById('theme-toggle');if(btn){btn.addEventListener('click',function(){var cur=document.documentElement.dataset.theme==='dark'?'dark':'light';var n=cur==='dark'?'light':'dark';try{localStorage.setItem(KEY,n);}catch(e){}apply(n);});}})();</script>
 <script data-theme-sync="1">(function(){function sync(){var d=document.documentElement.dataset.theme==='dark';document.documentElement.classList.toggle('dark',d);}try{new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});}catch(e){}sync();})();</script>
 
 <script data-six-footer-clean="1">(function(){function rm(){document.querySelectorAll('footer:not([data-unified-footer])').forEach(function(e){e.remove();});}rm();new MutationObserver(rm).observe(document.body,{childList:true,subtree:true});})();</script>
 <style data-site-toc-style="1">#site-toc-toggle{position:fixed;right:18px;bottom:18px;z-index:60;border:1px solid var(--tok-line,#26323f);background:var(--tok-surface,#141f29);color:var(--tok-text,#e7eef2);border-radius:10px;padding:9px 12px;font-size:12.5px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}#site-toc-panel{position:fixed;right:18px;bottom:64px;z-index:60;width:min(300px,86vw);max-height:60vh;overflow:auto;background:var(--tok-surface,#141f29);border:1px solid var(--tok-line,#26323f);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}#site-toc-panel[hidden]{display:none}#site-toc-panel a{display:block;color:var(--tok-text,#e7eef2);text-decoration:none;font-size:12.5px;padding:5px 4px;border-left:2px solid transparent}#site-toc-panel a:hover{color:var(--tok-brand,#6ae0c4);border-left-color:var(--tok-brand,#6ae0c4)}#site-toc-panel .toc-sec{padding-left:12px;color:var(--tok-muted,#9eb1be)}</style><script data-site-toc="1">(function(){try{var seg=location.pathname.split('/').filter(Boolean);if(seg.length===1&&['linux','mcu','analog','ml','ros','rtos'].indexOf(seg[0])>=0)return;var sec=document.getElementById('site-secondary-nav');if(sec&&!document.getElementById('site-course-nav')){var cn=document.createElement('aside');cn.id='site-course-nav';cn.setAttribute('aria-label','本站导航');cn.innerHTML='<b>本站导航</b>';var curPath=location.pathname;if(curPath.slice(-1)==='/')curPath=curPath.slice(0,-1);sec.querySelectorAll('a').forEach(function(a){var x=document.createElement('a');x.href=a.getAttribute('href');x.textContent=a.textContent;try{var xp=new URL(x.href,location.origin).pathname;if(xp.slice(-1)==='/')xp=xp.slice(0,-1);if(curPath===xp)x.setAttribute('aria-current','page');}catch(e){}cn.appendChild(x);});document.body.appendChild(cn);document.body.classList.add('has-course-nav');}var lab=false;var segs=location.pathname.split('/');if(segs.some(function(x){return x==='lab'||x==='labs'||x==='symbols'||x==='cases';})){lab=true;document.body.classList.add('has-lab');}var btn=null,panel=null,openState=false,lastSig='',lastHashScrolled='';function hasExisting(){var e=document.querySelector('main aside[aria-label*="本页"], main aside[aria-label*="目录"], main [class*="toc"]');return !!(e&&e.querySelectorAll('a').length>=3);}function close(){if(panel)panel.hidden=true;if(btn)btn.setAttribute('aria-expanded','false');}function build(){var mainEl=document.querySelector('main');if(!mainEl)return;var hs=[].slice.call(mainEl.querySelectorAll('h2, h3')).filter(function(h){return h.textContent.trim().length>1;});if(hs.length<3)return;var ex=hasExisting();var sig=hs.map(function(h){return h.id+'|'+h.textContent.trim()+'|'+(h.tagName);}).join('~')+'|'+ex+'|miss'+hs.filter(function(h){return !h.id;}).length;if(sig===lastSig)return;lastSig=sig;if(btn){openState=!panel.hidden;btn.remove();panel.remove();}document.body.classList.toggle('has-site-toc-mobile',ex);document.body.classList.toggle('has-site-toc',!ex);hs.forEach(function(h,i){if(!h.id)h.id='sec-toc-'+i;});btn=document.createElement('button');btn.type='button';btn.id='site-toc-toggle';btn.setAttribute('aria-expanded','false');btn.textContent='本页目录';panel=document.createElement('nav');panel.id='site-toc-panel';panel.setAttribute('aria-label','本页目录');panel.hidden=true;hs.forEach(function(h,i){var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.trim().slice(0,60);a.className=h.tagName==='H3'?'toc-sec':'';a.setAttribute('data-toc-i',String(i));a.addEventListener('click',function(e){e.preventDefault();panel.hidden=true;btn.setAttribute('aria-expanded','false');var m=document.querySelector('main');var cur=m?[].slice.call(m.querySelectorAll('h2, h3')).filter(function(x){return x.textContent.trim().length>1;}):[];var t=cur[i];if(t){if(!t.id)t.id='sec-toc-'+i;try{history.replaceState(null,'','#'+t.id);}catch(err){}t.scrollIntoView({block:'start'});t.focus({preventScroll:true});}});panel.appendChild(a);});document.body.appendChild(btn);document.body.appendChild(panel);if(location.hash&&lastHashScrolled!==location.hash){lastHashScrolled=location.hash;setTimeout(function(){var t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView({block:'start'});},80);}btn.addEventListener('click',function(){var o=panel.hidden;panel.hidden=!o;btn.setAttribute('aria-expanded',String(o));if(o){var f=panel.querySelector('a');if(f)f.focus();}});document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target)&&e.target!==btn){panel.hidden=true;btn.setAttribute('aria-expanded','false');}});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus();}});}build();setTimeout(build,350);setTimeout(build,1400);try{var mo=new MutationObserver(function(){setTimeout(build,350);});mo.observe(document.body,{childList:true,subtree:true});}catch(e){}window.addEventListener('popstate',function(){setTimeout(build,250);});window.addEventListener('hashchange',function(){setTimeout(build,250);});}catch(e){}})();</script>
-</body>
-</html>
+</body></html>
