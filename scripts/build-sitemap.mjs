@@ -20,7 +20,7 @@ const PAGES = [
   '/linux-user/', '/linux-user/start/', '/linux-user/serial-pty/',
   '/linux-build/', '/linux-build/start/', '/linux-build/buildroot/',
   '/directions/', '/directions/ros/',
-  '/terminal/linux/', '/terminal/windows/', '/terminal/cmd/', '/knowledge/graph/',
+  '/terminal/linux/', '/terminal/windows/', '/terminal/cmd/', '/terminal/overview/', '/knowledge/graph/',
   '/projects/hardware/',
   '/projects/hardware/sensor-monitor/', '/projects/hardware/line-follower/', '/projects/hardware/inverted-pendulum/', '/projects/hardware/linux-bringup/', '/projects/hardware/sensor-pcb/', '/projects/hardware/imu-gesture/',
   '/control/', '/control/feedback/', '/control/modeling/', '/control/stability/',
