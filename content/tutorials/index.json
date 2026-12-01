@@ -375,7 +375,7 @@
       "title": "表达式",
       "outcome": "读懂算术、关系、逻辑运算和优先级",
       "category": "C 语言",
-      "canonical": "/c/syntax/",
+      "canonical": "/c/syntax/expressions/",
       "aliases": [
         "/c/syntax/#expressions"
       ],
@@ -383,7 +383,7 @@
       "coverPath": "/shared/covers/c-expressions.svg",
       "coverAlt": "表达式 原创封面",
       "sourceRef": "/c/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "C11 实测 a=14 b=20 c=3 d=1",
       "status": "published",
       "prev": "c.variables",
       "next": "c.if",
