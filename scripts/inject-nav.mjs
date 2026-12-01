@@ -67,7 +67,7 @@ function coversNav(file){
   let list=REG.filter(function(t){return t.tutorialId===m[1];}).slice(0,6);
   if(!list.length) return '';
   const items=list.map(function(t,i){
-    return '<a class="site-cover" href="'+t.canonical+'"><span class="cv-thumb"><img src="'+t.coverPath+'" alt="" width="160" height="90" loading="lazy"></span><span class="cv">'+String(i+1).padStart(2,'0')+'</span><b>'+t.title+'</b><small>'+t.outcome+'</small></a>';
+    return '<a class="site-cover" href="'+t.canonical+'"><span class="cv-thumb"><img src="'+t.coverPath+'" alt="" width="160" height="90" loading="'+(i===0?'eager':'lazy')+'"></span><span class="cv">'+String(i+1).padStart(2,'0')+'</span><b>'+t.title+'</b><small>'+t.outcome+'</small></a>';
   }).join('');
   const it=SITE_INTRO[m[1]]; const introHtml='<section class="site-intro"><h1>'+it[0]+'</h1><p>'+it[1]+'</p><a class="btn btn-primary" href="'+it[2]+'">看学习路径</a></section>'; return '<style data-site-hero-hide="1">'+HERO_HIDE[m[1]]+'{display:none!important}</style>'+introHtml+'<script data-six-hero-clean="1">(function(){var sel="'+HERO_HIDE[m[1]]+'";function rm(){document.querySelectorAll(sel).forEach(function(e){e.remove();});}rm();new MutationObserver(rm).observe(document.body,{childList:true,subtree:true});})();</script>'+'<section class="site-cover-grid" aria-label="课程知识点封面"><div class="sc-head"><b>课程知识点</b><a href="/'+m[1]+'/paths">看完整路径 →</a></div><div class="sc-grid">'+items+'</div></section>';
 }
