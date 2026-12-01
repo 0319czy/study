@@ -1065,6 +1065,166 @@ int main(int argc, char *argv[]) {
 </table>
 <p>用法:先按任务查类别,再看示例,最后用编译器验证。格式符必须匹配类型;宏参数必须加括号;数组长度/指针大小用 `sizeof`;字符串容量含结尾;错误路径也要释放资源。</p>
 </section>
+<section id="deep-types">
+<h2>四十三、把变量与类型讲透:声明、初始化、范围、格式</h2>
+<p>“声明”告诉编译器名字和类型,“定义”才分配存储。`int x;` 在函数内是定义(未初始化),`extern int x;` 是声明。局部变量不初始化就是不确定值,读它是 UB;全局/静态变量默认清零。不要把“编译通过”当成“值有意义”。</p>
+<pre><code>#include &lt;stdio.h&gt;
+int g;                 /* 静态存储期,默认 0 */
+int main(void) {
+    int a;             /* 未初始化,不要读 */
+    int b = 0;         /* 明确初始化 */
+    static int c;      /* 静态,默认 0 */
+    a = 3;             /* 先赋值再读 */
+    printf("%d %d %d %d\n", g, a, b, c); /* 0 3 0 0 */
+    return 0;
+}</code></pre>
+<p>整数范围由类型和平台决定。`int` 通常 32 位,但标准只保证至少 16 位;要固定宽度用 `<stdint.h>` 的 `int32_t/uint32_t`。有符号溢出是 UB;无符号按模回绕。不要用 `int` 存指针/大小;用 `intptr_t/uintptr_t/size_t`。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;limits.h&gt;
+int main(void) {
+    printf("int=%zu min=%d max=%d\n", sizeof(int), INT_MIN, INT_MAX);
+    printf("int32=%zu uint32=%zu\n", sizeof(int32_t), sizeof(uint32_t));
+    uint8_t u = 255;
+    u = u + 1;          /* 回绕到 0(无符号) */
+    printf("%u\n", (unsigned)u);
+    return 0;
+}</code></pre>
+<p>格式符必须和“提升后的类型”匹配:`char/short` 在可变参数里提升为 `int`,用 `%d`;`float` 提升为 `double`,用 `%f`;`size_t` 用 `%zu`;指针用 `%p` 并转 `void *`。不匹配是 UB,printf 可能输出垃圾或崩溃。</p>
+<pre><code>char c = 'A';
+short s = 2;
+float f = 1.5f;
+size_t n = 10;
+printf("%d %d %.2f %zu\n", c, s, f, n);</code></pre>
+<p>`const` 是“通过这个名字只读”,不是“编译期常量”。`const int n = 5; int a[n];` 在 C 中不是标准常量表达式(变长数组规则不同),需要真正常量用 `#define`/`enum`。`volatile` 告诉编译器“可能被外部改变”,不提供原子性,下一门嵌入式再展开。</p>
+</section>
+
+<section id="deep-operators">
+<h2>四十四、把运算符讲透:优先级、结合性、求值顺序</h2>
+<p>优先级决定“先算谁”,结合性决定“同级先左还是先右”,求值顺序决定“先算哪个操作数”。三者不是一回事。`f() + g()` 的调用顺序未指定;`i = i++` 是 UB;`a &amp;&amp; b` 先算 a 且短路;`a &amp; b` 两个都算。</p>
+<pre><code>int a = 1, b = 2, c = 3;
+int x = a + b * c;        /* 7: * 高于 + */
+int y = a &lt;&lt; 1 + 2;       /* 8? 先 + 后 <<,不是 (a<<1)+2 */
+int z = a &amp; b == c;      /* a & (b==c),不要这么写 */
+int w = (a &lt; b) &amp;&amp; (b &lt; c); /* 1,加括号最清楚 */
+</code></pre>
+<p>常见优先级从高到低(简化):后缀 `() [] -> .`、单目 `! ~ ++ -- + - * &amp; sizeof`、乘除余、加减、移位、关系、相等、位与、位异或、位或、逻辑与、逻辑或、条件 `?:`、赋值、逗号。不要背全表;不确定就加括号。</p>
+<pre><code>int i = 0;
+int a = i++;   /* a=0,i=1 */
+int b = ++i;   /* i=2,b=2 */
+int c = (i &gt; 0) ? 10 : 20;
+/* 不要写 i = i++ + ++i; 同一表达式多次修改 i 是 UB */</code></pre>
+<p>整数除法向零截断:`-7/2 == -3`,`-7%2 == -1`;`%` 只用于整数。浮点比较不要用 `==`,用误差范围:`fabs(a-b) &lt; 1e-9`。逻辑运算结果是 0/1,位运算结果按位。</p>
+</section>
+
+<section id="deep-control">
+<h2>四十五、把控制流讲透:真值、悬空 else、switch 贯穿、循环不变量</h2>
+<p>C 没有布尔类型(除 `_Bool`/`stdbool.h`),条件按“非 0 为真”。`if (x = 1)` 是赋值,永远真;开 `-Wall` 会警告。`else` 与最近的未匹配 `if` 结合,叫悬空 else;加花括号避免歧义。</p>
+<pre><code>int x = 0;
+if (x = 1) printf("always\n");   /* 错误示范:赋值 */
+if (x == 1) printf("yes\n");     /* 正确:比较 */
+
+if (x &gt; 0)
+    if (x &gt; 10) printf("big\n");
+    else printf("small\n");      /* else 属于内层 if */</code></pre>
+<p>`switch` 的表达式必须是整数类型;`case` 必须是常量;漏 `break` 会贯穿到下一个 case,有时故意利用,但必须注释。`default` 处理未知值。`switch` 不能直接用字符串/浮点。</p>
+<pre><code>switch (x) {
+    case 0: printf("zero\n"); /* 贯穿 */
+    case 1: printf("one\n"); break;
+    default: printf("other\n"); break;
+}</code></pre>
+<p>循环要写清“初始化、条件、更新”和“不变量”。`for (int i=0; i&lt;n; i++)` 执行 n 次;`i&lt;=n` 执行 n+1 次;`continue` 跳到下一次更新,`break` 直接退出。循环变量在循环结束后是否可见取决于作用域;不要在循环外使用块内变量。</p>
+<pre><code>for (int i = 0; i &lt; 5; i++) {
+    if (i == 2) continue;  /* 跳过 2 */
+    if (i == 4) break;     /* 到 4 停止 */
+    printf("%d ", i);      /* 0 1 3 */
+}</code></pre>
+<p>读循环时问:边界是否包含?空输入/1 个元素是否正确?`n` 是 `size_t` 时倒序 `i&gt;=0` 恒真;用 `for (size_t i=n; i-- &gt;0;)` 或带符号下标。</p>
+</section>
+
+<section id="deep-arrays">
+<h2>四十六、把数组与字符串讲透:连续内存、下标、结尾、越界</h2>
+<p>数组是一段连续内存,元素类型相同;下标从 0 到 n-1。`a[i]` 的地址是 `a + i*sizeof(element)`;`&amp;a[i]` 与 `a+i` 值相同。`sizeof(a)` 是总字节,`sizeof(a[0])` 是单元素;元素个数是两者相除。</p>
+<pre><code>int a[4] = {10, 20, 30, 40};
+/* 内存示意: [10][20][30][40] */
+printf("%d %d\n", a[0], *(a + 2));       /* 10 30 */
+printf("%zu %zu\n", sizeof a, sizeof a[0]); /* 16 4 */
+int n = sizeof a / sizeof a[0];          /* 4 */</code></pre>
+<p>字符串是 `char` 数组 + 结尾 `'\0'`。`"hello"` 占 6 字节;`strlen` 数到 `'\0'` 不含结尾,`sizeof` 含结尾(数组定义处)。目标缓冲容量必须 ≥ 字符数+1;`strcpy` 不检查,`snprintf` 限制写入。</p>
+<pre><code>char s[] = "hello";       /* 6 字节 */
+char t[5] = "hello";      /* 没有结尾,错误示范 */
+char u[16];
+snprintf(u, sizeof u, "%s", s);  /* 安全,自动补 '\0' */
+printf("%zu %zu\n", strlen(s), sizeof s); /* 5 6 */</code></pre>
+<p>越界写可能改坏相邻变量/返回地址,可能不立即报错。ASan 能查;不要用“多留一点”代替边界检查。二维数组 `int m[2][3]` 是连续 6 个 int;传参要写 `int m[][3]`,不能 `int **`。</p>
+</section>
+
+<section id="deep-functions">
+<h2>四十七、把函数讲透:调用栈、值传递、返回、作用域</h2>
+<p>调用函数时,返回地址、参数、局部变量、保存的寄存器会压栈;函数返回后栈帧失效。按值传参意味着函数拿到副本;要改调用者变量传指针。数组参数退化为指针,所以必须另传长度。</p>
+<pre><code>void add_one(int x) { x++; }           /* 不影响调用者 */
+void add_one_ptr(int *p) { (*p)++; }   /* 影响调用者 */
+
+int x = 1;
+add_one(x);       /* x 仍 1 */
+add_one_ptr(&amp;x);  /* x 变 2 */</code></pre>
+<p>返回指针时,不能返回局部变量/局部数组地址;可以返回静态/全局/堆/调用者传入的指针。返回 `int` 的函数所有路径都要有返回值;`main` 的 `return 0` 表示成功。</p>
+<pre><code>int *bad(void) { int x = 1; return &amp;x; }   /* 悬空,错误 */
+int *good(int *out) { *out = 1; return out; }</code></pre>
+<p>作用域从声明处到块结束;函数原型里的参数名可省略;`static` 局部变量只初始化一次,跨调用保留;文件范围 `static` 限制链接。递归必须终止并注意栈深度;尾递归 C 不保证优化。</p>
+</section>
+
+<section id="deep-preproc">
+<h2>四十八、把预处理讲透:文本替换、守卫、条件编译</h2>
+<p>预处理器在编译前做文本替换。`#define PI 3.14` 不是变量;`#define SQUARE(x) ((x)*(x))` 参数必须加括号;多语句宏用 `do { ... } while (0)`。宏没有类型/作用域/调试信息,能用函数就用函数。</p>
+<pre><code>#define BAD_SQUARE(x) x * x
+#define GOOD_SQUARE(x) ((x) * (x))
+BAD_SQUARE(1 + 2)   /* 1 + 2*1 + 2 = 5,不是 9 */
+GOOD_SQUARE(1 + 2)  /* 9 */</code></pre>
+<p>头文件用 include guard:`#ifndef X_H / #define X_H / ... / #endif`;或 `#pragma once`。头文件只放声明/宏/`static inline`,不要放函数定义/全局变量定义,否则多文件重复定义。</p>
+<pre><code>#ifndef UTIL_H
+#define UTIL_H
+int add(int a, int b);   /* 声明 */
+#define MAX(a,b) ((a)&gt;(b)?(a):(b))
+#endif</code></pre>
+<p>条件编译 `#if/#ifdef/#ifndef/#elif/#else/#endif` 在预处理阶段选择代码;`defined(X)` 判断宏;`#error` 主动失败。不要用条件编译隐藏平台差异到无法阅读;不要把运行时逻辑写进 `#if`。</p>
+</section>
+
+<section id="deep-io">
+<h2>四十九、把 printf/scanf 讲透:格式、返回值、缓冲区</h2>
+<p>`printf` 返回输出字符数(负值表示错误),格式符必须匹配参数类型。`scanf` 返回成功赋值项数,遇到 EOF 返回 EOF;`%s` 不限制长度,容易溢出,工程里用 `fgets` + 解析。输入后缓冲区可能残留换行/非法字符,影响下一次读取。</p>
+<pre><code>int n;
+if (scanf("%d", &amp;n) != 1) {
+    fprintf(stderr, "not a number\n");
+    return 1;
+}
+printf("n=%d\n", n);</code></pre>
+<p>`fgets` 最多读 size-1 个字符并补 `'\0'`,保留换行;行太长会分多次返回。`fputs` 写字符串,`fprintf` 格式化写文件。`stdout` 行缓冲/全缓冲,程序异常退出可能丢输出;需要及时看到就 `fflush(stdout)` 或写 stderr。</p>
+<pre><code>char line[128];
+while (fgets(line, sizeof line, stdin)) {
+    line[strcspn(line, "\n")] = '\0';  /* 去换行 */
+    printf("[%s]\n", line);
+}</code></pre>
+<p>`%d` 对应 int,`%ld` long,`%lld` long long,`%u` unsigned,`%zu` size_t,`%f` double,`%c` char,`%s` 字符串,`%p` 指针。`scanf` 的 `%f` 要 `float*`,`%lf` 才是 `double*`;`printf` 的 `%f` 可直接打 double。</p>
+</section>
+
+<section id="deep-ub">
+<h2>五十、把未定义行为讲透:为什么“能跑”不等于正确</h2>
+<p>UB 是标准不规定结果的行为。编译器可以假设它不会发生,从而删除/重排代码;同一程序换优化级别/编译器可能结果不同。常见 UB:越界、空/野指针、有符号溢出、移位越界、未初始化读取、返回局部地址、格式不匹配、同一表达式多次修改同一变量、`free` 非堆地址/重复释放。</p>
+<pre><code>int a[3];
+a[3] = 0;                 /* 越界 */
+int x;
+if (x == 0) { }           /* 未初始化读 */
+int y = 2147483647 + 1;   /* 有符号溢出 */
+int z = 1 &lt;&lt; 32;           /* 移位越界(32 位 int) */
+</code></pre>
+<p>调试顺序:开 `-Wall -Wextra -Werror`;用 `-fsanitize=address,undefined`;用 `gdb` 看栈;把输入/代码缩到最小;一次只改一个变量。不要用“加打印/加重启”掩盖 UB;先证明没有越界/悬空/未初始化,再谈逻辑。</p>
+<pre><code>gcc -std=c11 -Wall -Wextra -Werror -g \
+    -fsanitize=address,undefined main.c -o app
+./app</code></pre>
+<p>“讲透”的标准不是背术语,而是能对每段代码回答:对象在哪、活多久、谁拥有、边界在哪、失败会怎样。能回答,才算真正掌握 C 语法。</p>
+</section>
+
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -1077,7 +1237,7 @@ int main(int argc, char *argv[]) {
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a><a href="#pointerbounds">指针边界/const/restrict</a><a href="#filecli">文件+参数综合</a><a href="#finalcheck">语法自测</a><a href="#cheatsheet">速查表</a></aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a><a href="#pointerbounds">指针边界/const/restrict</a><a href="#filecli">文件+参数综合</a><a href="#finalcheck">语法自测</a><a href="#cheatsheet">速查表</a><a href="#deep-types">变量/类型讲透</a><a href="#deep-operators">运算符讲透</a><a href="#deep-control">控制流讲透</a><a href="#deep-arrays">数组/字符串讲透</a><a href="#deep-functions">函数讲透</a><a href="#deep-preproc">预处理讲透</a><a href="#deep-io">printf/scanf讲透</a><a href="#deep-ub">UB讲透</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
