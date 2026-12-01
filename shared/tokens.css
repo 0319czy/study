@@ -112,3 +112,13 @@
 
 /* 主按钮白字,避免浅色主色底上出现深色字 */
 .btn-primary,.btn.btn-primary{color:#fff!important}
+
+/* T2 正文色带:手机高度压到 142–178 */
+@media(max-width:760px){
+  .article-banner{padding:12px 14px!important;min-height:0!important;gap:0!important}
+  .article-banner h1{font-size:24px!important;line-height:1.2!important;margin:4px 0 6px!important}
+  .article-banner .banner-out{font-size:13px!important;line-height:1.55!important;margin:0 0 4px!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .article-banner .banner-meta{display:none!important}
+  .article-banner .btn{min-height:34px!important;padding:6px 10px!important;font-size:12.5px!important}
+  .article-banner .banner-fig{display:none!important}
+}
