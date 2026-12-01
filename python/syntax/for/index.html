@@ -18,9 +18,12 @@ code{background:var(--ui-code);padding:1px 4px;border-radius:4px}
 .article-banner .banner-fig svg{display:block;width:280px;height:150px;border-radius:12px}
 .lesson-head{display:none!important}
 @media(max-width:760px){.article-banner{grid-template-columns:1fr;padding:16px 18px;min-height:0}.article-banner .banner-fig{display:none}.article-banner h1{font-size:28px}}
-</style><header class="article-banner">
+<style>
+.article-banner .banner-fig img{display:block;width:280px;height:auto;border-radius:12px}
+@media(max-width:760px){.article-banner .banner-fig{display:none}}
+</style></style><header class="article-banner">
 <div class="banner-copy"><div class="crumb">课程正文 · 循环控制</div><h1>Python 的 for 是遍历,不是 C 三段式</h1><p class="banner-out">说清每次拿到什么、range 的边界,并用同一组读数得到 2。</p><p class="banner-meta">先修:变量与判断 · 已验证 C11/Python 3 同组 22/31/29℃</p><a class="btn btn-primary" href="#main">读第一个例子</a></div>
-<div class="banner-fig" aria-hidden="true"><svg viewBox="0 0 280 150"><rect width="280" height="150" rx="12" fill="#EAF2FF"/><path d="M30 110h40V72h40v38h40V50h40v60h40" fill="none" stroke="#234F9C" stroke-width="3"/><circle cx="70" cy="72" r="5" fill="#157F5B"/><circle cx="150" cy="50" r="5" fill="#157F5B"/><text x="30" y="136" font-size="12" fill="#465C71">22     31     29</text></svg></div>
+<div class="banner-fig"><img src="/shared/covers/python-for.svg" alt="Python 的 for 是遍历 原创封面" width="280" height="157" loading="lazy"></div>
 </header>
 <div class="lesson-two"><article class="section" id="main"><h2>第一个小例</h2><pre class="code">temps = [22, 31, 29]
 count = 0

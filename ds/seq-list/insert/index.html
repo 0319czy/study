@@ -20,12 +20,15 @@ pre.code{max-height:430px;overflow:auto;padding:12px;background:var(--ui-code);b
 .article-banner{display:grid;grid-template-columns:minmax(0,1.3fr) 280px;gap:24px;align-items:center;background:linear-gradient(135deg,#EAF2FF,#F4FAF8);border:1px solid var(--tok-line);border-radius:18px;padding:24px 28px;margin:14px 0 18px;min-height:210px;box-sizing:border-box}
 .article-banner .crumb{font-size:12px;letter-spacing:.08em;color:va<header class="article-banner">
 <div class="banner-copy"><div class="crumb">课程正文 · 数据结构</div><h1>顺序表插入:容量 5,索引 1 插 20</h1><p class="banner-out">在容量 5 的顺序表里,把 [10,30,40] 插成 [10,20,30,40],并说清搬了谁、为什么从后往前搬。</p><p class="banner-meta">C11 + Python 3 同夹具 · 输出已实测</p><a class="btn btn-primary" href="#main">读第一个例子</a></div>
-<div class="banner-fig" aria-hidden="true"><svg viewBox="0 0 280 150"><rect width="280" height="150" rx="12" fill="#EAF2FF"/><rect x="24" y="42" width="44" height="44" rx="6" fill="none" stroke="#234F9C" stroke-width="2"/><rect x="82" y="42" width="44" height="44" rx="6" fill="none" stroke="#234F9C" stroke-width="2"/><rect x="140" y="42" width="44" height="44" rx="6" fill="#E9F7F0" stroke="#157F5B" stroke-width="2"/><rect x="198" y="42" width="44" height="44" rx="6" fill="none" stroke="#6C8298" stroke-width="2"/><path d="M68 64h14M126 64h14M184 64h14" stroke="#6C8298" stroke-width="2"/><text x="24" y="116" font-size="11" fill="#465C71">索引 / 指针 / 状态</text></svg></div>
+<div class="banner-fig"><img src="/shared/covers/ds-seq-list-insert.svg" alt="顺序表插入 原创封面" width="280" height="157" loading="lazy"></div>
 </header>
 -banner .banner-meta{font-size:12.5px;color:var(--tok-muted);margin:0 0 10px}
 .article-banner .banner-fig svg{display:block;width:280px;height:150px;border-radius:12px}
 @media(max-width:760px){.article-banner{grid-template-columns:1fr;padding:14px 18px;min-height:0}.article-banner .banner-fig{display:none}.article-banner h1{font-size:26px}.article-banner .banner-meta{display:none}}
-</style>
+<style>
+.article-banner .banner-fig img{display:block;width:280px;height:auto;border-radius:12px}
+@media(max-width:760px){.article-banner .banner-fig{display:none}}
+</style></style>
 <script>
 function showLang(btn){var root=btn.closest('.code-tabs').parentElement;root.querySelectorAll('.code-tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b===btn));});root.querySelectorAll('.code-panel').forEach(function(p){p.classList.toggle('is-on',p.getAttribute('data-lang')===btn.getAttribute('data-lang'));});}
 </script>
