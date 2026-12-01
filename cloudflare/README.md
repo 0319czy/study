@@ -21,6 +21,19 @@ auth_domain: 1kni4r.cloudflareaccess.com
 
 尚未创建应用/策略;自定义域名仍需要拥有 1kni4r.top 的 zone。
 
+## 本地端到端验证(2026-12-01)
+
+`wrangler dev --port 8790` + 本地 D1:
+
+```text
+GET  /api/health → 200 {"ok":true}
+GET  /api/stats  → 200 {"views":0,"days":0,"pages":0,...}
+POST /api/views  → 200 {"ok":true,"day":"2026-12-01","path":"/linux/"}
+GET  /api/stats  → 200 {"views":1,"days":1,"pages":1,...}
+```
+
+这验证了 Worker 路由、D1 写入/汇总和 HTTP 响应;远程 workers.dev 仍受本机 TLS 限制。
+
 
 用途:给平台提供真实浏览计数,不连接第三方分析,不伪造数据。
 
