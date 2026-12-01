@@ -1,0 +1,46 @@
+# 1kni4r 统计后台
+
+用途:给平台提供真实浏览计数,不连接第三方分析,不伪造数据。
+
+## 前置条件
+
+1. Cloudflare 账号已启用 **Access**;
+2. API token 具备 **Workers Scripts:Edit**、**D1:Edit**、**Cloudflare Access: Apps and Policies:Edit**;
+3. `1kni4r.top` 已在当前账号的 zone 列表里。
+
+## 部署
+
+```bash
+cd cloudflare
+npx wrangler d1 create 1kni4r_stats
+# 把返回的 database_id 填进 wrangler.toml
+npx wrangler d1 execute 1kni4r_stats --remote --file=schema.sql
+npx wrangler deploy
+```
+
+## 接口
+
+- `GET /api/health` → `{ok:true}`
+- `GET /api/stats` → 真实汇总;空库返回 0
+- `POST /api/views` → `{"path":"/linux/"}` 计数 +1
+
+## Access
+
+在 Zero Trust → Access → Applications 给 `/api/stats` 和后台页面加策略:
+
+- Action: Allow
+- Include: Emails → 管理员邮箱
+
+`/api/views` 需要公开给站点调用,不要套 Access;只限制读接口。
+
+## 验证
+
+```bash
+curl -s https://1kni4r.top/api/health
+curl -s https://1kni4r.top/api/stats
+curl -s -X POST https://1kni4r.top/api/views \
+  -H 'content-type: application/json' \
+  -d '{"path":"/linux/"}'
+```
+
+空库时 `views/days/pages` 必须是 0,不能返回假数据。
