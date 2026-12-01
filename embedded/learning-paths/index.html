@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="嵌入式总览:从传感器/电源/执行器到 MCU、HAL 与外设、中断/RTOS、Linux、通信与界面、调试交付的完整设备链;含岗位方向、推荐顺序与起始课,ADC 931 与 M1 10 字节帧作为项目与知识链接。" /><title>嵌入式:看懂一台设备的全链 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>
+.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}
+.toc{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.toc a{display:flex;gap:9px;align-items:baseline;text-decoration:none;border:1px solid #1e2a38;border-radius:10px;padding:9px 11px;background:#0b1118;font-size:13px;color:#c7d3df}
+.toc a:hover{border-color:#5eead4;color:#5eead4}
+.toc a b{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4;flex:none}
+.toc a span{color:#8b9bb0;font-size:11.5px}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
+.layer{border:1px solid #1e2a38;border-radius:12px;padding:12px 14px;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8));font-size:13px;line-height:1.7;color:#c7d3df}
+.layer .n{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4}
+.layer h3{margin:4px 0 6px;font-size:15px;color:#e6edf3}
+.layer .x{color:#8b9bb0;font-size:12.5px}
+.layer .fail{color:#fbbf24;font-size:12.5px}
+.layer a{font-size:12.5px}
+.game{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip-btn{font:inherit;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip-btn:hover{border-color:#2c4257}
+.chip-btn.sel{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.12)}
+.chip-btn.done{border-color:rgba(94,234,212,.5);color:#5eead4}
+.chip-btn.bad{border-color:rgba(248,113,113,.6);color:#f87171}
+.game-status{font-size:12.5px;line-height:1.7;color:#9fb3c8;border:1px solid #1e2a38;border-radius:8px;padding:8px 10px;background:#0b1118;margin:8px 0 0}
+.game-status.ok{color:#5eead4;border-color:rgba(94,234,212,.4)}
+.game-status.bad{color:#fda4af;border-color:rgba(248,113,113,.45)}
+.plat{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.plat .opts{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.plat .opts button{font:inherit;font-size:12.5px;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:8px;padding:7px 11px;cursor:pointer;text-align:left}
+.plat .opts button.on{border-color:#5eead4;color:#5eead4}
+.plat-explain{font-size:12.5px;line-height:1.8;color:#9fb3c8}
+html[data-theme="light"] .layer{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .layer h3{color:#16211d !important}
+html[data-theme="light"] .game,html[data-theme="light"] .plat,html[data-theme="light"] .game-status{background:#fff !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .chip-btn{background:#f4f6f1 !important;color:#33404a !important;border-color:#d8ded6 !important}
+html[data-theme="light"] .toc a{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .toc a span{color:#5c6a63 !important}
+@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}
+
+html[data-theme="light"] .fit-strip > div { background:#fff !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .fit-strip b { color:#0f766e !important; }
+html[data-theme="light"] .fit-strip .muted { color:#33404a !important; }
+html[data-theme="light"] .three-doors a { color:#33404a !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; border-color:#0f766e !important; }
+
+@media (max-width: 720px) {
+  .page table { display:block; overflow-x:auto; }
+  .page td, .page th { white-space:normal; }
+  .page td:first-child, .page th:first-child { white-space:normal !important; }
+}
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
+</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-embedded-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/embedded/">嵌入式总览</a> / 学习路线与岗位</nav>
+<header class="article-banner"><div><div class="kicker">嵌入式总览 · 第三层</div><h1>学习路线与岗位</h1><p class="lead">按要解决的问题选方向,再决定学习顺序。</p></div><img src="/shared/covers/module-embedded-overview.svg" alt="" width="280" height="157" loading="eager"></header>
+<section class="section" id="jobs">
+<h2>5. 岗位方向与推荐顺序:先选你要解决的那类问题</h2>
+<p>嵌入式不是一个岗位,而是一串岗位。先选“你想把时间花在哪”,再看它的起始课与下一课;下面的课都在本站有可打开的材料。</p>
+<table>
+<tr><th>方向</th><th>主要工作</th><th>核心课</th><th>起始课(先点这个)</th><th>常见项目</th></tr>
+<tr><td><b>MCU 固件</b></td><td>GPIO/定时器/ADC/UART/DMA、中断与状态机、低功耗</td><td><a href="/mcu/">MCU</a> · <a href="/c/embedded/">嵌入式 C</a></td><td><a href="/mcu/">MCU Playground</a></td><td>传感器节点、电机驱动、按键面板</td></tr>
+<tr><td><b>RTOS 应用</b></td><td>任务划分、队列/信号量、优先级与栈、实时性分析</td><td><a href="/rtos/">RTOS</a></td><td><a href="/rtos/learn/basics/">RTOS 基础</a></td><td>采集+通信多任务、控制环</td></tr>
+<tr><td><b>Linux 驱动 / 内核</b></td><td>设备树、probe、字符设备、中断与并发、DMA</td><td><a href="/linux/">Linux 驱动</a> · <a href="/linux-build/start/">系统构建</a></td><td><a href="/linux/">Linux 驱动</a></td><td>串口网关、摄像头、工业接口卡</td></tr>
+<tr><td><b>设备应用 / 网关</b></td><td>进程与文件、协议解析、CSV/数据库、Web/图表、OTA</td><td><a href="/linux-user/start/">Linux 用户态</a> · <a href="/network/">网络</a></td><td><a href="/linux-user/start/">用户态入门</a></td><td>M3 网关、数据回放、远程升级</td></tr>
+<tr><td><b>控制 / 运动</b></td><td>采样与执行周期、PID/状态空间、编码器与电机</td><td><a href="/control/">控制理论</a> · <a href="/motion-control/">运动控制</a></td><td><a href="/control/">控制理论</a></td><td>倒立摆、差速小车、云台</td></tr>
+<tr><td><b>机器人 / 感知</b></td><td>ROS 节点、TF、传感器标定、SLAM/导航</td><td><a href="/ros/basics/">ROS</a> · <a href="/robot-sensors/">传感器</a></td><td><a href="/ros/basics/">ROS 基础</a></td><td>移动机器人、机械臂</td></tr>
+<tr><td><b>测试 / 交付</b></td><td>复现、日志、边界用例、出厂检查、版本与回滚</td><td><a href="/projects/m5/">M5 交付</a> · <a href="/tools/">工具</a></td><td><a href="/projects/m5/">M5 交付</a></td><td>把 M0–M5 做成可复现证据</td></tr>
+</table>
+<h3>5.1 推荐顺序(零基础主线)</h3>
+<ol>
+<li><b>先补能读能写:</b><a href="/c/start/">C 与工程工具</a>(变量/循环/函数/指针)→ <a href="/digital/start/">数字电路</a>(逻辑门与电平)→ <a href="/foundations/analog/">模拟电子</a>(分压/RC/二极管)。</li>
+<li><b>让一块板动起来:</b><a href="/mcu/">MCU</a> 的 GPIO(点灯/读按键)→ 定时器与中断 → UART 打印 → ADC 采样 → DMA。</li>
+<li><b>把并发讲清楚:</b><a href="/rtos/learn/basics/">RTOS 基础</a>(任务/调度/栈)→ <a href="/rtos/learn/sync">队列与同步</a>。</li>
+<li><b>接到系统里:</b><a href="/linux-user/start/">Linux 用户态</a>(进程/文件/PTY)→ <a href="/linux/">Linux 驱动</a>(设备树/probe)。</li>
+<li><b>做完整项目:</b><a href="/projects/collect/">M0 采集</a> → <a href="/projects/m1/">M1 通信</a> → <a href="/projects/m2/">M2 多任务</a> → <a href="/projects/m3/">M3 网关</a> → <a href="/projects/m4/">M4 展示</a> → <a href="/projects/m5/">M5 交付</a>。</li>
+</ol>
+<h3>5.2 按目标跳转:五条路线</h3>
+<div class="chain">
+  <div class="layer"><h3>我更喜欢电路</h3><p class="x">从分压、RC、二极管、MOSFET 开始,再回到数字接口。</p><p><a href="/foundations/analog/">模拟电子</a> → <a href="/digital/start/#ch4-levels">数字电平</a> → <a href="/pcb/">PCB</a></p></div>
+  <div class="layer"><h3>我想写驱动</h3><p class="x">先会用 Linux 命令和文件描述符,再进内核设备树与 probe。</p><p><a href="/linux-user/start/">用户态</a> → <a href="/linux/">驱动</a> → <a href="/linux-build/start/">系统构建</a></p></div>
+  <div class="layer"><h3>我想做设备应用/网关</h3><p class="x">进程、串口、协议、CSV、Web;驱动与 MCU 只需读懂接口。</p><p><a href="/linux-user/start/">用户态</a> → <a href="/network/">网络</a> → <a href="/projects/m3/">M3 网关</a></p></div>
+  <div class="layer"><h3>我想做控制</h3><p class="x">先建模与采样,再 PID/状态空间,最后落到电机与运动。</p><p><a href="/control/">控制理论</a> → <a href="/motion-control/">运动控制</a> → <a href="/projects/m2/">M2 多任务</a></p></div>
+  <div class="layer"><h3>我想做机器人</h3><p class="x">ROS 节点/话题/TF,配传感器标定与导航;底层仍要懂 MCU。</p><p><a href="/ros/basics/">ROS 基础</a> → <a href="/robot-sensors/">传感器</a> → <a href="/ros/">ROS 实验室</a></p></div>
+</div>
+</section>
+<section class="section" id="example">
+<h2>6. ADC 931 与 M1 的 10 字节帧:已有正确工件(知识卡)</h2>
+<p>下面两个数字是站内已经核对过的工件,现在作为<b>项目课与知识链接</b>放在这里,不再当总览的第一道题。想动手做,去 <a href="/projects/collect/">M0 采集</a> 与 <a href="/projects/m1/">M1 通信</a>;想补采样原理,去 <a href="/digital/start/#ch7-pulse">数字电路第 7 章</a>。</p>
+<h3>6.1 12 位 ADC:0.75V 为什么读到 931</h3>
+<div class="formula">
+  码值 = round(V<sub>in</sub> / V<sub>ref</sub> × (2<sup>n</sup> − 1))<br>
+  12 位、3.3V:0.75 / 3.3 × 4095 = 930.68 → <b>931</b>;1 LSB = 3.3/4095 ≈ 0.806mV<br>
+  <span class="dim">温度换算:T = (code / 4095 × 3.3 − 0.5) / 0.01,931 → 约 25.03°C。</span>
+</div>
+<table>
+<tr><th>量</th><th>计算</th><th>结果</th></tr>
+<tr><td>满量程</td><td>2¹²−1</td><td>4095</td></tr>
+<tr><td>1.65V 对应码值</td><td>1.65/3.3×4095</td><td>2048</td></tr>
+<tr><td>25°C 对应电压</td><td>0.5 + 0.01×25</td><td>0.75V</td></tr>
+<tr><td>25°C 对应码值</td><td>0.75/3.3×4095 = 930.68</td><td>931</td></tr>
+</table>
+<h3>6.2 M1 正式帧:恰好 10 字节</h3>
+<table>
+<tr><th>字段</th><th>字节</th><th>值</th><th>说明</th></tr>
+<tr><td>帧头</td><td>2</td><td>AA 55</td><td>接收端先找它对齐</td></tr>
+<tr><td>LEN</td><td>1</td><td>04</td><td>只数 DATA 长度,不是整帧</td></tr>
+<tr><td>SEQ</td><td>1</td><td>01</td><td>序号,用于对齐/丢帧检测</td></tr>
+<tr><td>CMD</td><td>1</td><td>01</td><td>传感器帧</td></tr>
+<tr><td>DATA</td><td>4</td><td>29 09 2E 16</td><td>温度 2345、湿度 5678,小端 int16</td></tr>
+<tr><td>XOR</td><td>1</td><td>E3</td><td>覆盖 AA 到 DATA 最后一个字节</td></tr>
+</table>
+<p><b>时间:</b>8N1 每字节 = 1 起始 + 8 数据 + 1 停止 = 10 bit;10 字节 = 100 bit;115200 bit/s → 100/115200 ≈ <b>0.868ms</b>;100Hz 时占 8.68% 带宽。注意:旧的 11 字节求和帧不兼容 M1 解析器(会报 bad len),不要接 M3。</p>
+<p class="muted" style="font-size:12.5px">证据级别:principle(手算);帧与时间未在真实板卡上示波器复测,标 hardware-pending。项目页里再按实际固件核对。</p>
+</section>
+</main>
+<script data-viewtabs="1">
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(!tabs.length||!panels.length)return;
+  document.documentElement.classList.add('js');
+  var VIEWS=['start','topics','practice'];
+  function pick(){
+    try{
+      var q=new URLSearchParams(location.search);
+      var v=q.get('view');
+      if(VIEWS.indexOf(v)<0){
+        var h=location.hash.replace('#','');
+        if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+      }
+      return VIEWS.indexOf(v)>=0?v:'start';
+    }catch(e){return 'start';}
+  }
+  function setActive(v,push){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-view')===v;
+      t.setAttribute('aria-selected',String(on));
+      t.tabIndex=on?0:-1;
+      t.classList.toggle('active',on);
+    });
+    panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+    var url=location.pathname+'?view='+v;
+    try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      setActive(t.getAttribute('data-view'),true);
+      t.focus();
+    });
+    t.addEventListener('keydown',function(e){
+      var idx=tabs.indexOf(t),next=-1;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+      else if(e.key==='Home')next=0;
+      else if(e.key==='End')next=tabs.length-1;
+      else return;
+      e.preventDefault();
+      var nt=tabs[next];
+      nt.focus();
+      setActive(nt.getAttribute('data-view'),true);
+    });
+  });
+  window.addEventListener('popstate',function(){setActive(pick(),false);});
+  window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+  setActive(pick(),false);
+})();
+</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+<script data-embedded-oldhash="1">(function(){var m={"game":"/embedded/device-chain/",chain:"/embedded/device-chain/",goal:"/embedded/device-chain/",platform:"/embedded/platforms/",jobs:"/embedded/learning-paths/","lab-m0-m5-pipeline":"/embedded/m0-m5/",trouble:"/embedded/m0-m5/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
+</body></html>
