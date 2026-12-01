@@ -23,3 +23,5 @@
 .cui-featured.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.cui-featured.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.cui-featured.three{grid-template-columns:1fr}}
+.word-stat{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:6px 10px;border:1px solid #d8e2ef;background:#fff;border-radius:999px;color:#5a6b7f;font:12px/1.4 ui-monospace,monospace}
+.word-stat:before{content:"字数";color:#234f9c;font-weight:700}

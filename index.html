@@ -957,5 +957,6 @@ footer .site-stats h2{font-size:15px;margin:0 0 8px}
   <script data-ann-script="1">(function(){var items=[].slice.call(document.querySelectorAll('.ann-item'));if(!items.length)return;var i=0,timer=null;function show(n){items.forEach(function(x,k){x.classList.toggle('is-on',k===n);});i=n;}function stop(){if(timer){clearInterval(timer);timer=null;}}function start(){stop();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){show((i+1)%items.length);},8000);}var bar=document.querySelector('.ann-bar');bar.addEventListener('mouseenter',stop);bar.addEventListener('mouseleave',start);bar.addEventListener('focusin',stop);bar.addEventListener('focusout',start);document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});start();})();</script>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <script src="/shared/live-stats.js" defer></script>
+<script src="/shared/word-stats.js" defer></script>
 </body>
 </html>
