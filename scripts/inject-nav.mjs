@@ -20,15 +20,12 @@ const TOKENS = '<link rel="stylesheet" href="/shared/six-tokens.css" data-six-to
 const NAV = `<nav id="platform-nav" aria-label="平台导航">
   <a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a>
   <div class="navlinks">
-    <a href="/">学习工作台</a>
-    <a href="/start/">从零起点</a>
     <a href="/route/">学习路线</a>
-    <a href="/knowledge/">知识库</a>
-    <a href="/labs/">实验室</a>
-    <a href="/projects/">项目实战</a>
-    <a href="/tools/">工具与资料</a>
-    <a href="/archive/">学习档案</a>
+    <a href="/labs/">实验</a>
+    <a href="/projects/">项目</a>
+    <a href="/knowledge/graph/">知识图谱</a>
   </div>
+  <a class="nav-archive" href="/workbench/">工作台</a>
   <a class="navsearch" href="/search/">搜索 ⌕</a>
   <button type="button" id="theme-toggle" data-theme-toggle class="theme-toggle">深色</button>
 </nav>`;

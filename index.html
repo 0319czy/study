@@ -303,19 +303,41 @@
 .all-courses>summary{cursor:pointer;padding:14px 0;font-size:15px;color:var(--tok-text)}
 .all-courses>summary span{color:var(--tok-muted);font-size:12.5px}
 .all-courses[open]{padding-bottom:16px}
+
+/* WPS footer */
+.footer-inner{max-width:1280px;margin:0 auto;padding:24px 24px 30px;display:flex;flex-direction:column;gap:14px}
+.footer-quick{display:flex;flex-wrap:wrap;gap:10px 18px;padding-bottom:12px;border-bottom:1px solid var(--tok-line)}
+.footer-quick a{font-size:14px;color:var(--tok-text);text-decoration:none}
+.footer-quick a:hover{color:var(--tok-brand)}
+.footer-groups{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-top:4px}
+.footer-groups h3{font-size:15px;margin:0 0 6px;color:var(--tok-text)}
+.footer-groups a{display:block;font-size:14px;color:var(--tok-muted);text-decoration:none;padding:2px 0}
+.footer-groups a:hover{color:var(--tok-brand)}
+.footer-copy{font-size:12px;color:var(--tok-muted);margin:0;padding-top:8px;border-top:1px solid var(--tok-line)}
+footer{background:var(--tok-surface);border-top:1px solid var(--tok-line)}
+footer .site-stats{max-width:1000px;width:100%;margin:0 auto;padding:0;border-top:0}
+footer .site-stats h2{font-size:15px;margin:0 0 8px}
+@media(max-width:700px){.footer-groups{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.footer-groups{grid-template-columns:1fr}}
+
+.course-strip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:22px 0 10px;padding:10px 0;border-top:1px solid var(--tok-line);border-bottom:1px solid var(--tok-line);font-size:14px}
+.course-strip b{color:var(--tok-muted);font-weight:600;margin-right:4px}
+.course-strip a{color:var(--tok-text);text-decoration:none;padding:5px 2px}
+.course-strip a:hover{color:var(--tok-brand)}
+@media(max-width:600px){.course-strip{gap:4px 12px;font-size:13px;padding:8px 0}}
 </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主内容</a>
-<div class="ann-bar" role="region" aria-label="站点公告"><div class="ann-wrap"><span class="ann-tag">公告</span><div class="ann-items" aria-live="polite"><a class="ann-item is-on" href="/">12-01 · 默认浅色与蓝白主题上线</a><a class="ann-item" href="/ds/#lab-seq-fixed">12-01 · 数据结构固定顺序表书签修复</a><a class="ann-item" href="/knowledge/">12-01 · 六站移动目录与本页目录补全</a></div><div class="ann-actions"><button type="button" data-ann-prev aria-label="上一条公告">上一条</button><button type="button" data-ann-next aria-label="下一条公告">下一条</button><button type="button" data-ann-pause aria-pressed="false">暂停</button><a href="/announcements/">全部公告</a></div></div></div>
+<div class="ann-bar" role="region" aria-label="站点公告"><div class="ann-wrap"><span class="ann-tag">公告</span><div class="ann-items" aria-live="polite"><a class="ann-item is-on" href="/">12-01 · 默认浅色与蓝白主题上线</a><a class="ann-item" href="/ds/#lab-seq-fixed">12-01 · 数据结构固定顺序表书签修复</a><a class="ann-item" href="/knowledge/">12-01 · 六站移动目录与本页目录补全</a></div><div class="ann-actions"><a href="/announcements/">全部公告</a></div></div></div>
   <header class="site-header">
     <div class="nav-inner">
       <a class="brand" href="/">嵌入式学习工坊</a>
       <nav class="mainnav" aria-label="主导航">
         <a href="/route/">学习路线</a>
-        <a href="#cards" aria-current="page">课程</a>
+        
         <a href="/labs/">实验</a>
         <a href="/projects/">项目</a>
         <a href="/knowledge/graph/">知识图谱</a>
@@ -336,7 +358,7 @@
         <p class="hero-sub">适合零基础:先选自己的电脑环境,做一个能看到结果的练习;再从终端命令行和 C 开始,按工程基础、嵌入式工程、方向专题往前走。</p>
         <div class="hero-actions">
           <a class="btn btn-primary" id="primary-cta" href="/start/">开始学习</a>
-          <a class="btn btn-ghost" href="/knowledge/">浏览课程</a>
+          <a class="btn btn-ghost" href="#all-courses">浏览课程</a>
         </div>
         <p class="hero-note" id="hero-note">浏览器会在本机记住做到哪一步。</p>
       </div>
@@ -393,31 +415,8 @@
       </figure>
     </section>
 
-    <section class="portal-routes" aria-label="三条学习路线">
-      <a class="route-card" href="/start/"><span class="k">01 · 从零起步</span><h3>先让一条命令跑通</h3><p>Linux / PowerShell / CMD 三选一,做出第一个可验证结果;不需要买板子。</p></a>
-      <a class="route-card" href="/digital/start/#lab-gate"><span class="k">02 · 做一个嵌入式实验</span><h3>接一只与门,真值表全对</h3><p>先看现象,再读电平和时序;数电、控制、数据结构都有同页实验。</p></a>
-      <a class="route-card" href="/projects/"><span class="k">03 · 完成一个实物项目</span><h3>从 BOM 到可复核产物</h3><p>六个项目按 BOM、接线、代码、排障和验收集组织;无板可先做样本预演。</p></a>
-    </section>
-    <section class="portal-grid" aria-label="精选教程与最新动态">
-      <div class="featured-card">
-        <div class="cover" aria-hidden="true">C 基础语法 · for 循环</div>
-        <h2>精选:用 for 数出超温读数</h2>
-        <p>会运行一段程序就能开始。先读 22/31/29 ℃ 三个读数,预测循环次数,再改阈值 29 看结果变化;桌面三栏,手机一行行读。</p>
-        <p><a class="btn btn-primary" href="/c/syntax/">查看该教程</a> <a class="btn btn-ghost" href="/c/">C 语言总站</a></p>
-      </div>
-      <div class="latest-box">
-        <h2>最新更新</h2>
-        <ul class="portal-list"><li><time>12-01</time><a href="/c/syntax/">C 语法三栏课文</a></li><li><time>12-01</time><a href="/linux/learn/device-tree/">六站共享组件</a></li><li><time>12-01</time><a href="/ds/#lab-seq-fixed">DS 书签修复</a></li></ul>
-        <h2 style="margin-top:14px">公告</h2>
-        <ul class="portal-list"><li><time>12-01</time><a href="/announcements/">默认浅色上线</a></li><li><time>12-01</time><a href="/announcements/">六站目录补全</a></li></ul>
-        <p style="margin:8px 0 0"><a href="/updates/">查看全部更新</a></p>
-      </div>
-    </section>
-    <section class="section" aria-label="推荐课程">
-      <h2>推荐课</h2>
-      <div class="rec-grid"><a href="/c/syntax/">C 基础语法<small>for、数组、函数</small></a><a href="/digital/start/#lab-gate">数字电路首练<small>接与门,看真值表</small></a><a href="/linux/learn/device-tree/">设备树<small>compatible 与 probe</small></a><a href="/control/labs/">控制实验<small>改一个参数看响应</small></a></div>
-    </section>
-    <details class="all-courses" id="all-courses">
+    <div class="course-strip" aria-label="教程快捷入口"><b>教程</b><a href="/c/">C 语言</a><a href="/python/">Python</a><a href="/ds/">数据结构</a><a href="/terminal/">终端</a><a href="/mcu/">MCU</a><a href="/linux/">Linux</a><a href="/control/">控制</a><a href="/knowledge/">全部 →</a></div>
+    <details class="all-courses" id="all-courses" open>
       <summary><b>全部课程目录</b> <span>18 张卡 / 24 个模块 · 也可直接去 <a href="/knowledge/">知识库目录</a></span></summary>
     <div class="workspace">
       <section class="course-col" aria-labelledby="courses-title">
@@ -654,20 +653,45 @@
       </aside>
     </div>
     </details>
+    <section class="portal-routes" aria-label="三条学习路线">
+      <a class="route-card" href="/start/"><span class="k">01 · 从零起步</span><h3>先让一条命令跑通</h3><p>Linux / PowerShell / CMD 三选一,做出第一个可验证结果;不需要买板子。</p></a>
+      <a class="route-card" href="/digital/start/#lab-gate"><span class="k">02 · 做一个嵌入式实验</span><h3>接一只与门,真值表全对</h3><p>先看现象,再读电平和时序;数电、控制、数据结构都有同页实验。</p></a>
+      <a class="route-card" href="/projects/"><span class="k">03 · 完成一个实物项目</span><h3>从 BOM 到可复核产物</h3><p>六个项目按 BOM、接线、代码、排障和验收集组织;无板可先做样本预演。</p></a>
+    </section>
+    <section class="portal-grid" aria-label="精选教程与最新动态">
+      <div class="featured-card">
+        <div class="cover" aria-hidden="true">C 基础语法 · for 循环</div>
+        <h2>精选:用 for 数出超温读数</h2>
+        <p>会运行一段程序就能开始。先读 22/31/29 ℃ 三个读数,预测循环次数,再改阈值 29 看结果变化;桌面三栏,手机一行行读。</p>
+        <p><a class="btn btn-primary" href="/c/syntax/">查看该教程</a> <a class="btn btn-ghost" href="/c/">C 语言总站</a></p>
+      </div>
+      <div class="latest-box">
+        <h2>最新更新</h2>
+        <ul class="portal-list"><li><time>12-01</time><a href="/c/syntax/">C 语法三栏课文</a></li><li><time>12-01</time><a href="/linux/learn/device-tree/">六站共享组件</a></li><li><time>12-01</time><a href="/ds/#lab-seq-fixed">DS 书签修复</a></li></ul>
+        <h2 style="margin-top:14px">公告</h2>
+        <ul class="portal-list"><li><time>12-01</time><a href="/announcements/">默认浅色上线</a></li><li><time>12-01</time><a href="/announcements/">六站目录补全</a></li></ul>
+        <p style="margin:8px 0 0"><a href="/updates/">查看全部更新</a></p>
+      </div>
+    </section>
+    <section class="section" aria-label="推荐课程">
+      <h2>推荐课</h2>
+      <div class="rec-grid"><a href="/c/syntax/">C 基础语法<small>for、数组、函数</small></a><a href="/digital/start/#lab-gate">数字电路首练<small>接与门,看真值表</small></a><a href="/linux/learn/device-tree/">设备树<small>compatible 与 probe</small></a><a href="/control/labs/">控制实验<small>改一个参数看响应</small></a></div>
+    </section>
+
   </main>
 
-  <section class="site-stats" aria-label="站点统计"><h2>站点统计</h2><div class="stat-grid"><div class="stat"><b>待注册</b><span>文章总数</span><em>正式知识点注册后统计</em></div><div class="stat"><b>待确认</b><span>建站天数</span><em>首次上线证据未确认</em></div><div class="stat"><b>待统计</b><span>全站字数</span><em>按正式文章正文计算</em></div><div class="stat"><b>待启用</b><span>总访客量</span><em>同意统计后才开始</em></div><div class="stat"><b>待启用</b><span>访问量</span><em>无后端,不补假值</em></div></div><p class="muted" style="font-size:11.5px;margin:8px 0 0">内容统计随发布清单更新;访问数据尚未启用,不展示编造数字。</p></section>
+  
   <footer>
     <div class="footer-inner">
-      <p>嵌入式学习工坊 · <a href="/">1kni4r.top</a></p>
-      <nav aria-label="页尾导航">
-        <a href="/start/">从零起点</a>
-        <a href="/route/">学习路线</a>
-        <a href="/labs/">实验</a>
-        <a href="/projects/">项目</a>
-        <a href="/tools/">工具与资料</a>
-        <a href="/archive/">学习档案</a>
-      </nav>
+      <nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+      <section class="site-stats" id="site-stats" aria-label="站点统计"><h2>站点统计</h2><div class="stat-grid"><div class="stat"><b>待注册</b><span>文章总数</span><em>正式知识点注册后统计</em></div><div class="stat"><b>待确认</b><span>建站天数</span><em>首次上线证据未确认</em></div><div class="stat"><b>待统计</b><span>全站字数</span><em>按正式文章正文计算</em></div><div class="stat"><b>待启用</b><span>总访客量</span><em>同意统计后才开始</em></div><div class="stat"><b>待启用</b><span>访问量</span><em>无后端,不补假值</em></div></div><p class="muted" style="font-size:11.5px;margin:8px 0 0">内容统计随发布清单更新;访问数据尚未启用,不展示编造数字。</p></section>
+      <div class="footer-groups">
+        <section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+        <section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+        <section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+        <section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+      </div>
+      <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录,无账号、无云同步</p>
     </div>
   </footer>
 
@@ -859,7 +883,7 @@
       apply();
     })();
   </script>
-  <script data-ann-script="1">(function(){var items=[].slice.call(document.querySelectorAll('.ann-item'));if(!items.length)return;var i=0,timer=null,paused=false;var pauseBtn=document.querySelector('[data-ann-pause]');function show(n){items.forEach(function(x,k){x.classList.toggle('is-on',k===n);});i=n;}function start(){if(timer)clearInterval(timer);if(paused||matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){show((i+1)%items.length);},8000);}function prev(){show((i-1+items.length)%items.length);start();}function next(){show((i+1)%items.length);start();}document.querySelector('[data-ann-prev]').addEventListener('click',prev);document.querySelector('[data-ann-next]').addEventListener('click',next);pauseBtn.addEventListener('click',function(){paused=!paused;pauseBtn.setAttribute('aria-pressed',String(paused));pauseBtn.textContent=paused?'继续':'暂停';if(paused&&timer){clearInterval(timer);timer=null;}else start();});var bar=document.querySelector('.ann-bar');bar.addEventListener('mouseenter',function(){if(timer){clearInterval(timer);timer=null;}});bar.addEventListener('mouseleave',start);bar.addEventListener('focusin',function(){if(timer){clearInterval(timer);timer=null;}});bar.addEventListener('focusout',start);document.addEventListener('visibilitychange',function(){if(document.hidden&&timer){clearInterval(timer);timer=null;}else start();});start();})();</script>
+  <script data-ann-script="1">(function(){var items=[].slice.call(document.querySelectorAll('.ann-item'));if(!items.length)return;var i=0,timer=null;function show(n){items.forEach(function(x,k){x.classList.toggle('is-on',k===n);});i=n;}function stop(){if(timer){clearInterval(timer);timer=null;}}function start(){stop();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){show((i+1)%items.length);},8000);}var bar=document.querySelector('.ann-bar');bar.addEventListener('mouseenter',stop);bar.addEventListener('mouseleave',start);bar.addEventListener('focusin',stop);bar.addEventListener('focusout',start);document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});start();})();</script>
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 </body>
 </html>
