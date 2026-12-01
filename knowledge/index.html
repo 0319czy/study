@@ -25,6 +25,7 @@ html[data-theme="light"] .page .card .card-hit:focus-visible{outline-color:#0f76
 </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style id="home-card-covers">.card-cover{display:block;width:100%;height:86px;object-fit:cover;border-radius:8px;margin:0 0 9px}</style>
 </head>
 <body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
@@ -38,35 +39,35 @@ html[data-theme="light"] .page .card .card-hit:focus-visible{outline-color:#0f76
       <div class="section" id="kb-foundations">
         <h2>工程基础 <span class="muted" style="font-size:13px;font-weight:400">5 张卡 / 8 个模块</span></h2>
         <div class="card ui-card">
-          <a class="card-hit" href="/embedded/" aria-label="进入「01 嵌入式总览」"></a>
+          <a class="card-hit" href="/embedded/"<img class="card-cover" src="/shared/covers/module-embedded-overview.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「01 嵌入式总览」"></a>
           <div class="t">01 嵌入式总览</div>
           <div class="d">先看清一台设备从芯片到云端、从程序到系统的完整链路,再决定往哪个方向走。</div>
           <ul class="kb-modules"><li><a href="/embedded/">嵌入式总览</a><span>从设备全景看 MCU、RTOS、Linux、通信与项目路线,先知道自己在学什么、为什么学。</span></li></ul>
           <div class="tagline">标签:嵌入式底层 / 嵌入式软件 · 进入卡:<a href="/embedded/">嵌入式总览</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/terminal/" aria-label="进入「02 终端命令行」"></a>
+          <a class="card-hit" href="/terminal/"<img class="card-cover" src="/shared/covers/module-terminal.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「02 终端命令行」"></a>
           <div class="t">02 终端命令行</div>
           <div class="d">Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:从列目录、管道到退出码。</div>
           <ul class="kb-modules"><li><a href="/terminal/">终端命令行</a><span>Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:列目录、切目录、看文件、查找、重定向、管道、环境变量与退出码。</span></li></ul>
           <div class="tagline">标签:嵌入式软件 · 进入卡:<a href="/terminal/">终端命令行</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/languages/" aria-label="进入「03 语言基础」"></a>
+          <a class="card-hit" href="/languages/"<img class="card-cover" src="/shared/covers/module-languages.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「03 语言基础」"></a>
           <div class="t">03 语言基础</div>
           <div class="d">C 与 Python:C 负责贴近硬件与内存,Python 负责数据与工具;两门都能写、能跑、能排错。</div>
           <ul class="kb-modules"><li><a href="/c/">C 语言</a><span>语法、指针与内存、结构体与位运算、文件与构建、嵌入式 C——五门课,从入门到能写工程。</span></li><li><a href="/python/">Python</a><span>入门教程与实用脚本:语法、文件、数据清洗、CLI 与测试,面向嵌入式数据与工具。</span></li></ul>
           <div class="tagline">标签:嵌入式软件 · 进入卡:<a href="/languages/">语言基础</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/electronics/" aria-label="进入「04 电子电路」"></a>
+          <a class="card-hit" href="/electronics/"<img class="card-cover" src="/shared/covers/module-electronics.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「04 电子电路」"></a>
           <div class="t">04 电子电路</div>
           <div class="d">电工电子、数字电路、模拟电子:先看懂电路与门,再看波形与器件。</div>
           <ul class="kb-modules"><li><a href="/electrotech/">电工电子</a><span>直流/交流电路、KCL/KVL、功率因数、变压器与电机、安全用电。</span></li><li><a href="/digital/">数字电路</a><span>数制、逻辑门、布尔化简、组合/时序逻辑、触发器、计数器与时序分析。</span></li><li><a href="/analog/">模拟电子技术</a><span>半导体、二极管、BJT/MOSFET、放大、频响、反馈、运放、电源与振荡。</span></li></ul>
           <div class="tagline">标签:硬件 / 嵌入式底层 · 进入卡:<a href="/electronics/">电子电路</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/ds/" aria-label="进入「05 数据结构」"></a>
+          <a class="card-hit" href="/ds/"<img class="card-cover" src="/shared/covers/module-data-structures.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「05 数据结构」"></a>
           <div class="t">05 数据结构</div>
           <div class="d">数组、链表、栈队列、哈希表、树与排序:选得对、写得对、复杂度算得清。</div>
           <ul class="kb-modules"><li><a href="/ds/">数据结构</a><span>数组、链表、栈与队列、哈希表、树、排序与复杂度,按教材章节配演示和习题。</span></li></ul>
@@ -76,42 +77,42 @@ html[data-theme="light"] .page .card .card-hit:focus-visible{outline-color:#0f76
       <div class="section" id="kb-engineering">
         <h2>嵌入式工程 <span class="muted" style="font-size:13px;font-weight:400">6 张卡 / 9 个模块</span></h2>
         <div class="card ui-card">
-          <a class="card-hit" href="/mcu/" aria-label="进入「06 MCU」"></a>
+          <a class="card-hit" href="/mcu/"<img class="card-cover" src="/shared/covers/module-mcu.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「06 MCU」"></a>
           <div class="t">06 MCU</div>
           <div class="d">STM32 芯片、HAL、GPIO/定时器/ADC/DMA 与 UART/I2C/SPI/CAN 接口时序。</div>
           <ul class="kb-modules"><li><a href="/mcu/">MCU</a><span>单片机结构、GPIO/定时器/ADC/DMA、UART/I2C/SPI/CAN 协议与时序。</span></li></ul>
           <div class="tagline">标签:硬件 / 嵌入式底层 / 嵌入式软件 · 进入卡:<a href="/mcu/">MCU</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/rtos/" aria-label="进入「07 RTOS」"></a>
+          <a class="card-hit" href="/rtos/"<img class="card-cover" src="/shared/covers/module-rtos.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「07 RTOS」"></a>
           <div class="t">07 RTOS</div>
           <div class="d">任务、同步、中断、调度与低功耗:把单线程采集做成稳定运行的多任务设备。</div>
           <ul class="kb-modules"><li><a href="/rtos/">RTOS</a><span>任务、同步、内存、低功耗与启动流程,任务时序可视化。</span></li></ul>
           <div class="tagline">标签:嵌入式底层 / 嵌入式软件 · 进入卡:<a href="/rtos/">RTOS</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/linux-track/" aria-label="进入「08 Linux」"></a>
+          <a class="card-hit" href="/linux-track/"<img class="card-cover" src="/shared/covers/module-linux-track.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「08 Linux」"></a>
           <div class="t">08 Linux</div>
           <div class="d">用户态应用、系统构建与内核驱动三条线:先会读数据写工具,再进内核与设备树。</div>
           <ul class="kb-modules"><li><a href="/linux-user/">Linux 用户态</a><span>进程、文件、串口与 PTY;驱动之前先把应用写对。</span></li><li><a href="/linux-build/">Linux 系统构建</a><span>交叉编译、Buildroot、内核/DTB、rootfs 与启动排障。</span></li><li><a href="/linux/">Linux 驱动</a><span>内核模块、字符设备、设备树、中断、并发、DMA 与安全。</span></li></ul>
           <div class="tagline">标签:嵌入式底层 / 嵌入式软件 · 进入卡:<a href="/linux-track/">Linux</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/network/" aria-label="进入「09 网络技术」"></a>
+          <a class="card-hit" href="/network/"<img class="card-cover" src="/shared/covers/module-network.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「09 网络技术」"></a>
           <div class="t">09 网络技术</div>
           <div class="d">分层、TCP/UDP、WiFi、HTTP/MQTT、socket 与抓包诊断。</div>
           <ul class="kb-modules"><li><a href="/network/">网络技术</a><span>以太网、IP、TCP/UDP、WiFi、HTTP、MQTT、socket 与抓包诊断。</span></li></ul>
           <div class="tagline">标签:嵌入式软件 / 嵌入式底层 · 进入卡:<a href="/network/">网络技术</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/pcb/" aria-label="进入「10 PCB」"></a>
+          <a class="card-hit" href="/pcb/"<img class="card-cover" src="/shared/covers/module-pcb.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「10 PCB」"></a>
           <div class="t">10 PCB</div>
           <div class="d">读图、布局、载流与压降、ERC/DRC 与打样交付。</div>
           <ul class="kb-modules"><li><a href="/pcb/">PCB 设计</a><span>原理图、布局、载流/压降、ERC/DRC 与打样检查。</span></li></ul>
           <div class="tagline">标签:硬件 · 进入卡:<a href="/pcb/">PCB</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/control/" aria-label="进入「11 控制与运动」"></a>
+          <a class="card-hit" href="/control/"<img class="card-cover" src="/shared/covers/module-control-motion.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「11 控制与运动」"></a>
           <div class="t">11 控制与运动</div>
           <div class="d">控制理论路线与机器人运动控制合并入口:反馈、PID/LQR、运动学与轨迹。</div>
           <ul class="kb-modules"><li><a href="/control/">控制理论</a><span>反馈、建模、稳定性、PID、数字控制、状态空间、观测器与 LQR,含交互实验。</span></li><li><a href="/motion-control/">机器人运动控制</a><span>运动学、雅可比、轨迹规划、伺服/PID、前馈与阻抗控制。</span></li></ul>
@@ -121,49 +122,49 @@ html[data-theme="light"] .page .card .card-hit:focus-visible{outline-color:#0f76
       <div class="section" id="kb-directions">
         <h2>方向专题 <span class="muted" style="font-size:13px;font-weight:400">7 张卡 / 7 个模块</span></h2>
         <div class="card ui-card">
-          <a class="card-hit" href="/robot-sensors/" aria-label="进入「12 机器人与传感器」"></a>
+          <a class="card-hit" href="/robot-sensors/"<img class="card-cover" src="/shared/covers/module-robot-sensors.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「12 机器人与传感器」"></a>
           <div class="t">12 机器人与传感器</div>
           <div class="d">机械结构、连杆与关节、编码器、IMU、激光与相机:先会装,再会标定。</div>
           <ul class="kb-modules"><li><a href="/robot-sensors/">机器人与传感器</a><span>连杆/关节/舵机、编码器、IMU、激光、相机与标定。</span></li></ul>
           <div class="tagline">标签:硬件 / 具身智能 · 进入卡:<a href="/robot-sensors/">机器人与传感器</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/ros/" aria-label="进入「13 ROS」"></a>
+          <a class="card-hit" href="/ros/"<img class="card-cover" src="/shared/covers/module-ros.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「13 ROS」"></a>
           <div class="t">13 ROS</div>
           <div class="d">ROS 2 节点、话题、服务、TF、SLAM、导航与调试,搭出机器人软件骨架。</div>
           <ul class="kb-modules"><li><a href="/ros/">ROS</a><span>ROS 2 节点、话题、服务、TF、SLAM、导航与调试。</span></li></ul>
           <div class="tagline">标签:嵌入式软件 / 具身智能 · 进入卡:<a href="/ros/">ROS</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/cv/" aria-label="进入「14 机器视觉」"></a>
+          <a class="card-hit" href="/cv/"<img class="card-cover" src="/shared/covers/module-cv.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「14 机器视觉」"></a>
           <div class="t">14 机器视觉</div>
           <div class="d">像素、滤波、边缘、特征、相机模型、标定与检测。</div>
           <ul class="kb-modules"><li><a href="/cv/">机器视觉</a><span>像素、滤波、边缘、特征、相机模型、标定与检测。</span></li></ul>
           <div class="tagline">标签:嵌入式软件 / 具身智能 · 进入卡:<a href="/cv/">机器视觉</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/ml/" aria-label="进入「15 机器学习」"></a>
+          <a class="card-hit" href="/ml/"<img class="card-cover" src="/shared/covers/module-ml.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「15 机器学习」"></a>
           <div class="t">15 机器学习</div>
           <div class="d">数据、模型与评估:线性回归到神经网络,概念、公式与交互实验。</div>
           <ul class="kb-modules"><li><a href="/ml/">机器学习</a><span>从线性回归到神经网络:概念、公式推导、交互实验与测验。</span></li></ul>
           <div class="tagline">标签:嵌入式软件 · 进入卡:<a href="/ml/">机器学习</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/deep-learning/" aria-label="进入「16 深度学习」"></a>
+          <a class="card-hit" href="/deep-learning/"<img class="card-cover" src="/shared/covers/module-deep-learning.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「16 深度学习」"></a>
           <div class="t">16 深度学习</div>
           <div class="d">梯度、网络训练、CNN/Transformer 与部署先修。</div>
           <ul class="kb-modules"><li><a href="/deep-learning/">深度学习</a><span>神经网络、反向传播、CNN/Transformer、训练与部署先修。</span></li></ul>
           <div class="tagline">标签:嵌入式软件 / 具身智能 · 进入卡:<a href="/deep-learning/">深度学习</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/edge-ai/" aria-label="进入「17 边缘模型部署」"></a>
+          <a class="card-hit" href="/edge-ai/"<img class="card-cover" src="/shared/covers/module-edge-ai.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「17 边缘模型部署」"></a>
           <div class="t">17 边缘模型部署</div>
           <div class="d">量化、算子、内存与算力预算、延迟与精度边界。</div>
           <ul class="kb-modules"><li><a href="/edge-ai/">边缘模型部署</a><span>模型量化、内存/算力预算、延迟与精度边界。</span></li></ul>
           <div class="tagline">标签:嵌入式软件 · 进入卡:<a href="/edge-ai/">边缘模型部署</a></div>
         </div>
         <div class="card ui-card">
-          <a class="card-hit" href="/embodied-ai/" aria-label="进入「18 具身智能」"></a>
+          <a class="card-hit" href="/embodied-ai/"<img class="card-cover" src="/shared/covers/module-embodied-ai.svg" alt="" width="320" height="100" loading="lazy"> aria-label="进入「18 具身智能」"></a>
           <div class="t">18 具身智能</div>
           <div class="d">感知、时间同步、标定、融合与控制衔接,走向具身系统。</div>
           <ul class="kb-modules"><li><a href="/embodied-ai/">具身智能</a><span>贝叶斯/卡尔曼、时间同步、标定、SLAM 与多模态决策。</span></li></ul>
