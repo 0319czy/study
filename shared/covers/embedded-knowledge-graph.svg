@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="知识关系图谱:24门课程节点分层连接成图">
+  <defs>
+    <linearGradient id="kbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F4FAF8"/></linearGradient>
+    <radialGradient id="hub" cx=".5" cy=".45" r=".65"><stop stop-color="#3B6FC4"/><stop offset="1" stop-color="#1B3D72"/></radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#kbg)"/>
+  <rect x="16" y="16" width="448" height="238" rx="16" fill="#FFFFFF" stroke="#D7E1EE"/>
+  <g stroke="#C8D6E6" stroke-width="1.4">
+    <path d="M92 76L154 96M92 76L110 148M92 76L154 184M92 76L58 196"/>
+    <path d="M154 96L224 72M154 96L222 126M154 96L224 176M154 96L110 148"/>
+    <path d="M110 148L156 194M110 148L58 196M110 148L222 126M110 148L224 176M110 148L362 84"/>
+    <path d="M156 194L224 176M156 194L58 196M156 194L362 196M156 194L302 166"/>
+    <path d="M224 72L302 62M224 72L302 166M224 126L302 62M224 126L302 166M224 126L362 84M224 126L362 196"/>
+    <path d="M224 176L302 166M224 176L362 196M224 176L362 84M58 196L156 194M58 196L92 76"/>
+    <path d="M302 62L362 84M302 62L420 70M302 62L302 166M362 84L420 70M362 84L420 138M362 84L302 166"/>
+    <path d="M302 166L362 196M302 166L420 138M362 196L420 138M420 70L420 138"/>
+    <path d="M420 138L446 196M362 196L420 138M420 70L446 196"/>
+  </g>
+  <g fill="#234F9C">
+    <circle cx="92" cy="76" r="9"/><circle cx="154" cy="96" r="8"/><circle cx="110" cy="148" r="8"/><circle cx="58" cy="196" r="8"/><circle cx="156" cy="194" r="8"/><circle cx="224" cy="72" r="8"/><circle cx="224" cy="126" r="9"/><circle cx="224" cy="176" r="8"/>
+  </g>
+  <g fill="#0F766E">
+    <circle cx="302" cy="62" r="9"/><circle cx="362" cy="84" r="9"/><circle cx="302" cy="166" r="9"/><circle cx="362" cy="196" r="9"/><circle cx="420" cy="70" r="8"/><circle cx="420" cy="138" r="8"/><circle cx="446" cy="196" r="7"/>
+  </g>
+  <g fill="#B45309">
+    <circle cx="258" cy="38" r="7"/><circle cx="270" cy="206" r="7"/><circle cx="186" cy="226" r="6"/><circle cx="388" cy="224" r="6"/><circle cx="462" cy="104" r="6"/><circle cx="438" cy="42" r="6"/><circle cx="118" cy="226" r="5"/>
+  </g>
+  <circle cx="210" cy="138" r="34" fill="url(#hub)" stroke="#FFFFFF" stroke-width="4"/>
+  <g fill="none" stroke="#EAF2FF" stroke-width="3" stroke-linecap="round"><path d="M196 128h28M196 138h28M196 148h20"/></g>
+  <g fill="#EAF2FF"><circle cx="210" cy="118" r="3"/><circle cx="210" cy="158" r="3"/></g>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><path d="M210 104V88M210 172v16M176 138H160M244 138h16"/></g>
+  <g fill="#FFFFFF" stroke="#234F9C" stroke-width="2"><circle cx="210" cy="88" r="5"/><circle cx="210" cy="188" r="5"/><circle cx="160" cy="138" r="5"/><circle cx="260" cy="138" r="5"/></g>
+  <g fill="none" stroke="#B8C9DD" stroke-width="1.2" stroke-dasharray="3 5"><circle cx="240" cy="135" r="62"/><circle cx="240" cy="135" r="98"/></g>
+  <path d="M436 214l18 12-18 12" fill="none" stroke="#234F9C" stroke-width="2.2"/>
+  <circle cx="42" cy="42" r="5" fill="#B45309"/><circle cx="438" cy="230" r="4" fill="#234F9C"/>
+</svg>
