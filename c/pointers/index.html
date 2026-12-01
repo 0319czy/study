@@ -181,6 +181,20 @@ int main(void) {
 <pre><code>#include &lt;stdint.h&gt;
 uintptr_t addr = (uintptr_t)p;
 printf("0x%llx\n", (unsigned long long)addr);</code></pre>
+
+<h3>指针来源、别名与严格别名规则</h3>
+<p>指针应指向真实存在的对象;不要用整数伪造指针(除嵌入式寄存器/内存映射等有明确地址的场景)。两个指针指向同一对象叫别名(alias);编译器优化时会假设不同类型的指针很少别名,这叫严格别名规则。用 `char*`/`unsigned char*` 访问任意对象字节是允许的;用 `int*` 去读 `float` 对象可能 UB。</p>
+<pre><code>float f = 1.0f;
+unsigned char *b = (unsigned char *)&amp;f;  /* 合法看字节 */
+/* int *ip = (int *)&amp;f; *ip 可能违反严格别名 */
+int bits;
+memcpy(&amp;bits, &amp;f, sizeof bits);          /* 安全的位模式复制 */</code></pre>
+<p>需要“按位解释”时用 `memcpy` 到同大小整数,而不是随意强转。`restrict` 承诺两个指针不重叠,帮助优化;违反承诺是 UB,普通代码别滥用。</p>
+<h3>空指针、野指针与失效指针</h3>
+<p>空指针(NULL)不指向对象,解引用 UB;野指针未初始化,值不确定;失效指针指向已释放/已返回的栈对象。防御:声明即初始化 `int *p=NULL;`,使用前判空,释放后置 NULL,不返回局部地址。判空只防 NULL,不防野/失效。</p>
+<pre><code>int *p = NULL;
+if (p) { /* 只有非空才解引用 */ }
+free(p); p = NULL;</code></pre>
 </section>
 
 <section id="types">
@@ -230,6 +244,19 @@ int *q = NULL; set_ptr(&amp;q, &amp;x); /* q 指向 x */</code></pre>
 <p>`volatile` 告诉编译器“对象可能被外部改变”,每次访问都要真的读/写;它不提供原子性/内存屏障。寄存器/中断共享标志常用 `volatile uint32_t *`;多线程/多核仍要原子/锁。`const volatile` 表示“只读但可能变化”(如只读状态寄存器)。</p>
 <pre><code>volatile uint32_t *reg = (volatile uint32_t *)0x40000000;
 uint32_t v = *reg;   /* 每次都读 */</code></pre>
+
+<h3>字符串数组、argv 与指针的指针</h3>
+<p>`char *argv[]` 是指针数组,每个元素指向一个字符串;`char **argv` 等价。`argv[0]` 程序名,`argv[argc]` 是 NULL(标准保证)。不要修改字符串字面量;需要修改先复制。遍历:`for (int i=0;i&lt;argc;i++) puts(argv[i]);`。</p>
+<pre><code>int main(int argc, char **argv) {
+    for (int i = 0; i &lt; argc; i++)
+        printf("%d: %s\n", i, argv[i]);
+    return 0;
+}</code></pre>
+<h3>const 正确性:从内到外</h3>
+<p>函数参数尽量 `const`:只读数据用 `const T *`,不修改调用者;返回只读字符串用 `const char *`。`const` 是接口契约,能防止误写,也让调用者敢传字面量/只读内存。不要用强制转换去掉 const 后修改真正只读对象。</p>
+<pre><code>size_t count(const char *s) {
+    size_t n=0; for (; *s; s++) n++; return n;
+}</code></pre>
 </section>
 
 <section id="arrays">
@@ -278,6 +305,26 @@ printf("%d\n", *(*(m+1)+2));   /* 6 */</code></pre>
 <pre><code>int rows=3, cols=4;
 int *flat = malloc((size_t)rows*cols*sizeof *flat);
 if (flat) { flat[1*cols+2] = 7; free(flat); }</code></pre>
+
+<h3>动态数组:容量、长度与扩容</h3>
+<p>动态数组用三个量:数据指针、长度(size)、容量(cap)。push 时若 size==cap,用 `realloc` 扩容(常见 2 倍),失败保留原数组;成功后更新指针/容量。释放只需 free 数据指针。不要用 `sizeof` 求动态数组长度,长度要自己维护。</p>
+<pre><code>typedef struct { int *data; size_t len, cap; } Vec;
+int vec_push(Vec *v, int x) {
+    if (v-&gt;len == v-&gt;cap) {
+        size_t nc = v-&gt;cap ? v-&gt;cap*2 : 8;
+        int *p = realloc(v-&gt;data, nc*sizeof *p);
+        if (!p) return -1;
+        v-&gt;data = p; v-&gt;cap = nc;
+    }
+    v-&gt;data[v-&gt;len++] = x;
+    return 0;
+}
+void vec_free(Vec *v){ free(v-&gt;data); v-&gt;data=NULL; v-&gt;len=v-&gt;cap=0; }</code></pre>
+<h3>二维动态数组:连续块 vs 指针数组</h3>
+<p>连续块:`int *m=malloc(rows*cols*sizeof *m); m[i*cols+j]`;一次分配/释放,缓存友好。指针数组:`int **m=malloc(rows*sizeof *m);` 再逐行 malloc;释放先 free 每行再 free 行指针。后者行长度可不同,但分配多、易泄漏。</p>
+<pre><code>int rows=2, cols=3;
+int *flat = malloc((size_t)rows*cols*sizeof *flat);
+if (flat) { flat[1*cols+2]=6; free(flat); }</code></pre>
 </section>
 
 <section id="strings">
@@ -319,6 +366,20 @@ memcpy(b, a, sizeof a);          /* 12 字节 */
 memmove(a+1, a, 2*sizeof *a);    /* 可重叠 */
 memset(b, 0, sizeof b);          /* 全 0 字节 */</code></pre>
 <p>常见错误:目标容量不足、源没有 `' '`、`strncpy` 没补结尾、`memcpy` 重叠、长度用元素数当字节数。用 `sizeof`/显式容量,开启 ASan。</p>
+
+<h3>分词:strtok 的坑与 strtok_r</h3>
+<p>`strtok` 会修改原字符串(写 `' '`),不可重入/线程不安全;嵌套分词用 `strtok_r` 的 saveptr。分隔符是字符集合,不是整串。需要保留原串先复制。不要对字符串字面量分词。</p>
+<pre><code>char buf[] = "a,b,,c";
+char *save = NULL;
+for (char *t = strtok_r(buf, ",", &amp;save); t; t = strtok_r(NULL, ",", &amp;save))
+    printf("[%s]\n", t);</code></pre>
+<h3>格式化解析:snprintf/sscanf 的返回值</h3>
+<p>`snprintf` 返回“想写长度”,可用于检测截断:返回值 ≥ size 表示被截断。`sscanf` 返回成功赋值项数,适合解析固定格式;失败时不要假设变量被写。输入不可信时优先 `fgets` + `strtol/strtod` + 手动校验。</p>
+<pre><code>char out[8];
+int n = snprintf(out, sizeof out, "%s", "0123456789");
+if (n &gt;= (int)sizeof out) puts("truncated");
+int id; char name[16];
+if (sscanf("7 Ada", "%d %15s", &amp;id, name) == 2) printf("%d %s\n", id, name);</code></pre>
 </section>
 
 <section id="functions">
@@ -372,6 +433,23 @@ printf("%d\n", apply(add,3,2));</code></pre>
 <pre><code>/* api.h */ typedef struct Handle Handle;
 Handle *handle_new(void); void handle_free(Handle *h);
 /* api.c */ struct Handle { int fd; };</code></pre>
+
+<h3>回调与状态机表</h3>
+<p>函数指针数组可以做命令表/状态机:每个状态一个处理函数,返回下一个状态。新增状态只加函数/表项,避免巨大 switch。回调要约定参数/返回值/生命周期;注册后调用前检查 NULL。</p>
+<pre><code>typedef int (*handler)(int);
+int idle(int x){ return x+1; }
+int run(int x){ return x*2; }
+handler table[2] = { idle, run };
+int state = 0;
+state = table[state](5);   /* idle -&gt; 6 */</code></pre>
+<h3>返回指针与所有权 API</h3>
+<p>返回堆指针的函数要在文档写“调用者 free”;返回借用指针写“调用期间有效,不要释放”。失败返回 NULL 并设置 errno/错误码;不要返回未初始化指针。成对 `new/free` 比“到处 malloc/free”安全。</p>
+<pre><code>char *str_dup(const char *s) {
+    size_t n = strlen(s)+1;
+    char *p = malloc(n);
+    if (p) memcpy(p, s, n);
+    return p; /* caller free */
+}</code></pre>
 </section>
 
 <section id="layout">
@@ -408,6 +486,14 @@ static int g=1; int *ok(void){ return &amp;g; }</code></pre>
 /* 递归太深/大 buf 可能栈溢出 */</code></pre>
 <h3>静态区、堆与生命周期</h3>
 <p>全局/`static` 在静态区,程序启动到结束;`malloc` 在堆,手动释放;局部在栈,函数返回失效。把栈地址存到全局/返回给调用者是悬空指针;把堆指针丢了是泄漏。选择:小且短命用栈/静态,大/跨函数/运行时大小用堆;嵌入式中优先静态/对象池,避免碎片。</p>
+
+<h3>嵌入式内存布局:Flash/RAM/栈/堆</h3>
+<p>MCU 程序通常在 Flash 执行/存放常量,RAM 放 data/bss/栈/堆;链接脚本决定地址。栈向下/向上增长由架构决定,堆与栈相向增长可能相撞。嵌入式常把大缓冲放静态区/外部 RAM,避免栈溢出;堆尽量少用或使用池。内存映射寄存器用 `volatile` 指针访问,不能当普通内存优化。</p>
+<pre><code>#define REG (*(volatile uint32_t *)0x40000000)
+REG = 1;              /* 每次写都发生 */
+uint32_t v = REG;</code></pre>
+<h3>栈帧与调用约定(概念)</h3>
+<p>调用约定规定参数放寄存器/栈、谁清理、返回值放哪;不同架构/编译器可能不同。C 代码不需要手写,但调试汇编/回调/ABI 时要懂。不要依赖未定义的结构体布局/参数顺序做跨语言调用。</p>
 </section>
 
 <section id="malloc">
@@ -455,6 +541,21 @@ if (!q) { free(p); } else p = q;</code></pre>
 <pre><code>typedef struct Node { struct Node *next; int v; } Node;
 Node pool[64]; Node *free_list;
 /* 初始化时把 pool 串成 free_list;alloc 取头,free 放回 */</code></pre>
+
+<h3>写一个最简单的分配器(理解用)</h3>
+<p>用一个大字节数组模拟堆;每个块头存大小/是否空闲;分配时找足够大的空闲块,切分;释放时标记空闲,相邻可合并。真实分配器还处理对齐/线程安全/碎片/页映射。这个练习帮助理解 `malloc/free` 不是魔法。</p>
+<pre><code>typedef struct Block { size_t size; int free; struct Block *next; } Block;
+static unsigned char heap[4096];
+static Block *head;
+void heap_init(void) {
+    head = (Block *)heap;
+    head-&gt;size = sizeof heap - sizeof(Block);
+    head-&gt;free = 1; head-&gt;next = NULL;
+}</code></pre>
+<h3>分配大小计算与溢出</h3>
+<p>`malloc(n * sizeof *p)` 的乘法可能溢出(size_t 回绕),导致分配过小后越界。检查 `n &gt; SIZE_MAX / sizeof *p` 再分配。`calloc` 会检查乘法溢出(实现通常)。长度来自不可信输入时尤其要防。</p>
+<pre><code>if (n &gt; SIZE_MAX / sizeof *p) return NULL;
+int *p = malloc(n * sizeof *p);</code></pre>
 </section>
 
 <section id="ownership">
@@ -502,6 +603,21 @@ void list_free(Node *head) {
 }</code></pre>
 <h3>引用计数与借用</h3>
 <p>引用计数:`retain` 加 1,`release` 减 1,到 0 释放;要防循环引用。借用指针只在调用期间有效,不 retain/release;跨线程/异步要复制或转移所有权。没有统一所有权模型时,接口注释写清“返回/借用/转移”。</p>
+
+<h3>链表:插入、删除、释放的所有权</h3>
+<p>单链表节点由链表拥有;插入要分配节点并接链;删除要保存 next、断开、free;销毁从头遍历,先存 next 再 free。不要 free 后继续访问 `node-&gt;next`。删除头节点要更新 head;调用者要知道 head 可能变化(传 `Node **` 或返回新 head)。</p>
+<pre><code>typedef struct Node { int v; struct Node *next; } Node;
+void push(Node **head, int v) {
+    Node *n = malloc(sizeof *n);
+    if (!n) return;
+    n-&gt;v = v; n-&gt;next = *head; *head = n;
+}
+void destroy(Node *h){ while(h){ Node *n=h-&gt;next; free(h); h=n; } }</code></pre>
+<h3>引用计数与循环引用</h3>
+<p>引用计数对象保存 count;retain 加 1,release 减 1,到 0 调销毁。循环引用(A 指 B,B 指 A)计数永不归零,需要弱引用/打破环。多线程下计数要原子;C 没有内置 GC,所有权必须显式设计。</p>
+<pre><code>typedef struct Obj { int refs; } Obj;
+void retain(Obj *o){ if(o) o-&gt;refs++; }
+void release(Obj *o){ if(o &amp;&amp; --o-&gt;refs==0) free(o); }</code></pre>
 </section>
 
 <section id="debug">
@@ -530,6 +646,14 @@ gdb ./app
 (gdb) bt</code></pre>
 <h3>内存错误排查顺序</h3>
 <p>1) 指针是否初始化/NULL;2) 指向对象是否还活着(栈返回/已 free);3) 下标/长度/结尾是否正确;4) 分配大小是否 `n*sizeof`;5) 所有权/释放是否成对;6) 是否越界写破坏元数据。每次只改一处,保留最小复现。</p>
+
+<h3>内存测试:最小用例、ASan、Valgrind、gdb</h3>
+<p>为每个分配/释放路径写最小测试:空指针、0 长度、扩容失败、重复释放、越界 1 字节、字符串无结尾。ASan 编译快,先跑;Valgrind 查泄漏/未初始化;gdb 看崩溃栈。测试要在 CI/本地都可重复,不要只靠手工点页面。</p>
+<pre><code>gcc -std=c11 -g -fsanitize=address,undefined test.c -o test
+./test
+valgrind --leak-check=full ./test</code></pre>
+<h3>常见错误清单</h3>
+<p>1) 未初始化指针;2) 释放后使用;3) 双重释放;4) 越界 1;5) 忘记结尾 `' '`;6) `sizeof` 指针当数组;7) `realloc` 直接覆盖原指针;8) 分配大小乘法溢出;9) 浅拷贝 double free;10) 错误路径泄漏。逐项写测试,比背规则有效。</p>
 </section>
 
 </article>
