@@ -507,7 +507,7 @@
       "title": "变量与类型",
       "outcome": "给变量赋值并读懂类型",
       "category": "Python",
-      "canonical": "/python/syntax/",
+      "canonical": "/python/syntax/variables/",
       "aliases": [
         "/python/syntax/#variables"
       ],
@@ -515,7 +515,7 @@
       "coverPath": "/shared/covers/python-variables.svg",
       "coverAlt": "变量与类型 原创封面",
       "sourceRef": "/python/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "Python 3 实测 n=7 t=22.5 c=A type=int",
       "status": "published",
       "prev": null,
       "next": "python.if",
