@@ -14,7 +14,7 @@ const required = [
   '/ds/ch01/', '/ds/ch02/', '/ds/ch03/', '/ds/ch04/', '/ds/ch05/', '/ds/ch06/', '/ds/ch07/', '/ds/ch08/', '/ds/ch09/',
 ];
 const shard = JSON.parse(await readFile('data/search-index-platform.json', 'utf8'));
-const set = new Set((shard.items || []).map((it) => it.route));
-const missing = required.filter((r) => !set.has(r));
+const norm = (r) => String(r || '').replace(/\/+$/, '') || '/';\nconst set = new Set((shard.items || []).map((it) => norm(it.route)));
+const missing = required.filter((r) => !set.has(norm(r)));
 console.log(JSON.stringify({ checked: required.length, missing, ok: missing.length === 0 }, null, 2));
 if (missing.length) process.exit(1);
