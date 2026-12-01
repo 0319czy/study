@@ -158,7 +158,8 @@
       position: absolute; inset: 0; z-index: 1; border-radius: inherit;
       -webkit-tap-highlight-color: transparent;
     }
-    .card > *:not(.card-hit) { position: relative; z-index: 2; pointer-events: none; }
+    .card > *:not(.card-hit):not(.card-link) { position: relative; z-index: 2; pointer-events: none; }
+    .card > .card-link { pointer-events: auto; z-index: 3; }
     .card h3 { margin: 0; font-size: 16px; line-height: 1.4; }
     .card-desc { margin: 0; color: var(--tok-muted); font-size: 13px; line-height: 1.6; }
     .card-first { margin: 0; color: var(--tok-muted); font-size: 12.5px; }
