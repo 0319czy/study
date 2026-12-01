@@ -530,6 +530,186 @@
       "status": "published",
       "prev": null,
       "next": null
+    },
+    {
+      "lessonId": "ds.ch01",
+      "tutorialId": "ds",
+      "chapter": "第 1 章 绪论",
+      "title": "绪论",
+      "outcome": "逻辑结构与存储结构",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch01-intro"
+      ],
+      "coverId": "cover:ds-ch01",
+      "coverPath": "/shared/covers/ds-ch01.svg",
+      "coverAlt": "绪论 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "ds.ch02",
+      "tutorialId": "ds",
+      "chapter": "第 2 章 算法",
+      "title": "算法",
+      "outcome": "增长数量级与时间/空间",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch02-algo"
+      ],
+      "coverId": "cover:ds-ch02",
+      "coverPath": "/shared/covers/ds-ch02.svg",
+      "coverAlt": "算法 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "ds.ch03",
+      "tutorialId": "ds",
+      "chapter": "第 3 章 线性表",
+      "title": "线性表",
+      "outcome": "顺序表与单链表操作",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch03-list"
+      ],
+      "coverId": "cover:ds-ch03",
+      "coverPath": "/shared/covers/ds-ch03.svg",
+      "coverAlt": "线性表 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "ds.ch04",
+      "tutorialId": "ds",
+      "chapter": "第 4 章 栈与队列",
+      "title": "栈与队列",
+      "outcome": "后进先出/先进先出与回绕",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch04-stack-queue"
+      ],
+      "coverId": "cover:ds-ch04",
+      "coverPath": "/shared/covers/ds-ch04.svg",
+      "coverAlt": "栈与队列 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "ds.ch05",
+      "tutorialId": "ds",
+      "chapter": "第 5 章 串",
+      "title": "串",
+      "outcome": "朴素匹配与 KMP 前缀表",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch05-string"
+      ],
+      "coverId": "cover:ds-ch05",
+      "coverPath": "/shared/covers/ds-ch05.svg",
+      "coverAlt": "串 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "ds.ch06",
+      "tutorialId": "ds",
+      "chapter": "第 6 章 树",
+      "title": "树",
+      "outcome": "BST/AVL 与遍历",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch06-tree"
+      ],
+      "coverId": "cover:ds-ch06",
+      "coverPath": "/shared/covers/ds-ch06.svg",
+      "coverAlt": "树 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "ds.ch07",
+      "tutorialId": "ds",
+      "chapter": "第 7 章 图",
+      "title": "图",
+      "outcome": "BFS/DFS/最短路/拓扑",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch07-graph"
+      ],
+      "coverId": "cover:ds-ch07",
+      "coverPath": "/shared/covers/ds-ch07.svg",
+      "coverAlt": "图 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "ds.ch08",
+      "tutorialId": "ds",
+      "chapter": "第 8 章 查找",
+      "title": "查找",
+      "outcome": "二分/BST/哈希",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch08-search"
+      ],
+      "coverId": "cover:ds-ch08",
+      "coverPath": "/shared/covers/ds-ch08.svg",
+      "coverAlt": "查找 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
+    },
+    {
+      "lessonId": "ds.ch09",
+      "tutorialId": "ds",
+      "chapter": "第 9 章 排序",
+      "title": "排序",
+      "outcome": "冒泡/插入/快排",
+      "category": "数据结构",
+      "canonical": "/ds/",
+      "aliases": [
+        "/ds/#ch09-sort"
+      ],
+      "coverId": "cover:ds-ch09",
+      "coverPath": "/shared/covers/ds-ch09.svg",
+      "coverAlt": "排序 章封面",
+      "sourceRef": "/ds/",
+      "evidence": "九章目录",
+      "status": "published",
+      "prev": null,
+      "next": null
     }
   ]
 }
