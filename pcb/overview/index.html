@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="PCB 学科子站:从原理图到布局,再到 ERC/DRC 与可打样交付检查。" /><title>PCB 学科子站 · 1kni4r.top · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-pcb-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+</head>
+<body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page">
+  <div class="kicker">SUBJECT · PCB</div>
+  <h1>PCB:从原理图到可打样的板子</h1>
+  <p class="lead">PCB 不是画线:原理图、封装、布局、载流/压降、DRC 与制造文件都要对。两门课从布局走到交付检查。</p>
+<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想把原理图变成可打样板的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">电路基础、元件符号</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">去耦位置与回流路径审查(过关/不过关)</p></div></div>
+<!-- VIEWTABS:BEGIN -->
+<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
+  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
+  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
+  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
+</nav>
+<div class="view-panels">
+  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
+    <h2>从零开始</h2>
+    <p>从原理图与布局开始,再做检查与打样。</p><a class="view-cta" href="/pcb/start/">第一个任务:从原理图到布局 →</a><p class="muted">先修:电路基础、元件符号。</p>
+  </section>
+  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
+    <h2>按目录查知识</h2>
+    <p>两门课与关键词目录:</p><ul><li><a href="/pcb/start/">从原理图到布局</a></li><li><a href="/pcb/check/">ERC/DRC 与交付检查</a></li><li><a href="#topics">本站关键词目录</a></li></ul><p class="muted">先修补课:<a href="/digital/start/">数字电路入门</a></p>
+  </section>
+  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+    <h2>动手和排障</h2>
+    <p>本站可做的检查与排障。</p><ul><li><a href="#pcb-audit">第一个实验:去耦与回流审查(3 个场景)</a></li><li><a href="/pcb/check/">ERC/DRC 与打样检查表</a></li></ul>
+    <p class="muted">全站实验(额外入口):<a href="/labs/">实验室</a></p>
+  </section>
+</div>
+<!-- VIEWTABS:END -->
+  <div class="section" id="pcb-audit">
+    <h2>第一个实验:去耦与回流审查(先判断,再看解释)</h2>
+    <p>三个布局场景,逐个选「过关 / 不过关」;选完立刻给判断依据。全部过关后,你应能说出“为什么近、为什么完整”。</p>
+    <div style="display:grid;gap:12px;margin:12px 0">
+      <div class="audit" data-ok="false" data-explain="不过关:去耦电容离 VDD 脚 12mm、地过孔又远,高频回流环路大,去耦基本失效。应把电容放在引脚 2–3mm 内,并就近打到完整地平面。">
+        <b>场景 1</b><p>0.1µF 去耦电容离 MCU 的 VDD 脚 12mm,电容地端经长走线才到地平面。</p>
+        <button type="button" data-v="pass">过关</button><button type="button" data-v="fail">不过关</button><span class="fb"></span>
+      </div>
+      <div class="audit" data-ok="true" data-explain="过关:完整地平面 + 换层信号旁有回流地过孔,回流路径短且连续。检查时看“信号怎么去、回流怎么回”。">
+        <b>场景 2</b><p>四层板完整地平面;信号换层处旁边放了回流地过孔。</p>
+        <button type="button" data-v="pass">过关</button><button type="button" data-v="fail">不过关</button><span class="fb"></span>
+      </div>
+      <div class="audit" data-ok="false" data-explain="不过关:晶振走线跨过地平面分割,且靠近 DC-DC 开关节点,时钟抖动和 EMI 风险都高。晶振应短、包地、远离功率环路。">
+        <b>场景 3</b><p>晶振走线跨过地平面分割,并从 DC-DC 电感下方穿过。</p>
+        <button type="button" data-v="pass">过关</button><button type="button" data-v="fail">不过关</button><span class="fb"></span>
+      </div>
+    </div>
+    <p class="muted" id="audit-score">已判断 0/3</p>
+    <style>.audit{border:1px solid #26323f;border-radius:10px;padding:10px 12px}.audit button{margin-right:8px;background:#111a22;border:1px solid #26323f;color:#e6edf3;border-radius:7px;padding:5px 10px;cursor:pointer}.audit button:hover{border-color:#5eead4;color:#5eead4}.audit .fb{color:#8b9bb0;font-size:12.5px;margin-left:6px}<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
+</style>
+    </div>
+  <div class="section"><h2>两门课</h2><div class="grid"><a class="card" href="/pcb/start/"><div class="t">从原理图到布局</div><div class="d">封装/BOM、布局、线宽载流、DRC 与 Gerber。</div><div class="tagline">进入首课 →</div></a>
+<a class="card" href="/pcb/check/"><div class="t">ERC／DRC 与交付检查</div><div class="d">检查表、载流复核、制造文件与回板测试项。</div><div class="tagline">进入检查课 →</div></a></div></div>
+  <div class="section"><h2>先修与兼容</h2><table><tr><th>项</th><th>说明</th></tr><tr><td>先修</td><td><a href="/digital/start/">数字电路入门</a></td></tr><tr><td>旧地址</td><td><a href="/directions/pcb/">/directions/pcb/</a> 继续可用;主地址为本站两门课</td></tr><tr><td>证据</td><td>principle + hardware-pending(打样/回板测试需硬件)</td></tr></table></div>
+  <div class="section"><h2>下一步</h2><p><a href="/digital/">数字电路子站</a> · <a href="/edge-ai/">边缘 AI 子站</a> · <a href="/directions/">方向进阶</a></p></div>
+<div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/pcb/">去耦电容</a></td><td>每个电源脚就近 0.1µF + 大电容;回流路径短。</td></tr><tr><td><a href="/pcb/">回流路径</a></td><td>信号走线与地回流成环;跨分割是辐射/串扰来源。</td></tr><tr><td><a href="/pcb/">安全间距</a></td><td>按电压/工艺定线距;高压/爬电距离另算。</td></tr></table></div></div>
+</main>
+<script data-viewtabs="1">
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(!tabs.length||!panels.length)return;
+  document.documentElement.classList.add('js');
+  var VIEWS=['start','topics','practice'];
+  function pick(){
+    try{
+      var q=new URLSearchParams(location.search);
+      var v=q.get('view');
+      if(VIEWS.indexOf(v)<0){
+        var h=location.hash.replace('#','');
+        if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+      }
+      return VIEWS.indexOf(v)>=0?v:'start';
+    }catch(e){return 'start';}
+  }
+  function setActive(v,push){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-view')===v;
+      t.setAttribute('aria-selected',String(on));
+      t.tabIndex=on?0:-1;
+      t.classList.toggle('active',on);
+    });
+    panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+    var url=location.pathname+'?view='+v;
+    try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      setActive(t.getAttribute('data-view'),true);
+      t.focus();
+    });
+    t.addEventListener('keydown',function(e){
+      var idx=tabs.indexOf(t),next=-1;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+      else if(e.key==='Home')next=0;
+      else if(e.key==='End')next=tabs.length-1;
+      else return;
+      e.preventDefault();
+      var nt=tabs[next];
+      nt.focus();
+      setActive(nt.getAttribute('data-view'),true);
+    });
+  });
+  window.addEventListener('popstate',function(){setActive(pick(),false);});
+  window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+  setActive(pick(),false);
+})();
+</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body></html>

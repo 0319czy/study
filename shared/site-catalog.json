@@ -311,9 +311,9 @@
       "audience": "想把原理图变成可打样板的人",
       "prerequisites": "电路基础、元件符号",
       "firstTask": {
-        "label": "去耦/回流审查",
-        "href": "/pcb/",
-        "note": "指出一处跨分割风险"
+        "label": "从原理图到布局",
+        "href": "/pcb/start/",
+        "note": "先看封装、布局与载流/压降"
       },
       "cover": "module-pcb"
     },
