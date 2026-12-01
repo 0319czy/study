@@ -35,6 +35,39 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 
 <main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/robot-sensors/">机器人传感器</a> / 编码器测速实验</nav>
 <header class="article-banner"><div><div class="kicker">机器人传感器 · 第三层</div><h1>编码器测速实验</h1><p class="lead">脉冲数、轮转数、采样间隔和线速度;固定输入算一遍。</p></div><img src="/shared/covers/module-robot-sensors.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="lab-encoder-speed" data-lab-data-lab-ref="lab-encoder-speed">
+<h2>5. 跟做实验:20 行 Python 验证</h2>
+<p class="muted">工具:Python 3.10+(标准库 math);保存为 <code>encoder.py</code>,运行 <code>python3 encoder.py</code>。约 5 分钟。</p>
+<ol>
+<li>先手算第 4 节的 250.1 mm 与 (103.9, 160.0),写在纸上。</li>
+<li>运行代码,逐行对照输出。</li>
+<li>把 <code>counts = 2450</code> 改成 <code>2400</code>,再手算一次位移;把 <code>counts_100ms</code> 从 24 改成 25,看误差正负号如何变化。</li>
+</ol>
+<pre class="code ui-codeblock">import math
+ppr, quad = 500, 4
+cpr = ppr * quad
+circ = math.pi * 65.0            # 轮径 65 mm
+counts = 2450                     # 10 s 内累计
+dist = counts / cpr * circ
+print('cpr', cpr, 'circ_mm', round(circ, 2))
+print('dist_mm', round(dist, 1), 'speed_mm_s', round(dist / 10, 2))
+print('mm_per_count', round(circ / cpr, 4))
+counts_100ms = 24
+v100 = (counts_100ms / cpr * circ) / 0.1
+print('speed_100ms', round(v100, 1), 'error_pct', round((v100 - dist / 10) / (dist / 10) * 100, 1))
+L1, L2 = 120.0, 100.0
+a, b = math.radians(30), math.radians(60)
+x = L1 * math.cos(a) + L2 * math.cos(a + b)
+y = L1 * math.sin(a) + L2 * math.sin(a + b)
+print('fk_mm', round(x, 1), round(y, 1))</pre>
+<p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
+<pre class="code ui-codeblock">cpr 2000 circ_mm 204.2
+dist_mm 250.1 speed_mm_s 25.01
+mm_per_count 0.1021
+speed_100ms 24.5 error_pct -2.0
+fk_mm 103.9 160.0</pre>
+<p><b>检查:</b>①cpr=2000、circ=204.2;②dist=250.1、speed=25.01;③speed_100ms=24.5、error=-2.0%(负号表示偏低);④fk=(103.9,160.0)。四条全对才通过。把窗口改成 1 s 时,误差应变成 ±0.2% 量级。</p>
+</div>
 <div class="section" id="check">
 <h2>6. 结果检查</h2>
 <table>

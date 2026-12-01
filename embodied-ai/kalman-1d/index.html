@@ -35,6 +35,30 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 
 <main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/embodied-ai/">具身智能</a> / 一维卡尔曼实验</nav>
 <header class="article-banner"><div><div class="kicker">具身智能 · 第三层</div><h1>一维卡尔曼实验</h1><p class="lead">固定观测与预测,算先验、增益、后验和误差。</p></div><img src="/shared/covers/module-embodied-ai.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="lab-kalman-1d" data-lab-data-lab-ref="lab-kalman-1d">
+<h2>5. 跟做实验:20 行 Python 验证</h2>
+<p class="muted">工具:Python 3.10+(纯标准库);保存为 <code>fusion.py</code>,运行 <code>python3 fusion.py</code>。约 5 分钟。</p>
+<ol>
+<li>先手算 K、后验均值/方差和融合值,写在纸上。</li>
+<li>运行脚本,逐行对照「正常输出」。</li>
+<li>把测量方差 0.01 改成 0.16,再算 K;解释为什么这时更信先验。</li>
+</ol>
+<pre class="code ui-codeblock">prior_m, prior_v = 1.00, 0.04
+meas_m, meas_v = 0.90, 0.01
+K = prior_v / (prior_v + meas_v)
+post_m = prior_m + K * (meas_m - prior_m)
+post_v = (1 - K) * prior_v
+print('K', round(K, 3), 'post_m', round(post_m, 4), 'post_v', round(post_v, 4))
+w1, w2 = 1 / 0.04, 1 / 0.01
+fused = (1.02 * w1 + 0.98 * w2) / (w1 + w2)
+print('fused_m', round(fused, 4))
+print('aligned_m', round(1.00 + (1.10 - 1.00) * (130 - 100) / (150 - 100), 3))</pre>
+<p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
+<pre class="code ui-codeblock">K 0.8 post_m 0.92 post_v 0.008
+fused_m 0.988
+aligned_m 1.06</pre>
+<p><b>检查:</b>①K=0.8、post_m=0.92、post_v=0.008;②fused_m=0.988;③aligned_m=1.06。把 meas_v 改成 0.16 后 K 应变成 0.2——测量越不准,越信先验。</p>
+</div>
 <div class="section" id="check">
 <h2>6. 结果检查</h2>
 <table>

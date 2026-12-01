@@ -35,6 +35,32 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 
 <main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/deep-learning/">深度学习</a> / SGD 单步实验</nav>
 <header class="article-banner"><div><div class="kicker">深度学习 · 第三层</div><h1>SGD 单步实验</h1><p class="lead">固定输入,观察损失、梯度和参数更新前后的数值。</p></div><img src="/shared/covers/module-deep-learning.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="lab-sgd-step" data-lab-data-lab-ref="lab-sgd-step">
+<h2>5. 跟做实验:20 行 Python 走一步</h2>
+<p class="muted">工具:Python 3.10+(纯标准库);保存为 <code>dl.py</code>,运行 <code>python3 dl.py</code>。不装 PyTorch,不联网。约 5 分钟。</p>
+<ol>
+<li>先手算第 4 节的 z、loss 和两个梯度,写在纸上。</li>
+<li>运行脚本,对照「正常输出」。</li>
+<li>把 <code>lr</code> 从 0.1 改成 0.6,再运行,观察 z2 和 loss2 是否过冲/发散;解释原因。</li>
+</ol>
+<pre class="code ui-codeblock">x, w, b, y, lr = [1.0, 2.0], [0.5, -0.25], 0.1, 0.9, 0.1
+z = sum(xi * wi for xi, wi in zip(x, w)) + b
+out = max(0.0, z)
+loss = (out - y) ** 2
+dl = 2 * (out - y)
+gw = [dl * xi for xi in x]
+print('z', round(z, 3), 'out', round(out, 3), 'loss', round(loss, 4))
+print('grad_w', [round(g, 3) for g in gw], 'grad_b', round(dl, 3))
+w2 = [wi - lr * gi for wi, gi in zip(w, gw)]
+b2 = b - lr * dl
+z2 = sum(xi * wi for xi, wi in zip(x, w2)) + b2
+print('w2', [round(v, 3) for v in w2], 'b2', round(b2, 3), 'z2', round(z2, 3), 'loss2', round((z2 - y) ** 2, 4))</pre>
+<p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
+<pre class="code ui-codeblock">z 0.1 out 0.1 loss 0.64
+grad_w [-1.6, -3.2] grad_b -1.6
+w2 [0.66, 0.07] b2 0.26 z2 1.06 loss2 0.0256</pre>
+<p><b>检查:</b>①z=0.1、loss=0.64;②梯度 [-1.6,-3.2]、b 梯度 -1.6;③更新后 z2=1.06、loss2=0.0256。把 lr 改成 0.6 后,z2 会明显过冲,loss2 可能比 0.64 更大——这就是「学习率太大不收敛」的最小例子。</p>
+</div>
 <div class="section" id="check">
 <h2>6. 结果检查</h2>
 <table>

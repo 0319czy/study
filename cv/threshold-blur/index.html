@@ -49,6 +49,32 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 
 <main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/cv/">计算机视觉</a> / 阈值与滤波实验</nav>
 <header class="article-banner"><div><div class="kicker">计算机视觉 · 第三层</div><h1>阈值与滤波实验</h1><p class="lead">固定输入,观察阈值和滤波前后像素变化。</p></div><img src="/shared/covers/module-cv.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="lab-threshold-blur" data-lab-data-lab-ref="lab-threshold-blur">
+<h2>5. 跟做实验:20 行纯 Python 复算</h2>
+<p class="muted">工具:Python 3.10+(不需要 numpy/OpenCV);保存为 <code>cv.py</code>,运行 <code>python3 cv.py</code>。约 5 分钟。</p>
+<ol>
+<li>先在第 4 节表格里手算第 2 行白点数和中心均值。</li>
+<li>运行脚本,对照「正常输出」。</li>
+<li>把阈值 128 改成 100,重新手算白点总数;解释为什么背景开始被算成前景。</li>
+</ol>
+<pre class="code ui-codeblock">img = [
+    [10, 20, 30, 40, 50],
+    [60, 70, 80, 90, 100],
+    [110, 120, 130, 140, 150],
+    [160, 170, 180, 190, 200],
+    [210, 220, 230, 240, 250],
+]
+binimg = [[1 if v &gt;= 128 else 0 for v in row] for row in img]
+print('row_counts', [sum(r) for r in binimg], 'total', sum(map(sum, binimg)))
+patch = [img[r][c] for r in range(1, 4) for c in range(1, 4)]
+print('center_mean', round(sum(patch) / len(patch), 1))
+print('pinhole_px', round(800 * 100 / 500, 1))</pre>
+<p><b>正常输出(Python 3.12.3 实际运行,3.10+ 应一致):</b></p>
+<pre class="code ui-codeblock">row_counts [0, 0, 3, 5, 5] total 13
+center_mean 130.0
+pinhole_px 160.0</pre>
+<p><b>检查:</b>①row_counts 必须是 [0,0,3,5,5];②total=13;③center_mean=130.0;④pinhole_px=160.0。把阈值改成 100 后,total 应变成 17(第 2 行的 110、120 也变白,再加 4 个)——如果数字对不上,先检查 <code>&gt;=</code> 和行列下标。</p>
+</div>
 <div class="section" id="check">
 <h2>6. 结果检查</h2>
 <table>
