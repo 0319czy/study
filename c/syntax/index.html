@@ -747,6 +747,121 @@ int main(void) {
 <p><b>练习 10:</b>用 `struct` + 数组实现一个固定容量的待办列表(添加/列出),不涉及动态内存;为下一门“指针与内存”留接口。</p>
 </section>
 
+<section id="linkage">
+<h2>二十八、作用域、链接与生命周期再深入</h2>
+<p>一个名字有三个属性:作用域(哪里可见)、链接(跨文件是否可见)、存储期(活多久)。块作用域的名字只在该 `{}` 内可见;文件作用域的名字整个文件可见;函数原型里的参数名可省略。`static` 在文件范围是内部链接,在函数内是静态存储期;`extern` 声明“定义在别处”;`auto` 是局部默认,`register` 不能取地址。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int g = 1;                 /* 外部链接,其他文件可 extern 使用 */
+static int file_only = 2;  /* 内部链接,只本文件可见 */
+
+static int next_id(void) {
+    static int id = 0;     /* 静态存储期,只初始化一次 */
+    return ++id;
+}
+
+int main(void) {
+    for (int i = 0; i &lt; 3; i++)
+        printf("%d ", next_id());   /* 1 2 3 */
+    printf("\n%d %d\n", g, file_only);
+    return 0;
+}</code></pre>
+<p>新语法点:`static` 的双重含义;`extern int g;` 只是声明;块内 `int i` 循环结束不可见。多个文件定义同名外部变量会链接冲突;头文件里不要放变量定义,放 `extern` 声明。</p>
+<pre><code>/* a.c */ int value = 10;
+/* b.c */ extern int value; int get(void) { return value; }
+/* main.c */ int get(void); int main(void) { return get(); }</code></pre>
+</section>
+
+<section id="alignment">
+<h2>二十九、结构体对齐、填充与 sizeof</h2>
+<p>结构体成员按对齐要求排列,编译器可能在成员之间插入填充字节,让每个成员地址满足对齐。`sizeof(struct)` 可能大于各成员之和;成员顺序会影响大小。`offsetof` 可查成员偏移,`#pragma pack`/`__attribute__((packed))` 可取消填充,但会带来未对齐访问/性能/移植问题。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stddef.h&gt;
+
+struct A { char c; int i; };
+struct B { int i; char c; };
+
+int main(void) {
+    printf("A=%zu B=%zu off_i=%zu\n",
+           sizeof(struct A), sizeof(struct B), offsetof(struct A, i));
+    return 0;
+}</code></pre>
+<p>典型 64 位环境输出 `A=8 B=8 off_i=4`;`char` 后填充 3 字节。新语法点:`offsetof` 在 `<stddef.h>`;`sizeof` 是编译期大小(变长数组除外);结构体不能直接比较/赋值以外的整体操作。协议不要直接 `fwrite` 结构体,要逐字段序列化。</p>
+</section>
+
+<section id="arrayptr">
+<h2>三十、数组、指针与字符串边界</h2>
+<p>数组不是指针,但数组名在表达式中常退化为首元素指针。`a[i]` 等价 `*(a+i)`;`&amp;a[0]` 与 `a` 值相同但类型不同;`sizeof(a)` 与 `sizeof(p)` 不同。字符串以 `'\0'` 结尾,任何写入都要给结尾留空间。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+void print(int *p, size_t n) {
+    for (size_t i = 0; i &lt; n; i++) printf("%d ", p[i]);
+    printf("\n");
+}
+
+int main(void) {
+    int a[4] = {1,2,3,4};
+    int *p = a;
+    printf("%zu %zu\n", sizeof(a), sizeof(p)); /* 16 8(常见) */
+    print(a, sizeof(a)/sizeof(a[0]));
+    return 0;
+}</code></pre>
+<p>新语法点:函数参数 `int *p` 不知道长度,必须另传 `n`;`sizeof(p)` 只是指针大小。不要把 `sizeof` 用在函数参数数组上求元素数。</p>
+<pre><code>char dst[8];
+snprintf(dst, sizeof dst, "%s", "hello");  /* 安全 */
+printf("%s\n", dst);
+
+char src[8] = "abc";
+char out[8];
+memmove(out, src, 4);                       /* 含 '\0',可重叠 */</code></pre>
+</section>
+
+<section id="fileargs">
+<h2>三十一、文件 + 命令行综合</h2>
+<p>把文件路径作为命令行参数,打开/读取/统计/输出,是一个最小工程练习。要检查 `argc`、`fopen`、`fgets`、`fclose`;错误写 stderr 并返回非 0。文本文件按行读,二进制按块读,不要混用。</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s FILE\n", argv[0]);
+        return 1;
+    }
+    FILE *f = fopen(argv[1], "r");
+    if (!f) { perror(argv[1]); return 1; }
+
+    char line[256];
+    int lines = 0, chars = 0;
+    while (fgets(line, sizeof line, f)) {
+        lines++;
+        for (int i = 0; line[i]; i++) chars++;
+    }
+    if (ferror(f)) { perror("read"); fclose(f); return 1; }
+    fclose(f);
+    printf("lines=%d chars=%d\n", lines, chars);
+    return 0;
+}</code></pre>
+<p>新语法点:`argv[1]` 是路径;`perror` 解释 errno;`ferror` 检查读错误;`fclose` 释放。行太长时 `fgets` 会分多次返回,统计逻辑要能处理。</p>
+</section>
+
+<section id="diagnostics">
+<h2>三十二、编译、链接与诊断信息</h2>
+<p>编译分预处理→编译→汇编→链接。常见错误分:预处理找不到头文件、编译语法/类型错误、链接找不到符号/重复定义、运行段错误/UB。头文件路径用 `-I`,库路径 `-L`,库名 `-l`;多个源文件一起编译或先编译成 `.o` 再链接。</p>
+<pre><code>gcc -std=c11 -Wall -Wextra -Werror -Iinclude -c a.c -o a.o
+gcc -std=c11 -Wall -Wextra -Werror -Iinclude -c b.c -o b.o
+gcc a.o b.o -Llib -lmylib -o app</code></pre>
+<p>新语法点:`-c` 只编译不链接;`-I` 头文件目录;`-L` 库目录;`-l` 库名;`-lm` 链接数学库。`undefined reference` 通常是没链接实现/函数名不一致;`multiple definition` 是头文件放了定义或重复源文件。</p>
+</section>
+
+<section id="practice3">
+<h2>三十三、第三轮练习</h2>
+<p><b>练习 11:</b>写 `struct Rect { double w,h; }`,实现面积/周长函数,用值传递和指针传递各一版,说明区别。</p>
+<p><b>练习 12:</b>读一个文本文件,统计行数/单词数/字符数,模仿 `wc` 的基本输出;参数用 `argv`。</p>
+<p><b>练习 13:</b>用 `enum` 定义状态(空闲/运行/故障),写 `switch` 输出状态名,未知值走 default。</p>
+<p><b>练习 14:</b>定义函数指针数组实现四则运算,输入 `+ - * /` 选择;除零返回错误码。</p>
+<p><b>练习 15:</b>用 `struct` 数组保存 5 个学生,按分数排序(冒泡/选择),输出姓名和分数;不动态分配。</p>
+<p><b>练习 16:</b>写一个头文件 + 两个源文件的小工程,用 include guard、`static` 内部函数、`extern` 全局变量,用 Makefile 或命令行编译。</p>
+</section>
+
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -759,7 +874,7 @@ int main(void) {
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a></aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
