@@ -1295,6 +1295,148 @@ for (int i = 1; i &lt;= 9; i++) {
 }</code></pre>
 </section>
 
+<section id="if-all">
+<h2>五十二、`if/else` 完全讲透</h2>
+<p>形式:`if (条件) 语句`、`if (条件) 语句 else 语句`、`else if` 链。条件按“非 0 为真”;语句可以是单条或 `{}` 块。执行顺序:求条件→真执行 then,假执行 else;else if 只是嵌套 if 的简写,从上到下短路。</p>
+<pre><code>int score = 82;
+if (score &gt;= 90) printf("A\n");
+else if (score &gt;= 80) printf("B\n");
+else if (score &gt;= 60) printf("C\n");
+else printf("D\n");            /* B */</code></pre>
+<p>每个变量/表达式:条件里的 `score` 是待判断值;常量是边界;`&gt;=` 决定区间闭合方向。边界要按需求写:90 分算 A 还是 B? `&gt;=` 与 `&gt;` 差一。条件不要写赋值 `if (x = 1)`;不要用浮点 `==`;不要把 `&amp;`/`|` 当逻辑。</p>
+<pre><code>int x = 0;
+if (x = 1) { }        /* 永远真,错误 */
+if (x == 1) { }       /* 比较 */
+if (x &gt; 0 &amp;&amp; x &lt; 10) { } /* 区间 */
+if (x &gt; 0 &amp; x &lt; 10) { }  /* 位与,通常不是想要的 */</code></pre>
+<p>`else` 与最近未匹配 if 绑定,叫悬空 else;加花括号消除歧义。三元 `cond ? a : b` 是表达式,可嵌在赋值/printf 中,但不要嵌套过深。`if` 里的块作用域变量出块失效。</p>
+<pre><code>if (a)
+    if (b) puts("b");
+    else puts("not b");   /* else 属于内层 if */
+
+int m = (a &gt; b) ? a : b;
+printf("%d\n", m);</code></pre>
+<p>常见错误:条件后多分号(`if(x);` 空语句)、漏花括号、边界差一、把 `==` 写成 `=`、浮点相等、逻辑运算写位运算。修法:开 `-Wall`、加括号、先写边界测试(空/最小/最大)。</p>
+</section>
+
+<section id="while-all">
+<h2>五十三、`while/do...while` 完全讲透</h2>
+<p>`while (条件) 体`:先判断,真才执行,可能 0 次。`do 体 while (条件);`:先执行一次,再判断,至少 1 次;末尾必须有分号。两者都用 `break` 退出、`continue` 跳到下一次判断(do 是跳到条件)。</p>
+<pre><code>int i = 0;
+while (i &lt; 3) { printf("%d ", i); i++; }   /* 0 1 2 */
+
+int n = 0;
+do { printf("%d ", n); n++; } while (n &lt; 3); /* 0 1 2 */
+do { printf("once\n"); } while (0);          /* 至少一次 */</code></pre>
+<p>循环变量:i 初值决定起点,条件决定终点,体内更新决定步长。忘记更新会死循环;更新写在 continue 之前/之后影响结果。读输入常用 `while (fgets(...))`/`while (scanf(...) == 1)`;哨兵值循环要写清终止条件。</p>
+<pre><code>char line[128];
+while (fgets(line, sizeof line, stdin)) {
+    if (line[0] == '#') continue;   /* 跳过注释 */
+    fputs(line, stdout);
+}
+
+int x;
+while (scanf("%d", &amp;x) == 1) {    /* 读到非数字/EOF 结束 */
+    printf("%d\n", x);
+}</code></pre>
+<p>常见错误:while 条件后分号、do 末尾漏分号、continue 前没更新、浮点条件、输入失败不处理、无限循环无退出。调试:打印循环变量/条件,或加计数器上限防死循环。</p>
+</section>
+
+<section id="switch-all">
+<h2>五十四、`switch` 完全讲透</h2>
+<p>形式:`switch (整数表达式) { case 常量: 语句; break; ... default: ... }`。表达式必须是整数/字符/枚举;case 必须是编译期常量且不能重复;default 可选。执行从匹配 case 进入,遇到 break 退出,否则继续贯穿到后面 case。</p>
+<pre><code>int cmd = 2;
+switch (cmd) {
+    case 1: puts("start"); break;
+    case 2:
+    case 3: puts("run"); break;   /* 2/3 共用 */
+    default: puts("unknown"); break;
+}</code></pre>
+<p>每个部分:cmd 是选择值;case 是候选常量;break 结束 switch;default 兜底。贯穿(fallthrough)有时用于合并分支,但要在注释里说明;漏 break 是常见 bug。case 后可以定义变量,但要用 `{}` 限制作用域,避免跨 case 初始化跳过。</p>
+<pre><code>switch (x) {
+    case 1: { int t = 10; printf("%d\n", t); break; }
+    case 2: break;
+    default: break;
+}</code></pre>
+<p>switch 不能直接用字符串/浮点/范围;范围用 if/else 或查表。枚举 switch 要处理所有值并加 default(或编译器警告)。常见错误:case 不是常量、重复 case、漏 break、default 漏、在 case 里声明变量未加块。</p>
+</section>
+
+<section id="arrays-all">
+<h2>五十五、数组完全讲透:声明、初始化、长度、二维、边界</h2>
+<p>形式:`类型 名[常量长度];`、`类型 名[] = {初始值};`、`类型 名[长度] = {初始值};`。长度必须是正整数常量表达式(变长数组 C99 可选);下标 0..n-1;初始化不足补 0,超出是错误;字符数组可用字符串字面量初始化并自动加 `'\0'`。</p>
+<pre><code>int a[5];                    /* 未初始化 */
+int b[5] = {1, 2};           /* 1 2 0 0 0 */
+int c[] = {1, 2, 3};         /* 长度 3 */
+char s[] = "hi";             /* h i \0,长度 3 */
+char t[3] = {'h','i','\0'};  /* 等价 */</code></pre>
+<p>长度:`sizeof(a)` 总字节,`sizeof(a[0])` 元素字节,元素数=两者相除;只在数组定义作用域有效。数组名在表达式里退化为首元素指针;函数参数 `int a[]` 实际是 `int *a`,必须另传长度。二维数组 `int m[2][3]` 是 2 行 3 列连续内存;传参写 `int m[][3]`。</p>
+<pre><code>int a[5] = {1,2,3,4,5};
+size_t n = sizeof a / sizeof a[0];       /* 5 */
+for (size_t i = 0; i &lt; n; i++) printf("%d ", a[i]);
+int m[2][3] = {{1,2,3},{4,5,6}};
+printf("%d\n", m[1][2]);                 /* 6 */</code></pre>
+<p>常见错误:越界、`i&lt;=n` 多一次、把二维数组传成 `int **`、函数内 `sizeof` 求长度、字符串容量不够、初始化超长。修法:传长度、用 `snprintf`、ASan、边界测试。</p>
+</section>
+
+<section id="func-all">
+<h2>五十六、函数完全讲透:声明、定义、参数、返回、作用域</h2>
+<p>声明(原型):`返回类型 名(参数类型列表);`;定义:带函数体。调用前要有声明;参数按值传递;数组参数退化为指针;`void` 表示无返回值/无参数;`return` 结束函数并返回值。函数内局部变量在栈上,返回后失效。</p>
+<pre><code>int add(int a, int b);        /* 声明 */
+int add(int a, int b) {       /* 定义 */
+    return a + b;
+}
+void hello(void) { puts("hi"); }
+int main(void) { printf("%d\n", add(2,3)); hello(); }</code></pre>
+<p>参数:形参是副本;要改调用者变量传指针;数组必须另传长度;不要返回局部数组地址。返回值:所有路径都要 return;`main` 返回 0 成功;函数返回类型决定调用者如何解释。作用域:形参/局部变量只在函数内;`static` 局部跨调用保留。</p>
+<pre><code>void inc(int *p) { (*p)++; }
+int x = 1; inc(&amp;x);          /* x=2 */
+static int counter(void) { static int n = 0; return ++n; }</code></pre>
+<p>递归:终止条件+向终止推进;每层占栈;深递归会溢出。常见错误:声明/定义签名不一致、忘 return、返回局部地址、数组长度丢失、参数求值顺序、递归无终止。</p>
+</section>
+
+<section id="types-all">
+<h2>五十七、类型与格式符完全讲透</h2>
+<p>常用类型:`char`(字符/小整数)、`short`、`int`、`long`、`long long`、`float`、`double`、`size_t`(大小/下标,无符号)、`int8_t..uint64_t`(定长)。类型决定范围、字节、运算和格式符。</p>
+<pre><code>char c = 'A'; short s = 2; int i = 3;
+long l = 4L; long long ll = 5LL;
+float f = 1.5f; double d = 2.5;
+size_t n = sizeof(int);
+printf("%c %d %d %ld %lld %.2f %.2f %zu\n", c,s,i,l,ll,f,d,n);</code></pre>
+<p>格式符必须匹配:`%d` int、`%u` unsigned、`%ld` long、`%lld` long long、`%f` double、`%c` char、`%s` 字符串、`%zu` size_t、`%p` 指针。`scanf` 的 `%f` 要 float*,`%lf` 要 double*。不匹配是 UB。</p>
+<pre><code>int n; scanf("%d", &amp;n);
+double d; scanf("%lf", &amp;d);
+printf("%d %.2f\n", n, d);</code></pre>
+<p>转换:小整数提升 int;有符号/无符号混合可能转无符号;显式 `(type)` 可能截断。整数除法截断;有符号溢出 UB;无符号回绕。浮点不能精确表示所有小数,比较用误差。</p>
+</section>
+
+<section id="io-all">
+<h2>五十八、`printf/scanf` 完全讲透</h2>
+<p>`printf("格式", 参数...)`:格式符按顺序消费参数;普通字符原样输出;`%%` 输出百分号;宽度/精度/标志如 `%8.2f`、`%-5d`、`%05d`。返回输出字符数,负值表示错误。</p>
+<pre><code>printf("%d|%5d|%-5d|%05d|%.2f|%8.2f\n", 7, 7, 7, 7, 3.14159, 3.14159);
+printf("%s %c %%\n", "hi", 'A');</code></pre>
+<p>`scanf("格式", 地址...)`:返回成功赋值项数,EOF 表示输入结束;普通字符要匹配,空白匹配任意空白;`%s` 读到空白且不限制长度(危险);`%d` 跳过前导空白。输入失败会留下缓冲区内容,影响下一次读取。</p>
+<pre><code>int n;
+if (scanf("%d", &amp;n) != 1) { fprintf(stderr, "bad\n"); return 1; }
+char word[16];
+if (scanf("%15s", word) == 1) printf("%s\n", word);</code></pre>
+<p>更安全:`fgets` 读行 + `strtol/strtod`;检查 end/errno;处理换行/超长/空行。不要用 `gets`;不要用 `%s` 不设宽度;格式不匹配是 UB。</p>
+</section>
+
+<section id="preproc-all">
+<h2>五十九、预处理完全讲透</h2>
+<p>预处理在编译前:`#include` 插入头文件;`#define` 文本替换;`#undef` 取消;`#if/#ifdef/#ifndef/#elif/#else/#endif` 条件编译;`#error` 终止;`#pragma` 实现相关。宏没有类型/作用域,参数必须加括号。</p>
+<pre><code>#define PI 3.14159
+#define SQUARE(x) ((x) * (x))
+#define LOG(fmt, ...) printf("[log] " fmt "\n", __VA_ARGS__)
+#if defined(DEBUG)
+#define DBG(...) fprintf(stderr, __VA_ARGS__)
+#else
+#define DBG(...) ((void)0)
+#endif</code></pre>
+<p>头文件守卫:`#ifndef X_H/#define X_H/...#endif`;只放声明/宏/`static inline`,不放定义。`#include "x.h"` 先当前目录,`#include &lt;x.h&gt;` 系统路径;`-I` 加路径。</p>
+<p>常见错误:宏参数不加括号、宏多语句没 `do{}while(0)`、头文件重复定义、条件编译不平衡、`#if` 用运行时变量。修法:能函数就函数;宏只做简单文本/条件编译;编译 `-Wall -Wextra`。</p>
+</section>
+
 </article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
@@ -1307,7 +1449,7 @@ for (int i = 1; i &lt;= 9; i++) {
 <a href="#preprocessor">预处理与多文件</a>
 <a href="#io">输入输出</a>
 <a href="#errors">错误与调试</a>
-<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a><a href="#pointerbounds">指针边界/const/restrict</a><a href="#filecli">文件+参数综合</a><a href="#finalcheck">语法自测</a><a href="#cheatsheet">速查表</a><a href="#deep-types">变量/类型讲透</a><a href="#deep-operators">运算符讲透</a><a href="#deep-control">控制流讲透</a><a href="#deep-arrays">数组/字符串讲透</a><a href="#deep-functions">函数讲透</a><a href="#deep-preproc">预处理讲透</a><a href="#deep-io">printf/scanf讲透</a><a href="#deep-ub">UB讲透</a><a href="#for-all">for完全讲透</a></aside>
+<a href="#conversion">类型转换</a><a href="#scope">作用域/存储期</a><a href="#bitwise">位运算</a><a href="#strings">字符串/内存</a><a href="#files">文件读写</a><a href="#macros">宏/条件编译</a><a href="#more-errors">UB与调试</a><a href="#pointers-preview">指针初步</a><a href="#stack">调用栈/递归</a><a href="#variadic">可变参数</a><a href="#precedence">优先级</a><a href="#input">健壮输入</a><a href="#const-static">const/static</a><a href="#exercises">练习</a><a href="#aggregate">结构体/联合/枚举</a><a href="#argv">命令行参数</a><a href="#funcptr">函数指针</a><a href="#practice2">第二轮练习</a><a href="#linkage">作用域/链接</a><a href="#alignment">结构体对齐</a><a href="#arrayptr">数组/指针边界</a><a href="#fileargs">文件+参数</a><a href="#diagnostics">编译/链接</a><a href="#practice3">第三轮练习</a><a href="#bitflags">位运算综合</a><a href="#preproc2">预处理/编译期</a><a href="#errors10">十个错误</a><a href="#project">CSV小项目</a><a href="#answers">练习答案</a><a href="#pointerbounds">指针边界/const/restrict</a><a href="#filecli">文件+参数综合</a><a href="#finalcheck">语法自测</a><a href="#cheatsheet">速查表</a><a href="#deep-types">变量/类型讲透</a><a href="#deep-operators">运算符讲透</a><a href="#deep-control">控制流讲透</a><a href="#deep-arrays">数组/字符串讲透</a><a href="#deep-functions">函数讲透</a><a href="#deep-preproc">预处理讲透</a><a href="#deep-io">printf/scanf讲透</a><a href="#deep-ub">UB讲透</a><a href="#for-all">for完全讲透</a><a href="#if-all">if/else完全讲透</a><a href="#while-all">while/do完全讲透</a><a href="#switch-all">switch完全讲透</a><a href="#arrays-all">数组完全讲透</a><a href="#func-all">函数完全讲透</a><a href="#types-all">类型/格式讲透</a><a href="#io-all">printf/scanf讲透</a><a href="#preproc-all">预处理讲透</a></aside>
 </div>
 <link rel="stylesheet" href="/shared/course-article.css">
 <link rel="stylesheet" href="/shared/embedded-kg.css">
