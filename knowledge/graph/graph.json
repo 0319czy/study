@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generatedAt": "2026-11-30T17:19:55.490Z",
+    "generatedAt": "2026-12-01T05:04:03.055Z",
     "source": "content/topics/*.json",
     "moduleCount": 24,
-    "nodeCount": 115,
-    "edgeCount": 200,
-    "prerequisiteCount": 87,
+    "nodeCount": 130,
+    "edgeCount": 230,
+    "prerequisiteCount": 102,
     "chainCount": 3
   },
   "modules": [
@@ -71,7 +71,7 @@
       "name": "数据结构",
       "href": "/ds/",
       "phase": "foundations",
-      "count": 4
+      "count": 19
     },
     {
       "id": "module:mcu",
@@ -374,9 +374,9 @@
       "module": "c",
       "moduleName": "C 语言",
       "level": 2,
-      "href": "/c/quickstart/#for",
+      "href": "/c/syntax/for",
       "summary": "C 的 for 三个表达式都可省略,但两个分号必须保留;for(;;) 合法,靠 break 退出。推荐形式与合法省略都讲。",
-      "section": "6. for:推荐形式、合法省略与数组遍历",
+      "section": "for 循环:独立知识点页",
       "prereq": [
         "c.expression",
         "c.syntax"
@@ -1091,7 +1091,17 @@
         "链表"
       ],
       "successors": [
-        "ds.tree"
+        "ds.tree",
+        "ds.seqlist.insert",
+        "ds.seqlist.delete",
+        "ds.linkedlist.insert",
+        "ds.linkedlist.delete",
+        "ds.stack",
+        "ds.queue",
+        "ds.kmp",
+        "ds.sort",
+        "ds.binarysearch",
+        "ds.hash"
       ]
     },
     {
@@ -1116,7 +1126,9 @@
         "树遍历",
         "binary tree"
       ],
-      "successors": []
+      "successors": [
+        "ds.bst"
+      ]
     },
     {
       "id": "ds.array-insert",
@@ -1138,6 +1150,353 @@
         "线性表插入",
         "数组插入",
         "插入元素"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.seqlist.insert",
+      "type": "operation",
+      "title": "顺序表插入",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/seq-list/insert",
+      "summary": "容量 5、初始 [10,30,40],索引 1 插 20;从后往前搬,长度 4,搬运 2 次。",
+      "section": "顺序表插入",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "顺序表插入",
+        "线性表插入",
+        "插入 20",
+        "seq insert"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.seqlist.delete",
+      "type": "operation",
+      "title": "顺序表删除",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/seq-list/delete",
+      "summary": "[10,20,30,40] 删索引 2,deleted=30,左移 40,长度 3,搬运 1 次。",
+      "section": "顺序表删除",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "顺序表删除",
+        "线性表删除",
+        "删除 30",
+        "seq delete"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.linkedlist.insert",
+      "type": "operation",
+      "title": "单链表插入",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/linked-list/insert",
+      "summary": "10→30→40 在索引 1 插 20;新节点指向 30,前驱指向新节点,遍历 1 步。",
+      "section": "单链表插入",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "单链表插入",
+        "链表插入",
+        "插入 next",
+        "linked insert"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.linkedlist.delete",
+      "type": "operation",
+      "title": "单链表删除",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/linked-list/delete",
+      "summary": "10→20→30→40 删索引 2,deleted=30,前驱 20 跨过 30,释放节点。",
+      "section": "单链表删除",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "单链表删除",
+        "链表删除",
+        "删除节点",
+        "linked delete"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.stack",
+      "type": "structure",
+      "title": "栈",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/stack",
+      "summary": "后进先出;数组+top;空栈出栈与满栈入栈拒绝。",
+      "section": "栈",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "栈",
+        "后进先出",
+        "LIFO",
+        "push pop"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.queue",
+      "type": "structure",
+      "title": "循环队列",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/queue",
+      "summary": "队头出、队尾进,head/tail/count;回绕时队列满仍拒绝。",
+      "section": "循环队列",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "队列",
+        "循环队列",
+        "FIFO",
+        "enqueue dequeue",
+        "回绕"
+      ],
+      "successors": [
+        "ds.graph"
+      ]
+    },
+    {
+      "id": "ds.kmp",
+      "type": "operation",
+      "title": "KMP 串匹配",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/string/kmp",
+      "summary": "前缀表 0 0 1 2 0 1 2 3 4;ababcabab 在文本中返回 10,失配只回退模式串。",
+      "section": "KMP",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "KMP",
+        "串匹配",
+        "前缀表",
+        "next数组",
+        "ababcabab"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.bst",
+      "type": "structure",
+      "title": "二叉搜索树",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 3,
+      "href": "/ds/bst",
+      "summary": "插入/查找/删除;中序有序;删除单子顶替、双子用后继替换。",
+      "section": "二叉搜索树",
+      "prereq": [
+        "ds.tree"
+      ],
+      "aliases": [
+        "二叉搜索树",
+        "BST",
+        "二叉排序树",
+        "中序遍历",
+        "删除节点"
+      ],
+      "successors": [
+        "ds.avl"
+      ]
+    },
+    {
+      "id": "ds.graph",
+      "type": "algorithm",
+      "title": "图的 BFS/DFS",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 3,
+      "href": "/ds/graph",
+      "summary": "无向图 0-1/0-2/1-3/2-3;BFS 0 1 2 3;DFS 0 1 3 2;seen 防环。",
+      "section": "图遍历",
+      "prereq": [
+        "ds.queue"
+      ],
+      "aliases": [
+        "图遍历",
+        "BFS",
+        "DFS",
+        "广度优先",
+        "深度优先"
+      ],
+      "successors": [
+        "ds.dijkstra",
+        "ds.topo"
+      ]
+    },
+    {
+      "id": "ds.sort",
+      "type": "algorithm",
+      "title": "排序对照",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/sort",
+      "summary": "冒泡/插入/快排同夹具 [5,2,9,1,5,6];结果 1 2 5 5 6 9;比较 15/9/9。",
+      "section": "排序",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "排序",
+        "冒泡排序",
+        "插入排序",
+        "快速排序",
+        "稳定性"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.binarysearch",
+      "type": "algorithm",
+      "title": "二分查找",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/search/binary",
+      "summary": "有序 [1,3,5,7,9,11];find7=3(3步),find4=-1(3步);空数组-1;lo+(hi-lo)/2。",
+      "section": "二分查找",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "二分查找",
+        "折半查找",
+        "binary search",
+        "有序数组查找"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.hash",
+      "type": "structure",
+      "title": "哈希表",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 2,
+      "href": "/ds/hash",
+      "summary": "线性探测;表长7;10/20/3/17/27 冲突与回绕;删除用 DEL 标记保持探测链。",
+      "section": "哈希表",
+      "prereq": [
+        "ds.list"
+      ],
+      "aliases": [
+        "哈希表",
+        "散列表",
+        "线性探测",
+        "冲突",
+        "DEL标记"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.dijkstra",
+      "type": "algorithm",
+      "title": "Dijkstra 最短路",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 4,
+      "href": "/ds/graph/dijkstra",
+      "summary": "0-1(4),0-2(1),1-2(2),1-3(1),2-3(5);dist 0 3 1 4;path 0 2 1 3。",
+      "section": "Dijkstra",
+      "prereq": [
+        "ds.graph"
+      ],
+      "aliases": [
+        "Dijkstra",
+        "最短路径",
+        "带权图",
+        "松弛"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.topo",
+      "type": "algorithm",
+      "title": "拓扑排序",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 4,
+      "href": "/ds/graph/topo",
+      "summary": "Kahn 入度队列;DAG 0→1/0→2/1→3/2→3 得 0 1 2 3;输出不足 N 则有环。",
+      "section": "拓扑排序",
+      "prereq": [
+        "ds.graph"
+      ],
+      "aliases": [
+        "拓扑排序",
+        "AOV",
+        "入度",
+        "Kahn",
+        "DAG"
+      ],
+      "successors": []
+    },
+    {
+      "id": "ds.avl",
+      "type": "structure",
+      "title": "AVL 树",
+      "subject": "ds",
+      "module": "ds",
+      "moduleName": "数据结构",
+      "level": 4,
+      "href": "/ds/avl",
+      "summary": "插入 10/20/30/40/50/25;root=30 height=3;LL/RR/LR/RL 旋转。",
+      "section": "AVL",
+      "prereq": [
+        "ds.bst"
+      ],
+      "aliases": [
+        "AVL",
+        "平衡二叉树",
+        "旋转",
+        "LL",
+        "RR",
+        "LR",
+        "RL"
       ],
       "successors": []
     },
@@ -2283,9 +2642,9 @@
       "module": "python",
       "moduleName": "Python",
       "level": 1,
-      "href": "/python/syntax/#for",
+      "href": "/python/syntax/for",
       "summary": "for 遍历可迭代对象;range 产生整数序列,enumerate 同时给下标和元素;注意 range 不含停止值。",
-      "section": "4. for",
+      "section": "Python for:独立知识点页",
       "prereq": [
         "py.csv"
       ],
@@ -2752,6 +3111,81 @@
     {
       "from": "c.array",
       "to": "ds.array-insert",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.seqlist.insert",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.seqlist.delete",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.linkedlist.insert",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.linkedlist.delete",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.stack",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.queue",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.kmp",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.tree",
+      "to": "ds.bst",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.queue",
+      "to": "ds.graph",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.sort",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.binarysearch",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.list",
+      "to": "ds.hash",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.graph",
+      "to": "ds.dijkstra",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.graph",
+      "to": "ds.topo",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ds.bst",
+      "to": "ds.avl",
       "type": "prerequisite"
     },
     {
@@ -3240,6 +3674,81 @@
       "type": "contains"
     },
     {
+      "from": "module:ds",
+      "to": "ds.seqlist.insert",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.seqlist.delete",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.linkedlist.insert",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.linkedlist.delete",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.stack",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.queue",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.kmp",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.bst",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.graph",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.sort",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.binarysearch",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.hash",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.dijkstra",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.topo",
+      "type": "contains"
+    },
+    {
+      "from": "module:ds",
+      "to": "ds.avl",
+      "type": "contains"
+    },
+    {
       "from": "module:edge-ai",
       "to": "ai.tensor",
       "type": "contains"
@@ -3607,8 +4116,8 @@
         {
           "id": "c.for",
           "title": "for 循环",
-          "href": "/c/quickstart/#for",
-          "section": "6. for:推荐形式、合法省略与数组遍历"
+          "href": "/c/syntax/for",
+          "section": "for 循环:独立知识点页"
         },
         {
           "id": "c.array",
