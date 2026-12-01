@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="连杆/关节/舵机、编码器、IMU、激光、相机与标定,结合平衡车/机械臂。" /><title>机器人结构与传感器原理:机器人怎么感知自己 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}</style><style data-platformviews="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+.check{border:1px dashed #2c4257;border-radius:10px;padding:12px 14px;margin-top:12px}
+.check-q{font-size:13.5px;font-weight:600;margin:0 0 8px;color:#e6edf3}
+.check-opts{display:flex;flex-direction:column;gap:6px}
+.check-opt{text-align:left;border:1px solid #26323f;background:#0e141b;color:#c7d3df;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;line-height:1.6;cursor:pointer}
+.check-opt:hover{border-color:#5eead4}
+.check-opt.ok{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.1)}
+.check-opt.no{border-color:#f87171;color:#f87171;background:rgba(248,113,113,.1)}
+.check-fb{font-size:12.5px;color:#8b9bb0;margin:8px 0 0;line-height:1.7}
+.check-fb.ok{color:#5eead4}
+html[data-theme="light"] .check{border-color:#b9c2b8!important}
+html[data-theme="light"] .check-q{color:#16211d!important}
+html[data-theme="light"] .check-opt{background:#fff;color:#16211d;border-color:#d8ded6}
+html[data-theme="light"] .check-fb{color:#5c6a63!important}
+</style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-robot-sensors-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page"><nav class="breadcrumb"><a href="/">工作台</a> / <a href="/robot-sensors/">机器人传感器</a> / 误差与标定</nav>
+<header class="article-banner"><div><div class="kicker">机器人传感器 · 第三层</div><h1>误差与标定</h1><p class="lead">零偏、尺度、噪声与标定;用重复测量看误差。</p></div><img src="/shared/covers/module-robot-sensors.svg" alt="" width="280" height="157" loading="eager"></header>
+<div class="section" id="example">
+<h2>4. 算例:轮速与末端坐标</h2>
+<p>固定输入:PPR=500,4 倍频,轮径 65 mm;10 s 内累计 2450 counts;两连杆 L1=120 mm、L2=100 mm,θ1=30°、θ2=60°(相对)。</p>
+<table>
+<tr><th>量</th><th>计算</th><th>结果</th></tr>
+<tr><td>counts/rev</td><td>500 × 4</td><td>2000 counts/rev</td></tr>
+<tr><td>轮周长</td><td>π × 65 mm</td><td>204.2 mm</td></tr>
+<tr><td>分辨率</td><td>204.2 ÷ 2000</td><td>0.1021 mm/count</td></tr>
+<tr><td>10 s 位移</td><td>2450 × 0.1021</td><td>250.1 mm</td></tr>
+<tr><td>平均速度</td><td>250.1 mm ÷ 10 s</td><td>25.01 mm/s</td></tr>
+<tr><td>100 ms 窗口</td><td>24 counts × 0.1021 ÷ 0.1 s</td><td>24.5 mm/s(比平均低 2.0%)</td></tr>
+<tr><td>末端 x</td><td>120cos30° + 100cos90°</td><td>103.9 mm</td></tr>
+<tr><td>末端 y</td><td>120sin30° + 100sin90°</td><td>160.0 mm</td></tr>
+</table>
+<p><b>预期:</b>100 ms 只数到 24 个计数,而「真实」是 24.5 个;量化误差约 ±0.5 count,对应 ±2%。把窗口拉长到 1 s(245 counts)误差降到 ±0.2% 左右——这就是「采样窗口越短,速度越抖」的定量解释。单位:角度用度,计算时先转弧度;长度统一 mm。</p>
+</div>
+<div class="section" id="deeper">
+<h2>9. 深入与迁移</h2>
+<p><b>推导:测速的两种方法。</b>测频法:固定窗口数计数,低速时计数少、误差大;测周法:测两个脉冲之间的时间,低速时反而更准。工程上常按速度区间切换,或同时保留两者做互补滤波。</p>
+<p><b>失效前提:</b>上面的换算假设轮子纯滚动、无打滑、轮径恒定。地面湿滑、轮胎磨损、负载压扁都会让「counts→mm」的比例变化;这时需要外部参考(视觉、激光、地标)做在线标定。</p>
+<p><b>方法对比:</b>编码器给「相对位移」,IMU 给「角速度/加速度」,激光/视觉给「绝对位置」。三者误差特性不同:编码器短期准、长期漂移;IMU 高频好、低频漂;激光绝对但有离群点。融合的基本做法就是「按方差加权」,下一门 <a href="/embodied-ai/">具身智能感知融合</a> 会算这个权重。</p>
+<p><b>迁移:</b>把轮径换成履带节距、把编码器换成霍尔计数,单位链完全一样;把两连杆换成三连杆,只是多一次旋转矩阵相乘。下一步到 <a href="/motion-control/">运动控制</a> 用这些速度做闭环。</p>
+<h3>速查表(配合小测)</h3>
+<table>
+<tr><th>传感器</th><th>测什么</th><th>本课数字与坑</th></tr>
+<tr><td>编码器</td><td>转角/计数 → 转速、里程</td><td>500 PPR×4=2000 counts/rev;0.1021 mm/count</td></tr>
+<tr><td>IMU</td><td>角速度、加速度</td><td>零偏 0.1°/s 会累积成 6°/min 的漂移</td></tr>
+<tr><td>相机</td><td>内参 f/主点,外参 R/t</td><td>f=800 px;100 mm 物体在 500 mm 处成 160 px</td></tr>
+<tr><td>激光/超声</td><td>距离</td><td>玻璃、反光、串扰会造成离群值</td></tr>
+<tr><td>舵机</td><td>位置(常见 50 Hz PWM)</td><td>1.5 ms 附近为中立位,以手册为准</td></tr>
+<tr><td>标定</td><td>把计数/电压映射到物理量</td><td>轮径、零偏、安装角都要标</td></tr>
+</table>
+</div>
+</main>
+<script data-platformviews="1">
+(function(){
+  var META={task:'robot-sensors',href:'/robot-sensors/#view-practice',lesson:'机器人与传感器:编码器计数换算'};
+  var KEY='1kni4r-progress-v1';
+  var tabs=[].slice.call(document.querySelectorAll('.view-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.view-panel'));
+  if(tabs.length&&panels.length){
+    document.documentElement.classList.add('js');
+    var VIEWS=['start','topics','practice'];
+    function pick(){
+      try{
+        var q=new URLSearchParams(location.search);
+        var v=q.get('view');
+        if(VIEWS.indexOf(v)<0){
+          var h=location.hash.replace('#','');
+          if(h==='view-topics')v='topics';else if(h==='view-practice')v='practice';else if(h==='view-start')v='start';
+        }
+        return VIEWS.indexOf(v)>=0?v:'start';
+      }catch(e){return 'start';}
+    }
+    function setActive(v,push){
+      tabs.forEach(function(t){
+        var on=t.getAttribute('data-view')===v;
+        t.setAttribute('aria-selected',String(on));
+        t.tabIndex=on?0:-1;
+        t.classList.toggle('active',on);
+      });
+      panels.forEach(function(p){p.classList.toggle('is-active',p.id==='view-'+v);});
+      var url=location.pathname+'?view='+v;
+      try{ if(push)history.pushState({view:v},'',url); else history.replaceState({view:v},'',url); }catch(e){}
+    }
+    tabs.forEach(function(t){
+      t.addEventListener('click',function(e){
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        setActive(t.getAttribute('data-view'),true);
+        t.focus();
+      });
+      t.addEventListener('keydown',function(e){
+        var idx=tabs.indexOf(t),next=-1;
+        if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(idx+1)%tabs.length;
+        else if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(idx-1+tabs.length)%tabs.length;
+        else if(e.key==='Home')next=0;
+        else if(e.key==='End')next=tabs.length-1;
+        else return;
+        e.preventDefault();
+        var nt=tabs[next];
+        nt.focus();
+        setActive(nt.getAttribute('data-view'),true);
+      });
+    });
+    window.addEventListener('popstate',function(){setActive(pick(),false);});
+    window.addEventListener('hashchange',function(){if(location.hash.indexOf('#view-')===0)setActive(pick(),false);});
+    setActive(pick(),false);
+  }
+  function remember(){
+    var rec=null;
+    try{rec=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){rec=null;}
+    if(!rec||typeof rec!=='object')rec={};
+    rec.task=META.task;
+    rec.href=META.href;
+    rec.lesson=META.lesson;
+    rec.updatedAt=Date.now();
+    if(!Array.isArray(rec.completed))rec.completed=[];
+    var mark=META.task+':'+META.lesson;
+    if(rec.completed.indexOf(mark)<0)rec.completed.push(mark);
+    try{localStorage.setItem(KEY,JSON.stringify(rec));}catch(e){}
+  }
+  var quiz=document.querySelector('[data-quiz]');
+  if(quiz){
+    var fb=quiz.querySelector('.check-fb');
+    [].slice.call(quiz.querySelectorAll('.check-opt')).forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var ok=btn.getAttribute('data-correct')==='true';
+        var opts=[].slice.call(quiz.querySelectorAll('.check-opt'));
+        if(ok){
+          opts.forEach(function(b){b.classList.remove('no');});
+          btn.classList.add('ok');
+          if(fb){fb.className='check-fb ok';fb.textContent='✓ 答对,已记录到学习进度(可以在首页「继续上次」回到这里)。';}
+          remember();
+        }else{
+          btn.classList.add('no');
+          if(fb){fb.className='check-fb';fb.textContent='再想想:先回到上面的算例/实验,对着条件重算一次,再选。';}
+        }
+      });
+    });
+  }
+})();
+</script>
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/route/">学习路线</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/route/">学习路线</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/projects/">实物项目</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/projects/hardware/">实体项目库</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+<script data-robot-sensors-oldhash="1">(function(){var m={"lab-encoder-speed":"/robot-sensors/encoder-speed/",goal:"/robot-sensors/basics/",prereq:"/robot-sensors/basics/",principle:"/robot-sensors/basics/",example:"/robot-sensors/calibration/",trouble:"/robot-sensors/encoder-speed/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]+"#"+h);})();</script>
+</body></html>

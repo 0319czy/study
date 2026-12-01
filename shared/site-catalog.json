@@ -370,9 +370,9 @@
       "audience": "想做机器人感知的人",
       "prerequisites": "电工电子、三角函数",
       "firstTask": {
-        "label": "编码器计数换算",
-        "href": "/robot-sensors/",
-        "note": "说出分辨率与累积误差"
+        "label": "分清传感器测什么、单位是什么",
+        "href": "/robot-sensors/basics/",
+        "note": "IMU/编码器/测距/视觉的测量对象"
       },
       "cover": "module-robot-sensors"
     },
