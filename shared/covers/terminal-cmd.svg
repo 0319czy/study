@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="CMD批处理:命令行、批处理文件与系统命令">
+  <defs><linearGradient id="tcbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EDF5FF"/><stop offset="1" stop-color="#FFF8EE"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#tcbg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <rect x="40" y="48" width="266" height="174" rx="8" fill="#0B0F14"/>
+  <g font-family="ui-monospace,monospace" font-size="9"><text x="56" y="76" fill="#C7D3DF">C:\Users\Student&gt;</text><text x="175" y="76" fill="#86EFAC">dir</text><text x="56" y="94" fill="#93C5FD"> Directory of C:\Users\Student</text><text x="56" y="112" fill="#C7D3DF">2026/12/01  &lt;DIR&gt; Documents</text><text x="56" y="130" fill="#C7D3DF">2026/12/01  128 notes.txt</text><text x="56" y="150" fill="#C7D3DF">C:\Users\Student&gt;</text><text x="175" y="150" fill="#86EFAC">ipconfig</text><text x="56" y="168" fill="#86EFAC">IPv4 Address: 192.168.1.20</text><text x="56" y="186" fill="#C7D3DF">C:\&gt;</text><text x="90" y="186" fill="#FBBF24">demo.bat</text></g>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="326" y="76" width="94" height="50" rx="6"/><rect x="326" y="142" width="94" height="50" rx="6"/><path d="M343 101h60M343 167h60M373 126v16"/></g>
+  <g fill="#B45309"><circle cx="373" cy="101" r="4"/><circle cx="373" cy="167" r="4"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="336" y="98">SYSTEM</text><text x="336" y="164">BATCH</text></g>
+</svg>

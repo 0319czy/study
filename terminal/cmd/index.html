@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="终端命令行:PowerShell、CMD 与 Linux Bash 的当前目录/列目录/看文件/切换目录/退出码对照,带空格路径、引号、重定向、管道与停止进程;含受限的页内模拟练习(不接真实文件与进程)。" />
+  <title>Windows CMD · 终端命令行</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+  <style>
+    .page .lesson-meta { margin: 10px 0 0; color: #8b9bb0; font-size: 13px; }
+    .page .lesson-meta b { color: #e6edf3; }
+    .page pre { background: #0d131a; border: 1px solid #1e2a38; border-radius: 10px; padding: 10px 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; }
+    .page pre code { color: #c7d3df; }
+    .page .task { border-left: 3px solid #5eead4; padding: 8px 0 8px 12px; margin: 12px 0; background: rgba(94,234,212,.04); }
+    .page .task b { color: #5eead4; }
+    .page .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+    .page .module { border: 1px solid #1e2a38; border-radius: 14px; padding: 16px; background: linear-gradient(160deg, rgba(19,27,37,.9), rgba(12,17,24,.9)); }
+    .page .module h3 { margin: 0 0 6px; font-size: 16px; }
+    .page .module p { margin: 4px 0; color: #8b9bb0; font-size: 13px; line-height: 1.7; }
+    .page .module .go { display: inline-block; margin-top: 8px; font-size: 13px; color: #5eead4; text-decoration: none; }
+    .page .step { display: grid; grid-template-columns: 30px 1fr; gap: 8px; margin-top: 12px; }
+    .page .step .n { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #1e2a38; color: #5eead4; display: grid; place-items: center; font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+    .shell-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .shell-btns button { border: 1px solid #26323f; background: #0e141b; color: #c7d3df; border-radius: 8px; padding: 7px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+    .shell-btns button[aria-pressed="true"] { border-color: rgba(94,234,212,.6); color: #5eead4; background: rgba(94,234,212,.08); }
+    .shell-panel { display: none; }
+    .shell-panel.on { display: block; }
+    .term-box { border: 1px solid #26323f; border-radius: 12px; overflow: hidden; margin: 12px 0; background: #080d12; }
+    .term-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #1e2a38; background: #0d131a; }
+    .term-bar .hint { margin-left: auto; font-size: 11.5px; color: #8b9bb0; }
+    .term-screen { min-height: 190px; max-height: 340px; overflow: auto; padding: 10px 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.7; color: #c7d3df; white-space: pre-wrap; }
+    .term-screen .cmdline { color: #7dd3fc; }
+    .term-screen .errline { color: #fca5a5; }
+    .term-form { display: flex; align-items: center; gap: 8px; border-top: 1px solid #1e2a38; padding: 8px 10px; background: #0d131a; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+    .term-form label { color: #5eead4; white-space: nowrap; }
+    .term-form input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #e6edf3; font: inherit; }
+    .term-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; border-top: 1px solid #1e2a38; background: #0b1117; }
+    .term-actions button, .term-actions .chipbtn { border: 1px solid #26323f; background: #0e141b; color: #c7d3df; border-radius: 7px; padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+    .term-actions button:hover, .term-actions .chipbtn:hover { border-color: rgba(94,234,212,.55); color: #5eead4; }
+    .sim-tasks { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+    .sim-tasks li { border: 1px solid #1e2a38; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: #8b9bb0; }
+    .sim-tasks li.done { border-color: rgba(94,234,212,.45); color: #5eead4; background: rgba(94,234,212,.05); }
+    .sim-scope { font-size: 12px; color: #8b9bb0; line-height: 1.75; border: 1px dashed #26323f; border-radius: 9px; padding: 9px 11px; margin: 10px 0; }
+    html[data-theme="light"] .page .module { background: #fff !important; border-color: #d8ded6 !important; }
+    html[data-theme="light"] .page .module p { color: #5c6a63 !important; }
+    html[data-theme="light"] .page .step .n { border-color: #d8ded6 !important; color: #0f766e !important; }
+    html[data-theme="light"] .page .lesson-meta b { color: #16211d !important; }
+    html[data-theme="light"] .page .task { background: #e7f4f0 !important; }
+    html[data-theme="light"] .term-box, html[data-theme="light"] .term-bar, html[data-theme="light"] .term-form, html[data-theme="light"] .term-actions { background: #f7f9f6 !important; }
+    html[data-theme="light"] .term-screen { background: #fff !important; color: #16211d !important; }
+    html[data-theme="light"] .term-screen .cmdline { color: #0b5c8a !important; }
+    html[data-theme="light"] .term-screen .errline { color: #b91c1c !important; }
+    html[data-theme="light"] .sim-tasks li { background: #fff !important; border-color: #d8ded6 !important; }
+  </style>
+<style data-terminal-dir-style="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid var(--tok-line,#d8e2ef);border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}</style>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head>
+<body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+  <main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/terminal/">终端命令行</a> / Windows CMD</nav>
+<header class="article-banner"><div><p class="kicker">CMD · BATCH SCRIPTING</p><h1>CMD:命令提示符与批处理脚本</h1><p class="lead">用真实 CMD 命令讲清文件、系统、网络、进程和批处理;每条给用途、用法、示例。</p><p class="lesson-meta">适合:Windows 批处理/旧系统维护 · 先修:会打开 CMD · 约 45 分钟</p></div><img src="/shared/covers/terminal-cmd.svg" alt="Windows CMD" width="360" height="203" loading="eager"></header>
+<nav class="kg-series" aria-label="终端并列小节"><b>终端三节</b><a href="/terminal/linux/" >Linux</a><a href="/terminal/windows/" >PowerShell</a><a href="/terminal/cmd/" class="active">CMD</a></nav>
+<div class="kg-layout"><article class="kg-article"><section id="s1"><h2>一、先认识Windows CMD</h2><p>终端是你和系统对话的窗口。你输入一行命令,shell 解析后执行程序,把标准输出/标准错误显示在屏幕上。学会终端,不是背命令,而是知道“我现在在哪、要对什么做、结果去哪里、失败了看哪里”。</p><p>这一节按“真实命令”讲:每条命令给出用途、使用方式/适用途径和示例。命令表可以当手册查;模拟终端只演示输出,不会执行真实系统命令。</p></section><section id="s2"><h2>二、基础规则</h2><p>命令通常由“命令名 + 选项 + 参数”组成;选项常以 - 或 -- 开头,参数是文件/目录/字符串。路径分绝对/相对,~ 表示家目录,. 表示当前目录,.. 表示上级目录。空格分隔参数;路径有空格要用引号。* ? [] 是通配符,执行前由 shell 展开。</p><p>三条排错习惯:先 pwd/ls 确认位置和文件;命令前加 help/man 看用法;失败先看错误信息里的路径/权限/拼写,不要急着重装系统。</p><ul><li>标准输出 stdout(1)、标准错误 stderr(2)、标准输入 stdin(0);> 覆盖重定向,>> 追加,2> 错误重定向,| 管道把前一个命令的输出交给下一个。</li><li>退出码 0 表示成功,非 0 表示失败;脚本里用 $? 检查。</li><li>权限不足先看 ls -l 和 id;不要无脑 sudo,先理解要改什么。</li></ul></section><section id="s3"><h2>三、命令总表</h2><p>下表按“用途→用法→示例”组织。示例中的路径/用户名可按自己的环境替换;危险命令先用 -n/--dry-run 或复制到测试目录。</p><div class="term-table"><table><tr><th>命令</th><th>用途</th><th>使用方法/途径</th><th>示例</th></tr><tr><td>dir</td><td>列目录</td><td>dir [路径] [/a] [/s]</td><td>dir /a C:\Users</td></tr><tr><td>cd</td><td>切换/显示目录</td><td>cd 路径;cd /d 跨盘</td><td>cd /d D:\lab</td></tr><tr><td>md</td><td>创建目录</td><td>md 目录</td><td>md C:\lab\src</td></tr><tr><td>rd</td><td>删除目录</td><td>rd 目录 [/s /q]</td><td>rd /s /q C:\temp\old</td></tr><tr><td>copy</td><td>复制文件</td><td>copy 源 目标</td><td>copy a.txt D:\backup\</td></tr><tr><td>xcopy</td><td>复制目录</td><td>xcopy 源 目标 /e /i /h</td><td>xcopy src backup /e /i</td></tr><tr><td>robocopy</td><td>可靠镜像复制</td><td>robocopy 源 目标 /mir</td><td>robocopy C:\src D:\dst /mir</td></tr><tr><td>move</td><td>移动/重命名</td><td>move 源 目标</td><td>move old.txt new.txt</td></tr><tr><td>ren</td><td>重命名</td><td>ren 旧名 新名</td><td>ren a.txt b.txt</td></tr><tr><td>del</td><td>删除文件</td><td>del 文件 [/q]</td><td>del /q temp.log</td></tr><tr><td>type</td><td>显示文本</td><td>type 文件</td><td>type notes.txt</td></tr><tr><td>more</td><td>分页显示</td><td>type 文件 | more</td><td>type big.log | more</td></tr><tr><td>find</td><td>查找文本行</td><td>find &quot;文本&quot; 文件</td><td>find &quot;error&quot; app.log</td></tr><tr><td>findstr</td><td>按模式查找</td><td>findstr [/s] 模式 文件</td><td>findstr /s /n &quot;error&quot; *.log</td></tr><tr><td>fc</td><td>比较文件</td><td>fc 文件1 文件2</td><td>fc a.txt b.txt</td></tr><tr><td>echo</td><td>输出/开关回显</td><td>echo 文本;@echo off</td><td>echo hello</td></tr><tr><td>set</td><td>查看/设置变量</td><td>set 名=值;set 名</td><td>set PATH</td></tr><tr><td>setx</td><td>持久环境变量</td><td>setx 名 值</td><td>setx JAVA_HOME C:\Java</td></tr><tr><td>path</td><td>查看/设置 PATH</td><td>path</td><td>path</td></tr><tr><td>title</td><td>窗口标题</td><td>title 文本</td><td>title Lab</td></tr><tr><td>color</td><td>控制台颜色</td><td>color 0A</td><td>color 0A</td></tr><tr><td>cls</td><td>清屏</td><td>cls</td><td>cls</td></tr><tr><td>prompt</td><td>改提示符</td><td>prompt $P$G</td><td>prompt $P$G</td></tr><tr><td>ver</td><td>系统版本</td><td>ver</td><td>ver</td></tr><tr><td>whoami</td><td>当前用户</td><td>whoami</td><td>whoami</td></tr><tr><td>hostname</td><td>计算机名</td><td>hostname</td><td>hostname</td></tr><tr><td>systeminfo</td><td>系统详细信息</td><td>systeminfo</td><td>systeminfo</td></tr><tr><td>tasklist</td><td>进程列表</td><td>tasklist [/v]</td><td>tasklist /v</td></tr><tr><td>taskkill</td><td>结束进程</td><td>taskkill /PID 号 /F</td><td>taskkill /IM notepad.exe /F</td></tr><tr><td>start</td><td>启动程序/窗口</td><td>start 程序</td><td>start notepad</td></tr><tr><td>timeout</td><td>等待</td><td>timeout /t 秒</td><td>timeout /t 3</td></tr><tr><td>shutdown</td><td>关机/重启</td><td>shutdown /s /t 0; /r 重启</td><td>shutdown /r /t 0</td></tr><tr><td>ipconfig</td><td>IP 配置</td><td>ipconfig [/all]</td><td>ipconfig /all</td></tr><tr><td>ping</td><td>连通性</td><td>ping 主机</td><td>ping example.com</td></tr><tr><td>tracert</td><td>路由跟踪</td><td>tracert 主机</td><td>tracert example.com</td></tr><tr><td>netstat</td><td>连接/端口</td><td>netstat -ano</td><td>netstat -ano | findstr :443</td></tr><tr><td>nslookup</td><td>DNS 查询</td><td>nslookup 域名</td><td>nslookup example.com</td></tr><tr><td>route</td><td>路由表</td><td>route print</td><td>route print</td></tr><tr><td>netsh</td><td>网络配置</td><td>netsh interface ip show config</td><td>netsh interface ip show config</td></tr><tr><td>net use</td><td>映射共享</td><td>net use 盘符 \\主机\共享</td><td>net use Z: \\srv\share</td></tr><tr><td>net share</td><td>共享列表</td><td>net share</td><td>net share</td></tr><tr><td>net user</td><td>用户管理</td><td>net user [用户]</td><td>net user student</td></tr><tr><td>net localgroup</td><td>本地组</td><td>net localgroup</td><td>net localgroup administrators</td></tr><tr><td>net start</td><td>启动服务</td><td>net start 服务名</td><td>net start Spooler</td></tr><tr><td>net stop</td><td>停止服务</td><td>net stop 服务名</td><td>net stop Spooler</td></tr><tr><td>sc</td><td>服务控制</td><td>sc query/start/stop 服务</td><td>sc query Spooler</td></tr><tr><td>diskpart</td><td>磁盘分区</td><td>diskpart(交互,危险)</td><td>diskpart</td></tr><tr><td>chkdsk</td><td>磁盘检查</td><td>chkdsk C: /f</td><td>chkdsk C: /f</td></tr><tr><td>format</td><td>格式化(危险)</td><td>format 盘符</td><td>format D: /fs:NTFS</td></tr><tr><td>vol</td><td>卷标</td><td>vol C:</td><td>vol C:</td></tr><tr><td>fsutil</td><td>文件系统工具</td><td>fsutil volume diskfree C:</td><td>fsutil volume diskfree C:</td></tr><tr><td>schtasks</td><td>计划任务</td><td>schtasks /query</td><td>schtasks /query</td></tr><tr><td>assoc</td><td>文件关联</td><td>assoc .txt</td><td>assoc .txt</td></tr><tr><td>attrib</td><td>文件属性</td><td>attrib +r 文件</td><td>attrib +r notes.txt</td></tr><tr><td>tree</td><td>目录树</td><td>tree /f</td><td>tree /f</td></tr><tr><td>where</td><td>查命令路径</td><td>where 命令</td><td>where python</td></tr><tr><td>call</td><td>调用批处理/标签</td><td>call 脚本.bat</td><td>call build.bat</td></tr><tr><td>goto</td><td>跳转标签</td><td>goto 标签</td><td>goto end</td></tr><tr><td>if</td><td>条件判断</td><td>if 条件 命令</td><td>if exist a.txt echo yes</td></tr><tr><td>for</td><td>循环</td><td>for %i in (*.txt) do echo %i</td><td>for %i in (*.txt) do echo %i</td></tr></table></div></section><section id="s4"><h2>四、组合与脚本</h2><p>CMD 是批处理环境:变量用 %VAR%,脚本里循环变量用 %%i;PowerShell 用 $env:VAR 和对象管道。不要把两者语法混用。</p><p>重定向:> 覆盖,>> 追加,2> 错误,| 管道;&& 前一条成功才执行,|| 失败才执行。批处理用 if errorlevel 1 判断失败。</p><p>批处理脚本首行 @echo off 关闭回显;setlocal/endlocal 限制变量;危险操作先 echo 目标/加 /? 查参数。</p></section><section id="s5"><h2>五、常见场景与排错</h2><p>找不到文件:先 pwd/ls,再检查大小写、空格、隐藏文件、权限;不要直接 find /。权限拒绝:ls -l 看 owner/mode,id 看身份,确认是否需要 sudo。命令不存在:which/command -v 查 PATH,或安装对应包。输出太多:管道到 less/head/grep。脚本失败:set -e 前先手动逐步执行,检查退出码和引号。</p><p>危险操作先备份:删除/覆盖/格式化/分区/批量替换前,先用 ls/find 看目标,确认路径;不要把通配符写在根目录。远程操作先测连通性,再传文件,再改配置。</p></section><section id="knowledge"><h2>七、CMD 批处理基础</h2>
+<p><b>CMD 与 PowerShell:</b>CMD 是旧式命令解释器,语法简单、兼容老脚本;PowerShell 面向对象、功能更强。两者变量/管道/引号语法不同,不要混用。批处理文件扩展名 .bat/.cmd,双击或 cmd /c 执行。</p>
+<p><b>变量与参数:</b>set 定义变量,引用用 %VAR%;批处理参数 %1..%9,%0 是脚本名,%~dp0 是脚本目录。setlocal/endlocal 限制变量作用域;setx 写持久环境变量。变量含空格/特殊字符要加引号。</p>
+<p><b>流程控制:</b>if exist/if errorlevel/if defined 做判断;for %%i in (...) do 循环;goto 标签跳转;call 调用另一个批处理并返回。循环变量在批处理里用 %%i,命令行直接执行用 %i。</p>
+<p><b>错误码:</b>%ERRORLEVEL% 是上一条命令退出码,0 成功。if errorlevel 1 表示“大于等于1”。关键步骤后检查错误码并 exit /b;不要假设命令成功。</p>
+<p><b>重定向与管道:</b>> 覆盖,>> 追加,2> 错误,| 管道;&& 成功才执行,|| 失败才执行。批处理里用 ^ 转义特殊字符,括号块里注意变量延迟展开(setlocal enabledelayedexpansion + !VAR!)。</p>
+<p><b>系统/网络/安全:</b>tasklist/taskkill、sc、net start/stop 管理系统;ipconfig/ping/tracert/netstat/nslookup 排查网络;diskpart/format/chkdsk 危险,先确认盘符。批处理不要硬编码密码,危险命令加确认/备份,先 echo 目标再执行。</p>
+</section>
+
+<section id="batch"><h2>八、批处理模板</h2>
+<p><b>模板一:备份:</b>@echo off;setlocal;set SRC=C:\lab;set DST=D:ackup;if not exist "%DST%" md "%DST%";xcopy "%SRC%" "%DST%\%DATE:~0,4%%DATE:~5,2%%DATE:~8,2%" /e /i /h;if errorlevel 1 echo backup failed & exit /b 1;echo ok;endlocal。</p>
+<p><b>模板二:循环处理:</b>@echo off;setlocal enabledelayedexpansion;for %%f in (*.txt) do (echo processing %%f &amp; copy "%%f" "backup" >nul)。变量在括号块里用 !var!;文件名含空格要加引号。</p>
+<p><b>模板三:菜单:</b>用 :menu 标签、echo 选项、set /p choice=、if "%choice%"=="1" goto one、goto menu;输入要校验,避免空值/非法字符。</p>
+<p><b>模板四:服务检查:</b>sc query 服务 | findstr RUNNING >nul;if errorlevel 1 (echo not running &amp; net start 服务)。不要无条件重启生产服务。</p>
+<p>批处理调试:先 @echo on 看展开;命令前加 echo 预览;危险命令先备份;用 exit /b 返回错误码;避免在路径里硬编码用户名。</p>
+</section>
+<section id="admin"><h2>九、系统维护与网络排错</h2>
+<p>系统信息:systeminfo、ver、hostname、whoami、wmic(旧)/PowerShell CIM。磁盘:vol、chkdsk、fsutil、diskpart(危险,先 list disk);不要对系统盘随意 format。</p>
+<p>网络:ipconfig /all→ping 网关→ping 8.8.8.8→nslookup 域名→tracert 路由→netstat -ano 看端口→route print 看路由→netsh 看接口配置。先分层,再改配置。</p>
+<p>共享/用户:net use 映射,net share 查看共享,net user/localgroup 管理账户;需要管理员权限。远程桌面/防火墙用 netsh advfirewall 或 PowerShell。安全:不要明文密码,限制共享权限,改注册表/服务前导出备份。</p>
+</section>
+
+<section id="deep"><h2>十、CMD 内部/外部命令与变量</h2>
+<p><b>内部/外部:</b>dir/cd/set/echo 等由 cmd.exe 内部处理;ipconfig/ping/tasklist 是外部 exe;通过 PATH 查找。where 命令查位置,help 命令看内置帮助,命令 /? 看参数。</p>
+<p><b>变量展开:</b>%VAR% 在执行前展开;括号块/循环里需要延迟展开,用 setlocal enabledelayedexpansion 和 !VAR!。%1..%9 是脚本参数,%~dp0 是脚本目录,%~nx1 是文件名+扩展名。</p>
+<p><b>引号/转义:</b>路径含空格用双引号;特殊字符 & | < > ^ 需要 ^ 转义或引号;echo 空行用 echo.;echo off 关闭命令回显,@ 只关闭当前行。</p>
+<p><b>for 家族:</b>for %%i in (*.txt) do;for /l %%i in (1,1,10) do;for /f "tokens=1,2 delims=," %%a in (file.csv) do;for /d %%d in (*) do。批处理里 %%i,命令行里 %i。</p>
+<p><b>if/errorlevel:</b>if exist、if defined、if errorlevel N(大于等于)、if /i 忽略大小写;字符串比较用 == 并加引号。关键命令后检查 %ERRORLEVEL%,exit /b 返回。</p>
+</section>
+<section id="trouble"><h2>十一、常见故障与安全</h2>
+<p>命令不是内部/外部命令:PATH 错/程序未安装;用 where 查。批处理变量不更新:需要延迟展开。中文乱码:控制台代码页 chcp 65001/936,文件编码要匹配;不要混用 UTF-8/GBK。</p>
+<p>权限不足:以管理员运行;服务/共享/注册表需要提权。危险命令:format/diskpart/rd /s/robocopy /mir 先确认盘符/路径,备份;不要在生产机试。下载的 bat 先阅读,不运行不明脚本。</p>
+</section>
+
+<section id="combos"><h2>十二、常用命令组合</h2>
+<p><b>查找文件:</b>dir /s /b *.log;where /r C:\lab *.c;findstr /s /n "error" *.log。先限定目录,输出多时重定向到文件。</p>
+<p><b>备份目录:</b>robocopy C:\lab D:\backup\lab /e /copy:DAT /r:2 /w:2;先加 /l 预演,确认源/目标再执行;不要 /mir 到错误盘。</p>
+<p><b>进程/端口:</b>tasklist | findstr 程序;netstat -ano | findstr :8080;taskkill /PID 号 /F(先确认 PID)。</p>
+<p><b>网络分层:</b>ipconfig /all→ping 网关→ping 8.8.8.8→nslookup 域名→tracert 主机→netstat -ano。先判断 DNS/路由/端口/应用。</p>
+<p><b>服务:</b>sc query 服务;sc qc 服务;net start/stop 服务;schtasks /query /tn 任务。改服务前记录启动类型/依赖。</p>
+<p><b>磁盘:</b>vol C:;fsutil volume diskfree C:;chkdsk C: /f(需重启);diskpart 只交互式,先 list disk 确认。</p>
+<p><b>批处理日志:</b>call build.bat > build.log 2>&1;if errorlevel 1 echo failed;把日志写到固定目录,便于追查。</p>
+<p><b>环境变量:</b>set PATH;setx PATH "%PATH%;C:\tools" 注意长度/覆盖风险;改前备份,开新终端验证。</p>
+</section>
+<section id="limits"><h2>十三、CMD 的限制与迁移建议</h2>
+<p>CMD 适合简单批处理/旧环境/启动脚本;复杂文本/对象/远程/错误处理建议用 PowerShell。CMD 的变量展开、引号、for/f 语法容易出错;PowerShell 的对象管道更可组合。</p>
+<p>迁移时先保留原 .bat 做回退,再用 PowerShell 重写并逐项对比输出;计划任务/服务调用路径要更新。不要把 CMD 和 PowerShell 语法混在一个脚本里。</p>
+</section>
+
+<section id="more"><h2>十四、常用命令补充与示例</h2>
+<p><b>attrib:</b>查看/设置文件属性。attrib notes.txt;attrib +r notes.txt 设为只读;attrib -h -s 取消隐藏/系统。改属性前确认用途,不要随意去掉系统文件属性。</p>
+<p><b>tree:</b>树状显示目录。tree /f 显示文件;tree /a 用 ASCII 字符;输出大时重定向到 tree.txt,再用 more 看。</p>
+<p><b>where:</b>查命令/文件位置。where python;where /r C:\lab *.c;找不到时检查 PATH/安装/权限。</p>
+<p><b>call:</b>调用另一个批处理并返回。call build.bat;call :label 调用标签;不 call 直接执行会替换当前批处理,后续代码不执行。</p>
+<p><b>goto:</b>跳转标签。goto end;:end 标签;配合 if 做菜单/错误处理;标签名不要重复/含空格。</p>
+<p><b>if:</b>if exist 文件;if not exist;if defined VAR;if errorlevel 1;if /i "%a%"=="%b%"。字符串比较加引号,防止空值/空格导致语法错。</p>
+<p><b>for:</b>for %%f in (*.txt) do echo %%f;for /l %%i in (1,1,5) do echo %%i;for /f "tokens=1,2 delims=," %%a in (data.csv) do echo %%a %%b;for /d %%d in (*) do echo %%d。</p>
+<p><b>schtasks:</b>schtasks /query /tn 任务;schtasks /create /tn 名 /tr 程序 /sc daily /st 02:00;schtasks /delete /tn 名 /f。创建前确认程序路径/权限/日志。</p>
+<p><b>assoc/ftype:</b>assoc .txt 查关联;assoc .txt=txtfile 改关联;ftype txtfile=... 改打开命令。改关联影响全系统,先记录原值。</p>
+<p><b>sc:</b>sc query 服务;sc qc 服务 看配置;sc start/stop 服务。服务名不是显示名;改启动类型 sc config 服务 start= auto(等号后空格)。</p>
+</section>
+
+<section id="exitcodes"><h2>十五、错误码、环境与排错</h2>
+<p>每条外部命令返回退出码,0 成功,非0失败;%ERRORLEVEL% 读取。批处理里 if errorlevel 1 判断“大于等于1”;关键步骤失败要 exit /b 非0,让上层/计划任务知道。</p>
+<p>常见错误:1 一般失败/参数错,2 文件未找到,3 路径未找到,5 拒绝访问,32 文件被占用,9009 命令未找到。不同程序自定义错误码,查程序文档;不要只看中文提示。</p>
+<p>环境:set 看全部变量,set PATH 看路径,where 查命令;PATH 过长/顺序错会导致调用旧版本。chcp 65001 切 UTF-8,但旧程序可能不支持;文件编码/代码页要一致。</p>
+<p>排错顺序:命令是否存在→权限→路径/引号→参数→依赖服务→日志。把完整命令和错误码记录下来,便于复现。</p>
+</section>
+
+<section id="netmore"><h2>十六、网络与服务命令补充</h2>
+<p><b>ipconfig:</b>ipconfig 基本信息,/all 详细,/release /renew 释放/续租,/flushdns 清 DNS 缓存。改网络前记录原配置。</p>
+<p><b>netstat:</b>netstat -ano 所有连接/PID,-r 路由,-e 统计。找端口占用:netstat -ano | findstr :8080,再 tasklist /fi "PID eq 号"。</p>
+<p><b>netsh:</b>netsh interface ip show config 看接口;netsh wlan show profiles 看无线配置;netsh advfirewall 管理防火墙。改防火墙前备份策略。</p>
+<p><b>服务:</b>sc query 服务;sc qc 服务;net start/stop;服务启动失败查事件查看器/依赖/账户权限。不要用 taskkill 杀系统关键服务。</p>
+<p><b>计划任务:</b>schtasks /query /fo LIST /v;创建/删除前确认任务名/触发器/运行账户;任务失败看“上次运行结果”代码。</p>
+</section>
+<section id="term"><h2>六、模拟终端</h2><p class="term-note">下面是教学模拟器,不会执行真实命令;输入 help 查看支持的命令。真实环境请在自己的终端里练习。</p><div class="term-shell" data-shell="cmd"><div class="term-head"><i class="term-dot"></i><i class="term-dot y"></i><i class="term-dot g"></i><span class="term-title">CMD · C:\Users\Student</span></div><pre class="term-out"></pre><div class="term-line"><span class="term-prompt">C:\\Users\\Student></span><input autocomplete="off" spellcheck="false" aria-label="终端输入"></div></div><div class="term-chips"><button type="button" data-term-cmd="help">help</button><button type="button" data-term-cmd="dir">列出文件</button></div></section></article><aside class="kg-toc" aria-label="本页目录"><h2>本页目录</h2><a href="#s1">先认识终端</a><a href="#s2">基础规则</a><a href="#s3">命令总表</a><a href="#s4">组合与脚本</a><a href="#s5">常见场景</a><a href="#knowledge">批处理基础</a><a href="#batch">批处理模板</a><a href="#admin">系统与网络</a><a href="#deep">内部命令</a><a href="#trouble">故障与安全</a><a href="#combos">命令组合</a><a href="#limits">CMD限制</a><a href="#more">命令补充</a><a href="#exitcodes">错误码</a><a href="#netmore">网络服务补充</a><a href="#term">模拟终端</a></aside></div>
+<link rel="stylesheet" href="/shared/course-article.css"><link rel="stylesheet" href="/shared/embedded-kg.css"><link rel="stylesheet" href="/shared/embedded-ui.css"><link rel="stylesheet" href="/shared/terminal-sim.css"><link rel="stylesheet" href="/shared/terminal-content.css">
+<script src="/shared/terminal-sim.js" defer></script>
+</main>
+
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body>
+</html>

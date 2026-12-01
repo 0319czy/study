@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="终端命令行:PowerShell、CMD 与 Linux Bash 的当前目录/列目录/看文件/切换目录/退出码对照,带空格路径、引号、重定向、管道与停止进程;含受限的页内模拟练习(不接真实文件与进程)。" />
+  <title>Linux 终端命令行 · 终端命令行</title>
+  <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+  <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+  <style>
+    .page .lesson-meta { margin: 10px 0 0; color: #8b9bb0; font-size: 13px; }
+    .page .lesson-meta b { color: #e6edf3; }
+    .page pre { background: #0d131a; border: 1px solid #1e2a38; border-radius: 10px; padding: 10px 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; }
+    .page pre code { color: #c7d3df; }
+    .page .task { border-left: 3px solid #5eead4; padding: 8px 0 8px 12px; margin: 12px 0; background: rgba(94,234,212,.04); }
+    .page .task b { color: #5eead4; }
+    .page .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+    .page .module { border: 1px solid #1e2a38; border-radius: 14px; padding: 16px; background: linear-gradient(160deg, rgba(19,27,37,.9), rgba(12,17,24,.9)); }
+    .page .module h3 { margin: 0 0 6px; font-size: 16px; }
+    .page .module p { margin: 4px 0; color: #8b9bb0; font-size: 13px; line-height: 1.7; }
+    .page .module .go { display: inline-block; margin-top: 8px; font-size: 13px; color: #5eead4; text-decoration: none; }
+    .page .step { display: grid; grid-template-columns: 30px 1fr; gap: 8px; margin-top: 12px; }
+    .page .step .n { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #1e2a38; color: #5eead4; display: grid; place-items: center; font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+    .shell-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .shell-btns button { border: 1px solid #26323f; background: #0e141b; color: #c7d3df; border-radius: 8px; padding: 7px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+    .shell-btns button[aria-pressed="true"] { border-color: rgba(94,234,212,.6); color: #5eead4; background: rgba(94,234,212,.08); }
+    .shell-panel { display: none; }
+    .shell-panel.on { display: block; }
+    .term-box { border: 1px solid #26323f; border-radius: 12px; overflow: hidden; margin: 12px 0; background: #080d12; }
+    .term-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #1e2a38; background: #0d131a; }
+    .term-bar .hint { margin-left: auto; font-size: 11.5px; color: #8b9bb0; }
+    .term-screen { min-height: 190px; max-height: 340px; overflow: auto; padding: 10px 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.7; color: #c7d3df; white-space: pre-wrap; }
+    .term-screen .cmdline { color: #7dd3fc; }
+    .term-screen .errline { color: #fca5a5; }
+    .term-form { display: flex; align-items: center; gap: 8px; border-top: 1px solid #1e2a38; padding: 8px 10px; background: #0d131a; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+    .term-form label { color: #5eead4; white-space: nowrap; }
+    .term-form input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #e6edf3; font: inherit; }
+    .term-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; border-top: 1px solid #1e2a38; background: #0b1117; }
+    .term-actions button, .term-actions .chipbtn { border: 1px solid #26323f; background: #0e141b; color: #c7d3df; border-radius: 7px; padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+    .term-actions button:hover, .term-actions .chipbtn:hover { border-color: rgba(94,234,212,.55); color: #5eead4; }
+    .sim-tasks { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+    .sim-tasks li { border: 1px solid #1e2a38; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: #8b9bb0; }
+    .sim-tasks li.done { border-color: rgba(94,234,212,.45); color: #5eead4; background: rgba(94,234,212,.05); }
+    .sim-scope { font-size: 12px; color: #8b9bb0; line-height: 1.75; border: 1px dashed #26323f; border-radius: 9px; padding: 9px 11px; margin: 10px 0; }
+    html[data-theme="light"] .page .module { background: #fff !important; border-color: #d8ded6 !important; }
+    html[data-theme="light"] .page .module p { color: #5c6a63 !important; }
+    html[data-theme="light"] .page .step .n { border-color: #d8ded6 !important; color: #0f766e !important; }
+    html[data-theme="light"] .page .lesson-meta b { color: #16211d !important; }
+    html[data-theme="light"] .page .task { background: #e7f4f0 !important; }
+    html[data-theme="light"] .term-box, html[data-theme="light"] .term-bar, html[data-theme="light"] .term-form, html[data-theme="light"] .term-actions { background: #f7f9f6 !important; }
+    html[data-theme="light"] .term-screen { background: #fff !important; color: #16211d !important; }
+    html[data-theme="light"] .term-screen .cmdline { color: #0b5c8a !important; }
+    html[data-theme="light"] .term-screen .errline { color: #b91c1c !important; }
+    html[data-theme="light"] .sim-tasks li { background: #fff !important; border-color: #d8ded6 !important; }
+  </style>
+<style data-terminal-dir-style="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid var(--tok-line,#d8e2ef);border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}</style>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head>
+<body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+  <main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/terminal/">终端命令行</a> / Linux 终端命令行</nav>
+<header class="article-banner"><div><p class="kicker">LINUX SHELL · COMMAND LINE</p><h1>Linux 终端:从路径、文件、权限到进程与网络</h1><p class="lead">用真实命令讲清 Linux 终端:每条命令给用途、用法、示例;最后用模拟终端练习。</p><p class="lesson-meta">适合:零基础/需要补命令行的人 · 先修:会开机 · 约 45 分钟</p></div><img src="/shared/covers/terminal-linux.svg" alt="Linux 终端命令行" width="360" height="203" loading="eager"></header>
+<nav class="kg-series" aria-label="终端并列小节"><b>终端三节</b><a href="/terminal/linux/" class="active">Linux</a><a href="/terminal/windows/" >PowerShell</a><a href="/terminal/cmd/" >CMD</a></nav>
+<div class="kg-layout"><article class="kg-article"><section id="s1"><h2>一、先认识Linux 终端命令行</h2><p>终端是你和系统对话的窗口。你输入一行命令,shell 解析后执行程序,把标准输出/标准错误显示在屏幕上。学会终端,不是背命令,而是知道“我现在在哪、要对什么做、结果去哪里、失败了看哪里”。</p><p>这一节按“真实命令”讲:每条命令给出用途、使用方式/适用途径和示例。命令表可以当手册查;模拟终端只演示输出,不会执行真实系统命令。</p></section><section id="s2"><h2>二、基础规则</h2><p>命令通常由“命令名 + 选项 + 参数”组成;选项常以 - 或 -- 开头,参数是文件/目录/字符串。路径分绝对/相对,~ 表示家目录,. 表示当前目录,.. 表示上级目录。空格分隔参数;路径有空格要用引号。* ? [] 是通配符,执行前由 shell 展开。</p><p>三条排错习惯:先 pwd/ls 确认位置和文件;命令前加 help/man 看用法;失败先看错误信息里的路径/权限/拼写,不要急着重装系统。</p><ul><li>标准输出 stdout(1)、标准错误 stderr(2)、标准输入 stdin(0);> 覆盖重定向,>> 追加,2> 错误重定向,| 管道把前一个命令的输出交给下一个。</li><li>退出码 0 表示成功,非 0 表示失败;脚本里用 $? 检查。</li><li>权限不足先看 ls -l 和 id;不要无脑 sudo,先理解要改什么。</li></ul></section><section id="s3"><h2>三、命令总表</h2><p>下表按“用途→用法→示例”组织。示例中的路径/用户名可按自己的环境替换;危险命令先用 -n/--dry-run 或复制到测试目录。</p><div class="term-table"><table><tr><th>命令</th><th>用途</th><th>使用方法/途径</th><th>示例</th></tr><tr><td>pwd</td><td>显示当前目录</td><td>直接执行;脚本里确认工作目录</td><td>pwd</td></tr><tr><td>ls</td><td>列出目录内容</td><td>ls [选项] [路径]; -l 长格式,-a 含隐藏,-h 人类可读</td><td>ls -lah /var/log</td></tr><tr><td>cd</td><td>切换目录</td><td>cd 路径; cd ~ 回家,cd - 回上次</td><td>cd /etc &amp;&amp; pwd</td></tr><tr><td>mkdir</td><td>创建目录</td><td>mkdir [-p] 目录;-p 递归创建</td><td>mkdir -p ~/lab/src</td></tr><tr><td>rmdir</td><td>删除空目录</td><td>rmdir 目录;非空用 rm -r(谨慎)</td><td>rmdir ~/lab/empty</td></tr><tr><td>touch</td><td>创建空文件/更新时间</td><td>touch 文件</td><td>touch notes.txt</td></tr><tr><td>cp</td><td>复制文件/目录</td><td>cp [-r] 源 目标;-r 目录</td><td>cp -r src backup</td></tr><tr><td>mv</td><td>移动/重命名</td><td>mv 源 目标</td><td>mv old.txt new.txt</td></tr><tr><td>rm</td><td>删除文件/目录</td><td>rm [-r] 目标;先 ls 确认</td><td>rm -i old.txt</td></tr><tr><td>ln</td><td>创建链接</td><td>ln -s 目标 链接名; -s 软链接</td><td>ln -s /data/app app</td></tr><tr><td>find</td><td>按条件查找文件</td><td>find 起点 [条件] [动作]</td><td>find . -name &quot;*.c&quot; -type f</td></tr><tr><td>cat</td><td>查看/拼接文本</td><td>cat 文件;大文件用 less</td><td>cat notes.txt</td></tr><tr><td>less</td><td>分页查看</td><td>less 文件; /搜索 q退出</td><td>less /var/log/syslog</td></tr><tr><td>head</td><td>看开头</td><td>head -n 20 文件</td><td>head -n 20 app.log</td></tr><tr><td>tail</td><td>看结尾/跟踪</td><td>tail -n 20 文件; -f 跟踪</td><td>tail -f app.log</td></tr><tr><td>wc</td><td>统计行/词/字节</td><td>wc [-l] 文件</td><td>wc -l access.log</td></tr><tr><td>grep</td><td>按模式搜索文本</td><td>grep [选项] 模式 文件;-r 递归,-n 行号</td><td>grep -rn &quot;error&quot; src/</td></tr><tr><td>sed</td><td>流式替换/编辑</td><td>sed [选项] 脚本 文件;-i 原地</td><td>sed -i &quot;s/old/new/g&quot; conf.txt</td></tr><tr><td>awk</td><td>按列处理文本</td><td>awk &quot;条件/动作&quot; 文件</td><td>awk -F, &quot;{print $1,$3}&quot; data.csv</td></tr><tr><td>sort</td><td>排序</td><td>sort [-n] [-k] 文件</td><td>sort -n -k2 scores.txt</td></tr><tr><td>uniq</td><td>相邻去重</td><td>uniq [-c];先 sort</td><td>sort names.txt | uniq -c</td></tr><tr><td>cut</td><td>按列/字符截取</td><td>cut -d分隔 -f列 文件</td><td>cut -d: -f1 /etc/passwd</td></tr><tr><td>tr</td><td>字符替换/删除</td><td>tr 源字符 目标字符</td><td>tr a-z A-Z &lt; notes.txt</td></tr><tr><td>tee</td><td>同时写屏幕和文件</td><td>命令 | tee [-a] 文件</td><td>make 2&gt;&amp;1 | tee build.log</td></tr><tr><td>xargs</td><td>把输入转成参数</td><td>命令 | xargs 命令</td><td>find . -name &quot;*.tmp&quot; | xargs rm -i</td></tr><tr><td>chmod</td><td>改权限</td><td>chmod 模式 文件;u/g/o,rwx,数字 755</td><td>chmod 644 notes.txt</td></tr><tr><td>chown</td><td>改属主</td><td>chown 用户:组 文件</td><td>sudo chown student:student app</td></tr><tr><td>chgrp</td><td>改属组</td><td>chgrp 组 文件</td><td>sudo chgrp dev app</td></tr><tr><td>umask</td><td>默认权限掩码</td><td>umask [值]</td><td>umask 022</td></tr><tr><td>sudo</td><td>以管理员执行</td><td>sudo 命令;谨慎使用</td><td>sudo systemctl restart ssh</td></tr><tr><td>id</td><td>查看用户/组</td><td>id [用户]</td><td>id</td></tr><tr><td>whoami</td><td>当前用户名</td><td>whoami</td><td>whoami</td></tr><tr><td>ps</td><td>查看进程</td><td>ps aux / ps -ef</td><td>ps aux | grep python</td></tr><tr><td>top</td><td>实时进程/资源</td><td>top;q退出</td><td>top</td></tr><tr><td>kill</td><td>发信号给进程</td><td>kill [-9] PID;先普通 kill</td><td>kill -TERM 1234</td></tr><tr><td>pgrep</td><td>按名字查 PID</td><td>pgrep -a 进程名</td><td>pgrep -a ssh</td></tr><tr><td>jobs</td><td>查看当前 shell 作业</td><td>jobs</td><td>jobs</td></tr><tr><td>bg</td><td>后台继续作业</td><td>bg %作业号</td><td>bg %1</td></tr><tr><td>fg</td><td>前台继续作业</td><td>fg %作业号</td><td>fg %1</td></tr><tr><td>nohup</td><td>离线运行</td><td>nohup 命令 &amp;</td><td>nohup ./server &gt;server.log 2&gt;&amp;1 &amp;</td></tr><tr><td>df</td><td>磁盘空间</td><td>df -h</td><td>df -h</td></tr><tr><td>du</td><td>目录占用</td><td>du -sh 目录</td><td>du -sh ~/projects</td></tr><tr><td>lsblk</td><td>块设备列表</td><td>lsblk -f</td><td>lsblk -f</td></tr><tr><td>mount</td><td>挂载</td><td>mount 设备 挂载点;需 root</td><td>sudo mount /dev/sdb1 /mnt</td></tr><tr><td>umount</td><td>卸载</td><td>umount 挂载点</td><td>sudo umount /mnt</td></tr><tr><td>free</td><td>内存使用</td><td>free -h</td><td>free -h</td></tr><tr><td>tar</td><td>打包/解包</td><td>tar -czf 包.tar.gz 目录; -xzf 解包</td><td>tar -czf lab.tar.gz lab/</td></tr><tr><td>gzip</td><td>压缩文件</td><td>gzip 文件; -d 解压</td><td>gzip big.log</td></tr><tr><td>zip</td><td>zip 压缩</td><td>zip -r 包.zip 目录</td><td>zip -r lab.zip lab/</td></tr><tr><td>unzip</td><td>解压 zip</td><td>unzip 包.zip -d 目标</td><td>unzip lab.zip -d /tmp/lab</td></tr><tr><td>ip</td><td>网络地址/路由</td><td>ip addr / ip route</td><td>ip addr show</td></tr><tr><td>ping</td><td>连通性测试</td><td>ping [-c 次数] 主机</td><td>ping -c 4 example.com</td></tr><tr><td>ss</td><td>套接字/端口</td><td>ss -lntp</td><td>ss -lntp</td></tr><tr><td>curl</td><td>HTTP 请求/下载</td><td>curl [选项] URL; -I 头,-o 保存</td><td>curl -I https://example.com</td></tr><tr><td>wget</td><td>下载文件</td><td>wget URL -O 文件名</td><td>wget https://example.com/a.txt</td></tr><tr><td>ssh</td><td>远程登录</td><td>ssh 用户@主机</td><td>ssh student@192.168.1.10</td></tr><tr><td>scp</td><td>远程复制</td><td>scp 本地 用户@主机:路径</td><td>scp app.tar.gz student@host:/tmp/</td></tr><tr><td>rsync</td><td>增量同步</td><td>rsync -av 源 目标</td><td>rsync -av src/ host:/data/src/</td></tr><tr><td>uname</td><td>系统/内核信息</td><td>uname -a</td><td>uname -a</td></tr><tr><td>uptime</td><td>运行时间/负载</td><td>uptime</td><td>uptime</td></tr><tr><td>date</td><td>日期时间</td><td>date &quot;+%F %T&quot;</td><td>date &quot;+%F %T&quot;</td></tr><tr><td>systemctl</td><td>systemd 服务管理</td><td>systemctl status/start/stop/enable 服务</td><td>sudo systemctl status ssh</td></tr><tr><td>journalctl</td><td>systemd 日志</td><td>journalctl -u 服务 -n 50</td><td>journalctl -u ssh -n 50</td></tr><tr><td>dmesg</td><td>内核日志</td><td>dmesg | tail</td><td>dmesg | tail -30</td></tr><tr><td>crontab</td><td>定时任务</td><td>crontab -e 编辑;-l 查看</td><td>crontab -l</td></tr><tr><td>apt</td><td>Debian/Ubuntu 包管理</td><td>sudo apt update/install/remove</td><td>sudo apt install curl</td></tr><tr><td>dnf</td><td>Fedora/RHEL 包管理</td><td>sudo dnf install/remove</td><td>sudo dnf install git</td></tr><tr><td>pacman</td><td>Arch 包管理</td><td>sudo pacman -S 包</td><td>sudo pacman -S git</td></tr><tr><td>history</td><td>命令历史</td><td>history;!编号 重跑</td><td>history | tail</td></tr><tr><td>man</td><td>命令手册</td><td>man 命令;q退出</td><td>man ls</td></tr><tr><td>which</td><td>查命令路径</td><td>which 命令</td><td>which python3</td></tr><tr><td>alias</td><td>命令别名</td><td>alias 名=&quot;命令&quot;</td><td>alias ll=&quot;ls -lah&quot;</td></tr><tr><td>export</td><td>设置环境变量</td><td>export 名=值</td><td>export PATH=&quot;$HOME/bin:$PATH&quot;</td></tr><tr><td>source</td><td>在当前 shell 执行脚本</td><td>source 文件</td><td>source ~/.bashrc</td></tr><tr><td>echo</td><td>输出文本/变量</td><td>echo 文本;echo $VAR</td><td>echo $PATH</td></tr><tr><td>clear</td><td>清屏</td><td>clear</td><td>clear</td></tr></table></div></section><section id="s4"><h2>四、组合与脚本</h2><p>管道组合:ls -lah | grep log,ps aux | grep python,find . -name "*.c" | xargs grep -n "main"。管道传递的是文本行,注意空格/特殊字符用引号。</p><p>重定向:cmd > out.txt 覆盖,cmd >> out.txt 追加,cmd 2> err.txt 错误,cmd > all.log 2>&1 合并。重定向会先清空目标文件,确认路径再执行。</p><p>变量与脚本:VAR=值 只在当前 shell;export 给子进程;脚本首行 #!/usr/bin/env bash;set -euo pipefail 提高健壮性;chmod +x 后可执行。</p><p>权限数字:r=4,w=2,x=1;755=rwxr-xr-x,644=rw-r--r--。目录的 x 表示可进入,没有 x 即使有 r 也不能 cd。</p></section><section id="s5"><h2>五、常见场景与排错</h2><p>找不到文件:先 pwd/ls,再检查大小写、空格、隐藏文件、权限;不要直接 find /。权限拒绝:ls -l 看 owner/mode,id 看身份,确认是否需要 sudo。命令不存在:which/command -v 查 PATH,或安装对应包。输出太多:管道到 less/head/grep。脚本失败:set -e 前先手动逐步执行,检查退出码和引号。</p><p>危险操作先备份:删除/覆盖/格式化/分区/批量替换前,先用 ls/find 看目标,确认路径;不要把通配符写在根目录。远程操作先测连通性,再传文件,再改配置。</p></section><section id="knowledge"><h2>七、命令背后的知识</h2>
+<p><b>路径:</b>/ 是根目录,~ 是家目录,. 当前,.. 上级。绝对路径从 / 开始,相对路径从当前目录开始。路径里有空格/特殊字符要加引号;cd - 回上次目录。文件系统区分大小写,Linux 下 Notes.txt 和 notes.txt 是两个文件。</p>
+<p><b>权限:</b>ls -l 的 rwx 分别对应读/写/执行,目录的 x 是“可进入”。数字权限 r=4,w=2,x=1;755 是常见可执行文件,644 是普通文件。chmod 改权限,chown/chgrp 改属主/属组,umask 决定新建文件默认权限。不要用 chmod 777 解决所有问题,先判断需要谁读写。</p>
+<p><b>管道与重定向:</b>| 把 stdout 交给下一个命令;> 覆盖,>> 追加,2> 错误,2>&1 合并错误到标准输出。tee 同时写屏幕和文件,适合保留构建日志。管道是文本流,注意换行/空格/编码;二进制数据不要直接管道到文本工具。</p>
+<p><b>进程:</b>ps/top 看状态,kill 发信号(先 TERM 再 KILL),pgrep 按名字找 PID。& 后台运行, jobs/bg/fg 管理当前 shell 作业;nohup 让进程脱离终端。服务由 systemd 管理时用 systemctl,日志用 journalctl;不要直接 kill -9 系统服务,先看状态和日志。</p>
+<p><b>网络:</b>ip addr 看地址/网卡,ip route 看路由,ping 测连通,ss 看端口,curl 测 HTTP,wget 下载。ssh 远程登录,scp 复制,rsync 增量同步。先确认 DNS/路由/端口/防火墙,再怀疑应用。</p>
+<p><b>包管理与磁盘:</b>apt/dnf/pacman 按发行版选择;安装前 update,生产环境注意版本/来源。df -h 看分区,du -sh 看目录,lsblk 看块设备,mount/umount 挂载;不要对未知设备格式化。</p>
+<p><b>安全习惯:</b>执行前先 pwd/ls 确认目标;rm -rf 变量要加引号并检查为空;下载脚本先读再执行;不要把密码写在命令行历史里;远程改配置前备份,改完先测试再断开。</p>
+</section>
+
+<section id="workflow"><h2>八、常用工作流</h2>
+<p><b>1. 找文件并看内容:</b>find . -type f -name "*.log" | head;grep -n "error" app.log;tail -n 50 app.log。先缩小范围,再分页/过滤,不要 cat 巨大日志。</p>
+<p><b>2. 批量改名/替换:</b>先 ls 目标确认,再用 for f in *.txt; do mv "$f" "${f%.txt}.md"; done;替换文本用 sed -i.bak "s/old/new/g" file,保留 .bak 备份。</p>
+<p><b>3. 备份/恢复:</b>tar -czf backup-$(date +%F).tar.gz src/;恢复前先 tar -tzf 看内容,解到临时目录,确认再覆盖。</p>
+<p><b>4. 查端口/服务:</b>ss -lntp 看监听;systemctl status 服务;journalctl -u 服务 -n 100 --no-pager 看日志;curl -I http://127.0.0.1:端口 验证。</p>
+<p><b>5. 远程传文件:</b>ping 主机→ssh 用户@主机→scp 文件 用户@主机:/tmp/→rsync -av --dry-run 先预演。改远程配置前备份,保留一个已登录会话。</p>
+<p><b>6. 权限/属主:</b>ls -l 看问题;id 看身份;chmod 644/755;chown 用户:组;不要 chmod -R 777 /。目录没有 x 不能 cd,文件没有 r 不能读。</p>
+<p><b>7. 磁盘满:</b>df -h 找分区;du -sh /* 2>/dev/null | sort -h 找大目录;lsof +L1 看已删除但仍占用的文件;清理前确认不是正在写的日志。</p>
+<p><b>8. 进程卡住:</b>ps -ef | grep 名;top -p PID;kill -TERM PID;等几秒再 kill -KILL;查 journalctl/dmesg 找原因。</p>
+</section>
+<section id="script"><h2>九、Shell 脚本入门</h2>
+<p>脚本首行 #!/usr/bin/env bash;变量赋值 VAR=值(等号两边不能空格),引用 "$VAR";命令替换 $(命令);位置参数 $1、$#、$@;退出码 $?。if [ 条件 ]; then ...; fi;for x in ...; do ...; done;while read -r line; do ...; done。</p>
+<p>健壮脚本开头 set -euo pipefail:出错退出、未定义变量报错、管道失败可见。临时文件用 mktemp;清理用 trap 'rm -f "$tmp"' EXIT;路径加引号;不要解析 ls 输出;处理文件名空格/换行要小心。</p>
+<p>示例:备份脚本 backup.sh:#!/usr/bin/env bash;set -euo pipefail;src="$1";dst="${2:-/backup}";tar -czf "$dst/$(basename "$src")-$(date +%F).tar.gz" "$src";echo ok。chmod +x 后运行 ./backup.sh ~/lab /tmp。</p>
+</section>
+
+<section id="deep"><h2>十、终端概念再深入</h2>
+<p><b>Shell 与命令:</b>你输入的命令分两类:shell 内建(builtin,如 cd、export、alias)和外部程序(ls、grep)。内建命令不创建新进程;外部命令通过 PATH 查找。type 命令名 可以看类型,command -v 查路径,which 只查外部命令。</p>
+<p><b>引号:</b>单引号 '...' 原样保留;双引号 "..." 允许变量/命令替换;反引号或 $() 执行命令。路径有空格必须引号:rm "my file.txt"。通配符 * ? [] 在引号里不展开,需要时不要加引号。</p>
+<p><b>文件描述符:</b>0 输入、1 输出、2 错误;2>&1 把错误并入输出,&> 合并;> 覆盖,>> 追加。重定向顺序有影响:cmd > out 2>&1 与 cmd 2>&1 > out 不同;先理解再写。</p>
+<p><b>环境变量:</b>PATH 决定命令查找;HOME 家目录;PWD 当前目录;SHELL 当前 shell。export 给子进程,临时 VAR=值 command 只对这条命令生效。修改 PATH 不要覆盖系统路径。</p>
+<p><b>文件类型/隐藏文件:</b>ls -a 看隐藏,. 开头是隐藏;file 看类型;stat 看 inode/时间;inode 是文件系统对象,硬链接共享 inode,软链接是路径。删除文件名不等于删除 inode,进程还打开时磁盘空间可能不释放。</p>
+<p><b>进程与终端:</b>终端关闭可能给前台进程发 SIGHUP;nohup/&/disown 让进程继续。Ctrl+C 发 SIGINT,Ctrl+Z 暂停,Ctrl+D 结束输入;这些是终端/信号,不是普通命令。</p>
+</section>
+<section id="errors"><h2>十一、易错点与检查表</h2>
+<p>rm -rf $DIR/* 当 DIR 为空会变成 rm -rf /*;变量加引号并先检查。cp -r src dst 与 rsync 的尾斜杠语义不同;mv 覆盖前用 -i。find 的 -delete 先不带 -delete 预览。sed -i 会改文件,先备份或不用 -i 输出到新文件。</p>
+<p>权限:目录执行位(x)决定能否进入;只读文件仍可能被目录权限限制;root 也会受只读文件系统/挂载选项限制。sudo 只解决权限,不解决路径/拼写/服务状态。</p>
+<p>网络:ping 通不代表端口通;端口监听不代表应用正常;curl 成功不代表浏览器/证书/代理正常。按 DNS→路由→端口→TLS→应用逐层排查。</p>
+</section>
+
+<section id="combos"><h2>十二、常用命令组合</h2>
+<p><b>看最近日志错误:</b>tail -n 200 app.log | grep -i error;需要上下文用 grep -C 3。持续跟踪:tail -f app.log | grep --line-buffered error。</p>
+<p><b>统计访问 IP:</b>awk "{print $1}" access.log | sort | uniq -c | sort -nr | head -20。先确认日志格式,字段可能不是第一列。</p>
+<p><b>找大文件:</b>du -ah . 2>/dev/null | sort -h | tail -20;find . -type f -size +100M -print。先确认目录,避免扫根。</p>
+<p><b>批量查包含关键词的文件:</b>grep -rl "TODO" src/;再配合 xargs sed -i 修改,修改前备份。文件名有空格时用 find -print0 | xargs -0。</p>
+<p><b>替换配置:</b>cp app.conf app.conf.bak;sed -i "s/^port=.*/port=8080/" app.conf;grep "^port=" app.conf 验证;改服务后 systemctl reload。</p>
+<p><b>打包/传输:</b>tar -czf app.tar.gz app/;scp app.tar.gz user@host:/tmp/;ssh user@host "tar -xzf /tmp/app.tar.gz -C /opt"。先测 ssh,再传。</p>
+<p><b>看端口占用:</b>ss -lntp | grep :8080;lsof -i :8080;需要时 kill 对应 PID,先确认进程归属。</p>
+<p><b>定时备份:</b>crontab -e 加 0 2 * * * /home/student/backup.sh;脚本里用绝对路径/环境变量,输出重定向到日志;crontab 环境与登录 shell 不同。</p>
+</section>
+
+<section id="remote"><h2>十三、SSH、远程与定时任务</h2>
+<p><b>SSH:</b>ssh 用户@主机;首次连接核对指纹;密钥登录用 ssh-keygen 生成,ssh-copy-id 上传公钥;禁用密码前先确认密钥可用。配置文件 ~/.ssh/config 可保存主机别名/端口/用户,权限 600。</p>
+<p><b>远程复制:</b>scp -r 本地 用户@主机:/路径;rsync -av --dry-run 源/ 用户@主机:/目标/ 先预演;大文件用 rsync 断点/增量。传输后校验大小/哈希。</p>
+<p><b>端口转发:</b>ssh -L 本地端口:目标主机:目标端口 用户@跳板;用于安全访问内网服务。不要随意暴露数据库/管理端口到公网。</p>
+<p><b>定时任务:</b>crontab -e 编辑,格式 分 时 日 月 周 命令;0 2 * * * /path/backup.sh >> /var/log/backup.log 2>&1。脚本用绝对路径/显式环境变量;先手动执行验证。系统级任务在 /etc/cron.d,需要 root。</p>
+<p><b>后台/持久:</b>nohup 命令 >out.log 2>&1 &;disown;systemd 服务用于长期运行/开机自启,写 unit 文件后 systemctl daemon-reload/enable/start。不要用 nohup 管理关键服务。</p>
+</section>
+
+<section id="filesystem"><h2>十四、磁盘、文件系统与故障</h2>
+<p>df -h 看分区使用率,du -sh 看目录占用,lsblk -f 看设备/文件系统/UUID,mount 看挂载,findmnt 查具体挂载点。磁盘满先找大目录/大文件,再确认日志轮转/已删除但被进程占用的文件(lsof +L1);不要直接删 /var/log 下正在写的文件。</p>
+<p>文件系统错误用 dmesg 看 I/O 错误;fsck 要在卸载/只读下做,不要对已挂载读写分区强行 fsck。挂载 U 盘用 lsblk 确认设备名,再 mount /dev/sdX1 /mnt;卸载 umount /mnt。误删/覆盖先停写,再考虑恢复工具。</p>
+<p>inode 用 df -i 查;inode 满时即使有空间也不能创建文件。权限/只读文件系统/磁盘满/挂载错是“写不进去”的常见四类原因。</p>
+</section>
+
+<section id="keys"><h2>十五、快捷键、历史与效率</h2>
+<p>Ctrl+C 中断前台命令,Ctrl+D 结束输入/退出 shell,Ctrl+Z 暂停,Ctrl+L 清屏;Tab 补全路径/命令,连按两次列出候选;上下键翻历史,Ctrl+R 反向搜索历史。!! 重跑上一条,!$ 取上一条最后参数,history | grep 关键词 查历史。</p>
+<p>alias 定义短命令,写入 ~/.bashrc 持久;函数适合复杂组合;set -o vi/emacs 切换编辑模式。命令太长用反斜杠换行;管道多行用缩进提高可读性。把常用检查写成脚本,减少重复输入和漏参数。</p>
+</section>
+<section id="term"><h2>六、模拟终端</h2><p class="term-note">下面是教学模拟器,不会执行真实命令;输入 help 查看支持的命令。真实环境请在自己的终端里练习。</p><div class="term-shell" data-shell="linux"><div class="term-head"><i class="term-dot"></i><i class="term-dot y"></i><i class="term-dot g"></i><span class="term-title">Linux · student@lab</span></div><pre class="term-out"></pre><div class="term-line"><span class="term-prompt">student@lab:~$</span><input autocomplete="off" spellcheck="false" aria-label="终端输入"></div></div><div class="term-chips"><button type="button" data-term-cmd="help">help</button><button type="button" data-term-cmd="ls">列出文件</button></div></section></article><aside class="kg-toc" aria-label="本页目录"><h2>本页目录</h2><a href="#s1">先认识终端</a><a href="#s2">基础规则</a><a href="#s3">命令总表</a><a href="#s4">组合与脚本</a><a href="#s5">常见场景</a><a href="#knowledge">命令背后的知识</a><a href="#workflow">常用工作流</a><a href="#script">Shell 脚本</a><a href="#deep">终端概念</a><a href="#errors">易错点</a><a href="#combos">命令组合</a><a href="#remote">SSH与定时</a><a href="#filesystem">磁盘与文件系统</a><a href="#keys">快捷键与历史</a><a href="#term">模拟终端</a></aside></div>
+<link rel="stylesheet" href="/shared/course-article.css"><link rel="stylesheet" href="/shared/embedded-kg.css"><link rel="stylesheet" href="/shared/embedded-ui.css"><link rel="stylesheet" href="/shared/terminal-sim.css"><link rel="stylesheet" href="/shared/terminal-content.css">
+<script src="/shared/terminal-sim.js" defer></script>
+</main>
+
+  <script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body>
+</html>

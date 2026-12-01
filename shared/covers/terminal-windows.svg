@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="PowerShell:对象管道、cmdlet与Windows终端">
+  <defs><linearGradient id="twbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#EDF8FF"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#twbg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <rect x="40" y="46" width="270" height="178" rx="10" fill="#012456"/>
+  <g fill="#F87171"><circle cx="56" cy="60" r="4"/></g><g fill="#FBBF24"><circle cx="70" cy="60" r="4"/></g><g fill="#34D399"><circle cx="84" cy="60" r="4"/></g>
+  <g font-family="ui-monospace,monospace" font-size="9"><text x="56" y="86" fill="#9CDCFE">PS C:\Users\Student&gt;</text><text x="180" y="86" fill="#CE9178">Get-ChildItem</text><text x="56" y="104" fill="#DCDCAA">Directory: C:\Users\Student</text><text x="56" y="122" fill="#C7D3DF">d----- Documents</text><text x="56" y="138" fill="#C7D3DF">-a---- notes.txt</text><text x="56" y="156" fill="#9CDCFE">PS&gt;</text><text x="90" y="156" fill="#CE9178">Get-Process | Sort-Object CPU</text><text x="56" y="174" fill="#86EFAC">Name    CPU(s)</text><text x="56" y="190" fill="#86EFAC">pwsh    1.24</text></g>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><path d="M336 82h74v40h-74zM336 140h74v40h-74z"/><path d="M373 82V62M373 180v18M410 102h26v58h-26"/></g>
+  <g fill="#0F766E"><circle cx="373" cy="102" r="4"/><circle cx="373" cy="160" r="4"/><circle cx="436" cy="131" r="4"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="346" y="106">OBJECT</text><text x="346" y="164">PIPE</text><text x="420" y="150">OUT</text></g>
+</svg>

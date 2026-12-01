@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Linux终端:提示符、文件树、管道与命令">
+  <defs><linearGradient id="tlbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F4FAF8"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#tlbg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <rect x="44" y="48" width="252" height="174" rx="10" fill="#0B1117"/>
+  <g fill="#F87171"><circle cx="60" cy="62" r="4"/></g><g fill="#FBBF24"><circle cx="74" cy="62" r="4"/></g><g fill="#34D399"><circle cx="88" cy="62" r="4"/></g>
+  <g font-family="ui-monospace,monospace" font-size="9"><text x="58" y="88" fill="#5EEAD4">student@lab:~$</text><text x="150" y="88" fill="#C7D3DF">ls -la</text><text x="58" y="106" fill="#93C5FD">drwxr-xr-x notes</text><text x="58" y="124" fill="#93C5FD">-rw-r--r-- readme.md</text><text x="58" y="142" fill="#5EEAD4">student@lab:~$</text><text x="150" y="142" fill="#C7D3DF">cat notes.txt</text><text x="58" y="160" fill="#86EFAC">1. 先跑通工具链</text><text x="58" y="178" fill="#5EEAD4">student@lab:~$</text><text x="150" y="178" fill="#C7D3DF">grep -n 闭环 *</text></g>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><path d="M326 88h82v42h-82zM326 148h82v42h-82z"/><path d="M367 88V68M367 190v18"/></g>
+  <g fill="#234F9C"><circle cx="367" cy="109" r="4"/><circle cx="367" cy="169" r="4"/><circle cx="367" cy="68" r="3"/><circle cx="367" cy="208" r="3"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="338" y="112">FILES</text><text x="338" y="172">PIPE</text></g>
+</svg>

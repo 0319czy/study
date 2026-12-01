@@ -20,3 +20,6 @@
 @media(max-width:1100px){.cui-featured.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:780px){.cui-featured.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.cui-featured.five{grid-template-columns:1fr}}
+.cui-featured.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.cui-featured.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cui-featured.three{grid-template-columns:1fr}}
