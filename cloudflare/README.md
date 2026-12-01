@@ -1,5 +1,16 @@
 # 1kni4r 统计后台
 
+## 已部署(2026-12-01)
+
+```text
+Worker: https://1kni4r-stats.1kni4r-stats.workers.dev
+D1: 1kni4r_stats / 8847091c-7e9a-4957-a4a3-df2206f27878
+schema: page_views,空库已验证 0 行 / 0 views
+```
+
+本机当前到 workers.dev 的 TLS 握手失败(curl/Chrome 均 0),所以 HTTP 端到端未验证;D1 空库已用 Cloudflare API 直接验证。
+
+
 用途:给平台提供真实浏览计数,不连接第三方分析,不伪造数据。
 
 ## 前置条件

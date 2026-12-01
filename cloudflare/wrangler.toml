@@ -3,11 +3,11 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 
 # 部署前替换为真实账号与 D1 id;不要提交 token。
-# account_id = "<ACCOUNT_ID>"
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "1kni4r_stats"
-# database_id = "<D1_DATABASE_ID>"
+account_id = "76137320dc988a16ceddee11ab233528"
+[[d1_databases]]
+binding = "DB"
+database_name = "1kni4r_stats"
+database_id = "8847091c-7e9a-4957-a4a3-df2206f27878"
 
 # 自定义域名需要 1kni4r.top 在当前账号的 zone 中。
 # routes = [{ pattern = "1kni4r.top/api/*", zone_name = "1kni4r.top" }]
