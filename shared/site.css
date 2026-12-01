@@ -185,3 +185,7 @@ body { margin: 0; background: #080b10; color: #e6edf3; }
 /* WPS: 主按钮白字(浅色),深色用墨色 */
 html[data-theme="light"] .btn-primary, html[data-theme="light"] .btn.btn-primary { color: #FFFFFF !important; }
 html[data-theme="dark"] .btn-primary, html[data-theme="dark"] .btn.btn-primary { color: var(--ui-on-accent, #0A2420) !important; }
+
+.section[id], section[id], div[id]{scroll-margin-top:80px}
+
+#lab-gate{scroll-margin-top:80px}
