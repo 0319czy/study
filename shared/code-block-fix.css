@@ -1,0 +1,31 @@
+/* 代码块最终修正:pre 深色底,内部 code 不得有任何浅色块/内边距 */
+main.page pre,
+main.page pre.code {
+  background: #0b1117 !important;
+  color: #c7d3df !important;
+  border: 1px solid #1e2a38 !important;
+  border-radius: 10px !important;
+  padding: 13px 14px !important;
+}
+main.page pre code,
+main.page pre code * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: inherit !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  display: inline !important;
+  font: inherit !important;
+}
+main.page pre code {
+  display: block !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+main.page pre code::before,
+main.page pre code::after { content: none !important; }
