@@ -32,51 +32,21 @@ html[data-theme="light"] .check-fb{color:#5c6a63!important}
 </style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-edge-ai-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
 </head>
 <body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-<main class="page">
-  <div class="kicker">SUBJECT · 边缘 AI</div>
-  <h1>边缘 AI:量化与预算,把模型放进设备</h1>
-  <p class="lead">边缘 AI 的难点不是训练,而是把模型放进 RAM/Flash 和延迟预算里。两门课从量化走到资源预算与降级方案。</p>
-<div class="fit-strip" data-fit="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0"><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">适合谁</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">想把模型放到设备上的人</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">先修</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">Python、机器学习基础</p></div><div style="background:#0b1117;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px"><b style="color:#5eead4;font-size:12.5px">第一个实验</b><p class="muted" style="margin:4px 0 0;font-size:12.5px;line-height:1.7">用静态张量尺寸/位宽算内存</p></div></div>
-<!-- VIEWTABS:BEGIN -->
-<nav class="view-tabs ui-tabs" role="tablist" aria-label="本站学习视图">
-  <a class="view-tab" id="tab-start" role="tab" href="#view-start" data-view="start" aria-controls="view-start" aria-selected="true">① 从零开始</a>
-  <a class="view-tab" id="tab-topics" role="tab" href="#view-topics" data-view="topics" aria-controls="view-topics" aria-selected="false" tabindex="-1">② 按目录查知识</a>
-  <a class="view-tab" id="tab-practice" role="tab" href="#view-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1">③ 动手和排障</a>
-</nav>
-<div class="view-panels">
-  <section class="view-panel" id="view-start" role="tabpanel" aria-labelledby="tab-start">
-    <h2>从零开始</h2>
-    <p>先做本站第一个任务,再按目录补概念;卡住时到「动手和排障」。</p>
-    <a class="view-cta" href="/edge-ai/quantize/">第一个任务:模型量化首课 →</a>
-    <p class="muted">先修:Python、机器学习基础</p>
-  </section>
-  <section class="view-panel" id="view-topics" role="tabpanel" aria-labelledby="tab-topics">
-    <h2>按目录查知识</h2>
-    <p>本章节与课程直达;术语与全站实验在「动手和排障」。</p>
-    <ul><li><a href="/edge-ai/quantize/">模型量化</a></li><li><a href="/edge-ai/budget/">设备资源预算</a></li><li><a href="#topics">本站关键词目录</a></li></ul>
-  </section>
-  <section class="view-panel" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
-    <h2>动手和排障</h2>
-    <p>先做实验/检查,再答一题确认自己真的会;答对才会记录进度。</p>
-    <ul><li><a href="/edge-ai/quantize/">模型量化:affine/误差/内存压缩</a></li><li><a href="/edge-ai/budget/">设备资源预算:权重/激活/延迟</a></li><li><a href="/labs/">全站实验室</a></li></ul>
-    <div class="check" data-quiz>
-      <p class="check-q">自测:1×3×224×224 的 float32 张量占多少字节?</p>
-      <div class="check-opts"><button type="button" class="check-opt" data-correct="true">602,112 B</button><button type="button" class="check-opt" data-correct="false">150,528 B</button><button type="button" class="check-opt" data-correct="false">2,408,448 B</button></div>
-      <p class="check-fb" role="status"></p>
-    </div>
-  </section>
-</div>
-<!-- VIEWTABS:END -->
-  <div class="section"><h2>先算一笔静态内存</h2><p>固定输入:1×3×224×224 的 float32 张量。</p><table><tr><th>项</th><th>计算</th><th>结果</th></tr><tr><td>元素数</td><td>1×3×224×224</td><td>150,528</td></tr><tr><td>float32 字节</td><td>150,528×4</td><td>602,112 B ≈ 0.574 MiB</td></tr><tr><td>int8 字节</td><td>150,528×1</td><td>150,528 B ≈ 0.144 MiB</td></tr></table><p class="muted">只算权重不够:还要算激活峰值、临时缓冲和碎片;量化的精度代价到 <a href="/edge-ai/quantize/">模型量化</a> 核对。</p></div>
-<div class="section"><h2>两门课</h2><div class="grid"><a class="card" href="/edge-ai/quantize/"><div class="t">模型量化</div><div class="d">affine 量化、误差、内存压缩、精度掉点。</div><div class="tagline">进入首课 →</div></a>
-<a class="card" href="/edge-ai/budget/"><div class="t">设备资源预算</div><div class="d">权重/激活内存、算力下限、延迟与精度预算表。</div><div class="tagline">进入预算课 →</div></a></div></div>
-  <div class="section"><h2>先修与兼容</h2><table><tr><th>项</th><th>说明</th></tr><tr><td>先修</td><td><a href="/ml/">机器学习</a> 或 <a href="/mcu/">MCU</a> 基础</td></tr><tr><td>旧地址</td><td><a href="/directions/edge-ai/">/directions/edge-ai/</a> 继续可用;主地址为本站两门课</td></tr><tr><td>证据</td><td>principle + browser-simulated + hardware-pending</td></tr></table></div>
-  <div class="section"><h2>下一步</h2><p><a href="/ml/">机器学习</a> · <a href="/mcu/">MCU</a> · <a href="/directions/">方向进阶</a></p></div>
-<div class="section" id="topics"><h2>本站关键词目录</h2><p class="muted">按问题查:每个词一句话 + 直达链接;先看用法再回原步骤。</p><div style="overflow-x:auto"><table><tr><th>关键词</th><th>一句话</th></tr><tr><td><a href="/edge-ai/">静态张量内存</a></td><td>形状×dtype 字节;峰值内存与复用。</td></tr><tr><td><a href="/edge-ai/">量化</a></td><td>fp32/int8 范围与 scale/zero-point;精度代价。</td></tr><tr><td><a href="/edge-ai/">延迟/吞吐</a></td><td>算子/内存带宽/批大小;实测而非估算。</td></tr></table></div></div>
+<main class="page" data-course-directory="edge-ai">
+<div class="kicker">方向专题 · 教程 23 / 24</div><h1>边缘 AI</h1>
+<p class="lead">把模型放进 RAM/Flash 和延迟预算里:先量化,再算预算,最后看部署与降级。根页只做入口。</p>
+<p class="lesson-meta">先修:Python、机器学习基础 · 约 45 分钟</p>
+<div class="section"><h2>学习顺序</h2><div class="module-grid">
+<a class="module" href="/edge-ai/quantize/"><h3>1. 模型量化</h3><p>affine 量化、误差、内存压缩与精度掉点。</p><span class="go">打开第一课 →</span></a>
+<a class="module" href="/edge-ai/budget/"><h3>2. 设备资源预算</h3><p>权重/激活内存、算力下限、延迟与精度预算表。</p><span class="go">打开第二课 →</span></a>
+<a class="module" href="/edge-ai/deployment/"><h3>3. 部署与内存</h3><p>静态张量、峰值内存、临时缓冲与真实延迟。</p><span class="go">打开部署课 →</span></a>
+</div></div>
+<div class="section"><h2>辅助入口</h2><div class="module-grid"><a class="module" href="/edge-ai/overview/"><h3>完整旧页</h3><p>保留旧锚点与总览;用于书签兼容。</p><span class="go">打开完整页 →</span></a></div></div>
 </main>
 <script data-platformviews="1">
 (function(){

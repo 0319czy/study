@@ -28,7 +28,7 @@ const PAGES = [
   '/control/lqr/', '/control/labs/', '/control/estimation/', '/control/mpc/',
   '/control/nonlinear/', '/control/robustness/', '/control/cases/',
   '/pcb/', '/pcb/overview/', '/pcb/audit/', '/pcb/start/', '/pcb/check/',
-  '/edge-ai/', '/edge-ai/quantize/', '/edge-ai/budget/',
+  '/edge-ai/', '/edge-ai/overview/', '/edge-ai/deployment/', '/edge-ai/quantize/', '/edge-ai/budget/',
   '/linux/', '/mcu/', '/analog/', '/ml/', '/ros/', '/rtos/',
   '/curriculum/', '/directions/edge-ai/', '/directions/linux-build-deep/', '/directions/linux-build/', '/directions/pcb/', '/foundations/c-advanced/', '/foundations/c/', '/foundations/circuits-practice/', '/foundations/circuits/', '/foundations/linux-user/', '/projects/car-loop/', '/projects/pendulum-loop/', '/projects/relay/', '/python/syntax/', '/python/syntax/variables/', '/python/syntax/if/', '/python/syntax/lists/', '/python/syntax/functions/',
 ];
