@@ -54,192 +54,30 @@
     html[data-theme="light"] .term-screen .errline { color: #b91c1c !important; }
     html[data-theme="light"] .sim-tasks li { background: #fff !important; border-color: #d8ded6 !important; }
   </style>
+<style data-terminal-dir-style="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid var(--tok-line,#d8e2ef);border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}</style>
 </head>
 <body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
-  <main class="page">
-    <div class="kicker">工程基础 · 卡 02 / 18</div>
+  <main class="page" data-course-directory="terminal">
+    <div class="kicker">工程基础 · 教程 02 / 24</div>
     <h1>终端命令行</h1>
-    <p class="lead">编译器、烧写器、串口工具、版本管理都在命令行里。这一课先让你能打开终端、走到正确目录、看懂命令输出、把一行结果保存下来;再分清 PowerShell、CMD 与 Linux Bash 的写法。页面内练习是<b>受限模拟</b>,不是真实终端;完整课分 Linux Bash、Windows PowerShell 和 CMD 三页。</p>
-    <p class="lesson-meta">先修:<b>无</b> · 先选系统:<b>Linux Bash / Windows PowerShell / CMD</b> · 预计 40–60 分钟</p>
+    <p class="lead">编译器、烧写器、串口工具、版本管理都在命令行里。先选你手上的系统,进入对应正课;再回来做三系统对照。页面本身只做入口,不预埋整本命令正文。</p>
+    <p class="lesson-meta">先修:<b>无</b> · 先选系统:<b>Linux Bash / Windows PowerShell / CMD</b> · 每门 20–30 分钟</p>
 
     <div class="section" id="system-courses">
-      <h2>选择你的系统:三门独立正课</h2>
-      <p class="muted">下面的总览保留三系统对照和受限模拟练习;真正跟做请进入对应系统的完整课。Linux 课在 Ubuntu 实测;Windows PowerShell 与 CMD 页未在 Windows 实机跑,页面逐项标注。</p>
+      <h2>选择你的系统</h2>
       <div class="module-grid">
-        <div class="module"><h3>Linux Bash 正课</h3><p>从打开终端到文件、权限、进程、环境、标准流、管道重定向和脚本;首例建带空格目录、筛日志、验证文件和 grep 退出码。</p><a class="go" href="/terminal/linux/">打开 Linux Bash 正课 →</a></div>
-        <div class="module"><h3>Windows PowerShell 正课</h3><p>Get-Location / Get-ChildItem / Get-Content / Set-Location、对象管道、脚本和 $LASTEXITCODE;未实机输出明确标注。</p><a class="go" href="/terminal/windows/">打开 PowerShell 正课 →</a></div>
-        <div class="module"><h3>Windows CMD 对照</h3><p>cmd.exe 的 dir/type/copy/findstr、%ERRORLEVEL%、重定向和批处理;不与 PowerShell 语法混用。</p><a class="go" href="/terminal/cmd/">打开 CMD 对照 →</a></div>
+        <a class="module" href="/terminal/linux/"><h3>Linux Bash</h3><p>从打开终端到文件、权限、进程、环境、标准流、管道重定向和脚本;pwd/cd/ls 与退出码有实测上下文。</p><span class="go">打开 Linux Bash 正课 →</span></a>
+        <a class="module" href="/terminal/windows/"><h3>Windows PowerShell</h3><p>Get-Location / Get-ChildItem / Get-Content / Set-Location、对象管道、脚本和 $LASTEXITCODE;标注未在 Windows 实机跑。</p><span class="go">打开 PowerShell 正课 →</span></a>
+        <a class="module" href="/terminal/cmd/"><h3>Windows CMD</h3><p>cmd.exe 的 dir/type/copy/findstr、%ERRORLEVEL%、重定向和批处理;不与 PowerShell 语法混用。</p><span class="go">打开 CMD 正课 →</span></a>
       </div>
     </div>
 
     <div class="section">
-      <h2>1. 先认识窗口里的四样东西</h2>
-      <div class="table-wrap"><table>
-        <tr><th>概念</th><th>是什么</th><th>怎么确认</th></tr>
-        <tr><td>终端窗口</td><td>你输入命令、看输出的窗口;Windows 的 PowerShell/CMD、Linux 的终端都算</td><td>窗口标题或提示符</td></tr>
-        <tr><td>Shell</td><td>真正解释命令的程序,如 PowerShell、CMD、Bash</td><td>看提示符风格;或运行 <code>$PSVersionTable</code>(PowerShell)</td></tr>
-        <tr><td>当前目录</td><td>命令默认相对它找文件;不是“终端装在哪个文件夹”</td><td><code>Get-Location</code> / <code>pwd</code> / CMD 的 <code>cd</code></td></tr>
-        <tr><td>命令 + 参数</td><td>第一个词是程序,后面是参数/选项;空格分隔,带空格的参数要加引号</td><td><code>Get-ChildItem "My Notes"</code></td></tr>
-      </table></div>
-      <p class="sim-scope"><b>平台说明:</b>本页命令以 PowerShell 7 / Windows 10+、CMD、Bash(Linux/WSL)为对象;具体版本和默认路径会变。页面内模拟只用于练“当前目录、列表、读文件、带空格路径、重定向、退出码”这几个动作,<b>不执行真实命令、不接触你的文件或进程</b>。</p>
-    </div>
-
-    <div class="section">
-      <h2>2. 三种 Shell 对照表(先收藏)</h2>
-      <div class="table-wrap"><table>
-        <tr><th>要做的事</th><th>PowerShell</th><th>CMD</th><th>Linux Bash</th></tr>
-        <tr><td>当前目录</td><td><code>Get-Location</code></td><td><code>cd</code></td><td><code>pwd</code></td></tr>
-        <tr><td>列出目录</td><td><code>Get-ChildItem</code></td><td><code>dir</code></td><td><code>ls</code>(或 <code>ls -la</code>)</td></tr>
-        <tr><td>看文本文件</td><td><code>Get-Content .\notes.txt</code></td><td><code>type notes.txt</code></td><td><code>cat notes.txt</code></td></tr>
-        <tr><td>切换目录</td><td><code>Set-Location "My Notes"</code></td><td><code>cd /d "C:\Users\learner\My Notes"</code></td><td><code>cd "My Notes"</code></td></tr>
-        <tr><td>上一条外部程序退出码</td><td><code>$LASTEXITCODE</code></td><td><code>%ERRORLEVEL%</code></td><td><code>$?</code></td></tr>
-        <tr><td>管道</td><td><code>Get-ChildItem | Select-Object -First 5</code></td><td><code>dir | findstr txt</code></td><td><code>ls | head -5</code></td></tr>
-        <tr><td>停止自己启动的进程</td><td><code>Stop-Process -Name notepad</code></td><td><code>taskkill /IM notepad.exe /F</code></td><td><code>kill &lt;PID&gt;</code>(最后才 <code>kill -9</code>)</td></tr>
-      </table></div>
-      <div class="shell-btns" role="group" aria-label="选择系统,切换下方命令示例">
-        <button type="button" data-shell-btn="powershell" aria-pressed="true">PowerShell</button>
-        <button type="button" data-shell-btn="cmd" aria-pressed="false">CMD</button>
-        <button type="button" data-shell-btn="bash" aria-pressed="false">Linux Bash</button>
-      </div>
-      <div class="shell-panel on" data-shell-panel="powershell">
-        <pre><code>Get-Location
-Get-ChildItem
-Get-Content .\notes.txt
-Set-Location "My Notes"
-$LASTEXITCODE</code></pre>
-      </div>
-      <div class="shell-panel" data-shell-panel="cmd">
-        <pre><code>cd
-dir
-type notes.txt
-cd /d "C:\Users\learner\My Notes"
-%ERRORLEVEL%</code></pre>
-      </div>
-      <div class="shell-panel" data-shell-panel="bash">
-        <pre><code>pwd
-ls
-cat notes.txt
-cd "My Notes"
-$?</code></pre>
-      </div>
-    </div>
-
-    <div class="section" id="powershell">
-      <h2>3. 第一个任务:PowerShell 里找到文件、读文本</h2>
-      <p>PowerShell 用“动词-名词”命令,参数常以 <code>-</code> 开头。按顺序做,注意每步输出:</p>
-      <pre><code>Get-Location
-Get-ChildItem
-Get-Content .\notes.txt
-Set-Location "My Notes"
-Get-ChildItem
-Get-Content .\readme.txt</code></pre>
-      <div class="task"><b>第一个任务(工作台入口):</b>把当前目录的文件列表写入 <code>files.txt</code>,再读回来核对:<code>Get-ChildItem &gt; files.txt</code>,然后 <code>Get-Content .\files.txt</code>。<br>完成判据:文件里有没有内容、<code>&gt;</code> 是覆盖还是追加、第二次写该用 <code>&gt;&gt;</code> 还是 <code>&gt;</code>。</div>
-      <div class="task"><b>任务 A(必做):</b>进入 <code>My Notes</code>(带空格)目录,列出内容,读出 <code>readme.txt</code>;然后把一行文字重定向到 <code>out.txt</code>,再用 <code>Get-Content .\out.txt</code> 核对。<br>完成判据:能解释 <code>"My Notes"</code> 的引号为什么不能省;<code>&gt;</code> 与 <code>&gt;&gt;</code> 覆盖/追加的区别;失败命令的 <code>$LASTEXITCODE</code> 去哪里看。</div>
-      <p>PowerShell 里 <code>$LASTEXITCODE</code> 只反映“上一条外部程序”的退出码;PowerShell 自己的命令失败时看 <code>$?</code>(True/False),两者不是一回事。</p>
-    </div>
-
-    <div class="section">
-      <h2>4. 带空格的路径与引号</h2>
-      <p>路径里有空格时,shell 会用空格拆分参数,所以必须加引号:</p>
-      <div class="table-wrap"><table>
-        <tr><th>Shell</th><th>正确写法</th><th>引号规则/坑</th></tr>
-        <tr><td>PowerShell</td><td><code>Set-Location "My Notes"</code>;绝对路径 <code>Set-Location "C:\Users\learner\My Notes"</code></td><td>双引号里 <code>$</code> 会展开变量;要字面量用单引号</td></tr>
-        <tr><td>CMD</td><td><code>cd /d "C:\Users\learner\My Notes"</code></td><td>跨盘符要 <code>/d</code>;引号写在路径两侧</td></tr>
-        <tr><td>Bash</td><td><code>cd "My Notes"</code> 或 <code>cd 'My Notes'</code></td><td>单引号完全字面;双引号内 <code>$</code> 仍展开;反斜杠转义空格 <code>My\ Notes</code></td></tr>
-      </table></div>
-      <p>绝对路径 vs 相对路径:<code>C:\work</code>、<code>/home/learner</code> 是绝对路径;从当前目录出发的 <code>.\notes.txt</code>(PowerShell/CMD)或 <code>./notes.txt</code>(Bash)是相对路径。<code>.</code> 表示当前目录,<code>..</code> 表示上一级。</p>
-      <div class="task"><b>练习 4:</b>把当前目录切到带空格的 <code>My Notes</code>,再回到上一级;分别写出 PowerShell、CMD、Bash 的命令。答案在页面底部模拟器里可验证。</div>
-    </div>
-
-    <div class="section">
-      <h2>5. 重定向、管道与退出码</h2>
-      <div class="table-wrap"><table>
-        <tr><th>写法</th><th>作用</th><th>例子</th></tr>
-        <tr><td><code>&gt;</code></td><td>把标准输出覆盖写入文件</td><td><code>echo hello &gt; out.txt</code></td></tr>
-        <tr><td><code>&gt;&gt;</code></td><td>追加到文件末尾</td><td><code>echo second &gt;&gt; out.txt</code></td></tr>
-        <tr><td><code>2&gt;</code></td><td>把标准错误写入文件</td><td><code>cmd 2&gt; err.txt</code></td></tr>
-        <tr><td><code>|</code></td><td>把左边输出交给右边作为输入</td><td><code>Get-ChildItem | Select-Object -First 5</code></td></tr>
-      </table></div>
-      <p>退出码是程序交给 shell 的整数,0 通常表示成功,非 0 表示失败。但三种 shell 的“上一条”含义不同:</p>
-      <ul>
-        <li>PowerShell:<code>$LASTEXITCODE</code> 只对外部程序有效;<code>$?</code> 是布尔(成功 True)。</li>
-        <li>CMD:<code>%ERRORLEVEL%</code> 是上一条命令/程序的退出码。</li>
-        <li>Bash:<code>$?</code> 是上一条简单命令的退出码,命令不存在常见 127,被信号终止常见 128+信号编号。</li>
-      </ul>
-      <p><b>命令找不到</b>与<b>程序运行失败</b>不同:前者 shell 根本没启动程序(退出码 127/9009 之类),后者程序启动了但返回非 0。排查时先看错误文本,再看退出码,不要只看“屏幕没输出”。</p>
-      <div class="task"><b>练习 5:</b>运行一个不存在的命令,然后分别用 <code>$LASTEXITCODE</code>、<code>%ERRORLEVEL%</code>、<code>$?</code> 查看结果;说明为什么 PowerShell 里 <code>$LASTEXITCODE</code> 可能为空。</div>
-    </div>
-
-    <div class="section">
-      <h2>6. 停止进程:只停自己启动的</h2>
-      <div class="table-wrap"><table>
-        <tr><th>Shell</th><th>先温和,再强制</th><th>注意</th></tr>
-        <tr><td>PowerShell</td><td><code>Stop-Process -Name notepad</code>;必要时 <code>-Force</code></td><td>用 <code>Get-Process</code> 先确认名字/PID</td></tr>
-        <tr><td>CMD</td><td><code>taskkill /IM notepad.exe</code>;必要时 <code>/F</code></td><td><code>/IM</code> 按镜像名,<code>/PID</code> 按进程号</td></tr>
-        <tr><td>Bash</td><td><code>kill &lt;PID&gt;</code>(SIGTERM);无响应才 <code>kill -9 &lt;PID&gt;</code></td><td>先确认 PID 是自己的程序;kill -9 不给清理机会</td></tr>
-      </table></div>
-      <p>教学环境里只演示“停止你自己启动的示例进程”。不要按名字批量杀掉系统进程;不要对不认识的 PID 用 <code>kill -9</code>。模拟器不执行真实进程操作。</p>
-    </div>
-
-    <div class="section">
-      <h2>7. WSL 与原生环境的差别</h2>
-      <ul>
-        <li>WSL 里运行的是 Linux 用户态和 Bash,路径常从 <code>/mnt/c/...</code> 访问 Windows 盘;原生 Windows 程序用 <code>C:\...</code>。</li>
-        <li>换行符:Windows 文件常是 CRLF,某些 Linux 脚本/工具会报 <code>\r</code> 问题;必要时转换。</li>
-        <li>权限与路径大小写:Linux 区分大小写、有执行权限;WSL 的 Windows 盘挂载点行为与原生 Linux 文件系统不同。</li>
-        <li>命令不通用:PowerShell 的 <code>Get-ChildItem</code> 在 Bash 里不存在;Bash 的 <code>ls -la</code> 在 CMD 里也不存在。先确认自己在哪个 shell。</li>
-      </ul>
-    </div>
-
-    <div class="section" id="practice">
-      <h2>8. 页内模拟练习(受限,不是真终端)</h2>
-      <p>下面是一个<b>内存中的教学目录</b>,不连接你的真实文件系统、不启动进程、不联网。它只解析一小部分命令,用来练找文件、带空格路径、看文本、重定向和退出码。</p>
-      <div class="term-box">
-        <div class="term-bar">
-          <div class="shell-btns" role="group" aria-label="模拟器 shell">
-            <button type="button" data-sim-shell="powershell" aria-pressed="true">PowerShell</button>
-            <button type="button" data-sim-shell="cmd" aria-pressed="false">CMD</button>
-            <button type="button" data-sim-shell="bash" aria-pressed="false">Bash</button>
-          </div>
-          <span class="hint" id="simScopeHint">模拟范围:查看/切换目录、列目录、读文件、echo 重定向、退出码;不支持真实进程/管道/删除</span>
-        </div>
-        <div class="term-screen" id="termScreen" role="log" aria-live="polite"></div>
-        <form class="term-form" id="termForm" autocomplete="off">
-          <label for="termInput" id="termPrompt">PS C:\Users\learner&gt; </label>
-          <input id="termInput" name="cmd" type="text" spellcheck="false" autocapitalize="off" aria-label="模拟命令输入" placeholder='输入 help 查看有限命令,例如 Get-ChildItem' />
-        </form>
-        <div class="term-actions">
-          <button type="button" id="termReset">重置模拟目录</button>
-          <button type="button" class="chipbtn" data-cmd="Get-Location">当前目录</button>
-          <button type="button" class="chipbtn" data-cmd="Get-ChildItem">列目录</button>
-          <button type="button" class="chipbtn" data-cmd="Set-Location &quot;My Notes&quot;">进入 My Notes</button>
-          <button type="button" class="chipbtn" data-cmd="Get-Content &quot;My Notes/readme.txt&quot;">读 readme</button>
-          <button type="button" class="chipbtn" data-cmd="ghost-command">不存在的命令</button>
-        </div>
-      </div>
-      <div class="sim-scope"><b>未验证范围:</b>本次编写环境是 Linux;PowerShell/CMD 命令按官方语法整理,未在 Windows 主机实测;Linux Bash 的相关命令与模拟器逻辑已在本机验证。真实系统的路径、版本与权限以你的环境为准。</div>
-      <div class="sim-scope"><b>模拟范围(明确):</b>只支持 <code>Get-Location/pwd</code>、<code>Get-ChildItem/dir/ls</code>、<code>Get-Content/type/cat</code>、<code>Set-Location/cd</code>、<code>echo</code> 与 <code>&gt;</code>/<code>&gt;&gt;</code>、<code>mkdir</code>/<code>New-Item</code>、退出码变量。路径被映射到一个虚拟的 <code>C:\Users\learner</code> / <code>/home/learner</code>;不支持真实文件、真实进程、管道、删除、网络。它不是安全沙箱,也不是终端模拟器。</div>
-      <ul class="sim-tasks" id="simTasks"></ul>
-      <p class="run-note" id="simStatus">完成条件:进入 My Notes、读出 readme、重定向写入一行、运行不存在命令并查看退出码。</p>
-    </div>
-
-    <div class="section">
-      <h2>9. 检查与下一步</h2>
-      <div class="table-wrap"><table>
-        <tr><th>检查项</th><th>通过标准</th></tr>
-        <tr><td>能找到当前目录</td><td>PowerShell/CMD/Bash 各说出一个命令</td></tr>
-        <tr><td>能处理带空格路径</td><td>三种 shell 都能进入 <code>My Notes</code></td></tr>
-        <tr><td>能看文件</td><td>用对应命令读出 readme.txt 内容</td></tr>
-        <tr><td>能重定向一行</td><td>写入 out.txt 并用读命令核对</td></tr>
-        <tr><td>能看退出码</td><td>三种写法对应正确,能区分命令不存在与程序失败</td></tr>
-        <tr><td>能停自己启动的进程</td><td>说出温和/强制方式与风险</td></tr>
-      </table></div>
+      <h2>辅助入口</h2>
       <div class="module-grid">
-        <div class="module"><h3>语言基础(卡 03)</h3><p>先 C 后 Python:C 负责内存与硬件,Python 负责数据与工具。</p><a class="go" href="/c/quickstart/">打开 C 快速台阶 →</a></div>
-        <div class="module"><h3>C 语言</h3><p>编译 Hello、if/while/for、函数、位掩码与指针。</p><a class="go" href="/c/">打开 C 语言 →</a></div>
-        <div class="module"><h3>Python</h3><p>文件、CSV、异常与命令行工具。</p><a class="go" href="/python/start/">打开 Python 入门 →</a></div>
+        <a class="module" href="/terminal/overview/"><h3>三系统完整对照</h3><p>保留原总览、命令对照表和受限模拟练习;需要横向比较三种 Shell 时再进入。</p><span class="go">打开完整对照 →</span></a>
       </div>
     </div>
   </main>
@@ -353,5 +191,6 @@ Get-Content .\readme.txt</code></pre>
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
+<script data-terminal-oldhash="1">(function(){var m={powershell:"/terminal/windows/",practice:"/terminal/overview/",practice2:"/terminal/overview/"};var h=decodeURIComponent(location.hash.slice(1));if(m[h])location.replace(m[h]);})();</script>
 </body>
 </html>

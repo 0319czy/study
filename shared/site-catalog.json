@@ -69,7 +69,7 @@
       "prerequisites": "无",
       "firstTask": {
         "label": "在 PowerShell 里找到文件并读出内容",
-        "href": "/terminal/#powershell",
+        "href": "/terminal/windows/",
         "note": "进入带空格目录,列出文件并看文本"
       },
       "cover": "module-terminal"
