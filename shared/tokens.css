@@ -80,3 +80,32 @@
   #platform-nav>.brand{font-size:14px!important;min-width:0;white-space:nowrap}
   #platform-nav>.navsearch,#platform-nav>[data-theme-toggle]{padding:6px 9px!important;min-height:36px!important;font-size:12.5px!important}
 }
+
+/* 统一页脚(平台页) */
+.site-footer{background:var(--tok-surface);border-top:1px solid var(--tok-line);margin-top:32px}
+.site-footer .footer-inner{max-width:1280px;margin:0 auto;padding:24px 24px 30px;display:flex;flex-direction:column;gap:14px}
+.site-footer .footer-quick{display:flex;flex-wrap:wrap;gap:10px 18px;padding-bottom:12px;border-bottom:1px solid var(--tok-line)}
+.site-footer .footer-quick a{font-size:14px;color:var(--tok-text);text-decoration:none}
+.site-footer .footer-quick a:hover{color:var(--tok-brand)}
+.site-footer .footer-groups{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-top:4px}
+.site-footer .footer-groups h3{font-size:15px;margin:0 0 6px;color:var(--tok-text)}
+.site-footer .footer-groups a{display:block;font-size:14px;color:var(--tok-muted);text-decoration:none;padding:2px 0}
+.site-footer .footer-groups a:hover{color:var(--tok-brand)}
+.site-footer .footer-copy{font-size:12px;color:var(--tok-muted);margin:0;padding-top:8px;border-top:1px solid var(--tok-line)}
+.site-footer .site-stats{max-width:1000px;width:100%;margin:0 auto;padding:0;border:0}
+.site-footer .site-stats h2{font-size:15px;margin:0 0 8px}
+@media(max-width:700px){.site-footer .footer-groups{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.site-footer .footer-groups{grid-template-columns:1fr}}
+
+/* 统一页脚统计栅格 */
+.site-footer .stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.site-footer .stat{border:1px solid var(--tok-line);border-radius:10px;padding:10px 12px;background:var(--tok-surface)}
+.site-footer .stat b{display:block;font-size:18px;color:var(--tok-text)}
+.site-footer .stat span{display:block;font-size:12px;color:var(--tok-muted)}
+.site-footer .stat em{display:block;font-size:10.5px;color:var(--tok-muted);font-style:normal;margin-top:2px}
+@media(max-width:900px){.site-footer .stat-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.site-footer .stat-grid{grid-template-columns:repeat(2,1fr)}}
+/* 平台顶栏右侧工具组 */
+.topnav>.navlinks{margin-right:auto!important;margin-left:0!important}
+.topnav>[data-theme-toggle]{margin-left:0!important}
+.topnav>.navsearch{margin-left:0!important}
