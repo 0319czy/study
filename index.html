@@ -381,6 +381,7 @@ footer .site-stats h2{font-size:15px;margin:0 0 8px}
 }
 </style>
 <script>document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.mobile-filter-btn'),c=document.getElementById('all-courses');if(!b||!c)return;b.addEventListener('click',function(){var o=c.classList.toggle('filter-open');b.setAttribute('aria-expanded',String(o));b.textContent=o?'收起筛选':'筛选';});});</script>
+<style data-card-link="1">.card-link{display:block;color:inherit;text-decoration:none;height:100%}.card-link:focus-visible{outline:2px solid #234f9c;outline-offset:3px;border-radius:10px}.card:has(.card-link:focus-visible){border-color:#234f9c}</style>
 </head>
 <body>
   <a class="skip" href="#main">跳到主内容</a>
@@ -489,169 +490,199 @@ footer .site-stats h2{font-size:15px;margin:0 0 8px}
         <div class="cards" id="cards">
 <!-- CATALOG:CARDS:BEGIN -->
         <div class="cat-group" id="group-foundations"><span>工程基础</span><em>建立设备全景、命令行、语言、电路与数据结构的底座;这一阶段不需要买板子。</em></div>
-        <article class="card" data-card="embedded-overview" data-tags="嵌入式底层|嵌入式软件">
-          <a class="card-hit" href="/embedded/" aria-label="进入「嵌入式总览」"></a>
-          <img class="card-cover" src="/shared/covers/module-embedded-overview.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-embedded-overview">嵌入式总览</h3>
-          <p class="card-desc">先看清一台设备从芯片到云端、从程序到系统的完整链路,再决定往哪个方向走。</p>
-          <p class="card-first">首个任务:<a href="/embedded/#game">把采样/排队/传输/显示/报警放回设备链</a></p>
-          <ul class="card-mods"><li><a href="/embedded/">嵌入式总览</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+        <article class="card" data-card="embedded" data-tags="嵌入式底层|嵌入式软件">
+          <a class="card-link" href="/embedded/" aria-label="进入「嵌入式总览」">
+            <img class="card-cover" src="/shared/covers/module-embedded-overview.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-embedded">嵌入式总览</h3>
+            <p class="card-desc">从设备全景看 MCU、RTOS、Linux、通信与项目路线,先知道自己在学什么、为什么学。</p>
+            <div class="tags"><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
         <article class="card" data-card="terminal" data-tags="嵌入式软件">
-          <a class="card-hit" href="/terminal/" aria-label="进入「终端命令行」"></a>
-          <img class="card-cover" src="/shared/covers/module-terminal.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-terminal">终端命令行</h3>
-          <p class="card-desc">Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:从列目录、管道到退出码。</p>
-          <p class="card-first">首个任务:<a href="/terminal/#powershell">在 PowerShell 里找到文件并读出内容</a></p>
-          <ul class="card-mods"><li><a href="/terminal/">终端命令行</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span></div>
+          <a class="card-link" href="/terminal/" aria-label="进入「终端命令行」">
+            <img class="card-cover" src="/shared/covers/module-terminal.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-terminal">终端命令行</h3>
+            <p class="card-desc">Windows PowerShell、CMD 与 Linux Bash 的常用命令对照:列目录、切目录、看文件、查找、重定向、管道、环境变量与退出码。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
-        <article class="card" data-card="languages" data-tags="嵌入式软件">
-          <a class="card-hit" href="/languages/" aria-label="进入「语言基础」"></a>
-          <img class="card-cover" src="/shared/covers/module-languages.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-languages">语言基础</h3>
-          <p class="card-desc">C 与 Python:C 负责贴近硬件与内存,Python 负责数据与工具;两门都能写、能跑、能排错。</p>
-          <p class="card-first">首个任务:<a href="/c/quickstart/">编译 Hello</a></p>
-          <ul class="card-mods"><li><a href="/c/">C 语言</a></li><li><a href="/python/">Python</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span></div>
+        <article class="card" data-card="c" data-tags="嵌入式软件">
+          <a class="card-link" href="/c/" aria-label="进入「C 语言」">
+            <img class="card-cover" src="/shared/covers/c-variables.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-c">C 语言</h3>
+            <p class="card-desc">语法、指针与内存、结构体与位运算、文件与构建、嵌入式 C——五门课,从入门到能写工程。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
-        <article class="card" data-card="electronics" data-tags="硬件|嵌入式底层">
-          <a class="card-hit" href="/electronics/" aria-label="进入「电子电路」"></a>
-          <img class="card-cover" src="/shared/covers/module-electronics.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-electronics">电子电路</h3>
-          <p class="card-desc">电工电子、数字电路、模拟电子:先看懂电路与门,再看波形与器件。</p>
-          <p class="card-first">首个任务:<a href="/electrotech/">分压带载计算</a></p>
-          <ul class="card-mods"><li><a href="/electrotech/">电工电子</a></li><li><a href="/digital/">数字电路</a></li><li><a href="/analog/">模拟电子技术</a></li></ul>
-          <div class="tags"><span class="tag">硬件</span><span class="tag">嵌入式底层</span></div>
+        <article class="card" data-card="python" data-tags="嵌入式软件">
+          <a class="card-link" href="/python/" aria-label="进入「Python」">
+            <img class="card-cover" src="/shared/covers/python-lists.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-python">Python</h3>
+            <p class="card-desc">入门教程与实用脚本:语法、文件、数据清洗、CLI 与测试,面向嵌入式数据与工具。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
-        <article class="card" data-card="data-structures" data-tags="嵌入式软件">
-          <a class="card-hit" href="/ds/" aria-label="进入「数据结构」"></a>
-          <img class="card-cover" src="/shared/covers/module-data-structures.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-data-structures">数据结构</h3>
-          <p class="card-desc">数组、链表、栈队列、哈希表、树与排序:选得对、写得对、复杂度算得清。</p>
-          <p class="card-first">首个任务:<a href="/ds/">8 槽环形队列</a></p>
-          <ul class="card-mods"><li><a href="/ds/">数据结构</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span></div>
+        <article class="card" data-card="electrotech" data-tags="硬件">
+          <a class="card-link" href="/electrotech/" aria-label="进入「电工电子」">
+            <img class="card-cover" src="/shared/covers/module-electronics.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-electrotech">电工电子</h3>
+            <p class="card-desc">直流/交流电路、KCL/KVL、功率因数、变压器与电机、安全用电。</p>
+            <div class="tags"><span class="tag">硬件</span></div>
+          </a>
+        </article>
+        <article class="card" data-card="digital" data-tags="硬件|嵌入式底层">
+          <a class="card-link" href="/digital/" aria-label="进入「数字电路」">
+            <img class="card-cover" src="/shared/covers/module-electronics.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-digital">数字电路</h3>
+            <p class="card-desc">数制、逻辑门、布尔化简、组合/时序逻辑、触发器、计数器与时序分析。</p>
+            <div class="tags"><span class="tag">硬件</span><span class="tag">嵌入式底层</span></div>
+          </a>
+        </article>
+        <article class="card" data-card="analog" data-tags="硬件|嵌入式底层">
+          <a class="card-link" href="/analog/" aria-label="进入「模拟电子技术」">
+            <img class="card-cover" src="/shared/covers/analog-1.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-analog">模拟电子技术</h3>
+            <p class="card-desc">半导体、二极管、BJT/MOSFET、放大、频响、反馈、运放、电源与振荡。</p>
+            <div class="tags"><span class="tag">硬件</span><span class="tag">嵌入式底层</span></div>
+          </a>
+        </article>
+        <article class="card" data-card="ds" data-tags="嵌入式软件">
+          <a class="card-link" href="/ds/" aria-label="进入「数据结构」">
+            <img class="card-cover" src="/shared/covers/module-data-structures.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-ds">数据结构</h3>
+            <p class="card-desc">数组、链表、栈与队列、哈希表、树、排序与复杂度,按教材章节配演示和习题。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
         <div class="cat-group" id="group-engineering"><span>嵌入式工程</span><em>直接和设备打交道:MCU、RTOS、Linux、网络、PCB 与控制运动。</em></div>
         <article class="card" data-card="mcu" data-tags="硬件|嵌入式底层|嵌入式软件">
-          <a class="card-hit" href="/mcu/" aria-label="进入「MCU」"></a>
-          <img class="card-cover" src="/shared/covers/module-mcu.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-mcu">MCU</h3>
-          <p class="card-desc">STM32 芯片、HAL、GPIO/定时器/ADC/DMA 与 UART/I2C/SPI/CAN 接口时序。</p>
-          <p class="card-first">首个任务:<a href="/mcu/gpio/">GPIO 推挽单步</a></p>
-          <ul class="card-mods"><li><a href="/mcu/">MCU</a></li></ul>
-          <div class="tags"><span class="tag">硬件</span><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+          <a class="card-link" href="/mcu/" aria-label="进入「MCU」">
+            <img class="card-cover" src="/shared/covers/module-mcu.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-mcu">MCU</h3>
+            <p class="card-desc">单片机结构、GPIO/定时器/ADC/DMA、UART/I2C/SPI/CAN 协议与时序。</p>
+            <div class="tags"><span class="tag">硬件</span><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
         <article class="card" data-card="rtos" data-tags="嵌入式底层|嵌入式软件">
-          <a class="card-hit" href="/rtos/" aria-label="进入「RTOS」"></a>
-          <img class="card-cover" src="/shared/covers/module-rtos.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-rtos">RTOS</h3>
-          <p class="card-desc">任务、同步、中断、调度与低功耗:把单线程采集做成稳定运行的多任务设备。</p>
-          <p class="card-first">首个任务:<a href="/rtos/learn/basics/">调度甘特图</a></p>
-          <ul class="card-mods"><li><a href="/rtos/">RTOS</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+          <a class="card-link" href="/rtos/" aria-label="进入「RTOS」">
+            <img class="card-cover" src="/shared/covers/module-rtos.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-rtos">RTOS</h3>
+            <p class="card-desc">任务、同步、内存、低功耗与启动流程,任务时序可视化。</p>
+            <div class="tags"><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
-        <article class="card" data-card="linux-track" data-tags="嵌入式底层|嵌入式软件">
-          <a class="card-hit" href="/linux-track/" aria-label="进入「Linux」"></a>
-          <img class="card-cover" src="/shared/covers/module-linux-track.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-linux-track">Linux</h3>
-          <p class="card-desc">用户态应用、系统构建与内核驱动三条线:先会读数据写工具,再进内核与设备树。</p>
-          <p class="card-first">首个任务:<a href="/linux-user/serial-pty/">PTY 读数据</a></p>
-          <ul class="card-mods"><li><a href="/linux-user/">Linux 用户态</a></li><li><a href="/linux-build/">Linux 系统构建</a></li><li><a href="/linux/">Linux 驱动</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+        <article class="card" data-card="linux-user" data-tags="嵌入式底层|嵌入式软件">
+          <a class="card-link" href="/linux-user/" aria-label="进入「Linux 用户态」">
+            <img class="card-cover" src="/shared/covers/module-linux-track.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-linux-user">Linux 用户态</h3>
+            <p class="card-desc">进程、文件、串口与 PTY;驱动之前先把应用写对。</p>
+            <div class="tags"><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+          </a>
+        </article>
+        <article class="card" data-card="linux-build" data-tags="嵌入式底层|嵌入式软件">
+          <a class="card-link" href="/linux-build/" aria-label="进入「Linux 系统构建」">
+            <img class="card-cover" src="/shared/covers/linux-1.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-linux-build">Linux 系统构建</h3>
+            <p class="card-desc">交叉编译、Buildroot、内核/DTB、rootfs 与启动排障。</p>
+            <div class="tags"><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+          </a>
+        </article>
+        <article class="card" data-card="linux" data-tags="嵌入式底层|嵌入式软件">
+          <a class="card-link" href="/linux/" aria-label="进入「Linux 驱动」">
+            <img class="card-cover" src="/shared/covers/linux-2.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-linux">Linux 驱动</h3>
+            <p class="card-desc">内核模块、字符设备、设备树、中断、并发、DMA 与安全。</p>
+            <div class="tags"><span class="tag">嵌入式底层</span><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
         <article class="card" data-card="network" data-tags="嵌入式软件|嵌入式底层">
-          <a class="card-hit" href="/network/" aria-label="进入「网络技术」"></a>
-          <img class="card-cover" src="/shared/covers/module-network.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-network">网络技术</h3>
-          <p class="card-desc">分层、TCP/UDP、WiFi、HTTP/MQTT、socket 与抓包诊断。</p>
-          <p class="card-first">首个任务:<a href="/network/">读一次 HTTP 请求/响应</a></p>
-          <ul class="card-mods"><li><a href="/network/">网络技术</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">嵌入式底层</span></div>
+          <a class="card-link" href="/network/" aria-label="进入「网络技术」">
+            <img class="card-cover" src="/shared/covers/module-network.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-network">网络技术</h3>
+            <p class="card-desc">以太网、IP、TCP/UDP、WiFi、HTTP、MQTT、socket 与抓包诊断。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">嵌入式底层</span></div>
+          </a>
         </article>
         <article class="card" data-card="pcb" data-tags="硬件">
-          <a class="card-hit" href="/pcb/" aria-label="进入「PCB」"></a>
-          <img class="card-cover" src="/shared/covers/module-pcb.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-pcb">PCB</h3>
-          <p class="card-desc">读图、布局、载流与压降、ERC/DRC 与打样交付。</p>
-          <p class="card-first">首个任务:<a href="/pcb/">去耦/回流审查</a></p>
-          <ul class="card-mods"><li><a href="/pcb/">PCB 设计</a></li></ul>
-          <div class="tags"><span class="tag">硬件</span></div>
+          <a class="card-link" href="/pcb/" aria-label="进入「PCB 设计」">
+            <img class="card-cover" src="/shared/covers/module-pcb.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-pcb">PCB 设计</h3>
+            <p class="card-desc">原理图、布局、载流/压降、ERC/DRC 与打样检查。</p>
+            <div class="tags"><span class="tag">硬件</span></div>
+          </a>
         </article>
-        <article class="card" data-card="control-motion" data-tags="硬件|嵌入式软件|具身智能">
-          <a class="card-hit" href="/control/" aria-label="进入「控制与运动」"></a>
-          <img class="card-cover" src="/shared/covers/module-control-motion.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-control-motion">控制与运动</h3>
-          <p class="card-desc">控制理论路线与机器人运动控制合并入口:反馈、PID/LQR、运动学与轨迹。</p>
-          <p class="card-first">首个任务:<a href="/control/feedback/">Kp→误差演示</a></p>
-          <ul class="card-mods"><li><a href="/control/">控制理论</a></li><li><a href="/motion-control/">机器人运动控制</a></li></ul>
-          <div class="tags"><span class="tag">硬件</span><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+        <article class="card" data-card="control" data-tags="硬件|嵌入式软件|具身智能">
+          <a class="card-link" href="/control/" aria-label="进入「控制理论」">
+            <img class="card-cover" src="/shared/covers/module-control-motion.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-control">控制理论</h3>
+            <p class="card-desc">反馈、建模、稳定性、PID、数字控制、状态空间、观测器与 LQR,含交互实验。</p>
+            <div class="tags"><span class="tag">硬件</span><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          </a>
+        </article>
+        <article class="card" data-card="motion-control" data-tags="硬件|嵌入式软件|具身智能">
+          <a class="card-link" href="/motion-control/" aria-label="进入「机器人运动控制」">
+            <img class="card-cover" src="/shared/covers/module-control-motion.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-motion-control">机器人运动控制</h3>
+            <p class="card-desc">运动学、雅可比、轨迹规划、伺服/PID、前馈与阻抗控制。</p>
+            <div class="tags"><span class="tag">硬件</span><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          </a>
         </article>
         <div class="cat-group" id="group-directions"><span>方向专题</span><em>在底座之上选方向:机器人感知、ROS、视觉、机器学习、模型部署与具身智能。</em></div>
         <article class="card" data-card="robot-sensors" data-tags="硬件|具身智能">
-          <a class="card-hit" href="/robot-sensors/" aria-label="进入「机器人与传感器」"></a>
-          <img class="card-cover" src="/shared/covers/module-robot-sensors.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-robot-sensors">机器人与传感器</h3>
-          <p class="card-desc">机械结构、连杆与关节、编码器、IMU、激光与相机:先会装,再会标定。</p>
-          <p class="card-first">首个任务:<a href="/robot-sensors/">编码器计数换算</a></p>
-          <ul class="card-mods"><li><a href="/robot-sensors/">机器人与传感器</a></li></ul>
-          <div class="tags"><span class="tag">硬件</span><span class="tag">具身智能</span></div>
+          <a class="card-link" href="/robot-sensors/" aria-label="进入「机器人与传感器」">
+            <img class="card-cover" src="/shared/covers/module-robot-sensors.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-robot-sensors">机器人与传感器</h3>
+            <p class="card-desc">连杆/关节/舵机、编码器、IMU、激光、相机与标定。</p>
+            <div class="tags"><span class="tag">硬件</span><span class="tag">具身智能</span></div>
+          </a>
         </article>
         <article class="card" data-card="ros" data-tags="嵌入式软件|具身智能">
-          <a class="card-hit" href="/ros/" aria-label="进入「ROS」"></a>
-          <img class="card-cover" src="/shared/covers/module-ros.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-ros">ROS</h3>
-          <p class="card-desc">ROS 2 节点、话题、服务、TF、SLAM、导航与调试,搭出机器人软件骨架。</p>
-          <p class="card-first">首个任务:<a href="/ros/basics/">节点/话题计算图</a></p>
-          <ul class="card-mods"><li><a href="/ros/">ROS</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          <a class="card-link" href="/ros/" aria-label="进入「ROS」">
+            <img class="card-cover" src="/shared/covers/module-ros.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-ros">ROS</h3>
+            <p class="card-desc">ROS 2 节点、话题、服务、TF、SLAM、导航与调试。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          </a>
         </article>
         <article class="card" data-card="cv" data-tags="嵌入式软件|具身智能">
-          <a class="card-hit" href="/cv/" aria-label="进入「机器视觉」"></a>
-          <img class="card-cover" src="/shared/covers/module-cv.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-cv">机器视觉</h3>
-          <p class="card-desc">像素、滤波、边缘、特征、相机模型、标定与检测。</p>
-          <p class="card-first">首个任务:<a href="/cv/">5×5 阈值分割</a></p>
-          <ul class="card-mods"><li><a href="/cv/">机器视觉</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          <a class="card-link" href="/cv/" aria-label="进入「机器视觉」">
+            <img class="card-cover" src="/shared/covers/module-cv.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-cv">机器视觉</h3>
+            <p class="card-desc">像素、滤波、边缘、特征、相机模型、标定与检测。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          </a>
         </article>
         <article class="card" data-card="ml" data-tags="嵌入式软件">
-          <a class="card-hit" href="/ml/" aria-label="进入「机器学习」"></a>
-          <img class="card-cover" src="/shared/covers/module-ml.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-ml">机器学习</h3>
-          <p class="card-desc">数据、模型与评估:线性回归到神经网络,概念、公式与交互实验。</p>
-          <p class="card-first">首个任务:<a href="/ml/lab/">学习率梯度下降</a></p>
-          <ul class="card-mods"><li><a href="/ml/">机器学习</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span></div>
+          <a class="card-link" href="/ml/" aria-label="进入「机器学习」">
+            <img class="card-cover" src="/shared/covers/module-ml.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-ml">机器学习</h3>
+            <p class="card-desc">从线性回归到神经网络:概念、公式推导、交互实验与测验。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
         <article class="card" data-card="deep-learning" data-tags="嵌入式软件|具身智能">
-          <a class="card-hit" href="/deep-learning/" aria-label="进入「深度学习」"></a>
-          <img class="card-cover" src="/shared/covers/module-deep-learning.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-deep-learning">深度学习</h3>
-          <p class="card-desc">梯度、网络训练、CNN/Transformer 与部署先修。</p>
-          <p class="card-first">首个任务:<a href="/deep-learning/">单神经元前向/反向</a></p>
-          <ul class="card-mods"><li><a href="/deep-learning/">深度学习</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          <a class="card-link" href="/deep-learning/" aria-label="进入「深度学习」">
+            <img class="card-cover" src="/shared/covers/module-deep-learning.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-deep-learning">深度学习</h3>
+            <p class="card-desc">神经网络、反向传播、CNN/Transformer、训练与部署先修。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          </a>
         </article>
         <article class="card" data-card="edge-ai" data-tags="嵌入式软件">
-          <a class="card-hit" href="/edge-ai/" aria-label="进入「边缘模型部署」"></a>
-          <img class="card-cover" src="/shared/covers/module-edge-ai.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-edge-ai">边缘模型部署</h3>
-          <p class="card-desc">量化、算子、内存与算力预算、延迟与精度边界。</p>
-          <p class="card-first">首个任务:<a href="/edge-ai/">静态张量内存</a></p>
-          <ul class="card-mods"><li><a href="/edge-ai/">边缘模型部署</a></li></ul>
-          <div class="tags"><span class="tag">嵌入式软件</span></div>
+          <a class="card-link" href="/edge-ai/" aria-label="进入「边缘模型部署」">
+            <img class="card-cover" src="/shared/covers/module-edge-ai.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-edge-ai">边缘模型部署</h3>
+            <p class="card-desc">模型量化、内存/算力预算、延迟与精度边界。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span></div>
+          </a>
         </article>
-        <article class="card" data-card="embodied-ai" data-tags="具身智能|嵌入式软件">
-          <a class="card-hit" href="/embodied-ai/" aria-label="进入「具身智能」"></a>
-          <img class="card-cover" src="/shared/covers/module-embodied-ai.svg" alt="" width="480" height="270" loading="eager">
-          <h3 id="card-embodied-ai">具身智能</h3>
-          <p class="card-desc">感知、时间同步、标定、融合与控制衔接,走向具身系统。</p>
-          <p class="card-first">首个任务:<a href="/embodied-ai/">一维卡尔曼融合</a></p>
-          <ul class="card-mods"><li><a href="/embodied-ai/">具身智能</a></li></ul>
-          <div class="tags"><span class="tag">具身智能</span><span class="tag">嵌入式软件</span></div>
+        <article class="card" data-card="embodied-ai" data-tags="嵌入式软件|具身智能">
+          <a class="card-link" href="/embodied-ai/" aria-label="进入「具身智能」">
+            <img class="card-cover" src="/shared/covers/module-embodied-ai.svg" alt="" width="480" height="270" loading="eager">
+            <h3 id="card-embodied-ai">具身智能</h3>
+            <p class="card-desc">贝叶斯/卡尔曼、时间同步、标定、SLAM 与多模态决策。</p>
+            <div class="tags"><span class="tag">嵌入式软件</span><span class="tag">具身智能</span></div>
+          </a>
         </article>
       <!-- CATALOG:CARDS:END -->
         </div>

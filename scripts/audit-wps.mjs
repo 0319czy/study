@@ -16,13 +16,13 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const EXPECTED_CARDS = 18;
+const EXPECTED_CARDS = 24;
 const EXTRA_MODULE = '/terminal/';
 const TERMS = ['for', 'if', 'const int *', '二叉树', '逻辑门', 'PowerShell', '设备树'];
 const EXPECTED_CARD_ROUTES = [
-  '/embedded/', '/terminal/', '/languages/', '/electronics/', '/ds/',
-  '/mcu/', '/rtos/', '/linux-track/', '/network/', '/pcb/', '/control/',
-  '/robot-sensors/', '/ros/', '/cv/', '/ml/', '/deep-learning/', '/edge-ai/', '/embodied-ai/',
+  '/embedded/', '/terminal/', '/c/', '/python/', '/electrotech/', '/digital/', '/analog/', '/ds/',
+  '/mcu/', '/rtos/', '/linux-user/', '/linux-build/', '/linux/', '/network/', '/pcb/', '/control/',
+  '/motion-control/', '/robot-sensors/', '/ros/', '/cv/', '/ml/', '/deep-learning/', '/edge-ai/', '/embodied-ai/',
 ];
 const CHROME_CANDIDATES = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable',
   '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);

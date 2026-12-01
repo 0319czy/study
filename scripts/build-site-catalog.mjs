@@ -119,26 +119,19 @@ function cardModuleLinks(c) {
 function renderIndexCards() {
   const out = [];
   for (const phase of phases) {
-    const list = sortedCards(phase.id);
+    const list = modules.filter(function (m) { return m.phase === phase.id; });
     if (!list.length) continue;
     out.push('        <div class="cat-group" id="group-' + phase.id + '"><span>' + esc(phase.name) + '</span><em>' + esc(phase.goal) + '</em></div>');
-    for (const c of list) {
-      const first = moduleBySlug.get(c.modules[0]);
-      const mods = c.modules.map(function (slug) {
-        const m = moduleBySlug.get(slug);
-        return '<li><a href="' + esc(m.href) + '">' + esc(m.name) + '</a></li>';
-      }).join('');
-      const cardTags = c.tags.map(function (t) {
-        return '<span class="tag">' + esc(t) + '</span>';
-      }).join('');
-      out.push('        <article class="card" data-card="' + esc(c.id) + '" data-tags="' + esc(c.tags.join('|')) + '">');
-      out.push('          <a class="card-hit" href="' + esc(c.href) + '" aria-label="进入「' + esc(c.name) + '」"></a>');
-      out.push('          <img class="card-cover" src="/shared/covers/module-' + esc(c.id) + '.svg" alt="" width="480" height="270" loading="eager">');
-      out.push('          <h3 id="card-' + esc(c.id) + '">' + esc(c.name) + '</h3>');
-      out.push('          <p class="card-desc">' + esc(c.summary) + '</p>');
-      out.push('          <p class="card-first">首个任务:<a href="' + esc(first.firstTask.href) + '">' + esc(first.firstTask.label) + '</a></p>');
-      out.push('          <ul class="card-mods">' + mods + '</ul>');
-      out.push('          <div class="tags">' + cardTags + '</div>');
+    for (const m of list) {
+      const cardTags = m.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+      const cover = m.cover || ('module-' + m.slug);
+      out.push('        <article class="card" data-card="' + esc(m.slug) + '" data-tags="' + esc(m.tags.join('|')) + '">');
+      out.push('          <a class="card-link" href="' + esc(m.href) + '" aria-label="进入「' + esc(m.name) + '」">');
+      out.push('            <img class="card-cover" src="/shared/covers/' + esc(cover) + '.svg" alt="" width="480" height="270" loading="eager">');
+      out.push('            <h3 id="card-' + esc(m.slug) + '">' + esc(m.name) + '</h3>');
+      out.push('            <p class="card-desc">' + esc(m.summary) + '</p>');
+      out.push('            <div class="tags">' + cardTags + '</div>');
+      out.push('          </a>');
       out.push('        </article>');
     }
   }
