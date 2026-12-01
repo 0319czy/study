@@ -46,7 +46,7 @@
         "嵌入式底层",
         "嵌入式软件"
       ],
-      "summary": "从设备全景看 MCU、RTOS、Linux、通信与项目路线,先知道自己在学什么、为什么学。",
+      "summary": "从设备全景看 MCU、RTOS、Linux、通信与系统边界,先知道自己在学什么、为什么学。",
       "audience": "想先看清嵌入式全貌再做选择的人",
       "prerequisites": "会开机与浏览网页;C 基础更好",
       "firstTask": {

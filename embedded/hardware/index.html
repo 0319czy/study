@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="嵌入式总览:从传感器/电源/执行器到 MCU、HAL 与外设、中断/RTOS、Linux、通信与界面、调试交付的完整设备链;含岗位方向、推荐顺序与起始课,ADC 931 等知识卡。" /><title>嵌入式:看懂一台设备的全链 · 1kni4r.top</title><link rel="stylesheet" href="/shared/site.css" /><style>
+.q{margin:0 0 14px}.q .stem{font-size:14px;margin:0 0 7px}.q .opt{display:block;width:100%;text-align:left;border:1px solid #26323f;border-radius:8px;padding:8px 10px;margin:5px 0;font-size:13px;color:#c7d3df;background:#0e141b;cursor:pointer}.q .opt.right{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.1);color:#5eead4}.q .opt.wrong{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.1);color:#f87171}.q .explain{display:none;color:#8b9bb0;font-size:12.5px;margin:6px 0 0;line-height:1.7}.q .explain.show{display:block}pre.code{background:#0b1117;border:1px solid #16212c;border-radius:10px;padding:14px;overflow-x:auto;color:#c7d3df;font-size:12.5px;line-height:1.7}details{background:#0d141c;border:1px solid #1e2a38;border-radius:10px;padding:10px 12px;margin:10px 0}summary{cursor:pointer;color:#9fb3c8;font-size:13.5px}summary:hover{color:#5eead4}figure{margin:16px 0;padding:12px;background:#0b1117;border:1px solid #16212c;border-radius:12px}figcaption{color:#8b9bb0;font-size:12.5px;line-height:1.7;margin-top:8px}svg{max-width:100%;height:auto}
+.toc{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.toc a{display:flex;gap:9px;align-items:baseline;text-decoration:none;border:1px solid #1e2a38;border-radius:10px;padding:9px 11px;background:#0b1118;font-size:13px;color:#c7d3df}
+.toc a:hover{border-color:#5eead4;color:#5eead4}
+.toc a b{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4;flex:none}
+.toc a span{color:#8b9bb0;font-size:11.5px}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
+.layer{border:1px solid #1e2a38;border-radius:12px;padding:12px 14px;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8));font-size:13px;line-height:1.7;color:#c7d3df}
+.layer .n{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5eead4}
+.layer h3{margin:4px 0 6px;font-size:15px;color:#e6edf3}
+.layer .x{color:#8b9bb0;font-size:12.5px}
+.layer .fail{color:#fbbf24;font-size:12.5px}
+.layer a{font-size:12.5px}
+.game{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip-btn{font:inherit;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip-btn:hover{border-color:#2c4257}
+.chip-btn.sel{border-color:#5eead4;color:#5eead4;background:rgba(94,234,212,.12)}
+.chip-btn.done{border-color:rgba(94,234,212,.5);color:#5eead4}
+.chip-btn.bad{border-color:rgba(248,113,113,.6);color:#f87171}
+.game-status{font-size:12.5px;line-height:1.7;color:#9fb3c8;border:1px solid #1e2a38;border-radius:8px;padding:8px 10px;background:#0b1118;margin:8px 0 0}
+.game-status.ok{color:#5eead4;border-color:rgba(94,234,212,.4)}
+.game-status.bad{color:#fda4af;border-color:rgba(248,113,113,.45)}
+.plat{border:1px solid #16212c;border-radius:12px;background:#0b1117;padding:14px;margin:14px 0}
+.plat .opts{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.plat .opts button{font:inherit;font-size:12.5px;color:#c7d3df;background:#0e141b;border:1px solid #26323f;border-radius:8px;padding:7px 11px;cursor:pointer;text-align:left}
+.plat .opts button.on{border-color:#5eead4;color:#5eead4}
+.plat-explain{font-size:12.5px;line-height:1.8;color:#9fb3c8}
+html[data-theme="light"] .layer{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .layer h3{color:#16211d !important}
+html[data-theme="light"] .game,html[data-theme="light"] .plat,html[data-theme="light"] .game-status{background:#fff !important;border-color:#d8ded6 !important;color:#16211d !important}
+html[data-theme="light"] .chip-btn{background:#f4f6f1 !important;color:#33404a !important;border-color:#d8ded6 !important}
+html[data-theme="light"] .toc a{background:#fff !important;border-color:#d8ded6 !important;color:#33404a !important}
+html[data-theme="light"] .toc a span{color:#5c6a63 !important}
+@media(max-width:720px){.page th,.page td{padding:8px 6px;font-size:12.5px}.page td:first-child,.page th:first-child{white-space:nowrap}}@media(max-width:720px){figure{overflow-x:auto}figure svg{min-width:600px}}
+
+html[data-theme="light"] .fit-strip > div { background:#fff !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .fit-strip b { color:#0f766e !important; }
+html[data-theme="light"] .fit-strip .muted { color:#33404a !important; }
+html[data-theme="light"] .three-doors a { color:#33404a !important; border-color:#d8ded6 !important; }
+html[data-theme="light"] .three-doors a:first-child { color:#0f766e !important; border-color:#0f766e !important; }
+
+@media (max-width: 720px) {
+  .page table { display:block; overflow-x:auto; }
+  .page td, .page th { white-space:normal; }
+  .page td:first-child, .page th:first-child { white-space:normal !important; }
+}
+<style data-viewtabs="1">
+.view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.view-tab{text-decoration:none;border:1px solid #26323f;color:#c7d3df;border-radius:9px;padding:8px 12px;font-size:13px}
+.view-tab[aria-selected="true"]{border-color:#5eead4;color:#5eead4;font-weight:700;background:rgba(94,234,212,.08)}
+.view-tab:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+.view-panels{margin:10px 0 4px}
+.view-panel{border:1px solid #1e2a38;border-radius:12px;padding:14px 16px;margin:10px 0;background:linear-gradient(160deg,rgba(19,27,37,.8),rgba(11,17,24,.8))}
+.view-panel h2{margin:0 0 8px;font-size:17px}
+.view-panel p{margin:4px 0;font-size:13.5px;line-height:1.8;color:#c7d3df}
+.view-panel ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.9}
+.view-panel .view-cta{display:inline-block;margin:8px 0;background:#5eead4;color:#06231f;border-radius:8px;padding:7px 12px;font-weight:700;text-decoration:none;font-size:13px}
+html.js .view-panel:not(.is-active){display:none}
+html[data-theme="light"] .view-panel{background:#fff!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab{color:#33404a!important;border-color:#d8ded6!important}
+html[data-theme="light"] .view-tab[aria-selected="true"]{color:#0f766e!important;border-color:#0f766e!important;background:#e7f4f0!important}
+html[data-theme="light"] .view-panel p{color:#33404a!important}
+</style>
+</style><link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<style data-embedded-pages="1">a.module{display:block;color:inherit;text-decoration:none;border:1px solid #d8e2ef;border-radius:12px;padding:14px;background:#fff}a.module:hover{border-color:#234f9c}a.module:focus-visible{outline:2px solid #234f9c !important;outline-offset:3px}a.module .go{display:inline-block;margin-top:6px;color:#234f9c;font-weight:700}.article-banner{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:center;background:linear-gradient(135deg,#eaf2ff,#f4faf8);border:1px solid #d8e2ef;border-radius:18px;padding:20px 24px;margin:14px 0 18px}.article-banner img{width:280px;height:auto;border-radius:10px}#theme-toggle{outline:2px solid #234f9c !important;outline-offset:2px !important}@media(max-width:760px){.article-banner{grid-template-columns:1fr}.article-banner img{display:none}}</style>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head><body>
+  <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/embedded/">嵌入式总览</a> / 硬件介绍</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">EMBEDDED HARDWARE · FROM SILICON TO BOARD</p>
+    <h1>硬件介绍:一块板子到底由什么组成</h1>
+    <p class="lead">嵌入式硬件不是“把芯片和元件连起来”。它要回答:电从哪里来、时钟谁提供、复位是否可靠、数据怎样进出、异常能量往哪里去、坏了怎样测。软件工程师读懂这些,才能不被“玄学”拖住。</p>
+    <p class="lesson-meta">适合:软件转硬件、硬件转系统的人 · 先修:电压/电流/地的基本概念 · 约 45 分钟读完</p>
+  </div>
+  <img src="/shared/covers/embedded-hardware.svg" alt="嵌入式硬件:电源、MCU、时钟、接口与调试" width="360" height="203" loading="eager">
+</header>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="what">
+<h2>一、硬件不是“画线”,而是约束的集合</h2>
+<p>一块嵌入式板卡,最容易被误解成原理图上的连线。真正决定它能不能工作的,是连线背后的电气约束:每个器件允许的电压范围、每个引脚能提供的电流、每条总线的时序、每个电源的纹波、每个接口的ESD等级、每个连接器的机械寿命。硬件设计的第一步不是画图,而是把这些约束写成可检查的清单。</p>
+<p>从系统角度看,板卡至少包含六类东西:电源与保护、时钟与复位、计算与存储、数字接口、模拟前端/执行器接口、调试与测试。它们不是独立模块,而是互相影响。电源不稳会让时钟抖动,时钟不准会让总线超时,地平面不完整会让ADC噪声变大,连接器位置不对会让ESD电流穿过敏感芯片。硬件问题经常是“一个地方设计,另一个地方表现”。</p>
+<p>对软件工程师来说,读硬件不是为了自己画板,而是为了知道代码的假设是否成立。你假设串口是3.3V,板子可能是1.8V;你假设按键按下为低,电路可能上拉;你假设ADC参考是3.3V,实际是2.5V;你假设复位后GPIO是输入,芯片可能默认输出。读原理图、看引脚定义、量电平,能让很多“软件bug”当场消失。</p>
+</section>
+
+<section id="minimum">
+<h2>二、最小系统:让芯片“活过来”</h2>
+<p>任何MCU/SoC都有一个最小系统。对MCU来说,通常包括:电源引脚和去耦、时钟源、复位电路、BOOT/启动模式、调试接口、必要的上拉/下拉。少一个,芯片可能完全不跑,或者“偶尔能跑”。最小系统的目标不是实现功能,而是让芯片在确定状态下启动、能被烧写、能被观察。</p>
+<p>电源去耦是最容易被轻视的部分。每个电源脚附近应有合适容值的电容,给高频电流提供就近回路;电容不是“越多越好”,而是要看封装、ESR、回路面积和芯片要求。去耦电容离引脚太远、地过孔太远,等于没有。时钟源也一样:晶振要靠近芯片、负载电容匹配、走线短、下方有完整地;外部有源晶振要注意电平和使能脚。</p>
+<p>复位电路要保证上电、掉电、手动复位和看门狗复位都可靠。RC复位在温度、电压变化下可能不可靠;很多设计会用专用复位芯片。BOOT引脚决定从哪里启动,上电时必须处于确定电平,不能悬空。调试接口(SWD/JTAG)要预留,最好在板边、有明确丝印和地参考,方便量产和现场排查。</p>
+<p>最小系统验证顺序:限流上电→测各路电压→测复位/BOOT电平→测时钟→连接调试器读ID→烧写最小程序→翻转一个GPIO→打印一行串口。这个顺序能把“电源、时钟、复位、下载、串口”五个基础问题分开。不要一上来就烧完整应用,否则故障范围太大。</p>
+</section>
+
+<section id="power">
+<h2>三、电源树:电从哪里来,到哪里去</h2>
+<p>电源树是把输入电源转换成板内各器件需要电压的层级结构。典型输入可能是USB 5V、12V适配器、电池或PoE;经过反接保护、保险丝、TVS、滤波后,再进入DC-DC或LDO,产生3.3V、1.8V、1.2V、0.9V等。每一级都要考虑输入范围、输出电流、效率、纹波、瞬态响应、热和时序。</p>
+<p>DC-DC效率高、适合大压差和大电流,但开关噪声大、Layout要求高;LDO简单、噪声低,但压差大时发热严重。选择不是看“哪个高级”,而是看压差、电流、噪声和热。比如5V转3.3V/500mA,LDO要耗散约0.85W,小封装会烫;5V转1.2V/2A,DC-DC更合适。电池设备还要考虑静态电流和轻载效率。</p>
+<p>电源时序也很关键。多路电源的SoC/FPGA常有上电顺序要求,顺序错了可能闩锁或启动失败。复位释放要晚于电源稳定;掉电时要有足够保持时间让系统保存状态。瞬态负载(电机启动、无线发射、屏幕背光)会拉低电源,去耦和DC-DC瞬态响应不足会导致复位或通信错误。软件看到“随机重启”,硬件可能只是电源瞬态。</p>
+<table>
+<tr><th>电源问题</th><th>现象</th><th>先查什么</th></tr>
+<tr><td>压降过大</td><td>负载一上来就复位/花屏</td><td>输入线、连接器、DC-DC限流、瞬态响应</td></tr>
+<tr><td>纹波/噪声</td><td>ADC抖动、通信误码、时钟不稳</td><td>开关频率、Layout、去耦、地回路</td></tr>
+<tr><td>发热</td><td>LDO烫、效率低、降额</td><td>压差×电流、封装热阻、环境温度</td></tr>
+<tr><td>时序错</td><td>SoC不启动、外设不识别</td><td>上电顺序、复位释放、使能脚</td></tr>
+</table>
+</section>
+
+<section id="clock">
+<h2>四、时钟与复位:系统的节拍和起点</h2>
+<p>时钟是数字系统的心跳。MCU内部可能有RC振荡器,精度和温漂较差;外部晶振/陶瓷谐振器精度更好,但需要匹配负载电容和布局。高速USB、以太网、CAN等对时钟精度有明确要求,不能随便用内部RC。PLL把低频参考倍频到系统时钟,配置错会导致串口波特率、定时器、总线全部偏移。</p>
+<p>复位是系统的起点。上电复位、掉电复位、手动复位、看门狗复位、软件复位,应该有明确来源和记录。很多芯片有复位原因寄存器,启动时读一下,就能知道上次为什么重启。复位脚不能悬空,不能只靠一个电容;外部干扰可能误触发。看门狗要独立于主程序,喂狗位置要能证明系统真的在跑,而不是在死循环里“按时喂狗”。</p>
+<p>时钟和复位的问题经常表现为“偶发”:冷启动失败、热了以后死机、通信随机错、烧写偶尔失败。示波器看时钟波形、复位释放时间、电源上升时间,比反复改代码有效。软件侧的时钟配置要与硬件实际晶振匹配;换了板子/晶振,驱动里的时钟树必须同步。</p>
+</section>
+
+<section id="memory">
+<h2>五、存储:Flash、RAM、EEPROM 和外部存储</h2>
+<p>MCU内部Flash存程序,RAM存运行时数据。Flash有擦写寿命和块大小限制,不能在中断里长时间擦写;参数存储要考虑掉电原子性、磨损均衡和版本迁移。EEPROM适合少量频繁更新的参数,但速度慢、寿命有限;外部Flash/SD适合大容量数据,但需要文件系统、坏块管理和掉电保护。</p>
+<p>RAM预算要分静态、栈、堆、DMA/网络/显示缓冲。链接脚本决定内存布局;栈溢出可能悄悄改坏其他变量,表现为“随机死机”。堆在嵌入式中应尽量少用,若使用要定义上限、失败行为和碎片策略。DMA缓冲要注意对齐、cache一致性和生命周期,不能在DMA还在写的时候释放或复用。</p>
+<p>存储可靠性是产品级问题。掉电时文件系统可能损坏,日志可能丢最后几条,参数可能写一半。解决方式包括:双备份+校验、日志环形缓冲+落盘策略、写前快照、只追加日志、启动时恢复。不要假设“写成功”等于“已经持久化”;要看flush、sync和硬件写保护。</p>
+</section>
+
+<section id="digital">
+<h2>六、数字接口:GPIO、UART、I²C、SPI、CAN、USB、以太网</h2>
+<p>GPIO是最基本的数字接口,但要关心方向、上下拉、驱动能力、电平标准、复用功能和上电默认状态。一个引脚在复位后可能是输入、输出或模拟,软件必须先配置再使用。推挽/开漏、上拉电阻、按键消抖、LED限流,都是GPIO设计的一部分。</p>
+<p>UART是点对点异步串行,简单但要注意波特率误差、电平匹配、交叉线序、流控和隔离。I²C是两线总线,需要上拉电阻、地址冲突处理、总线电容限制和时钟拉伸;长线或多设备时容易失败。SPI是四线同步总线,速度快,但要处理片选、时钟极性/相位、菊花链和长走线。CAN是差分总线,需要终端电阻、共模、隔离和仲裁;USB/以太网对阻抗、差分对、ESD和时钟要求更高。</p>
+<table>
+<tr><th>接口</th><th>典型用途</th><th>最容易忽略的点</th></tr>
+<tr><td>GPIO</td><td>按键、LED、使能、中断</td><td>上电默认状态、电平极性、驱动电流</td></tr>
+<tr><td>UART</td><td>调试、模块通信</td><td>交叉线序、波特率误差、电平</td></tr>
+<tr><td>I²C</td><td>传感器、EEPROM</td><td>上拉、地址冲突、总线电容</td></tr>
+<tr><td>SPI</td><td>Flash、屏幕、ADC</td><td>片选、模式、长走线</td></tr>
+<tr><td>CAN</td><td>汽车/工业多节点</td><td>终端电阻、隔离、共模</td></tr>
+<tr><td>USB/以太网</td><td>主机/网络</td><td>差分阻抗、ESD、时钟精度</td></tr>
+</table>
+<p>接口调试的顺序:先确认电源和地,再确认电平,再确认时钟/波特率,再确认线序,最后看协议。逻辑分析仪和示波器能直接看到“有没有波形、幅度对不对、时序是否满足”。不要在没有波形证据的情况下反复改协议代码。</p>
+</section>
+
+<section id="analog">
+<h2>七、模拟前端:传感器、运放、ADC 与基准</h2>
+<p>真实世界的信号是连续的。传感器可能输出微伏到伏级的电压、电流、电阻或电荷;模拟前端负责放大、滤波、电平搬移、保护和抗混叠,再送ADC。运放不是理想器件,要关心输入失调、偏置电流、共模范围、带宽、压摆率、噪声和输出摆幅。单电源电路还要考虑虚地/偏置。</p>
+<p>ADC的精度不只取决于位数。参考电压的噪声和温漂、采样保持时间、输入阻抗、源阻抗、PCB布局、数字回流都会影响结果。12位ADC在理想条件下约1LSB=0.8mV(3.3V参考),但实际有效位数可能只有9-10位。要区分分辨率、精度、重复性和稳定性;软件滤波不能修复所有硬件噪声。</p>
+<p>传感器接口要定义量程、激励、共模、屏蔽和校准。热电偶需要冷端补偿,RTD需要恒流源,电桥需要差分放大,电流环需要采样电阻,光电二极管需要跨阻放大。每一种都有“源阻抗/带宽/噪声”的取舍。标定不是最后调一个系数,而是从零点、满量程、温漂和非线性一起建模。</p>
+</section>
+
+<section id="actuator">
+<h2>八、执行器接口:电机、继电器、阀门和功率</h2>
+<p>执行器把电变成动作,通常需要比逻辑电路大得多的电流和电压。MCU的GPIO不能直接驱动电机、继电器或大功率LED;需要驱动芯片、MOSFET、继电器或固态继电器。设计要关心:驱动能力、续流/吸收、隔离、死区、过流/过温保护、EMI和失效安全状态。</p>
+<p>电机是典型的“电+磁+机械”负载。启动电流可能是额定的数倍,堵转电流更大;PWM频率、死区、续流路径、电流采样和地回流都会影响驱动。编码器/霍尔反馈要处理抖动、方向和丢步。继电器线圈要加续流二极管,触点要加吸收;交流负载还要考虑过零和隔离。任何执行器都要定义“断电/复位/通信丢失”时的安全状态。</p>
+<p>软件与执行的接口不只是“写一个PWM占空比”。要有使能、方向、刹车、故障清除、限幅、斜坡和状态反馈;要能检测过流、过温、堵转和位置超差。没有这些,演示能转,产品会烧。</p>
+</section>
+
+<section id="pcb">
+<h2>九、PCB、地与 EMC:看不见的回路</h2>
+<p>PCB不是“把线连上”。布局决定电流路径,布线决定回流,回流决定EMC。电源从连接器到负载的路径要短而宽;去耦电容靠近引脚;高速信号参考完整地平面;模拟地和数字地按芯片要求处理,不要盲目分割;晶振、开关电源、电机驱动等噪声源要远离敏感模拟/时钟。</p>
+<p>地平面是回流路径。信号从源到负载,电流必须从负载回到源;如果回流被迫绕远,环路面积增大,辐射和串扰都会上升。换层信号旁边要有回流地过孔;连接器处要有地针;线缆屏蔽要360度接地,不能只接一根“猪尾巴”。ESD/浪涌要按“能量路径”设计,让瞬态电流在接口处泄放,而不是穿过MCU。</p>
+<p>可制造性同样重要:最小线宽/间距、焊盘、阻焊、丝印、拼板、工艺边、测试点、器件间距、连接器位置。设计时就要考虑工厂能不能做、维修能不能拆、测试能不能夹。一个电气正确但无法量产的板子,不是完整硬件。</p>
+</section>
+
+<section id="debug">
+<h2>十、调试与测试:让问题可观察</h2>
+<p>硬件调试的工具包括万用表、示波器、逻辑分析仪、可调电源、电子负载、热像仪和协议分析仪。软件调试包括SWD/JTAG、串口日志、GPIO翻转、复位原因、看门狗记录。不同问题用不同工具:电源看示波器/负载,总线看逻辑分析仪,EMC看近场探头/频谱,热看热像仪。不要用“摸一下烫不烫”代替测量。</p>
+<p>测试点要留在关键电源、地、复位、时钟、总线、执行器输出和调试接口上,并能在装配后访问。测试点不是给研发专用,产测和现场维修也需要。日志要能记录版本、配置、复位原因、故障码和关键事件;没有日志的现场故障,只能靠猜。</p>
+<p>Bring-up顺序:限流上电→电源轨→复位/BOOT→时钟→调试器→最小程序→串口→GPIO→外设逐个加→通信→执行器→整机。每加一个模块,记录电流、温度、波形和日志;出现异常时,回退到上一个已知正常状态。不要一次焊完所有模块再上电,故障范围会不可控。</p>
+</section>
+
+<section id="selection">
+<h2>十一、选型、BOM 与生命周期</h2>
+<p>选型不是只看主频和价格。要确认:温度等级、封装、供货周期、替代料、工具链、参考设计、生态、认证、功耗和外设数量。工业/汽车/医疗对温度、寿命、认证和长期供货要求更高;消费类更看重成本和体积。一个“性能很强但明年停产”的芯片,可能让产品无法维护。</p>
+<p>BOM要写清型号、封装、数量、替代料、关键参数和供应商。关键器件要有第二来源;连接器、晶振、电源芯片、MOSFET、传感器经常是缺货重灾区。硬件版本要能追溯:原理图、PCB、BOM、固件版本、校准参数必须对应。否则现场出现问题时,无法判断是哪个版本。</p>
+<p>生命周期还包括固件升级、备件、维修和停产通知。硬件设计时预留调试口、升级口、测试点和标识;软件设计时保留版本号和兼容性检查。一个设备能用十年,靠的不是“当时设计得好”,而是长期可维护。</p>
+</section>
+
+<section id="faults">
+<h2>十二、常见硬件故障与定位顺序</h2>
+<table>
+<tr><th>现象</th><th>可能原因</th><th>先查</th></tr>
+<tr><td>完全不上电</td><td>反接、保险丝、DC-DC、短路</td><td>输入电压、限流、短路点、使能脚</td></tr>
+<tr><td>上电偶发不启动</td><td>电源上升慢、复位、BOOT、时钟</td><td>上电波形、复位释放、BOOT电平、晶振</td></tr>
+<tr><td>通信随机失败</td><td>电平、线序、终端、地回流、干扰</td><td>波形、共地、终端电阻、屏蔽</td></tr>
+<tr><td>ADC抖动</td><td>参考、源阻抗、地、数字回流</td><td>基准波形、输入滤波、布局</td></tr>
+<tr><td>电机一启动就复位</td><td>电源瞬态、地弹、续流、限流</td><td>电源波形、地回路、驱动保护</td></tr>
+<tr><td>发热/烧器件</td><td>过流、过压、驱动不足、散热</td><td>电流、电压、结温、驱动波形</td></tr>
+</table>
+<p>定位原则:先电源后信号,先模拟后数字,先输入端后负载,先测量后改设计。每次只改一个变量,记录前后波形和数据。硬件问题最怕“凭感觉换器件”,那会把真正原因掩盖掉。</p>
+</section>
+
+<section id="check">
+<h2>十三、读完这一节,你应该能</h2>
+<ul>
+<li>画出最小系统的电源、时钟、复位、BOOT和调试接口;</li>
+<li>解释DC-DC和LDO的取舍,以及电源瞬态为什么会复位;</li>
+<li>说清UART/I²C/SPI/CAN各自最容易被忽略的电气约束;</li>
+<li>解释ADC精度为什么不等同于位数;</li>
+<li>说清电机/继电器接口为什么需要驱动、续流和隔离;</li>
+<li>按“电源→复位→时钟→调试→外设”的顺序做bring-up。</li>
+</ul>
+<p>硬件知识不需要一次学完,但必须建立“先测量、再判断”的习惯。软件能跑不等于硬件可靠;硬件能亮不等于系统可交付。两者一起看,才是嵌入式。</p>
+</section>
+
+
+<section id="designflow">
+<h2>十四、一块传感器小板的设计流程</h2>
+<p>假设要做一块“温度传感器小板”:USB-C 5V 输入,3.3V 给 MCU 和传感器,通过 I²C 读取温度,带 SWD 调试口和两个 LED。这个板子很小,但流程和产品板一样。</p>
+<ol>
+<li><b>需求:</b>输入 5V,输出 3.3V/300mA,温度量程 -20~80°C,精度 ±0.5°C,I²C 地址可配,板尺寸 40×30mm,留 SWD 和串口测试点。</li>
+<li><b>架构:</b>USB-C→保险丝/TVS→5V→LDO 3.3V;MCU 选带 I²C 和足够 Flash/RAM 的型号;传感器选数字输出,避免额外模拟前端;LED 用 GPIO 限流。</li>
+<li><b>预算:</b>3.3V 负载峰值 120mA,LDO 压差 1.7V,功耗约 0.2W,小封装可承受;I²C 上拉 4.7k,总线电容小于 400pF;晶振按芯片要求选 8MHz/负载电容。</li>
+<li><b>原理图:</b>每个电源脚去耦;复位加 10k 上拉和 100nF;BOOT 下拉;SWD 留 4 针;I²C 加上拉和测试点;LED 串 1k;USB-C CC 电阻按受电配置。</li>
+<li><b>PCB:</b>USB差分对短而等长;LDO输入输出电容靠近;晶振包地;I²C 走线短;地平面完整;连接器位置考虑外壳。</li>
+<li><b>Bring-up:</b>限流上电→测 5V/3.3V→测复位/BOOT→连 SWD→烧写点灯→读传感器 ID→读温度→串口日志→老化。</li>
+<li><b>测试:</b>高低温、湿热、ESD、插拔、电源跌落、I²C 长线、传感器断线;记录失败模式和恢复行为。</li>
+</ol>
+<p>这个例子里,真正容易出问题的不是 MCU 代码,而是:USB-C CC 电阻配错导致不供电、LDO 输入电容不足导致上电振荡、I²C 上拉太小导致低电平不够低、晶振负载电容不对导致起振慢、SWD 被外壳挡住无法返修。硬件评审要逐项看这些“低级但致命”的点。</p>
+</section>
+
+<section id="faq">
+<h2>十五、硬件常见问题</h2>
+<h3>电源芯片发热正常吗</h3>
+<p>要看功耗和热阻。LDO 的功耗≈(输入-输出)×电流,例如 5V→3.3V/500mA 约 0.85W,小封装会明显发热。是否正常要看结温是否超限、环境温度、铜箔散热和降额。不能只看“摸起来烫”;要算、要测。DC-DC 发热则要看开关损耗、电感饱和和布局。</p>
+<h3>为什么加了去耦还是噪声大</h3>
+<p>去耦只是就近提供高频电流,不能修复地平面断裂、回流绕远、电源走线过长或开关节点耦合。电容的封装、ESR、回路面积和地过孔都影响效果。先看噪声频率和路径,再决定加电容、改布局还是加滤波;盲目加电容可能引入谐振。</p>
+<h3>I²C 为什么时好时坏</h3>
+<p>常见原因:上拉电阻过大/过小、总线电容超限、地址冲突、时钟拉伸不支持、地电位差、长线反射、器件供电时序。用逻辑分析仪看波形和 ACK,比反复改代码有效。多设备时还要看总线电平和上升时间。</p>
+<h3>ADC 读数为什么跳</h3>
+<p>参考噪声、源阻抗、采样时间、输入滤波、地回流、数字信号耦合、电源纹波都可能导致。先短接输入看零点噪声,再给已知电压看增益,再查参考和地。软件平均只能压随机噪声,不能修复系统性偏差。</p>
+<h3>为什么板子一碰就复位</h3>
+<p>可能是复位脚被干扰、电源瞬态、地弹、连接器接触不良、ESD 路径穿过芯片。检查复位脚滤波、地连续性、连接器固定、TVS 位置和线缆屏蔽。不要只加软件看门狗;硬件根因不解决,现场会反复。</p>
+<h3>能不能用开发板直接做产品</h3>
+<p>可以验证,但产品化要补:电源保护、ESD、连接器、外壳、固定、温度、EMC、产测、固件升级和长期供货。开发板通常按“桌面实验”设计,不等于可量产。先用开发板验证功能,再按产品约束重做板卡。</p>
+</section>
+
+<section id="checklist">
+<h2>十六、硬件评审清单</h2>
+<ul>
+<li>电源输入范围、反接/过压/过流/ESD 保护是否明确;</li>
+<li>每路电源的电流、纹波、时序、热和去耦是否核算;</li>
+<li>复位、BOOT、时钟、调试口是否可靠且可访问;</li>
+<li>每个接口的电平、上拉、终端、隔离和测试点是否明确;</li>
+<li>模拟前端量程、参考、滤波、布局是否匹配传感器;</li>
+<li>执行器驱动、续流、限流、过温、失效安全是否设计;</li>
+<li>地平面/回流/分区/连接器/屏蔽是否按噪声路径检查;</li>
+<li>BOM 是否有替代料、生命周期和关键参数;</li>
+<li>测试点、丝印、版本号、校准和升级入口是否保留;</li>
+<li>最坏情况(掉电、断线、短路、过温、通信丢失)是否有确定行为。</li>
+</ul>
+<p>硬件评审不是“看一眼原理图”,而是拿清单逐项签字。软件评审也一样:每个硬件假设,都要在代码里有对应检查或注释。</p>
+</section>
+
+
+<section id="signals">
+<h2>十七、信号完整性与常见量测</h2>
+<p>信号完整性不是高速板才需要。低速总线在长线、强干扰、地不完整时也会出错。关键概念包括:上升时间、过冲/下冲、振铃、反射、串扰、地弹、共模和回流。数字信号不是“0和1”两个点,而是在电压/时间上连续变化的波形;接收端只在采样时刻判断高低,但边沿质量会影响时序余量。</p>
+<p>量测时先确认探头和地线。普通示波器探头的地线很长,测高频会引入振铃;应使用短地弹簧或差分探头。测电源纹波要用AC耦合、限制带宽、短地;测I²C要看上拉后的上升时间和ACK;测CAN要看差分电平和终端;测电机PWM要看驱动输出和电流。没有正确的测量方法,波形本身就会骗人。</p>
+<p>常见整改不是“加一个电容”这么简单。过冲可能来自阻抗不匹配,需要端接或缩短走线;串扰可能来自并行长走线和回流断裂,需要拉开间距/加地;地弹可能来自连接器地针不足,需要增加地/降低di/dt;EMC可能来自线缆天线效应,需要屏蔽/共模电感/滤波。先定位路径,再选手段。</p>
+</section>
+
+<section id="reliability">
+<h2>十八、可靠性、认证与量产</h2>
+<p>可靠性测试包括高低温、温度循环、湿热、振动、跌落、盐雾、ESD、浪涌、电源跌落、长时间老化。不同产品要求不同;消费电子、工业、汽车、医疗的标准差异很大。设计阶段要问:最坏温度下参数是否仍满足?连接器插拔寿命够不够?电池在低温能否启动?ESD打在外壳/接口时能量往哪走?</p>
+<p>认证不是最后补材料。EMC、安规、能效、无线认证、隐私合规都可能反过来要求改电源、改布局、改外壳、改固件。比如辐射超标可能需要改开关频率/加屏蔽;ESD 不过可能需要改接口保护;安规可能要求爬电距离和隔离。越早把认证要求放进设计输入,返工越少。</p>
+<p>量产要考虑:测试夹具、烧录、校准、序列号、版本追溯、良率、返修、替代料。研发板能跑不等于产线能稳定生产。产测项要覆盖电源、关键电压、通信、传感器、执行器和校准;测试数据要能追溯。一个没有产测设计的硬件,会在量产时把研发问题放大成批次问题。</p>
+</section>
+
+<section id="terms">
+<h2>十九、硬件术语速查</h2>
+<table>
+<tr><th>术语</th><th>一句话</th></tr>
+<tr><td>LDO</td><td>线性稳压器,简单低噪声,压差大时发热。</td></tr>
+<tr><td>DC-DC</td><td>开关电源,效率高,噪声和布局要求高。</td></tr>
+<tr><td>去耦</td><td>芯片电源脚附近的电容,提供就近高频电流。</td></tr>
+<tr><td>回流</td><td>信号电流从负载返回源的路径,决定EMC。</td></tr>
+<tr><td>ESD</td><td>静电放电,接口保护要给它泄放路径。</td></tr>
+<tr><td>TVS</td><td>瞬态电压抑制器,吸收浪涌/静电能量。</td></tr>
+<tr><td>BOM</td><td>物料清单,含型号、封装、数量、替代料。</td></tr>
+<tr><td>Bring-up</td><td>新板首次上电到最小系统可工作的过程。</td></tr>
+<tr><td>产测</td><td>量产阶段对每块板的功能/校准/安全测试。</td></tr>
+<tr><td>降额</td><td>器件在低于极限的条件下使用,留可靠性余量。</td></tr>
+</table>
+</section>
+
+
+<section id="calculation">
+<h2>二十、两个硬件计算例</h2>
+<p><b>例一:LDO 发热。</b>输入 5V,输出 3.3V,负载 300mA。功耗≈(5-3.3)×0.3=0.51W。若封装热阻 50°C/W,环境 40°C,结温约 40+0.51×50≈65.5°C;若热阻 100°C/W,结温约 91°C,已接近很多器件的降额边界。结论:不是“能输出 300mA 就一定能用”,要看封装、铜箔和环境。必要时换 DC-DC 或降低负载。</p>
+<p><b>例二:I²C 上拉。</b>3.3V 总线,上拉 4.7k,总线电容 200pF。上升时间约 0.847×R×C≈0.847×4700×200e-12≈0.8µs,对 100kHz(周期10µs)可接受;对 400kHz(周期2.5µs)余量变小。若上拉 10k,上升时间约1.7µs,400kHz 就可能不够。结论:上拉不是随便选,要看速率、电容和低电平灌电流。</p>
+<p>这两个例子说明:硬件设计要“算一遍”,不能只靠参考板复制。参考板的电源、负载、线长和器件可能与你不同;同一个电路换封装、换线缆、换环境,结果就会变。计算不需要非常精确,但必须知道量级和边界,再用测量确认。</p>
+</section>
+
+</article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#what">硬件是什么</a>
+<a href="#minimum">最小系统</a>
+<a href="#power">电源树</a>
+<a href="#clock">时钟与复位</a>
+<a href="#memory">存储</a>
+<a href="#digital">数字接口</a>
+<a href="#analog">模拟前端</a>
+<a href="#actuator">执行器</a>
+<a href="#pcb">PCB与EMC</a>
+<a href="#debug">调试与测试</a>
+<a href="#selection">选型与BOM</a>
+<a href="#faults">常见故障</a>
+<a href="#check">自检</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+</main>
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body></html>

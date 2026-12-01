@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="具身智能:感知、估计、决策、执行闭环与物理身体">
+  <defs><linearGradient id="ebg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#FFF7ED"/></linearGradient><radialGradient id="core" cx=".5" cy=".5" r=".6"><stop stop-color="#B45309"/><stop offset="1" stop-color="#7C3E05"/></radialGradient></defs>
+  <rect width="480" height="270" fill="url(#ebg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2.2" stroke-linecap="round"><path d="M98 136c0-44 34-70 78-70h64c44 0 78 26 78 70s-34 70-78 70h-64c-44 0-78-26-78-70z"/><path d="M310 92l24 10-24 10M170 180l-24-10 24-10"/></g>
+  <circle cx="240" cy="136" r="38" fill="url(#core)" stroke="#fff" stroke-width="4"/>
+  <g fill="none" stroke="#FFEDD5" stroke-width="3"><path d="M222 122h36M222 136h36M222 150h28"/><circle cx="240" cy="112" r="3" fill="#FFEDD5"/><circle cx="240" cy="160" r="3" fill="#FFEDD5"/></g>
+  <g fill="#234F9C"><rect x="92" y="76" width="38" height="26" rx="5"/><circle cx="111" cy="89" r="7" fill="#DCE8F8"/><rect x="92" y="170" width="38" height="26" rx="5"/><path d="M104 183h14M111 176v14" stroke="#DCE8F8" stroke-width="3"/></g>
+  <g fill="#0F766E"><rect x="350" y="76" width="38" height="26" rx="5"/><rect x="350" y="170" width="38" height="26" rx="5"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><path d="M360 89h18M360 183h18M366 83v12M372 177v12"/></g>
+  <g fill="#B45309"><circle cx="111" cy="52" r="9"/><circle cx="369" cy="52" r="9"/><circle cx="111" cy="220" r="9"/><circle cx="369" cy="220" r="9"/></g>
+  <g fill="none" stroke="#B45309" stroke-width="1.8" stroke-dasharray="4 4"><path d="M111 61v10M369 61v10M111 211v-10M369 211v-10"/></g>
+  <g fill="#94A3B8" font-family="ui-monospace,monospace" font-size="8"><text x="72" y="40">PERCEIVE</text><text x="356" y="40">ACT</text><text x="72" y="244">SENSE</text><text x="356" y="244">FEEDBACK</text></g>
+  <g fill="none" stroke="#234F9C" stroke-width="1.6"><path d="M240 98V58M240 174v40"/><circle cx="240" cy="58" r="5"/><circle cx="240" cy="214" r="5"/></g>
+</svg>
