@@ -529,7 +529,7 @@
       "title": "if / else",
       "outcome": "用缩进组织条件分支",
       "category": "Python",
-      "canonical": "/python/syntax/",
+      "canonical": "/python/syntax/if/",
       "aliases": [
         "/python/syntax/#if"
       ],
@@ -537,7 +537,7 @@
       "coverPath": "/shared/covers/python-if.svg",
       "coverAlt": "if / else 原创封面",
       "sourceRef": "/python/syntax/",
-      "evidence": "静态知识点页",
+      "evidence": "Python 3 实测 t=31 输出 hot",
       "status": "published",
       "prev": "python.variables",
       "next": "python.for",
