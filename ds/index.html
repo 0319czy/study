@@ -201,9 +201,13 @@ html[data-theme="dark"] .ring-slot{color:#dfe8f1!important;border-color:#3b4a5a!
 .ds-cover-list{margin-bottom:26px!important}
 <style>.ds-cover-list .cover-thumb img{display:block;width:144px;height:81px;border-radius:8px;object-fit:cover}
 @media(max-width:600px){.ds-cover-list .cover-thumb img{width:96px;height:54px}}
+</style><style>/* 旧 ?view=start/practice 显式恢复旧视图 */
+body.legacy-view .view-tabs{display:flex!important}
+body.legacy-view .view-panels{display:block!important}
 </style></style>
 <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<script data-ds-view-init="1">window.__DS_INITIAL_VIEW__=new URLSearchParams(location.search).get("view");</script>
 </head><body>
   <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"><a href="/route/">学习路线</a><a href="/labs/">实验</a><a href="/projects/">项目</a><a href="/knowledge/graph/">知识图谱</a></div><button type="button" data-theme-toggle class="theme-toggle" aria-pressed="false">深色</button><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
 
@@ -1632,4 +1636,5 @@ quick: 1, 2, 3a, 3b, 5, 7, 8, 9</pre>
 </div>
 <p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
 </div></footer>
+<script>(function(){try{if(window.__DS_INITIAL_VIEW__)document.body.classList.add('legacy-view');}catch(e){}})();</script>
 </body></html>
