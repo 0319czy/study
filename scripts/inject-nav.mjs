@@ -25,9 +25,10 @@ const NAV = `<nav id="platform-nav" aria-label="平台导航">
     <a href="/projects/">项目</a>
     <a href="/knowledge/graph/">知识图谱</a>
   </div>
-  <a class="nav-archive" href="/workbench/">工作台</a>
-  <a class="navsearch" href="/search/">搜索 ⌕</a>
   <button type="button" id="theme-toggle" data-theme-toggle class="theme-toggle">深色</button>
+  <a class="navsearch" href="/search/">搜索 ⌕</a>
+  <a class="nav-workbench" href="/workbench/">工作台</a>
+  <a class="nav-archive" href="/archive/">学习档案</a>
 </nav>`;
 
 

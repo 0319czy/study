@@ -168,3 +168,50 @@ button:disabled, button[aria-disabled="true"], button[aria-busy="true"] {
 }
 
 #site-course-nav a[aria-current="page"] { color: var(--tok-brand); border-left-color: var(--tok-brand); }
+
+/* 全站顶栏固定顺序:品牌 + 4 主项 + 深色/搜索/工作台/学习档案 */
+.topnav{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.topnav>.brand{order:1}.topnav>.navlinks{order:2;margin-left:6px}
+.topnav>[data-theme-toggle]{order:3;margin-left:auto}
+.topnav>.navsearch{order:4}.topnav>.nav-workbench{order:5}.topnav>.nav-archive{order:6}.topnav>.nav-toggle{order:7}
+.topnav .nav-workbench,.topnav .nav-archive{color:var(--tok-muted);text-decoration:none;font-size:14px;padding:8px 4px}
+.topnav .nav-workbench:hover,.topnav .nav-archive:hover{color:var(--tok-brand)}
+@media (min-width:721px){.topnav .nav-toggle{display:none!important}}
+
+/* 顶栏右侧统一描边控件(对齐参考图) */
+.topnav>.navsearch,.topnav>.nav-workbench,.topnav>.nav-archive,.topnav>[data-theme-toggle]{
+  border:1px solid var(--tok-line)!important;border-radius:9px!important;background:var(--tok-surface)!important;
+  color:var(--tok-text)!important;text-decoration:none!important;padding:8px 12px!important;min-height:40px!important;
+  display:inline-flex!important;align-items:center!important;font-size:14px!important;
+}
+.topnav>.navsearch:hover,.topnav>.nav-workbench:hover,.topnav>.nav-archive:hover,.topnav>[data-theme-toggle]:hover{border-color:var(--tok-brand)!important}
+
+/* 六站顶栏与平台参考格式一致 */
+#platform-nav{display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap}
+#platform-nav>.brand{order:1;margin-right:4px}
+#platform-nav>.navlinks{order:2;display:flex;align-items:center;gap:12px}
+#platform-nav>[data-theme-toggle]{order:3;margin-left:auto}
+#platform-nav>.navsearch{order:4}#platform-nav>.nav-workbench{order:5}#platform-nav>.nav-archive{order:6}
+#platform-nav>.navsearch,#platform-nav>.nav-workbench,#platform-nav>.nav-archive,#platform-nav>[data-theme-toggle]{
+  border:1px solid var(--tok-line,#D8E2EF)!important;border-radius:9px!important;background:var(--tok-surface,#fff)!important;
+  color:var(--tok-text,#1C2F44)!important;text-decoration:none!important;padding:8px 12px!important;min-height:40px!important;
+  display:inline-flex!important;align-items:center!important;font-size:14px!important;
+}
+#platform-nav>.navsearch:hover,#platform-nav>.nav-workbench:hover,#platform-nav>.nav-archive:hover,#platform-nav>[data-theme-toggle]:hover{border-color:var(--tok-brand,#234F9C)!important}
+@media(max-width:720px){#platform-nav>.navlinks{display:none}#platform-nav>[data-theme-toggle]{margin-left:auto}}
+
+#platform-nav>.navlinks{margin-right:auto!important;margin-left:0!important}
+#platform-nav>[data-theme-toggle]{margin-left:0!important}
+#platform-nav>.navsearch{margin-left:0!important}
+
+/* 手机顶栏:保留品牌/主题/搜索/菜单,收起工作台与档案文字入口 */
+@media (max-width:720px){
+  .topnav{overflow:hidden}
+  .topnav>.nav-workbench,.topnav>.nav-archive{display:none!important}
+  .topnav>.brand{font-size:14px!important;min-width:0;white-space:nowrap}
+  .topnav>.navsearch,.topnav>[data-theme-toggle]{padding:6px 9px!important;min-height:36px!important;font-size:12.5px!important}
+  #platform-nav{overflow:hidden}
+  #platform-nav>.nav-workbench,#platform-nav>.nav-archive{display:none!important}
+  #platform-nav>.brand{font-size:14px!important;min-width:0;white-space:nowrap}
+  #platform-nav>.navsearch,#platform-nav>[data-theme-toggle]{padding:6px 9px!important;min-height:36px!important;font-size:12.5px!important}
+}
