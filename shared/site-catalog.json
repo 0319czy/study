@@ -482,9 +482,9 @@
       "audience": "想做多传感器融合与具身系统的人",
       "prerequisites": "概率、ROS 基础",
       "firstTask": {
-        "label": "一维卡尔曼融合",
-        "href": "/embodied-ai/",
-        "note": "手算 K 与后验方差"
+        "label": "画出感知—决策—执行闭环",
+        "href": "/embodied-ai/system-loop/",
+        "note": "标出传感器、估计、决策和执行器"
       },
       "cover": "module-embodied-ai"
     }
