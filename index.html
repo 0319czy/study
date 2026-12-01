@@ -325,6 +325,30 @@ footer .site-stats h2{font-size:15px;margin:0 0 8px}
 .course-strip a{color:var(--tok-text);text-decoration:none;padding:5px 2px}
 .course-strip a:hover{color:var(--tok-brand)}
 @media(max-width:600px){.course-strip{gap:4px 12px;font-size:13px;padding:8px 0}}
+
+/* 参考首页:压缩 hero,首课提前 */
+.hero{min-height:0!important;height:auto!important;padding:18px 0 14px!important;align-items:center!important}
+.hero-copy h1{font-size:clamp(28px,3.6vw,36px)!important;line-height:1.18!important;margin:0 0 8px!important}
+.hero .hero-sub{font-size:14px!important;line-height:1.6!important;margin:0 0 10px!important;max-width:560px}
+.hero .hero-actions{margin:0 0 6px!important;gap:8px!important}
+.hero .hero-note{font-size:11.5px!important;margin:0!important}
+.hero-figure{margin:0!important}
+.hero-figure svg{height:170px!important;width:auto!important;max-width:100%}
+.hero-figure figcaption,.hero-figure .fig-links{display:none!important}
+.all-courses>summary{display:none!important}
+.all-courses{padding-top:10px!important}
+.all-courses .workspace-head{gap:8px!important;margin-bottom:4px!important}
+.all-courses .workspace-head h2{font-size:20px!important;margin:0!important}
+.all-courses .filterbar{margin:0 0 4px!important;gap:4px!important}
+@media(max-width:800px){.hero-figure{display:none!important}.hero{padding:14px 0 10px!important}}
+/* 首课再提前 */
+
+.course-strip{margin:10px 0 4px!important;padding:5px 0!important;font-size:13.5px!important}
+.all-courses .workspace-head h2{display:none!important}
+.all-courses .workspace-head{margin:0!important;padding:0!important}
+.all-courses .filterbar{height:28px!important;margin:0 0 2px!important}
+.all-courses .filter-btn{min-height:28px!important;padding:2px 9px!important;font-size:12px!important}
+.all-courses .cat-group{margin:4px 0 0!important;font-size:12px!important}
 </style>
   <link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
 <script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
