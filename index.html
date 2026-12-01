@@ -372,6 +372,15 @@ footer .site-stats h2{font-size:15px;margin:0 0 8px}
 #cards .card{overflow:hidden}
 </style>
 <style>.hero-picks a:not(:last-child)::after{content:" · ";color:var(--tok-muted)}</style>
+<style id="mobile-filter">
+.mobile-filter-btn{display:none}
+@media(max-width:700px){
+ .mobile-filter-btn{display:inline-flex;align-items:center;min-height:30px;margin-left:auto;padding:2px 8px;border:1px solid var(--tok-line);border-radius:8px;background:var(--tok-surface);color:var(--tok-text);font:inherit;font-size:12px}
+ .all-courses.filter-open .filterbar{display:flex!important;height:auto!important;flex-wrap:wrap;gap:5px;margin:8px 0!important}
+ .all-courses.filter-open .cat-group{display:block!important;margin:8px 0 4px!important}
+}
+</style>
+<script>document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.mobile-filter-btn'),c=document.getElementById('all-courses');if(!b||!c)return;b.addEventListener('click',function(){var o=c.classList.toggle('filter-open');b.setAttribute('aria-expanded',String(o));b.textContent=o?'收起筛选':'筛选';});});</script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主内容</a>
@@ -460,7 +469,7 @@ footer .site-stats h2{font-size:15px;margin:0 0 8px}
       </figure>
     </section>
 
-    <div class="course-strip" aria-label="教程快捷入口"><b>教程</b><a href="/c/">C 语言</a><a href="/python/">Python</a><a href="/ds/">数据结构</a><a href="/terminal/">终端</a><a href="/mcu/">MCU</a><a href="/linux/">Linux</a><a href="/control/">控制</a><a href="/knowledge/">全部 →</a></div>
+    <div class="course-strip" aria-label="教程快捷入口"><b>教程</b><a href="/c/">C 语言</a><a href="/python/">Python</a><a href="/ds/">数据结构</a><a href="/terminal/">终端</a><a href="/mcu/">MCU</a><a href="/linux/">Linux</a><a href="/control/">控制</a><a href="/knowledge/">全部 →</a><button type="button" class="mobile-filter-btn" aria-expanded="false">筛选</button></div>
     <details class="all-courses" id="all-courses" open>
       <summary><b>全部课程目录</b> <span>18 张卡 / 24 个模块 · 也可直接去 <a href="/knowledge/">知识库目录</a></span></summary>
     <div class="workspace">
