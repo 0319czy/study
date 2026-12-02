@@ -1845,6 +1845,26 @@
       "next": null,
       "type": "lesson",
       "order": 93
+    },
+    {
+      "lessonId": "python.files",
+      "tutorialId": "python",
+      "chapter": "文件、异常与日志",
+      "title": "文件、异常与日志",
+      "outcome": "文件IO/编码/pathlib/异常/logging/原子写",
+      "category": "Python",
+      "canonical": "/python/py-files/",
+      "aliases": [],
+      "coverId": "cover:py-files",
+      "coverPath": "/shared/covers/py-files.svg",
+      "coverAlt": "Python文件日志",
+      "sourceRef": "/python/py-files/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 94
     }
   ]
 }

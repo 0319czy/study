@@ -193,6 +193,25 @@ os.close(fd)</code></pre>
 </code></pre>
 <h3>文本/二进制切换/重新打开</h3>
 <p>同一路径可分别用文本/二进制打开,但缓冲/偏移独立;同时写会互相覆盖/看到旧数据。需要切换先关闭再打开;不要在一个文件对象上混用 str/bytes。</p>
+
+<h3>文件对象 API 的完整语义</h3>
+<p>文件对象支持迭代、`readline/readlines/writelines`、`seek/tell/truncate`、`readable/writable/seekable`、`flush`。文本行迭代按 `
+`;`readline(size)` 限制字符;`writelines` 不自动加换行。`truncate()` 默认当前位置,可能截掉数据;操作前先 `tell`/备份。</p>
+<pre><code>with open("a.txt", "w+", encoding="utf-8") as f:
+    f.writelines(["a", "b"])   # 不自动换行
+    f.seek(0)
+    print(f.readline())
+    f.truncate()               # 截到当前末尾(读完位置)
+</code></pre>
+<h3>可读/可写/可寻址的检查</h3>
+<p>不是所有流都支持 seek(管道/网络);用 `seekable()` 判断,不要盲目 seek。`readable/writable` 可避免在只写模式读。标准输入/管道通常不可 seek;需要回退就缓存/临时文件。</p>
+<pre><code>import sys
+if sys.stdin.seekable():
+    sys.stdin.seek(0)
+else:
+    print("pipe: cannot rewind")</code></pre>
+<h3>close 的异常/重复关闭</h3>
+<p>关闭已关闭文件通常无操作;flush 失败时 close 可能抛异常。`with` 会调用 close,异常路径也可能抛二次异常。资源重要时显式 try/finally 并记录关闭错误;不要用 `del f` 依赖 GC。</p>
 </section>
 
 <section id="text">
@@ -247,6 +266,23 @@ s = unicodedata.normalize("NFC", "e\u0301")
 print(s, len(s))</code></pre>
 <h3>newline 的读写不对称</h3>
 <p>读 `newline=None` 统一为 `\n`;写默认转 os.linesep。写协议/测试固定字节时用 `newline=""`;读二进制不要用文本模式。测试断言换行时明确平台差异。</p>
+
+<h3>编码检测/不要猜</h3>
+<p>没有可靠“自动检测任意编码”的方法;UTF-8 可用严格解码试探,失败再考虑 BOM/声明/业务约定。第三方 chardet 只是概率猜测;错误猜测会损坏数据。优先从协议/文件头/配置明确编码;无法确定时以二进制保存/报错。</p>
+<pre><code>def is_utf8(b: bytes) -&gt; bool:
+    try:
+        b.decode("utf-8")
+        return True
+    except UnicodeDecodeError:
+        return False</code></pre>
+<h3>Unicode 规范化/大小写/排序</h3>
+<p>NFC/NFD 影响相等/长度;比较前 normalize。`casefold` 比 `lower` 更适合大小写不敏感比较;排序受 locale 影响,需要 locale.strxfrm 或显式规则。文件内容不要静默规范化后覆盖原文件。</p>
+<pre><code>import unicodedata
+a = unicodedata.normalize("NFC", "e\u0301")
+b = "é"
+print(a == b, a.casefold() == b.casefold())</code></pre>
+<h3>文本/字节边界:何时必须用二进制</h3>
+<p>含任意 0 字节/协议/压缩/加密/图片/数据库文件必须二进制;文本模式会解码/换行转换/编码错误。JSON/CSV 是文本但有编码;先按编码读,再解析。不要对二进制用 readlines。</p>
 </section>
 
 <section id="binary">
@@ -307,6 +343,21 @@ fmt = struct.Struct("&lt;IH")
 print(fmt.size, fmt.unpack(fmt.pack(1, 2)))</code></pre>
 <h3>文件偏移/并发写</h3>
 <p>`seek/tell` 是逻辑偏移;多进程共享 fd 时偏移共享,独立 open 各自偏移。并发写同一区域结果不确定;用锁或各自文件。追加模式原子性有限,按 OS/文件系统确认。</p>
+
+<h3>struct 对齐/填充/跨平台字段</h3>
+<p>`@` 本机对齐可能插填充,`<`/`>` 标准大小无对齐。协议必须用 `<`/`>` 并固定字段顺序/宽度;`calcsize` 校验。布尔/枚举用整数;字符串用长度前缀/定长;浮点按 IEEE754。不要直接 pack 结构体对象。</p>
+<pre><code>import struct
+H = struct.Struct("&lt;BHI")
+print(H.size, H.pack(1, 2, 3))
+# 解析前检查 len(data) &gt;= H.size</code></pre>
+<h3>memoryview cast/切片/生命周期</h3>
+<p>`memoryview.cast(fmt)` 按 C 类型重新解释,长度/对齐要匹配;切片零拷贝;底层对象被修改/释放时视图行为受限。bytearray resize 时存在导出 buffer 会报 BufferError;用完 release。</p>
+<pre><code>b = bytearray(8)
+mv = memoryview(b).cast("I")
+print(len(mv))
+mv.release()</code></pre>
+<h3>mmap 修改/同步/截断</h3>
+<p>mmap 修改后 `flush`;文件被截断/扩大时映射可能失效;多进程写要同步。mmap 不替代流式小内存处理;映射长度/偏移要页对齐(通常由 mmap 处理)。</p>
 </section>
 
 <section id="path">
@@ -358,6 +409,20 @@ if not p.is_relative_to(root):
 <p>遍历时文件可能被删除/替换;`stat` 与打开之间有 TOCTOU 竞态;安全场景用 `openat/dir_fd`/`O_NOFOLLOW`。普通脚本记录错误继续;不要盲目跟随符号链接删除。</p>
 <h3>路径长度/非法字符/编码</h3>
 <p>不同 OS 限制不同;路径可能非 UTF-8(Linux bytes 路径);`Path` 用 str,极端场景用 bytes API。Windows 保留名/大小写/长路径要测试。</p>
+
+<h3>pathlib 匹配/glob 语义</h3>
+<p>`glob("*.py")` 只当前层,`rglob` 递归;`Path.match` 从右匹配模式,不等于完整路径匹配。隐藏文件是否匹配取决于模式;大小写按平台。需要稳定顺序要 sorted;glob 结果可能包含目录。</p>
+<pre><code>from pathlib import Path
+for p in sorted(Path(".").rglob("*.py")):
+    if p.is_file(): print(p)
+</code></pre>
+<h3>relative_to/is_relative_to/.. 的坑</h3>
+<p>`relative_to` 仅当路径真在其下;不解析 `..`/符号链接。安全校验先 resolve,再用 is_relative_to。不要用字符串 startswith 判断父目录(`/data2` 会误判 `/data`)。</p>
+<pre><code>root = Path("/srv/data").resolve()
+p = (root / "sub/../a").resolve()
+print(p.is_relative_to(root))</code></pre>
+<h3>符号链接/硬链接/删除语义</h3>
+<p>`is_symlink` 不跟随;`resolve` 跟随;删除链接删链接本身,删除目标用 unlink 目标。硬链接共享 inode,改一个影响另一个;统计大小会重复计。递归删除前明确“删链接还是目标”。</p>
 </section>
 
 <section id="exceptions">
@@ -418,6 +483,18 @@ except OSError as e:
 <p>with/ExitStack 清理时可能抛二次异常;Python 会链式显示。不要在 finally 里吞掉主异常;清理失败要记录但不能掩盖根因。异常组用于并发多错误,文件串行不需要。</p>
 <h3>错误消息/可观测性</h3>
 <p>消息包含操作/路径/errno/上下文;日志用 `log.exception`;用户提示不含内部路径/密钥。异常类型稳定,消息可改;测试断言类型/关键片段。</p>
+
+<h3>异常 notes/add_note/上下文</h3>
+<p>3.11 `add_note` 给异常附加诊断信息,不改变类型;适合路径/配置提示。`__cause__/__context__` 保留链;`from None` 隐藏内部异常。日志记录 `exc_info`;不要把异常转成字符串后丢失类型。</p>
+<pre><code>try:
+    raise ValueError("bad")
+except ValueError as e:
+    e.add_note("while reading config.toml")
+    raise</code></pre>
+<h3>文件异常的恢复策略</h3>
+<p>文件不存在:用默认/创建;权限:提示/降级;编码:隔离坏文件;磁盘满:停止写入/告警;部分写:回滚临时文件。每种策略要测试;不要所有 OSError 都“重试”。</p>
+<h3>清理异常/资源顺序</h3>
+<p>多个资源按逆序关闭;ExitStack 管理动态资源;关闭失败记录但不掩盖主异常。测试用 ResourceWarning 检查未关闭文件。</p>
 </section>
 
 <section id="logging">
@@ -476,6 +553,19 @@ listener = QueueListener(q, file_handler)
 listener.start()</code></pre>
 <h3>日志配置/层级覆盖</h3>
 <p>dictConfig/fileConfig 集中配置;库不配置;应用入口配置根;需要独立模块日志时设 logger level/propagate。配置错误会导致“没日志/重复日志”,先打印 logger.handlers/level。</p>
+
+<h3>dictConfig 的配置结构</h3>
+<p>`logging.config.dictConfig` 用 dict 描述 version/formatters/handlers/loggers;适合应用集中配置。配置错误会让日志静默丢失;启动时验证 handlers。库不要调用 dictConfig,由应用负责。</p>
+<pre><code>import logging.config
+logging.config.dictConfig({
+ "version": 1,
+ "handlers": {"console": {"class": "logging.StreamHandler"}},
+ "root": {"level": "INFO", "handlers": ["console"]},
+})</code></pre>
+<h3>日志格式/字段/异常</h3>
+<p>formatter 可用 `%(asctime)s %(levelname)s %(name)s %(message)s`;异常用 `%(exc_info)s` 或 log.exception。结构化日志可用 JSON formatter;字段稳定便于检索。不要拼接用户输入到格式字符串。</p>
+<h3>日志丢失/重复的排查</h3>
+<p>检查 logger.level、handler.level、propagate、handlers 是否为空;basicConfig 是否被提前调用;多进程是否写同一文件。用 `logging.getLogger().handlers` 打印实际配置。</p>
 </section>
 
 <section id="atomic">
@@ -519,6 +609,15 @@ finally: os.close(dfd)</code></pre>
 <p>`open(..., "x")` 独占创建;`tempfile.mkstemp` 返回 fd+路径,权限 0600;不要用可预测文件名。临时文件放目标目录以便 rename;失败清理。</p>
 <h3>锁的边界/死锁</h3>
 <p>flock 随 fd 关闭释放;fcntl 记录锁按进程;线程/进程语义不同。加锁顺序一致防死锁;超时/重试;锁文件残留要处理。</p>
+
+<h3>权限/所有者/umask</h3>
+<p>新建文件权限受 umask;敏感文件显式 `os.chmod(0o600)`;rename 保留临时文件权限。原子写后设置最终权限;不要用默认 0644 存密钥。目录权限也影响可写性。</p>
+<pre><code>os.chmod(tmp, 0o600)
+os.replace(tmp, path)</code></pre>
+<h3>O_TMPFILE/临时文件清理</h3>
+<p>Linux `O_TMPFILE` 创建无目录项临时文件,linkat 后可见;跨平台少用。普通 mkstemp 要 finally 清理;崩溃残留 tmp 文件要定期清理/命名标记。不要用固定 tmp 名。</p>
+<h3>锁/原子性的边界</h3>
+<p>rename 原子替换目录项,不保证内容持久(需 fsync);flock 只协作;NFS 语义不同。并发测试用多进程实际写,检查最终文件完整/无半行。</p>
 </section>
 
 <section id="patterns">
@@ -554,6 +653,18 @@ print(errors.most_common(3))</code></pre>
 <p>消费者慢时生产者要限速(队列有界);管道写阻塞是背压。输出文件先临时后 rename;stdout 管道关闭处理 BrokenPipeError。</p>
 <h3>错误隔离/重试</h3>
 <p>批量处理单文件失败记录并继续;可重试错误(临时 IO)用退避;不可重试(格式/权限)跳过。最终汇总失败清单/退出码。</p>
+
+<h3>逐行解析的边界:超长行/无换行/二进制混入</h3>
+<p>`for line in f` 以换行分割,超长行仍占内存;限制长度,超限分片/跳过并计数。最后一行无换行仍是有效行;空文件不产生行。文本文件混入二进制会解码错误,用 errors/replace 或先检测。</p>
+<pre><code>with open("a.log", encoding="utf-8", errors="replace") as f:
+    for line in f:
+        if len(line) &gt; MAX_LINE:
+            log.warning("long line skipped")
+            continue</code></pre>
+<h3>输出/输入同一文件的陷阱</h3>
+<p>读的同时写同一文件会覆盖/读到混合内容;先写临时文件再 rename,或读入内存(小文件)。不要 `open(path,"w")` 后再读原内容。</p>
+<h3>背压/批量/并发</h3>
+<p>生产者快于消费者用有界队列;批量写减少系统调用;并发处理注意文件锁/顺序/错误汇总。测试慢消费者/中断。</p>
 </section>
 
 <section id="testing">
@@ -591,6 +702,14 @@ p = tmp_path / "a.txt"; p.write_text("x"); p.chmod(0o400)
     assert load_home() == tmp_path</code></pre>
 <h3>日志/异常断言细节</h3>
 <p>caplog 记录 logger 名称/级别/消息;断言关键片段而非完整格式;异常用 pytest.raises(match=...)。文件句柄泄漏用 ResourceWarning/测试后检查。</p>
+
+<h3>ResourceWarning/文件句柄泄漏测试</h3>
+<p>Python 开发模式 `-X dev`/`-W error::ResourceWarning` 可暴露未关闭文件。测试后检查警告;不要只测返回值。上下文管理器/显式 close 修复。</p>
+<pre><code>python -X dev -W error::ResourceWarning -m pytest -q</code></pre>
+<h3>临时目录/权限/跨平台的测试</h3>
+<p>tmp_path 隔离;权限测试在 root 下可能无效,用 mock;Windows 路径/换行/锁不同,CI 至少跑目标平台。测试不要写仓库目录。</p>
+<h3>日志/异常测试的稳定性</h3>
+<p>caplog 断言关键片段;异常 match 不要依赖完整消息;时间/路径用固定/临时;并发测试加超时,避免挂起。</p>
 </section>
 
 <section id="practice">
@@ -603,7 +722,297 @@ p = tmp_path / "a.txt"; p.write_text("x"); p.chmod(0o400)
 <p>验收:能正确选模式/编码;能处理缺失/权限/编码/短读;能用 with/原子写;能配置 logging/轮转;能写文件测试。做到这些,文件节完成。</p>
 </section>
 
-</article>
+
+<h3>实战:按大小轮转的日志写入器</h3>
+<p>需求:追加写入;文件超过阈值时滚动 `.1/.2/...`;保留 N 个;线程安全;失败不崩溃。关键点:滚动前关闭当前文件、rename 顺序从旧到新、重新打开、锁保护;写入失败记录 stderr。不要边写边删同一文件。</p>
+<pre><code>import os, threading
+from pathlib import Path
+
+class RotatingLog:
+    def __init__(self, path: Path, max_bytes=1_000_000, backups=3):
+        self.path=path; self.max=max_bytes; self.backups=backups
+        self.lock=threading.Lock()
+        self.f=open(path,"a",encoding="utf-8")
+    def _rotate(self):
+        self.f.close()
+        for i in range(self.backups-1,0,-1):
+            src=Path(f"{self.path}.{i}"); dst=Path(f"{self.path}.{i+1}")
+            if src.exists(): os.replace(src,dst)
+        if self.path.exists(): os.replace(self.path, Path(f"{self.path}.1"))
+        self.f=open(self.path,"a",encoding="utf-8")
+    def write(self, line: str):
+        with self.lock:
+            if self.f.tell() + len(line.encode("utf-8")) &gt; self.max:
+                self._rotate()
+            self.f.write(line); self.f.flush()
+</code></pre>
+<p>细节:多进程写同一文件时线程锁不够,需要进程锁/独立文件/系统日志;`tell()` 文本模式是逻辑位置,估算字节数用编码长度;滚动失败要保留旧文件并记录。测试:超过阈值、backups 数量、并发写、磁盘满。</p>
+<h3>实战:原子配置存储与回滚</h3>
+<p>需求:保存配置不出现半文件;读取损坏回退备份;保留版本。实现:写 tmp→flush/fsync→chmod→rename;读 JSON 失败读 `.bak`;保存前把旧文件复制为 bak。注意:rename 同目录;目录 fsync;并发写加锁。</p>
+<pre><code>import json, os, tempfile
+from pathlib import Path
+
+def save_json(path: Path, data: dict):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush(); os.fsync(f.fileno())
+        if path.exists(): os.replace(path, path.with_suffix(path.suffix + ".bak"))
+        os.replace(tmp, path)
+    except Exception:
+        try: os.unlink(tmp)
+        except FileNotFoundError: pass
+        raise</code></pre>
+<p>读取:`try load path except JSONDecodeError load .bak`;仍失败用默认值并记录。测试:截断文件、只读目录、磁盘满、并发保存。注意 `.bak` 权限/清理策略。</p>
+<h3>实战:tail/跟踪文件新增内容</h3>
+<p>需求:读最后 N 行;跟踪新增行(类似 tail -f)。最后 N 行用 deque(maxlen=N) 流式;跟踪用循环 readline + sleep/文件事件;处理文件轮转(路径 inode 变化)/截断。不要一次读全文件。</p>
+<pre><code>from collections import deque
+def tail(path, n=10):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return list(deque(f, maxlen=n))
+
+def follow(path, sleep=0.2):
+    import time
+    f=open(path, encoding="utf-8", errors="replace")
+    f.seek(0,2)
+    while True:
+        line=f.readline()
+        if line: yield line.rstrip("\n")
+        else: time.sleep(sleep)
+</code></pre>
+<p>轮转/截断时旧句柄可能继续读旧 inode;生产用 inotify/watchdog 或重新打开检测。测试:空文件/无换行/大行/轮转。</p>
+<h3>实战:文件批处理与失败汇总</h3>
+<p>需求:遍历目录处理所有 `.log`,单个失败继续,最后汇总成功/失败;输出报告。实现:收集路径、逐个 try、记录错误、返回退出码;并发可选。不要因一个坏文件丢失整批结果。</p>
+<pre><code>def process_all(root):
+    ok=[]; bad=[]
+    for p in sorted(Path(root).rglob("*.log")):
+        try: ok.append((p, count_lines(p)))
+        except Exception as e: bad.append((p, repr(e)))
+    return ok, bad</code></pre>
+<p>测试:权限拒绝/编码错/空目录;汇总含路径/原因;退出码非零表示有失败。大批量注意内存/并发 IO。</p>
+
+<h3>二进制记录文件:头/记录/索引/校验</h3>
+<p>设计:文件头 magic/version/count/header_size;记录固定长度;读写按 offset 定位;可选每条 CRC。写入先临时文件,全部成功再 rename;读取校验 magic/version/长度,损坏拒绝而不是部分加载。定长记录可直接 seek;变长用偏移表。</p>
+<pre><code>import struct
+HDR = struct.Struct("&lt;4sII")   # magic, version, count
+REC = struct.Struct("&lt;II")     # id, value
+
+def write_records(path, rows):
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "wb") as f:
+        f.write(HDR.pack(b"REC1", 1, len(rows)))
+        for rid, val in rows:
+            f.write(REC.pack(rid, val))
+        f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
+</code></pre>
+<p>读取:先 `HDR.size`,再按 count 循环;每步检查剩余长度;CRC/边界错抛自定义异常。测试:截断/超大 count/错误 magic/空文件。不要在未校验长度时按 count 分配巨大内存。</p>
+<h3>文本批处理:坏编码/坏行隔离</h3>
+<p>未知编码文件:先用 UTF-8 严格解码采样,失败记录并跳过/转码;不要静默 replace 后写回原文件。逐行处理时坏行计数、保存行号/原因,继续下一行。输出编码统一 UTF-8;与原文件分离。</p>
+<pre><code>def process_lines(path, out):
+    bad = 0
+    with open(path, encoding="utf-8", errors="strict") as f,          open(out, "w", encoding="utf-8") as g:
+        for lineno, line in enumerate(f, 1):
+            try:
+                g.write(transform(line))
+            except ValueError:
+                bad += 1
+                print("bad line", lineno, file=sys.stderr)
+    return bad
+</code></pre>
+<p>注意:解码错误发生在迭代时,整个 with 可能中断;需要按块解码/错误隔离时用二进制+增量解码。坏行策略(跳过/替换/中止)由业务决定。</p>
+<h3>故障演练:只读/满盘/权限/轮转</h3>
+<p>只读目录:写 tmp 失败,旧文件不变;满盘:write/flush 抛 OSError,清理 tmp;权限:chmod 后写入被拒;轮转:rename 失败保留当前文件并记录。用 `/dev/full`、只读挂载、mock 注入验证。恢复后重试/告警,不要静默。</p>
+<pre><code>with open("/dev/full", "w") as f:
+    try:
+        f.write("x"); f.flush()
+    except OSError as e:
+        print("disk full:", e)</code></pre>
+<h3>文件测试矩阵</h3>
+<p>正常/空/单行/超长行/无换行/非法编码/权限/只读/满盘/并发/轮转/符号链接/跨平台换行。断言:返回码/异常类型/文件内容/资源关闭/日志。测试文件用 tmp_path;不要写仓库/用户目录。</p>
+<pre><code>def test_empty(tmp_path):
+    p = tmp_path/"a.log"; p.write_text("", encoding="utf-8")
+    assert tail(p) == []
+</code></pre>
+
+<h3>日志系统落地:配置/队列/轮转/采样</h3>
+<p>应用入口构建 logging 配置:根级别 INFO;控制台简洁格式;文件轮转 UTF-8;错误单独 handler;库只 getLogger。高并发用 QueueHandler/QueueListener;队列满丢低级别并计数。敏感字段脱敏;异常用 log.exception。日志目录不可写时降级到 stderr。</p>
+<pre><code>import logging, logging.handlers, queue
+q=queue.Queue(-1)
+qh=logging.handlers.QueueHandler(q)
+root=logging.getLogger(); root.addHandler(qh); root.setLevel(logging.INFO)
+fh=logging.handlers.RotatingFileHandler("app.log", maxBytes=5_000_000, backupCount=5, encoding="utf-8")
+listener=logging.handlers.QueueListener(q, fh, respect_handler_level=True)
+listener.start()
+</code></pre>
+<p>退出前 listener.stop;多进程各自队列/集中收集;轮转时其他进程仍写旧文件,需协调。不要在高频路径格式化大对象/字符串。</p>
+<h3>路径安全/符号链接/竞态</h3>
+<p>用户提供路径:resolve 后检查 is_relative_to(root);拒绝绝对路径/`..`/符号链接逃逸;打开时用 `O_NOFOLLOW`(POSIX)防链接替换。检查与使用之间有 TOCTOU 竞态,安全场景用 dir_fd/openat。删除/覆盖前确认目标是文件不是目录/链接。</p>
+<pre><code>root=Path("/srv/data").resolve()
+p=(root/user).resolve()
+if not p.is_relative_to(root): raise PermissionError</code></pre>
+<h3>原子写/文件锁/并发</h3>
+<p>原子写 tmp→fsync→rename→fsync dir;锁用 flock/fcntl,协作式;锁顺序一致防死锁;超时/重试。并发写同一文件用独立文件/队列;追加日志用 O_APPEND。测试多进程实际写,断言最终内容完整。</p>
+<pre><code>import fcntl
+with open("a.lock","w") as l:
+    fcntl.flock(l, fcntl.LOCK_EX)
+    # critical section
+    fcntl.flock(l, fcntl.LOCK_UN)</code></pre>
+<h3>文件 API/性能细节</h3>
+<p>`readline` 适合文本行;二进制用 read(n);大文件分块;`writelines` 不换行;`seek` 管道不可用;`tell` 逻辑位置。频繁小写用缓冲/批量;fsync 昂贵按重要性。不要用 `os.path.getsize` 循环判断增长,轮询有延迟。</p>
+<pre><code>with open("big.bin","rb") as f:
+    while chunk := f.read(65536):
+        consume(chunk)</code></pre>
+
+<h3>编码/解码的边界:分块/增量/错误定位</h3>
+<p>分块读取 UTF-8 时,字符可能跨块;用增量解码器保留状态,最后 final=True 检查截断。错误定位用 UnicodeDecodeError.start/end/reason,记录字节偏移;不要丢掉原始字节。写文件时编码失败要指出字符/位置。</p>
+<pre><code>import codecs
+dec=codecs.getincrementaldecoder("utf-8")()
+for chunk in chunks:
+    text=dec.decode(chunk, final=False)
+    process(text)
+text=dec.decode(b"", final=True)</code></pre>
+<h3>异常/清理的工程模式</h3>
+<p>文件操作模板:打开→检查→处理→flush/close→错误记录。错误路径关闭 tmp/删除半成品;不要吞异常。多个资源用 ExitStack;关闭失败记录但不覆盖主异常。重试只对瞬时错误,文件不存在/格式错不重试。</p>
+<pre><code>f = None
+try:
+    f = open(path, "w", encoding="utf-8")
+    f.write(data)
+    f.flush()
+finally:
+    if f is not None:
+        f.close()</code></pre>
+<h3>文件处理算法:统计/过滤/排序/去重</h3>
+<p>大文件统计用流式累加;过滤写输出文件;排序需外部排序/数据库;去重保序用 seen set(内存)或分片哈希。不要一次读入;结果输出临时文件+rename。算法选择由数据规模/内存决定。</p>
+<pre><code>seen=set()
+with open("in.txt", encoding="utf-8") as f, open("out.txt","w",encoding="utf-8") as g:
+    for line in f:
+        if line not in seen:
+            seen.add(line); g.write(line)</code></pre>
+<h3>文件测试矩阵(补充)</h3>
+<p>编码:UTF-8/UTF-8-BOM/GBK/非法字节;换行:LF/CRLF/无结尾;规模:空/单行/超长/大文件;权限:只读/无权限/目录;并发:多进程追加/轮转;故障:满盘/短读。每类断言异常/内容/资源/退出码。</p>
+
+<h3>日志性能/采样/脱敏</h3>
+<p>日志成本在格式化/IO/锁;高频路径用级别判断 `if log.isEnabledFor(...)`;消息用 `%s` 惰性格式化;采样/聚合;敏感字段脱敏。不要把大对象 repr 进日志;异常日志含栈但避免重复。</p>
+<pre><code>if log.isEnabledFor(logging.DEBUG):
+    log.debug("payload %s", payload)</code></pre>
+<h3>路径/符号链接的删除安全</h3>
+<p>删除前 `is_symlink`/`resolve` 判断;递归删除不跟随链接;确认目标在允许根目录;备份/回收站策略。`rm -rf` 等价操作要二次确认,代码中避免用户可控路径直接 rmtree。</p>
+<pre><code>p=Path(user).resolve()
+if not p.is_relative_to(ROOT): raise PermissionError</code></pre>
+<h3>二进制结构/端序/校验</h3>
+<p>协议字段固定宽度+端序;长度/CRC 校验;解析前检查剩余字节;不要按不可信长度分配巨大内存。struct `<`/`>` 与网络序;浮点特殊值。测试固定字节向量/截断/坏 CRC。</p>
+<pre><code>import struct
+H=struct.Struct("&lt;4sII")
+if len(buf)&lt;H.size: raise ValueError</code></pre>
+
+<h3>OS 级文件操作/标志(简述)</h3>
+<p>`os.open` 可精确控制 flags(O_CREAT/O_EXCL/O_APPEND/O_NOFOLLOW)和权限;标准 open 常用但安全场景需 os.open。O_EXCL 防覆盖;O_NOFOLLOW 防符号链接;O_APPEND 追加。fd 用完 os.close,不要与文件对象混用。</p>
+<pre><code>import os
+fd=os.open("a.txt", os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600)
+os.write(fd,b"x"); os.close(fd)</code></pre>
+<h3>原子写的权限/目录/回滚</h3>
+<p>临时文件 0600;rename 前 chmod 最终权限;目录 fsync;保留 `.bak`;失败清理 tmp。跨文件系统 replace 可能失败,需 copy+fsync。测试只读/满盘/权限。</p>
+<h3>文件页最终验收</h3>
+<p>能解释 open 模式/缓冲/close;文本/二进制/编码;pathlib 路径安全;异常/资源;logging 配置/轮转;原子写/锁;流式处理;测试失败路径。做到即完成。</p>
+<pre><code>python -X dev -W error::ResourceWarning -m pytest -q</code></pre>
+
+<h3>文件锁/并发写的细节</h3>
+<p>flock 锁整个文件,fcntl 可区域锁;锁与 fd 关联,关闭释放;同一进程多线程语义不同。写日志多进程建议各自文件/队列;共享配置写用锁+原子替换。锁超时/死锁/权限要处理。</p>
+<pre><code>import fcntl, time
+fd=open("a.lock","w")
+for _ in range(10):
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX|fcntl.LOCK_NB); break
+    except BlockingIOError: time.sleep(0.1)
+</code></pre>
+<h3>stat/权限/时间</h3>
+<p>`Path.stat()` 得 size/mtime/mode;权限位 `stat.S_IMODE`;不要用 mtime 判断内容变化(精度/时钟);用哈希/大小+mtime。权限修改 chmod;所有者 chown 需权限。跨平台权限模型不同。</p>
+<pre><code>import stat
+m=Path("a.txt").stat()
+print(stat.S_IMODE(m.st_mode))</code></pre>
+<h3>逐行处理的边界</h3>
+<p>行含 `
+`/无换行/超长;`rstrip("\r\n")`;限制长度;二进制混入用 errors;最后一行处理。输出换行统一,避免双换行。</p>
+
+<h3>日志轮转的边界/文件句柄</h3>
+<p>RotatingFileHandler 自身轮转;外部轮转(如 logrotate)需重新打开;多进程轮转冲突。`delay=True` 延迟创建;backupCount=0 不备份。轮转失败日志不能丢在内存;错误写 stderr。</p>
+<h3>异常处理文件操作模板</h3>
+<p>打开/读/写/关闭分别处理;错误消息带路径/操作;不要用宽泛 except 包住整个函数。资源清理放 finally/with;重试只对瞬时错误。</p>
+<pre><code>try:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+except FileNotFoundError:
+    return ""
+except UnicodeDecodeError as e:
+    raise ValueError(f"bad encoding: {path}") from e</code></pre>
+<h3>文件页测试清单</h3>
+<p>打开模式/编码/换行/空/超长/无结尾/权限/只读/满盘/并发/轮转/符号链接/资源泄漏。断言异常类型/文件内容/退出码/日志;用 tmp_path,不写仓库。</p>
+
+<h3>日志配置的优先级/传播</h3>
+<p>logger 级别 → handler 级别 → formatter;propagate 会向上传递,可能重复。应用入口配置根;库只 getLogger。dictConfig 可读性/校验;配置错误用 `logging.raiseExceptions` 暴露。</p>
+<pre><code>log=logging.getLogger("app.db")
+log.setLevel(logging.INFO)
+log.propagate=False</code></pre>
+<h3>pathlib/临时文件/清理</h3>
+<p>`tempfile.TemporaryDirectory` 自动清理;`mkstemp` 手动;异常路径清理;权限 0600。临时文件放目标目录保证 rename。测试后无残留。</p>
+<h3>mmap/大文件</h3>
+<p>mmap 随机访问/共享内存;修改 flush;文件截断 SIGBUS;关闭前释放视图。小内存/小文件用流式。不要对 mmap 做越界切片。</p>
+
+<h3>标准流/管道/重定向</h3>
+<p>`sys.stdin/stdout/stderr` 是文本流;管道可能不可 seek;写管道对端关闭触发 BrokenPipeError,需捕获/退出。重定向由 shell 完成;程序不要假设终端。错误写 stderr,数据写 stdout。</p>
+<pre><code>import sys
+try:
+    sys.stdout.write("data\n")
+except BrokenPipeError:
+    sys.exit(1)</code></pre>
+<h3>文件处理剩余细节</h3>
+<p>`writelines` 不补换行;`readlines` 全载入;`x` 独占;`a` 写末尾;`r+` 指针开头。关闭检查;flush/fsync;编码显式;测试失败路径。文件这一节以“失败也能正确收尾”为完成标准。</p>
+
+<h3>复制/重命名/删除的跨平台语义</h3>
+<p>`shutil.copy/copy2/copyfile` 复制内容/元数据;`rename/replace` 同文件系统原子,跨文件系统失败;`shutil.move` 处理跨文件系统但非原子。删除 `unlink` 文件/`rmdir` 空目录/`rmtree` 递归;确认路径/不跟随链接。</p>
+<pre><code>import shutil
+shutil.copy2("a.txt", "b.txt")
+shutil.move("b.txt", "c.txt")</code></pre>
+<h3>文件完整性/校验</h3>
+<p>大文件传输后校验哈希(sha256)分块计算;不要整个读入。下载/备份校验;哈希不防篡改(需签名)。文件大小/时间戳辅助但不充分。</p>
+<pre><code>import hashlib
+h=hashlib.sha256()
+with open("a.bin","rb") as f:
+    for chunk in iter(lambda: f.read(65536), b""): h.update(chunk)
+print(h.hexdigest())</code></pre>
+
+<h3>fd 上限/资源监控</h3>
+<p>进程 fd 有上限(ulimit -n);泄漏表现为 EMFILE/无法打开文件。监控 `len(os.listdir("/proc/self/fd"))`(Linux)/资源计数;循环打开必须关闭;池化/批量。不要靠提高上限掩盖泄漏。</p>
+<pre><code>import os
+print(len(os.listdir("/proc/self/fd")))</code></pre>
+<h3>文件页最后一次自查</h3>
+<p>能解释模式/编码/缓冲/close;能处理缺失/权限/编码/短读;能原子写/轮转;能配置日志;能测试失败路径。做到,这一节完成。</p>
+
+<h3>缓冲/批量写的性能边界</h3>
+<p>逐行 flush/fsync 会比批量写慢几个数量级;日志按行缓冲、数据文件批量写。测量用 timeit/perf,不要凭感觉;可靠性要求高的关键点才 fsync。缓冲大小/块大小按设备/场景调。</p>
+
+<h3>日志/异常中的路径脱敏</h3>
+<p>错误消息常含绝对路径/用户名;对外 API/网页要脱敏,日志内部可保留。不要把密钥/令牌写进异常。生产日志级别/保留期/权限按合规要求。</p>
+
+<h3>日志文件不可写时的降级</h3>
+<p>启动时尝试创建日志目录/文件;失败降级到 stderr 并记录,不要因日志失败让主程序崩溃。权限/磁盘满恢复后重新挂载 handler;降级本身要可观测。</p>
+
+<h3>临时文件残留检测</h3>
+<p>测试结束检查 tmp_path 无残留;生产启动清理过期 tmp(按命名/时间);不要删除其他进程正在用的文件。残留会占空间/泄露数据。</p>
+
+<h3>文件句柄数监控</h3>
+<p>服务长期运行监控打开文件数/增长趋势;突增查泄漏/连接池;设置告警。不要只在上限报错后处理。</p>
+
+<h3>写后读校验</h3>
+<p>关键写入后读回/校验哈希;防止静默损坏。校验失败告警/重试。</p>
+
+<h3>收尾</h3><p>文件节完成,继续数据节。</p>
+
+
+<p>并保留失败日志、临时文件和现场信息,便于复盘。</p></article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
 <a href="#open">open/模式</a>
