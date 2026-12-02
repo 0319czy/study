@@ -197,6 +197,28 @@ print(getattr(math, "sqrt")(9))
 print("pi" in vars(math))</code></pre>
 <h3>import 的线程安全/死锁</h3>
 <p>多线程同时 import 同一模块可能等待导入锁;模块顶层做阻塞/回调可能死锁。避免在 import 时启动线程/等待其他模块;把并发初始化放 main。</p>
+
+<h3>导入系统的四层:meta path/path entry/loader/spec</h3>
+<p>一次 import 由 finder 产出 ModuleSpec(name/origin/loader),loader 创建模块并执行。`sys.meta_path` 是全局 finder 链;`sys.path_hooks` 把路径变成 path entry finder;`FileFinder` 查目录后缀。自定义 finder 要返回 None 表示“不处理”,不要抛异常打断其他 finder。</p>
+<pre><code>import sys, importlib.abc, importlib.util
+class Finder(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname != "demo_virtual":
+            return None
+        return importlib.util.spec_from_loader(fullname, Loader())
+class Loader(importlib.abc.Loader):
+    def create_module(self, spec): return None
+    def exec_module(self, module): module.answer = 42
+sys.meta_path.insert(0, Finder())
+import demo_virtual
+print(demo_virtual.answer)</code></pre>
+<h3>导入失败的分类/排查顺序</h3>
+<p>ModuleNotFoundError:模块不在 sys.path/未安装/名字拼错;ImportError:包内相对导入/符号不存在;循环导入:半初始化;版本冲突:装了多个同名包。排查:`python -c "import sys; print(sys.path)"`、`pip show`、`python -X importtime`、`importlib.util.find_spec`。先确认“解释器/环境/路径”,再改代码。</p>
+<pre><code>python -c "import importlib.util as u; print(u.find_spec('myapp'))"
+python -m pip show myapp
+</code></pre>
+<h3>模块缓存/重载/测试隔离</h3>
+<p>测试修改模块后要清 `sys.modules`/用 importlib.reload,但 reload 不重载依赖;更可靠是子进程/新解释器。插件热更新不要依赖 reload;生产重启进程。测试 fixture 清理模块全局,避免串状态。</p>
 </section>
 
 <section id="package">
@@ -247,6 +269,20 @@ print(p.read_text(encoding="utf-8"))</code></pre>
 <p>PEP 420 目录无 __init__ 可合并同名包;适合插件/大仓库拆分。注意包路径顺序/冲突;命名空间包没有统一初始化。简单项目用普通包。</p>
 <h3>src 布局/测试包</h3>
 <p>`src/myapp/` 避免从工作目录误导入;tests 不打包;`pyproject` 指定 packages。测试安装后的包(而非源码目录),能发现漏打包文件。</p>
+
+<h3>命名空间包/包资源/数据文件</h3>
+<p>PEP 420 命名空间包允许同名包分散在多个路径,无 `__init__.py`;适合插件/大仓库。包资源用 `importlib.resources.files(pkg)` 读,不要在运行时拼 `__file__` 路径(zip/打包会失效)。数据文件必须在构建配置中声明,否则 wheel 里没有。</p>
+<pre><code>from importlib.resources import files
+p = files("myapp.data") / "defaults.json"
+print(p.read_text(encoding="utf-8"))</code></pre>
+<h3>包 API 设计/导出/私有</h3>
+<p>顶层 `__init__.py` 只重导出稳定 API;内部模块用 `_`/子包隔离;`__all__` 明确公共名字。不要 `from pkg import *` 到业务代码;版本化 API,废弃用警告/迁移期。</p>
+<pre><code># myapp/__init__.py
+from .core import greet
+__all__ = ["greet"]
+__version__ = "0.1.0"</code></pre>
+<h3>src 布局/测试安装后的包</h3>
+<p>`src/myapp` 防止从工作目录误导入;测试 CI 先 `pip install .` 再跑测试,能发现漏打包文件/入口错误。只测源码目录会掩盖打包问题。</p>
 </section>
 
 <section id="main">
@@ -301,6 +337,16 @@ python -m pip check</code></pre>
 <p>lock 记录精确版本/哈希/来源;CI 用 lock;升级单独审查。工具:pip-tools、uv、poetry、pdm。lock 与 pyproject 同步;不要手改 lock。平台/Python 版本差异记录。</p>
 <h3>私有源/离线/镜像</h3>
 <p>`--index-url`/`--extra-index-url`;`--find-links` 本地 wheel;`PIP_INDEX_URL`。私有源认证用密钥/环境变量,不要写进仓库。离线环境提前下载 wheel。</p>
+
+<h3>依赖解析/约束/锁文件</h3>
+<p>pip 解析所有包约束,选满足集合的版本;冲突报 ResolutionImpossible。约束文件(constraints)只限制版本不主动安装;lock 固定完整依赖树+哈希。应用用 lock;库给范围。升级依赖单独评审,跑测试。</p>
+<pre><code>python -m pip install -c constraints.txt -r requirements.txt
+python -m pip check
+</code></pre>
+<h3>可复现环境/平台差异</h3>
+<p>记录 Python 版本、平台、wheel 标签;同一 lock 在 Windows/Linux 可能需要不同平台包。CI 用目标平台构建/测试;不要假设纯 Python 依赖。缓存 wheel 加速但保留 lock 校验。</p>
+<h3>venv vs conda/容器</h3>
+<p>venv 只隔离 Python 包,不隔离系统库/编译器;conda 管二进制依赖;容器隔离更彻底。选团队已有工具,不要混装。部署记录环境构建方式。</p>
 </section>
 
 <section id="pyproject">
@@ -352,6 +398,20 @@ where = ["src"]</code></pre>
 <p>hatchling 用 `[tool.hatch.build.targets.wheel] packages`;poetry 用 `[tool.poetry]` 并生成 lock。不同后端不要混写元数据;团队统一。构建后端只负责打包,依赖管理可另选工具。</p>
 <h3>动态版本/元数据</h3>
 <p>版本从文件/SCM 读取;`importlib.metadata` 运行时读;发布 tag 与版本一致。不要把版本写死在多处;构建产物记录 commit。</p>
+
+<h3>依赖分组/环境标记/版本策略</h3>
+<p>`dependencies` 运行时;`optional-dependencies` 分组;环境标记按 Python/平台;`requires-python` 限制解释器。库用兼容范围,应用锁精确。版本遵循 PEP 440;预发布显式允许。不要把测试/文档依赖塞运行时。</p>
+<pre><code>[project.optional-dependencies]
+dev = ["pytest&gt;=8", "ruff&gt;=0.6"]
+docs = ["sphinx&gt;=7"]
+</code></pre>
+<h3>动态元数据/构建后端配置</h3>
+<p>版本可从 `__version__` 动态;包发现指定 src/包含/排除;数据文件声明;入口点声明。不同后端字段不同,选一个后端并按其文档配置。构建失败先看 build 隔离日志。</p>
+<h3>entry points/console scripts</h3>
+<p>`[project.scripts]` 生成命令;函数返回 int 退出码;参数用 argparse;异常转 stderr。安装后测试命令,不只在源码运行。</p>
+<pre><code>[project.scripts]
+mycli = "myapp.cli:main"
+</code></pre>
 </section>
 
 <section id="build">
@@ -384,6 +444,16 @@ python -m pip install dist/*.whl
 <p>sdist 需要在目标环境构建;测试 `pip install dist/*.tar.gz`。MANIFEST.in/package-data 漏文件会导致安装后缺资源。CI 同时测 wheel/sdist。</p>
 <h3>构建隔离/可重复构建</h3>
 <p>build 默认隔离;固定 build requires;`SOURCE_DATE_EPOCH`;避免时间/路径进入产物。产物哈希记录;发布后不可覆盖同版本。</p>
+
+<h3>wheel 元数据/RECORD/标签</h3>
+<p>wheel 内 `.dist-info/METADATA` 含名称/版本/依赖/Python 要求;`WHEEL` 含标签;`RECORD` 含文件哈希。纯 Python 标签 `py3-none-any`;C 扩展按 CPython ABI/平台。标签不匹配安装器拒绝。不要手改 wheel。</p>
+<pre><code>python -m zipfile -l dist/*.whl | head
+python -m pip debug --verbose | head
+</code></pre>
+<h3>sdist/wheel 双测/数据文件</h3>
+<p>CI 同时构建 wheel/sdist;分别在干净 venv 安装并跑测试;检查包数据/入口/版本。sdist 需要构建依赖,确保目标环境可用。发布前 `twine check`。</p>
+<h3>可重复构建/产物哈希</h3>
+<p>固定构建依赖版本;`SOURCE_DATE_EPOCH` 减少时间差异;记录产物 sha256;同版本不覆盖。构建环境与发布环境分离。</p>
 </section>
 
 <section id="cycle">
@@ -433,6 +503,29 @@ def load(ep):
 <p>用 TYPE_CHECKING 避免运行时循环;函数内 import;抽公共依赖;只 import 模块不 import 名字。测试覆盖导入顺序/冷启动。</p>
 <h3>多版本共存/隔离</h3>
 <p>不同项目用不同 venv;同一进程多版本用重命名包/子进程;不要改 sys.path 硬塞。容器/虚拟环境隔离依赖;记录 Python/平台。</p>
+
+<h3>插件系统:接口/发现/隔离/版本</h3>
+<p>用 Protocol/ABC 定义接口;entry points 或显式注册表发现;加载时捕获异常、校验属性、记录版本;插件失败降级。不要自动加载不可信目录;高安全场景子进程/权限隔离。插件配置/禁用列表/日志。</p>
+<pre><code>from typing import Protocol
+class Plugin(Protocol):
+    name: str
+    def run(self, x: int) -&gt; int: ...
+def safe_load(ep):
+    try:
+        obj = ep.load()
+        if not hasattr(obj, "run"): raise TypeError
+        return obj
+    except Exception as e:
+        print("skip", ep.name, e)
+</code></pre>
+<h3>循环导入/延迟导入/类型注解</h3>
+<p>循环导入常见于顶层互相 from import;修复:抽公共模块、函数内 import、只 import 模块、TYPE_CHECKING 字符串注解。不要用 import *。测试冷启动/导入顺序。</p>
+<pre><code>from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .models import User
+</code></pre>
+<h3>插件安全边界</h3>
+<p>插件=代码执行;只装可信包;校验哈希/签名;限制目录/用户;不要 eval 配置。生产插件升级需回滚/兼容测试。</p>
 </section>
 
 <section id="security">
@@ -457,6 +550,20 @@ pip-audit</code></pre>
 pip-audit</code></pre>
 <h3>许可证/合规/发布清单</h3>
 <p>检查许可证;保留 NOTICE;版本/CHANGELOG;README 安装/使用;CI 构建/测试/审计;发布前干净环境安装 wheel;tag/签名。不要打包密钥/测试数据。</p>
+
+<h3>供应链审计/哈希/私有源</h3>
+<p>锁文件加哈希;`pip install --require-hashes`;`pip-audit` 查漏洞;私有 index/镜像;最小依赖;审查安装脚本。不要盲目升级/安装未知包;CI 权限最小。</p>
+<pre><code>pip install --require-hashes -r requirements.txt
+pip-audit
+</code></pre>
+<h3>发布清单/安装后验证</h3>
+<p>版本/CHANGELOG/README/LICENSE;构建 wheel/sdist;twine check;干净 venv 安装;运行入口;检查数据/依赖/退出码;记录哈希/tag。发布后同版本不可覆盖;保留回滚版本。</p>
+<pre><code>python -m venv /tmp/verify
+/tmp/verify/bin/pip install dist/*.whl
+/tmp/verify/bin/mycli --help
+</code></pre>
+<h3>项目结构/协作</h3>
+<p>src/tests/docs;pyproject/README/CHANGELOG;CI lint/type/test/build/audit;依赖更新 PR;代码所有权/评审。结构服务于维护,不追求目录多。</p>
 </section>
 
 <section id="practice">
@@ -730,7 +837,164 @@ myapp = ["data/*.json", "templates/*.txt"]</code></pre>
 <p>私有 index 认证/权限;发布前测试安装;版本唯一;回滚用旧版本(不能覆盖);记录变更。包签名/哈希可选;供应链审计。</p>
 <h3>模块节检查表</h3>
 <p>import 路径/缓存;包/相对导入;`-m`;venv/lock;pyproject/入口;wheel/sdist;数据文件;循环导入/插件;依赖安全;安装后测试。逐项过。</p>
-</article>
+
+<h3>importlib.metadata 的运行时用法</h3>
+<p>`version("pkg")` 读已安装版本;`requires("pkg")` 读依赖;`entry_points(group=...)` 读入口;`files("pkg")` 读文件列表;`packages_distributions()` 反查模块属于哪个发行包。用于版本展示/插件发现/诊断;不要用它读源码。</p>
+<pre><code>from importlib.metadata import version, requires, entry_points
+print(version("requests"))
+print(list(requires("requests"))[:2])
+print([ep.name for ep in entry_points(group="console_scripts")][:3])</code></pre>
+<h3>依赖解析示例:为什么装不上</h3>
+<p>两个包分别要求 `A&lt;2` 和 `A&gt;=2`,解析失败;错误信息给出冲突链。解决:升级其中一个、放宽约束、找兼容版本。`pip install --dry-run` 先看计划;不要在未理解时 `--force`。</p>
+<pre><code>python -m pip install --dry-run "pkgA" "pkgB"
+python -m pip check</code></pre>
+<h3>hatchling 项目的最小 pyproject</h3>
+<p>构建后端 hatchling;包路径/版本/脚本;依赖;可选依赖。与 setuptools 字段不同,不要混写。构建/发布流程相同:build→干净安装→测试。</p>
+<pre><code>[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "myapp"
+version = "0.1.0"
+requires-python = "&gt;=3.10"
+dependencies = []
+
+[project.scripts]
+mycli = "myapp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/myapp"]</code></pre>
+<h3>安装后的路径/入口/卸载</h3>
+<p>包在 venv 的 site-packages;入口脚本在 bin/Scripts;`pip uninstall` 按 RECORD 删文件。不要手工删/复制包;排查用 `python -c "import pkg; print(pkg.__file__)"`、`pip show -f pkg`。</p>
+<pre><code>python -m pip show -f myapp
+python -c "import myapp; print(myapp.__file__)"</code></pre>
+<h3>发布前最小验证脚本</h3>
+<p>在干净 venv 安装 wheel,导入包、查版本、跑 CLI、读包数据、卸载。任何一步失败都不要发布。把脚本放 CI,避免“本机可跑”。</p>
+<pre><code>python -c "import myapp; print(myapp.__version__)"
+mycli --help
+python -c "from importlib.resources import files; print((files('myapp')/'data.txt').read_text())"</code></pre>
+
+<h3>导入耗时与启动优化</h3>
+<p>用 `python -X importtime -c "import myapp"` 找慢模块;常见原因:重依赖、读大文件、网络、构建大表。优化:延迟导入可选依赖、把初始化放函数、减少顶层副作用、缓存昂贵结果。不要为启动速度牺牲正确性。</p>
+<pre><code>python -X importtime -c "import myapp" 2&gt; t.log
+sort -k3 -n t.log | tail -5</code></pre>
+<h3>多包仓库/共享代码</h3>
+<p>monorepo:多个可发布包+共享内部包;用 workspace/工具管理依赖;版本独立或统一;避免循环依赖。共享代码抽内部包,按版本发布;不要用相对路径跨包 import。</p>
+<pre><code>packages/
+  core/
+  plugin-a/
+  cli/
+</code></pre>
+<h3>依赖升级/回滚策略</h3>
+<p>定期升级;一次一个主版本;读 changelog;跑测试/基准;锁文件审查;保留回滚版本。安全漏洞优先;升级失败回滚 lock+部署。不要长期锁死所有依赖。</p>
+<h3>wheel 标签/平台/ABI</h3>
+<p>标签由 Python 版本、ABI、平台组成;纯 Python `py3-none-any`;C 扩展必须匹配 CPython ABI/OS/架构。构建多平台 wheel 用 CI 矩阵/cibuildwheel;不要伪造标签;目标环境测试。</p>
+<pre><code>python -m pip debug --verbose | sed -n '/Compatible tags/,+10p'</code></pre>
+<h3>模块节验收</h3>
+<p>能解释 import 查找/缓存/包/相对导入/-m;能建 venv+锁;能写 pyproject/入口/构建 wheel;能读/metadata/entry points;能处理循环导入/插件;能排查安装后缺文件/命令;能审计依赖。做到即完成。</p>
+
+<h3>包资源:读取、列出、兼容 zip</h3>
+<p>`files()` 返回可遍历资源;支持 `read_text/read_bytes/iterdir/joinpath`;在 zip 导入时也能工作。不要用 `open(pkg.__file__ + "/data")`;打包后路径可能不存在。资源是只读的;运行时写文件放 `platformdirs`/临时目录。</p>
+<pre><code>from importlib.resources import files
+root = files("myapp")
+for p in root.iterdir():
+    if p.name.endswith(".json"):
+        print(p.name, p.read_text(encoding="utf-8")[:20])</code></pre>
+<h3>命名空间包:合并/顺序/冲突</h3>
+<p>多个目录同名无 `__init__.py` 可组成命名空间包;查找顺序按 sys.path;同名模块先命中。适合组织插件/大仓库;但初始化逻辑分散、工具支持不一。普通项目优先普通包。</p>
+<pre><code># path1/ns/a.py, path2/ns/b.py
+import ns.a, ns.b</code></pre>
+<h3>版本比较/约束的边界</h3>
+<p>`packaging` 处理 PEP 440;`~=1.4` 允许 &lt;2? 实际 `~=1.4` 等价 &gt;=1.4,&lt;2.0;`~=1.4.2` 等价 &lt;1.5。预发布/本地版本/epoch 有规则;不要自己比较字符串。锁文件用精确版本+哈希。</p>
+<pre><code>from packaging.version import Version
+print(Version("1.4.2") &lt; Version("1.5"))
+</code></pre>
+
+<h3>锁文件工具对比:pip-tools/uv/poetry</h3>
+<p>pip-tools 从 requirements.in 生成 requirements.txt(含哈希);uv 快、支持 workspace;poetry 集成依赖/打包/锁。选择看团队/CI;关键是 CI 用锁、升级可审查。不要同时维护多套锁。</p>
+<pre><code># 示例,按工具文档
+pip-compile requirements.in
+uv lock
+poetry lock</code></pre>
+<h3>插件加载的安全/兼容</h3>
+<p>插件可能执行任意代码;只加载可信来源;校验包名/版本/哈希;限制目录权限;生产用子进程/容器隔离高风险插件。接口变更要版本化;插件异常隔离,不影响主程序。记录加载的插件/版本。</p>
+<h3>发布产物/回滚</h3>
+<p>保留 wheel/sdist、哈希、构建日志、版本 tag;部署用不可变产物;回滚到上一版本。同版本不覆盖;紧急修复发新补丁版本。发布说明写变更/迁移/已知问题。</p>
+<h3>模块节收尾</h3>
+<p>模块/包/venv/打包是工程化的入口:能安装、能复现、能升级、能排查。把这些流程写成脚本/CI,比记住命令更重要。</p>
+
+<h3>构建隔离:为什么本机能装 CI 不能</h3>
+<p>`python -m build` 在隔离环境安装 build-system.requires,避免本机残留;CI 若用 `--no-isolation` 可能缺构建依赖。固定构建依赖版本;本地复现用干净 venv。错误先看隔离环境日志,不要直接改全局包。</p>
+<pre><code>python -m build
+python -m build --no-isolation  # 仅调试,CI 不建议</code></pre>
+<h3>包发现/命名空间/数据路径的常见坑</h3>
+<p>setuptools 默认包发现可能漏 src/子包;显式配置 `packages.find`;命名空间包需特殊配置;数据文件要 package-data;入口点路径必须可导入。安装后 `pip show -f` 检查文件,`python -c import` 检查导入。</p>
+<pre><code>python -m pip show -f myapp | head -30
+python -c "import myapp; print(myapp.__file__)"</code></pre>
+<h3>模块/包的性能与可维护性</h3>
+<p>大包拆子包,按功能/依赖方向;避免顶层重依赖;公共 API 少;内部实现可替换。导入时间/包体积也是性能指标;用 importtime/构建产物审计。</p>
+
+<h3>sys.path 安全/路径劫持</h3>
+<p>当前目录/脚本目录在 sys.path 前面时,同名的恶意模块可能覆盖标准库/依赖。不要从不可信目录运行脚本;不要 `sys.path.insert(0, ".")`;服务进程用固定工作目录/绝对入口。检查 `python -c "import sys;print(sys.path)"`。</p>
+<pre><code># 避免
+sys.path.insert(0, ".")
+# 更安全:安装包/绝对路径/受控目录</code></pre>
+<h3>import 与打包的最终检查</h3>
+<p>发布前:干净 venv 安装 wheel;导入/版本/入口/数据;检查依赖/哈希;启动时间;卸载。每个问题定位到“构建/安装/导入/运行时”哪一层,不要混在一起改。</p>
+<pre><code>python -m venv /tmp/v
+/tmp/v/bin/pip install dist/*.whl
+/tmp/v/bin/python -c "import myapp; print(myapp.__version__)"
+</code></pre>
+
+<h3>importlib.reload 的局限</h3>
+<p>reload 重新执行模块顶层,但已从模块导入的名字仍指向旧对象;依赖模块/插件不会自动重载;状态可能重复初始化。开发调试可用,生产热更新不要依赖。需要隔离时重启进程/子进程。</p>
+<pre><code>import importlib, mymod
+importlib.reload(mymod)  # 已 from mymod import f 的 f 仍是旧函数</code></pre>
+<h3>依赖审计/最小权限</h3>
+<p>`pip-audit` 查已知漏洞;CI 定期跑;升级受影响包;无法升级则隔离/降级风险。构建/发布令牌最小权限;不要把手动上传令牌写进脚本历史。依赖越少,攻击面越小。</p>
+<pre><code>python -m pip install pip-audit
+pip-audit -r requirements.txt</code></pre>
+<h3>模块节最后检查</h3>
+<p>import/包/venv/构建/发布五层都要能在干净环境复现;任何“只在我机器上”都不是完成。</p>
+
+<h3>安装后命令/数据/版本排查</h3>
+<p>命令不存在:入口点未声明/未重装/不在 PATH;数据缺失:未打进 wheel;版本旧:缓存/未升级;导入错包:同名模块/path 顺序。逐一用 `pip show -f`、`importlib.metadata`、干净 venv 定位,不要同时改多处。</p>
+<pre><code>python -m pip show -f myapp
+python -m pip install --force-reinstall dist/*.whl
+mycli --version</code></pre>
+<h3>模块化与发布的关系</h3>
+<p>模块边界清晰,打包才简单:公共 API/内部实现分离;依赖单向;数据/入口显式;版本独立。发布失败往往暴露结构问题,不要只修 CI 脚本。</p>
+
+<h3>包初始化顺序/__init__ 副作用</h3>
+<p>导入包先执行包 `__init__.py`,再执行子模块;`__init__` 若导入子模块,子模块又导入包,容易半初始化。保持 `__init__` 轻量;不要在导入时读网络/启动线程。需要初始化调用显式 `init()`。</p>
+<pre><code># 不推荐
+# __init__.py: from .db import connect; connect()
+# 推荐:暴露函数,由 main 调用</code></pre>
+<h3>可安装包的最小验收</h3>
+<p>干净 venv 安装 wheel;导入/版本/入口/数据/卸载全部通过;再跑测试。通过后,模块/包/venv 这一节才算完成。</p>
+
+<h3>多进程/子进程中的导入</h3>
+<p>子进程/多进程会重新导入模块并执行顶层代码;主模块要放在 `if __name__ == "__main__":` 下,避免 Windows spawn 递归创建进程。模块级全局状态不会自动共享;配置通过参数/环境传入。测试 spawn 模式,不要只在 fork 上验证。</p>
+<pre><code>from multiprocessing import Process
+def work(x): print(x)
+if __name__ == "__main__":
+    p=Process(target=work,args=(1,)); p.start(); p.join()</code></pre>
+<h3>模块导入与测试隔离</h3>
+<p>测试修改环境/模块全局后要恢复;用 fixture/子进程;不要依赖测试顺序。导入失败时先验证干净环境,再查本机 path/缓存。模块节的核心是“可复现的导入与安装”。</p>
+
+<h3>发布后版本错乱的排查</h3>
+<p>先确认运行的是哪个解释器/哪个安装: `which python`、`python -m pip show pkg`、`pkg.__file__`;再确认版本/入口/数据。多个环境共存时,命令可能指向另一个 venv;CI/服务要固定绝对路径。不要用“重装试试”代替定位。</p>
+
+<h3>editable 安装与缓存</h3>
+<p>editable 安装通过路径钩子指向源码,修改立即生效;但打包元数据/数据文件/入口可能需重装,且不同后端行为不同。发布前必须用普通 wheel 安装验证,不要用 editable 的“能导入”代替打包验收。pip 缓存可能复用旧 wheel,排查时加 `--no-cache-dir`。</p>
+
+<h3>依赖缓存/构建缓存</h3>
+<p>CI 缓存 pip/wheel 可加速,但缓存键要包含 Python/平台/锁文件;缓存损坏时清理重建。不要缓存 `.venv` 跨平台复用。</p>
+
+<h3>离线安装</h3>
+<p>目标机无网时,先在联网机 `pip download` 依赖/构建 wheel,再拷贝安装;校验哈希/平台。</p>
+<p>并记录哈希、平台和版本信息。</p></article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
 <a href="#module">模块基础</a>

@@ -1825,6 +1825,26 @@
       "next": null,
       "type": "lesson",
       "order": 92
+    },
+    {
+      "lessonId": "python.modules",
+      "tutorialId": "python",
+      "chapter": "模块、包与虚拟环境",
+      "title": "模块、包与虚拟环境",
+      "outcome": "import/包/venv/pyproject/打包/依赖/插件",
+      "category": "Python",
+      "canonical": "/python/py-modules/",
+      "aliases": [],
+      "coverId": "cover:py-modules",
+      "coverPath": "/shared/covers/py-modules.svg",
+      "coverAlt": "Python模块",
+      "sourceRef": "/python/py-modules/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 93
     }
   ]
 }
