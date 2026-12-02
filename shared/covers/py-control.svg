@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Python控制流与函数:分支、循环、调用">
+  <defs><linearGradient id="pb3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F4FAF8"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#pb3)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="52" y="70" width="88" height="40" rx="6"/><path d="M96 110v34M96 144l-30 22M96 144l30 22"/><rect x="44" y="166" width="62" height="34" rx="6"/><rect x="116" y="166" width="62" height="34" rx="6"/><path d="M96 200v24M96 224h160"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><path d="M200 108c36-30 72-30 108 0s72 30 108 0"/><path d="M200 160c36 30 72 30 108 0s72-30 108 0"/><path d="M308 108v52"/></g>
+  <g fill="none" stroke="#B45309" stroke-width="2"><rect x="270" y="82" width="76" height="36" rx="6"/><rect x="270" y="150" width="76" height="36" rx="6"/><path d="M308 118v32"/></g>
+  <g fill="#B45309"><circle cx="308" cy="236" r="6"/><circle cx="96" cy="52" r="5"/></g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Python综合项目:模块、数据、测试、命令行与打包">
+  <defs><linearGradient id="pb10" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EEF8FF"/><stop offset="1" stop-color="#F6F3FF"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#pb10)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="52" y="64" width="100" height="64" rx="7"/><rect x="170" y="64" width="100" height="64" rx="7"/><rect x="288" y="64" width="100" height="64" rx="7"/><rect x="52" y="152" width="100" height="64" rx="7"/><rect x="170" y="152" width="100" height="64" rx="7"/><rect x="288" y="152" width="100" height="64" rx="7"/></g>
+  <g stroke="#0F766E" stroke-width="1.8" fill="none"><path d="M152 96h18M270 96h18M152 184h18M270 184h18M102 128v24M220 128v24M338 128v24"/></g>
+  <g fill="#B45309"><circle cx="120" cy="96" r="5"/><circle cx="238" cy="96" r="5"/><circle cx="356" cy="96" r="5"/><circle cx="120" cy="184" r="5"/><circle cx="238" cy="184" r="5"/><circle cx="356" cy="184" r="5"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="64" y="56">src/</text><text x="182" y="56">data/</text><text x="300" y="56">tests/</text><text x="64" y="144">cli/</text><text x="182" y="144">docs/</text><text x="300" y="144">dist/</text></g>
+</svg>

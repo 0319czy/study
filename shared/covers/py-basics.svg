@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Python基础语法:REPL、缩进与运行">
+  <defs><linearGradient id="pb1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#FFF8EE"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#pb1)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <rect x="44" y="50" width="240" height="170" rx="9" fill="#0B1117"/>
+  <g font-family="ui-monospace,monospace" font-size="9"><text x="58" y="76" fill="#5EEAD4">&gt;&gt;&gt; name = "Ada"</text><text x="58" y="96" fill="#93C5FD">&gt;&gt;&gt; for i in range(3):</text><text x="76" y="114" fill="#C7D3DF">... print(i)</text><text x="58" y="134" fill="#86EFAC">0 1 2</text><text x="58" y="158" fill="#5EEAD4">&gt;&gt;&gt; def add(a,b):</text><text x="76" y="176" fill="#C7D3DF">... return a+b</text><text x="58" y="198" fill="#FBBF24">indent matters</text></g>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="322" y="76" width="92" height="54" rx="7"/><path d="M338 98h60M338 112h42"/><rect x="322" y="150" width="92" height="44" rx="7"/><path d="M338 172h44"/></g>
+  <g fill="#B45309"><circle cx="400" cy="60" r="5"/></g>
+</svg>

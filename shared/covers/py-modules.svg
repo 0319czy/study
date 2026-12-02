@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Python模块包与虚拟环境:包层级与隔离环境">
+  <defs><linearGradient id="pb4" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F6F3FF"/><stop offset="1" stop-color="#EEF8FF"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#pb4)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><path d="M44 72h72v54H44zM132 72h72v54h-72zM220 72h72v54h-72z"/><path d="M80 126v24h176v-24M168 126v24"/><path d="M44 150h248v54H44z"/><path d="M68 168h80M68 184h48"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><circle cx="366" cy="112" r="52"/><circle cx="366" cy="112" r="34"/><path d="M366 60v104M314 112h104M330 76l72 72M402 76l-72 72"/></g>
+  <g fill="#B45309"><circle cx="366" cy="112" r="6"/><circle cx="80" cy="52" r="4"/><circle cx="168" cy="52" r="4"/><circle cx="256" cy="52" r="4"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="52" y="66">package/</text><text x="326" y="52">venv</text><text x="52" y="220">__init__.py</text></g>
+</svg>

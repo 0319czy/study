@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Python面向对象与类型注解:类、对象、继承与类型">
+  <defs><linearGradient id="pb7" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F6F3FF"/><stop offset="1" stop-color="#EAF2FF"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#pb7)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="50" y="66" width="140" height="90" rx="8"/><path d="M50 94h140M66 82h48M66 112h96M66 132h72"/><rect x="250" y="66" width="150" height="64" rx="8"/><path d="M266 88h116M266 106h80"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><circle cx="120" cy="200" r="26"/><circle cx="220" cy="200" r="26"/><circle cx="320" cy="200" r="26"/><path d="M120 174v-18M220 174v-18M320 174v-18M146 200h48M246 200h48"/></g>
+  <g fill="#B45309"><circle cx="250" cy="52" r="5"/><circle cx="400" cy="52" r="5"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="58" y="58">class</text><text x="258" y="58">type hints</text><text x="98" y="240">object</text></g>
+</svg>

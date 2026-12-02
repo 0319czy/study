@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Python测试与调试:断言、pytest与调试器">
+  <defs><linearGradient id="pb8" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F4FAF8"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#pb8)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="44" y="64" width="160" height="64" rx="7"/><rect x="44" y="142" width="160" height="64" rx="7"/><path d="M60 88h108M60 106h72M60 166h108M60 184h86"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="3"><path d="M236 92l20 20 36-40M236 170l20 20 36-40"/></g>
+  <g fill="none" stroke="#B45309" stroke-width="2"><rect x="330" y="76" width="96" height="124" rx="8"/><path d="M346 100h64M346 120h48M346 140h56M346 160h36"/><circle cx="378" cy="190" r="4"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="52" y="54">arrange/act/assert</text><text x="338" y="66">pytest -q</text></g>
+</svg>

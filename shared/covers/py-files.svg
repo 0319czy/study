@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Python文件异常与日志:文件、异常、日志记录">
+  <defs><linearGradient id="pb5" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF7ED"/><stop offset="1" stop-color="#EEF8FF"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#pb5)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><path d="M50 66l38-18h62l16 18v132H50z"/><path d="M50 66h116"/><path d="M66 94h76M66 112h60M66 130h70"/></g>
+  <g fill="none" stroke="#B45309" stroke-width="2"><path d="M256 74l48 82h-96z"/><path d="M256 104v26M256 142v6"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><rect x="336" y="70" width="88" height="118" rx="7"/><path d="M350 94h56M350 112h44M350 130h52M350 148h36"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="58" y="220">read/write</text><text x="244" y="220">try/except</text><text x="344" y="220">logging</text></g>
+</svg>

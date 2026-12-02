@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Python数据处理:CSV表格、JSON与正则">
+  <defs><linearGradient id="pb6" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EEF8FF"/><stop offset="1" stop-color="#FFF8EE"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#pb6)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><path d="M44 70h180v120H44zM44 94h180M104 70v120M164 70v120M44 136h180"/><path d="M56 82h36M116 82h36M176 82h34M56 110h30M116 110h36M176 110h28M56 152h32M116 152h34M176 152h30"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><path d="M252 92c0-20 22-28 38-14 16-18 44-4 40 18 20 4 22 32 0 38-8 18-38 20-46 2-22 12-44-8-36-28-12-4-12-14 4-16z"/><path d="M268 116h24M300 106h18M300 126h12"/></g>
+  <g fill="none" stroke="#B45309" stroke-width="2"><circle cx="382" cy="104" r="12"/><circle cx="414" cy="104" r="12"/><path d="M370 104h12M426 104h12M382 92v-12M414 116v12"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="44" y="214">CSV</text><text x="262" y="214">JSON</text><text x="380" y="214">regex</text></g>
+</svg>
