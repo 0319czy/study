@@ -1965,6 +1965,26 @@
       "next": null,
       "type": "lesson",
       "order": 99
+    },
+    {
+      "lessonId": "ds.array",
+      "tutorialId": "ds",
+      "chapter": "数组",
+      "title": "数组",
+      "outcome": "连续内存/下标/扩容/双指针/窗口/前缀和/差分/二维/字符串",
+      "category": "数据结构",
+      "canonical": "/ds/array/",
+      "aliases": [],
+      "coverId": "cover:ds-ch03",
+      "coverPath": "/shared/covers/ds-ch03.svg",
+      "coverAlt": "数据结构数组",
+      "sourceRef": "/ds/array/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 101
     }
   ]
 }

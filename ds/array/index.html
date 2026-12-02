@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Python 学科主页:正式 Python 3.12 语法、传感器 CSV 项目、argparse 与 pytest;按章组可点课节,进度续学。" />
+<title>数组 · 数据结构</title>
+<link rel="stylesheet" href="/shared/tokens.css" />
+<style>
+:root { --subject-max: 1120px; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--tok-bg); color: var(--tok-text); font-family: var(--tok-font-sans); font-size: 17px; line-height: 1.72; }
+a { color: var(--tok-brand-strong); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 50; background: var(--tok-surface); color: var(--tok-text); padding: 10px 14px; border-radius: var(--tok-radius-sm); }
+.skip:focus { top: 12px; }
+.topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--tok-surface) 94%, transparent); border-bottom: 1px solid var(--tok-line); backdrop-filter: blur(8px); }
+.topbar-inner { max-width: var(--subject-max); margin: 0 auto; padding: 9px 24px; display: flex; align-items: center; gap: 18px; }
+.brand { font-weight: 700; color: var(--tok-text); text-decoration: none; white-space: nowrap; }
+.brand i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tok-brand); margin-right: 8px; }
+.topnav { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 14px; }
+.topnav a { color: var(--tok-muted); text-decoration: none; padding: 5px 2px; }
+.topnav a:hover, .topnav a[aria-current="page"] { color: var(--tok-brand-strong); border-bottom: 2px solid var(--tok-brand); }
+.theme-btn { border: 1px solid var(--tok-line); background: var(--tok-surface); color: var(--tok-text); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+main { max-width: var(--subject-max); margin: 0 auto; padding: 20px 24px 56px; }
+.hero { min-height: 180px; max-height: 260px; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 20px 22px; background: var(--tok-surface); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); }
+.hero-copy { min-width: 0; }
+.kicker { font-size: 12.5px; font-family: var(--tok-font-mono); color: var(--tok-brand-strong); letter-spacing: .04em; text-transform: uppercase; }
+h1 { margin: 5px 0 6px; font-size: clamp(27px, 3vw, 36px); line-height: 1.16; letter-spacing: -.01em; }
+.hero-summary { margin: 0; color: var(--tok-muted); font-size: 14.5px; line-height: 1.6; max-width: 65ch; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--tok-muted); }
+.hero-meta b { color: var(--tok-text); font-weight: 600; }
+.hero-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 190px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: var(--tok-radius-sm); padding: 8px 13px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--tok-brand); color: var(--ui-on-accent); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; border-color: var(--tok-line); color: var(--tok-text); }
+.continue { display: none; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--tok-brand); background: var(--tok-brand-soft); border-radius: var(--tok-radius-sm); font-size: 13.5px; line-height: 1.5; }
+.continue a { font-weight: 650; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 0; border-bottom: 1px solid var(--tok-line); }
+.tab { appearance: none; border: 0; background: transparent; color: var(--tok-muted); font: inherit; font-size: 14.5px; padding: 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--tok-text); border-bottom-color: var(--tok-brand); font-weight: 700; }
+.panel { display: none; padding-top: 18px; }
+.panel.active { display: block; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.section-title h2 { margin: 0; font-size: 21px; }
+.section-title p { margin: 0; color: var(--tok-muted); font-size: 13px; }
+.path { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.path li { border: 1px solid var(--tok-line); background: var(--tok-surface); border-radius: var(--tok-radius-sm); padding: 12px 14px 12px 48px; position: relative; font-size: 14px; line-height: 1.65; }
+.path li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 14px; top: 12px; color: var(--tok-brand-strong); font-family: var(--tok-font-mono); font-size: 13px; }
+.path b { color: var(--tok-text); }
+.course-group { margin: 18px 0 0; }
+.course-group h3 { margin: 0 0 7px; font-size: 15.5px; color: var(--tok-text); }
+.course-group h3 span { color: var(--tok-muted); font-weight: 400; font-size: 13px; }
+.course-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 22px; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); text-decoration: none; margin: 7px 0; }
+.course-row:hover { border-color: var(--tok-brand); background: var(--tok-surface-2); }
+.course-row .no { font-family: var(--tok-font-mono); color: var(--tok-brand-strong); font-size: 14px; }
+.course-row .main b { display: block; font-size: 15.5px; line-height: 1.4; }
+.course-row .main small { display: block; margin-top: 2px; color: var(--tok-muted); font-size: 12.5px; line-height: 1.5; }
+.course-row .status { font-size: 12px; color: var(--tok-muted); border: 1px solid var(--tok-line); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.course-row .status.done { color: var(--tok-success); border-color: var(--tok-success); background: var(--tok-brand-soft); }
+.course-row .arrow { color: var(--tok-muted); font-size: 18px; }
+.practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 12px; }
+.practice { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); padding: 14px; }
+.practice h3 { margin: 0 0 5px; font-size: 15px; }
+.practice p { margin: 0 0 8px; color: var(--tok-muted); font-size: 13px; line-height: 1.65; }
+.practice a { font-weight: 600; font-size: 13.5px; }
+.foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--tok-line); color: var(--tok-muted); font-size: 12.5px; line-height: 1.8; }
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; max-height: none; min-height: 0; }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; }
+  .hero-actions .btn { flex: 1 1 150px; }
+  .topnav { display: none; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  main { padding: 14px 14px 40px; }
+  .hero { padding: 13px 14px; gap: 12px; }
+  .hero-summary { font-size: 14px; line-height: 1.5; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tab { white-space: nowrap; }
+  .course-row { grid-template-columns: 34px minmax(0,1fr) auto; }
+  .course-row .arrow { display: none; }
+  .course-row .status { grid-column: 2; justify-self: start; }
+}
+html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
+
+/* 课程总站知识点封面列表 */
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 18px}
+.cover-card{display:block;border:1px solid var(--tok-line);border-radius:10px;background:var(--tok-surface);color:var(--tok-text);text-decoration:none;padding:10px;min-width:0}
+.cover-card:hover{border-color:var(--tok-brand)}
+.cover-card svg{display:block;width:100%;height:72px;border-radius:7px;margin-bottom:7px}
+.cover-card b{display:block;font-size:14px}
+.cover-card span{display:block;color:var(--tok-muted);font-size:12px;line-height:1.45;margin-top:2px}
+@media(max-width:700px){.cover-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style data-nav-mobile-fix="1">
+@media (max-width: 720px) {
+  .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
+  .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
+  .topnav .navlinks { display:none !important; }
+  .topnav .nav-toggle { display:inline-flex !important; }
+  .topnav .navsearch { display:inline-flex !important; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks { display:flex !important; position:absolute; left:0; right:0; top:100%; flex-direction:column; gap:2px; padding:8px 12px 10px; background:var(--tok-surface); border-bottom:1px solid var(--tok-line); box-shadow:0 10px 24px rgba(0,0,0,.25); z-index:71; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a { padding:10px 4px; border-bottom:1px solid var(--tok-line); }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a:last-child { border-bottom:0; }
+  pre.code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+}
+@media (min-width: 721px) { .topnav .nav-toggle { display:none !important; } }
+<style>.cover-card img{display:block;width:100%;max-width:100%;height:72px;object-fit:cover;border-radius:7px;margin-bottom:7px}
+</style></style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/ds/">数据结构</a> / 数组</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">DATA STRUCTURES · ARRAY</p>
+    <h1>数组:连续内存上的下标、扩容与区间技巧</h1>
+    <p class="lead">数组是最基础的线性结构:一段连续内存 + 下标换算。这一节讲清地址计算、静态/动态数组、扩容摊还、插入删除移动、越界与缓存,再讲双指针、滑动窗口、前缀和、差分、二维数组与字符串。</p>
+    <p class="lesson-meta">适合:零基础起步 · 先修:变量/循环/函数 · 语言:C11 + Python</p>
+  </div>
+  <img src="/shared/covers/ds-ch03.svg" alt="数据结构数组:连续内存与下标" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="数据结构七节"><b>数据结构七节</b><a href="/ds/array/" class="active">数组</a><a href="/ds/list/">链表</a><a href="/ds/stack-queue/">栈与队列</a><a href="/ds/hash/">哈希表</a><a href="/ds/tree/">树</a><a href="/ds/sort/">排序</a><a href="/ds/complexity/">复杂度</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="model">
+<h2>一、数组是什么:连续内存 + 下标</h2>
+<p>数组把同类型元素放在一段连续内存里;第 i 个元素的地址 = 首地址 + i × 元素大小。因为地址能直接算出来,按下标读写是 O(1)。代价是:长度固定(静态数组)、插入/删除要移动元素、必须预先知道容量。</p>
+<pre><code>int a[5] = {10, 20, 30, 40, 50};
+// &amp;a[i] == a + i * sizeof(int)
+printf("%d\n", *(a + 3)); // 40</code></pre>
+<p>三个概念要分开:长度(length)是当前元素个数;容量(capacity)是已分配空间能放多少;下标(index)从 0 开始。合法下标是 0..length-1;length 位置只能写不能读。C 不做越界检查,越界是未定义行为,不是“读到 0”。</p>
+<h3>为什么从 0 开始</h3>
+<p>下标本质是“偏移量”:a[0] 偏移 0,a[i] 偏移 i。若从 1 开始,地址公式要写成 base+(i-1)*size,多一次减法;0 基让公式最简。数学上区间 [0,n) 也让循环边界更统一。</p>
+<pre><code>for (int i = 0; i &lt; n; i++) sum += a[i];</code></pre>
+<h3>数组名/指针/退化</h3>
+<p>C 里数组名在大多数表达式退化为首元素指针;`sizeof(a)` 在定义所在作用域仍是整个数组大小,传参后退化为指针大小。函数参数 `int a[]` 等于 `int *a`,长度必须另传。</p>
+<pre><code>void f(int a[], int n); // 等价 int *a
+size_t n = sizeof(a) / sizeof(a[0]); // 仅在同一作用域有效</code></pre>
+</section>
+
+<section id="static">
+<h2>二、静态数组:长度固定与初始化</h2>
+<p>静态数组在编译期/栈上分配,长度必须是常量表达式(C99 变长数组是例外,但栈空间有限)。初始化:`{0}` 全零;指定下标 `[3]=7`;字符串 `char s[]="abc"` 含结尾 `\0`。未显式初始化的局部数组是垃圾值,不要读。</p>
+<pre><code>int a[5] = {0};          // 全 0
+int b[5] = {1, 2};       // 1,2,0,0,0
+int c[] = {1, 2, 3};     // 长度 3
+char s[] = "abc";        // 长度 4,含 '\0'</code></pre>
+<h3>长度/容量/哨兵</h3>
+<p>静态数组的长度就是编译期常量;逻辑长度用单独变量 n 维护。不要用“值为 0”判断结尾——0 可能是合法数据;字符串才用 `\0` 哨兵。</p>
+<h3>栈/全局/堆</h3>
+<p>局部数组在栈上,太大栈溢出;全局/静态在数据段;动态在堆。大数组用 malloc 或 static,不要 `int a[10000000]` 放栈上。</p>
+</section>
+
+<section id="dynamic">
+<h2>三、动态数组:容量、扩容与摊还</h2>
+<p>动态数组维护 `data/capacity/length`;插入前若 length==capacity,申请更大空间(常见 2 倍),拷贝旧元素,释放旧空间。单次扩容 O(n),但连续 n 次追加的总代价 O(n),均摊每次 O(1)。</p>
+<pre><code>typedef struct { int *data; size_t len, cap; } Vec;
+int vec_push(Vec *v, int x) {
+    if (v-&gt;len == v-&gt;cap) {
+        size_t nc = v-&gt;cap ? v-&gt;cap * 2 : 4;
+        int *p = realloc(v-&gt;data, nc * sizeof *p);
+        if (!p) return -1;
+        v-&gt;data = p; v-&gt;cap = nc;
+    }
+    v-&gt;data[v-&gt;len++] = x;
+    return 0;
+}</code></pre>
+<h3>为什么 2 倍/1.5 倍</h3>
+<p>固定增量(+1)会让 n 次追加总代价 O(n²);按比例增长才有摊还 O(1)。2 倍简单但可能浪费近一半空间;1.5 倍更省内存、复用旧块概率更高。关键是“按比例”,不是具体倍数。</p>
+<h3>realloc 语义/失败/别名</h3>
+<p>realloc 成功可能搬家,旧指针失效;失败返回 NULL 且原块仍在。必须用临时指针接收,成功后再覆盖。扩容后不要保留指向旧数据的指针。</p>
+<pre><code>int *p = realloc(v-&gt;data, nc * sizeof *p);
+if (!p) return -1;   // 原 data 仍有效
+v-&gt;data = p;</code></pre>
+<h3>缩容/清空/释放</h3>
+<p>删除大量元素后可缩容,但频繁缩容会抖动;设置阈值(如 len &lt; cap/4 才减半)。清空只改 len,不释放;销毁要 free 并置 NULL。</p>
+</section>
+
+<section id="index">
+<h2>四、下标运算与越界</h2>
+<p>合法访问必须 0 ≤ i &lt; len。C 不检查;负下标/越界可能读到其他变量、崩溃或看似正常。防御:入口校验、循环边界用 len、断言、静态分析/ASan。</p>
+<pre><code>if (i &lt; 0 || (size_t)i &gt;= v-&gt;len) return -1;
+return v-&gt;data[i];</code></pre>
+<h3>无符号下标的坑</h3>
+<p>`size_t i` 减到 0 再 `i--` 会变成超大数,循环失控。倒序循环用 `for (size_t i=n; i-- &gt; 0; )` 或带符号下标并保证 n&gt;0。</p>
+<pre><code>for (size_t i = n; i-- &gt; 0; ) use(a[i]);</code></pre>
+<h3>地址/指针算术</h3>
+<p>`a+i` 指向第 i 个元素;`*(a+i)` 等于 `a[i]`;`&amp;a[i]` 是元素地址。指针相减得到元素个数(同一数组内)。不要跨数组比较/相减。</p>
+</section>
+
+<section id="insert">
+<h2>五、插入/删除:移动与边界</h2>
+<p>在下标 p 插入:把 p..len-1 整体后移一位,写 a[p],len++。删除 p:把 p+1..len-1 前移一位,len--。两者最坏 O(n);尾部操作 O(1)。移动必须从后往前/从前往后,方向错会覆盖数据。</p>
+<pre><code>// 插入,从后往前
+for (size_t i = v-&gt;len; i &gt; p; i--) v-&gt;data[i] = v-&gt;data[i-1];
+v-&gt;data[p] = x; v-&gt;len++;
+
+// 删除,从前往后
+for (size_t i = p; i + 1 &lt; v-&gt;len; i++) v-&gt;data[i] = v-&gt;data[i+1];
+v-&gt;len--;</code></pre>
+<h3>边界:p=0/p=len/空表/满表</h3>
+<p>插入允许 p==len(追加);p&gt;len 非法。删除要求 p&lt;len;空表不能删。满表插入前先扩容。删除后旧尾元素可不清,但逻辑长度已减,不要读。</p>
+<h3>批量删除/双指针压缩</h3>
+<p>删除所有满足条件的元素,不要反复单删 O(n²);用读写指针一次扫描:保留的写到 write,最后 len=write。O(n)、O(1)。</p>
+<pre><code>size_t w = 0;
+for (size_t r = 0; r &lt; n; r++) if (keep(a[r])) a[w++] = a[r];
+n = w;</code></pre>
+</section>
+
+<section id="two-pointer">
+<h2>六、双指针:相向/同向/快慢</h2>
+<p>双指针利用下标单调移动把 O(n²) 降到 O(n)。相向:有序数组两数之和、反转、回文;同向:删除重复、压缩、滑动窗口;快慢:环检测(链表更典型)。关键是不回退,每一步排除一个候选。</p>
+<pre><code>// 有序数组两数之和
+int l = 0, r = n - 1;
+while (l &lt; r) {
+    int s = a[l] + a[r];
+    if (s == target) return 1;
+    if (s &lt; target) l++; else r--;
+}</code></pre>
+<h3>为什么正确</h3>
+<p>若 a[l]+a[r] &lt; target,则 a[l] 与任何 ≤a[r] 的数相加都更小,a[l] 可排除;反之排除 a[r]。每步排除一个,最多 2n 步。</p>
+<h3>反转/回文/原地删除</h3>
+<p>反转用 l/r 交换;回文比较到相遇;删除重复用同向写指针。注意相遇条件 `<` 还是 `<=`,以及空/单元素。</p>
+</section>
+
+<section id="window">
+<h2>七、滑动窗口:连续子数组</h2>
+<p>窗口用 [l,r) 表示;右端扩张、左端收缩,维护窗口内状态(和/计数/哈希)。每个元素最多进出一次,O(n)。适用:最长/最短满足条件的连续子数组、定长窗口。</p>
+<pre><code>int l = 0, sum = 0, best = 0;
+for (int r = 0; r &lt; n; r++) {
+    sum += a[r];
+    while (sum &gt; limit) sum -= a[l++];
+    if (r - l + 1 &gt; best) best = r - l + 1;
+}</code></pre>
+<h3>定长窗口</h3>
+<p>先算前 k 个和,再每次加右减左;不要每次重算 O(k)。注意 k&gt;n、k=0。</p>
+<h3>计数窗口/字符集</h3>
+<p>窗口内含重复字符时,用计数数组/哈希判断;收缩到合法。维护“不同字符数”要小心减到 0 时删除键。</p>
+</section>
+
+<section id="prefix">
+<h2>八、前缀和与差分</h2>
+<p>前缀和 `pre[i]=a[0]+...+a[i-1]`,区间和 `[l,r)` = pre[r]-pre[l],O(1)。构建 O(n),空间 O(n)。适合多次区间查询、子数组和计数。</p>
+<pre><code>pre[0] = 0;
+for (int i = 0; i &lt; n; i++) pre[i+1] = pre[i] + a[i];
+sum(l, r) = pre[r] - pre[l];</code></pre>
+<h3>差分:区间加</h3>
+<p>对 [l,r] 全体加 v:diff[l]+=v, diff[r+1]-=v;最后前缀和还原。m 次区间修改 O(m+n),适合离线批量更新。</p>
+<pre><code>diff[l] += v; diff[r+1] -= v;
+for (int i = 1; i &lt;= n; i++) diff[i] += diff[i-1];</code></pre>
+<h3>二维前缀和</h3>
+<p>`pre[i][j]` 为左上角矩形和;容斥:`pre[x2][y2]-pre[x1][y2]-pre[x2][y1]+pre[x1][y1]`。注意下标/边界统一用半开区间。</p>
+</section>
+
+<section id="matrix">
+<h2>九、二维数组与稀疏矩阵</h2>
+<p>C 二维数组按行连续:`a[i][j]` 地址 = base + (i*cols+j)*size。行优先遍历缓存友好;列优先跳内存。动态二维用一维数组 `data[i*cols+j]` 或指针数组。</p>
+<pre><code>int *a = malloc(rows * cols * sizeof *a);
+#define A(i,j) a[(i)*cols + (j)]</code></pre>
+<h3>稀疏矩阵</h3>
+<p>非零少时存三元组 (row,col,value) 或 CSR;矩阵乘法/转置按稀疏结构遍历。稠密矩阵不要用稀疏结构,反之亦然。</p>
+<h3>矩阵转置/旋转</h3>
+<p>转置交换 i/j;原地方阵转置只遍历上三角。旋转 90° 可先转置再翻转行;注意索引方向。</p>
+</section>
+
+<section id="string">
+<h2>十、字符串:字符数组与不可变</h2>
+<p>C 字符串是以 `\0` 结尾的 char 数组;长度不含 `\0`;`strlen` O(n),循环里反复调用会 O(n²)。Python str 不可变,拼接 `+=` 可能 O(n²),用 list + join。</p>
+<pre><code>size_t n = strlen(s);
+for (size_t i = 0; i &lt; n; i++) { ... }</code></pre>
+<h3>字符集/编码/大小写</h3>
+<p>ASCII 用 0..127;中文 UTF-8 多字节,不能按字节当字符。大小写转换用库函数并转 unsigned char,避免负值未定义。</p>
+<h3>子串/模式匹配</h3>
+<p>暴力匹配 O(nm);KMP 用 next 数组 O(n+m)(见字符串专题)。先保证边界/空串/重叠。</p>
+</section>
+
+<section id="complexity">
+<h2>十一、复杂度与缓存:数组为什么快</h2>
+<p>数组随机访问 O(1),插入删除 O(n),查找无序 O(n)/有序二分 O(log n)。连续内存带来缓存局部性:顺序遍历预取友好,比链表跳指针快很多。渐近复杂度相同,常数可能差一个数量级。</p>
+<pre><code>// 顺序访问,缓存友好
+for (int i = 0; i &lt; n; i++) sum += a[i];</code></pre>
+<h3>空间/原地/稳定性</h3>
+<p>原地算法额外 O(1);复制/前缀和 O(n)。排序稳定性看相等元素相对顺序;数组插入保持稳定,快排通常不稳定。</p>
+<h3>常见错误</h3>
+<p>越界、未初始化、长度/容量混、realloc 丢失、无符号倒序、循环里 strlen、删除方向错、窗口边界差一。每个都能用测试/断言发现。</p>
+</section>
+
+<section id="practice">
+<h2>十二、练习与验收</h2>
+<p>1) 实现动态数组 push/pop/insert/erase;2) 二分查找(含重复边界);3) 有序两数之和;4) 删除重复(原地);5) 最长无重复子串;6) 前缀和区间查询;7) 差分区间加;8) 二维前缀和;9) 矩阵转置;10) 字符串反转。每题写边界/复杂度/测试。</p>
+<pre><code>int lower_bound(int *a, int n, int x) {
+    int l = 0, r = n;
+    while (l &lt; r) { int m = l + (r-l)/2; if (a[m] &lt; x) l = m+1; else r = m; }
+    return l;
+}</code></pre>
+<p>验收:能画内存布局、解释摊还、手写插入删除、正确使用双指针/窗口/前缀和,并说出复杂度与边界。做到这些,数组节完成。</p>
+</section>
+
+
+<h3>完整动态数组实现:创建/销毁/边界</h3>
+<p>工程代码要把“长度/容量/所有权/错误码”写清。创建返回结构体或指针;失败返回错误;push/pop/insert/erase 都先校验;销毁只释放一次。下面这份实现不依赖任何库,可以直接编译测试。</p>
+<pre><code>#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct { int *data; size_t len, cap; } Vec;
+
+int vec_init(Vec *v, size_t cap) {
+    v-&gt;data = cap ? malloc(cap * sizeof *v-&gt;data) : NULL;
+    v-&gt;len = 0; v-&gt;cap = v-&gt;data ? cap : 0;
+    return cap &amp;&amp; !v-&gt;data ? -1 : 0;
+}
+void vec_free(Vec *v) { free(v-&gt;data); v-&gt;data=NULL; v-&gt;len=v-&gt;cap=0; }
+</code></pre>
+<p>注意 `cap==0` 时 malloc(0) 行为实现相关,直接给 NULL 更稳;free(NULL) 合法。初始容量只是优化,不是语义;push 必须能自己扩容。</p>
+<h3>插入/删除的完整边界</h3>
+<p>insert(pos,x) 允许 pos∈[0,len];pos&gt;len 返回错误。erase(pos) 要求 pos&lt;len。两者都先确保容量。删除后 len--,不一定要清零尾元素,但调试构建可以清零帮助发现悬空读。</p>
+<pre><code>int vec_insert(Vec *v, size_t pos, int x) {
+    if (pos &gt; v-&gt;len) return -1;
+    if (v-&gt;len == v-&gt;cap &amp;&amp; vec_grow(v) != 0) return -1;
+    memmove(v-&gt;data + pos + 1, v-&gt;data + pos,
+            (v-&gt;len - pos) * sizeof *v-&gt;data);
+    v-&gt;data[pos] = x; v-&gt;len++;
+    return 0;
+}
+int vec_erase(Vec *v, size_t pos) {
+    if (pos &gt;= v-&gt;len) return -1;
+    memmove(v-&gt;data + pos, v-&gt;data + pos + 1,
+            (v-&gt;len - pos - 1) * sizeof *v-&gt;data);
+    v-&gt;len--;
+    return 0;
+}</code></pre>
+<p>`memmove` 处理重叠区间,比手写循环更清楚;移动字节数是“元素个数×元素大小”,不是下标差。空区间 memmove 合法,但指针要在同一数组/一过尾。</p>
+<h3>扩容函数与失败恢复</h3>
+<p>grow 只负责申请/拷贝/替换;失败不改原结构。倍增时防溢出:`nc &lt; cap` 或 `nc * sizeof(int)` 溢出都返回错误。容量上限不是“越大越好”,要按可用内存限制。</p>
+<pre><code>static int vec_grow(Vec *v) {
+    size_t nc = v-&gt;cap ? v-&gt;cap * 2 : 4;
+    if (nc &lt; v-&gt;cap || nc &gt; SIZE_MAX / sizeof *v-&gt;data) return -1;
+    int *p = realloc(v-&gt;data, nc * sizeof *p);
+    if (!p) return -1;
+    v-&gt;data = p; v-&gt;cap = nc;
+    return 0;
+}</code></pre>
+<h3>摊还分析:为什么不是每次 O(n)</h3>
+<p>从容量 1 开始倍增,第 k 次扩容拷贝 1+2+4+...+2^(k-1)=2^k-1 个元素,而总追加次数约 2^k,所以总拷贝 &lt; 2n,均摊每次 &lt; 2 次拷贝。若每次只加 1 容量,总拷贝 1+2+...+n=O(n²),均摊 O(n)。这就是“按比例增长”的核心。</p>
+<h3>缩容/抖动</h3>
+<p>删除到 len=cap/2 就缩容,可能导致“删一个缩、加一个扩”的抖动。常见策略:len &lt; cap/4 时缩到 cap/2,留出缓冲区;或只在显式 shrink 时缩。缩容也要用 realloc 临时指针。</p>
+<h3>迭代器失效</h3>
+<p>扩容后旧指针/迭代器全部失效;插入/删除后 pos 之后的引用也可能失效。C 里没有自动检查,接口文档必须写清“哪些操作会让指针失效”。遍历时不要 push;需要边遍历边改就先收集下标。</p>
+
+<h3>二分查找:区间语义与四种变体</h3>
+<p>二分的坑几乎都来自区间定义。统一用半开区间 [l,r):l 是候选起点,r 是候选终点(不含);循环条件 l&lt;r;中点 m=l+(r-l)/2;根据条件收缩到 [l,m) 或 [m+1,r)。这样不会死循环,也容易推导边界。</p>
+<pre><code>int lower_bound(int *a, int n, int x) {
+    int l = 0, r = n;
+    while (l &lt; r) {
+        int m = l + (r - l) / 2;
+        if (a[m] &lt; x) l = m + 1; else r = m;
+    }
+    return l; // 第一个 &gt;= x
+}
+int upper_bound(int *a, int n, int x) {
+    int l = 0, r = n;
+    while (l &lt; r) {
+        int m = l + (r - l) / 2;
+        if (a[m] &lt;= x) l = m + 1; else r = m;
+    }
+    return l; // 第一个 &gt; x
+}</code></pre>
+<p>lower_bound 返回插入位置;若 l==n 表示所有元素 &lt; x。upper_bound-lower_bound 是 x 的出现次数。找“最后一个 ≤x”可转成 upper_bound-1,注意空数组/无解。</p>
+<h3>旋转数组/峰值/答案二分</h3>
+<p>旋转有序数组:先判断哪半有序,再决定收缩方向;有重复时最坏 O(n)。峰值:比较 a[m] 与 a[m+1],向上升一侧走。答案二分:对“可行性”单调的答案区间二分,check 函数 O(n),总 O(n log V)。</p>
+<pre><code>// 旋转数组找 target(无重复)
+if (a[l] &lt;= a[m]) {
+    if (a[l] &lt;= t &amp;&amp; t &lt; a[m]) r = m; else l = m + 1;
+} else {
+    if (a[m] &lt; t &amp;&amp; t &lt;= a[r-1]) l = m + 1; else r = m;
+}</code></pre>
+<h3>二分答案:最小化最大值</h3>
+<p>“把数组分成 k 段,使最大段和最小”是典型:check(limit) 贪心分段,段数 ≤k 可行;答案在 [max(a), sum(a)] 单调。二分的是答案,不是下标;check 要严格证明单调。</p>
+<pre><code>while (lo &lt; hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (feasible(mid)) hi = mid; else lo = mid + 1;
+}</code></pre>
+<h3>二分常见错误</h3>
+<p>m 用 (l+r)/2 溢出;l=m 导致死循环;区间开闭混用;重复元素没处理;check 不单调;返回 l/r 混。写完后用空数组/单元素/全相同/目标在两端/目标不存在五组用例验证。</p>
+
+<h3>双指针进阶:三数之和/合并/去重</h3>
+<p>三数之和:排序后固定 i,在 i+1..n-1 上相向双指针;跳过重复 i/l/r 避免重复三元组。复杂度 O(n²)。合并两个有序数组用同向双指针,从后往前可原地合并,避免覆盖。</p>
+<pre><code>for (int i = 0; i &lt; n - 2; i++) {
+    if (i &amp;&amp; a[i] == a[i-1]) continue;
+    int l = i + 1, r = n - 1;
+    while (l &lt; r) {
+        int s = a[i] + a[l] + a[r];
+        if (s == 0) { record(i,l,r); while (l&lt;r &amp;&amp; a[l]==a[l+1]) l++; l++; r--; }
+        else if (s &lt; 0) l++; else r--;
+    }
+}</code></pre>
+<h3>原地删除:读写指针</h3>
+<p>删除等于 val 的元素:read 扫描,write 只在保留时写;最后长度 write。删除有序数组重复项:比较 a[read] 与 a[write-1],不同才写。写指针永远 ≤ 读指针,不会覆盖未读数据。</p>
+<pre><code>size_t w = 0;
+for (size_t r = 0; r &lt; n; r++)
+    if (a[r] != val) a[w++] = a[r];
+n = w;</code></pre>
+<h3>滑动窗口:最长无重复子串</h3>
+<p>右端扩张,遇到重复字符就移动左端到“上次位置+1”;用 last[256] 记录字符最后下标。窗口长度 r-l+1,更新最大值。注意 l 只能前进:`l = max(l, last[c]+1)`。</p>
+<pre><code>int last[256]; memset(last, -1, sizeof last);
+int l = 0, best = 0;
+for (int r = 0; r &lt; n; r++) {
+    unsigned char c = s[r];
+    if (last[c] &gt;= l) l = last[c] + 1;
+    last[c] = r;
+    if (r - l + 1 &gt; best) best = r - l + 1;
+}</code></pre>
+<h3>窗口计数:最小覆盖子串</h3>
+<p>需要覆盖目标字符计数:need[256]/have 计数,valid 记录已满足种类;右扩直到 valid==needKinds,再左缩更新最短。窗口内计数减到 need 以下时 valid--。边界:空串/无解返回空。</p>
+<pre><code>while (valid == kinds) {
+    if (r - l &lt; bestLen) { bestLen = r - l; bestL = l; }
+    char c = s[l++];
+    if (--cnt[c] &lt; need[c]) valid--;
+}</code></pre>
+<h3>窗口的单调性/不适用场景</h3>
+<p>窗口适用前提:扩张/收缩时状态可增量维护,且“越短越容易满足/越长越容易满足”有单调性。若条件不单调(如含负数的最长和),窗口会失效,改用前缀和+哈希。</p>
+
+<h3>前缀和进阶:子数组和/同余/二维</h3>
+<p>子数组和等于 k 的个数:遍历右端,用哈希记录前缀和出现次数;若 `pre[i]-k` 出现过,就形成若干个子数组。O(n)。负数也适用,这是滑动窗口做不到的。</p>
+<pre><code>long long sum = 0, ans = 0;
+map&lt;long long,int&gt; cnt; cnt[0] = 1;
+for (int x : a) { sum += x; ans += cnt[sum - k]; cnt[sum]++; }</code></pre>
+<h3>同余/前缀积/前缀异或</h3>
+<p>“子数组和能被 k 整除”等价于两个前缀和模 k 同余,记录余数第一次出现位置即可。前缀异或的逆运算是异或本身,子数组异或 = pre[r]^pre[l]。前缀积要注意 0/溢出,通常用对数或模逆。</p>
+<h3>差分:区间加/扫描线</h3>
+<p>diff 长度 n+1,区间 [l,r] 加 v 后做前缀和;多次查询在最后统一还原。扫描线事件也用差分:进入 +1、离开 -1,求最大重叠。注意 r+1 可能越界,数组开 n+1。</p>
+<pre><code>int *diff = calloc(n + 1, sizeof *diff);
+diff[l] += v; diff[r + 1] -= v;
+for (int i = 1; i &lt; n; i++) diff[i] += diff[i - 1];</code></pre>
+<h3>二维前缀和/差分</h3>
+<p>`pre[i+1][j+1]=a[i][j]+pre[i][j+1]+pre[i+1][j]-pre[i][j]`;查询矩形用容斥。二维差分做矩形加:四个角 +v/-v,最后二维前缀和。下标统一从 1 开始可少写边界。</p>
+<pre><code>sum = pre[x2][y2] - pre[x1][y2] - pre[x2][y1] + pre[x1][y1];</code></pre>
+<h3>Python list 的真实结构</h3>
+<p>CPython list 是“指针数组 + 长度 + 分配容量”:元素是指向对象的指针,不是值本身;所以能混类型,但每个元素多一次间接访问。append 摊还 O(1);insert(0,x)/pop(0) O(n);切片复制 O(k)。</p>
+<pre><code>import sys
+a = []
+for i in range(10):
+    a.append(i); print(i, sys.getsizeof(a))</code></pre>
+<p>预分配 `[None]*n` 再赋值,避免反复扩容;但不要用 `[[0]*m]*n` 创建二维,内层共享同一列表。用列表推导 `[[0]*m for _ in range(n)]`。</p>
+<h3>array/NumPy/内存布局</h3>
+<p>`array('i')` 存原生整数,省内存;NumPy ndarray 连续/步长,向量化避免 Python 循环。科学计算优先 NumPy;普通业务 list 足够。不要把 NumPy 数组当 list 频繁 append。</p>
+
+<h3>二维数组:行优先/步长/动态分配</h3>
+<p>C 的 `int a[R][C]` 是“数组的数组”:`a[i]` 本身是含 C 个 int 的数组;地址连续按行。函数参数必须给列数:`void f(int a[][C], int R)`。动态分配有三种:一维模拟、指针数组、C99 VLA(栈,慎用)。</p>
+<pre><code>int (*a)[C] = malloc(R * sizeof *a); // 连续,推荐
+a[i][j] = 1;
+free(a);</code></pre>
+<p>`int **a` 的指针数组每行单独分配,行间不一定连续,缓存差、释放要逐行。除非需要不规则行,优先一维连续。释放顺序:先 free 行再 free 指针数组。</p>
+<h3>矩阵转置/旋转/螺旋</h3>
+<p>转置:`out[j][i]=a[i][j]`;方阵原地只遍历 i&lt;j。顺时针 90°:先转置,再左右翻转;逆时针:转置后上下翻转。螺旋遍历用四条边界 top/bottom/left/right,每走完一条边界就收缩,注意最后一行/列不要重复。</p>
+<pre><code>for (int i = 0; i &lt; n; i++)
+  for (int j = i + 1; j &lt; n; j++) swap(&amp;a[i][j], &amp;a[j][i]);</code></pre>
+<h3>稀疏矩阵:三元组/CSR</h3>
+<p>三元组存 (r,c,v),按行/列排序;CSR 用 `values/col_idx/row_ptr` 压缩,适合稀疏矩阵向量乘。选择依据:非零比例、是否需要随机访问、是否频繁修改。稀疏结构遍历快,随机访问慢。</p>
+<pre><code>for (int i = 0; i &lt; rows; i++)
+  for (int k = row_ptr[i]; k &lt; row_ptr[i+1]; k++)
+    y[i] += values[k] * x[col_idx[k]];</code></pre>
+<h3>C 字符串:长度/拷贝/拼接/比较</h3>
+<p>`strlen` 不含 ` `;`strcpy` 不检查目标容量,用 `snprintf`/`strncpy` 并手动补 ` `;`strcat` 同样危险。比较用 `strcmp` 返回值与 0 比较,不要用 `==` 比较内容。`char *s="abc"` 是只读字面量,不能改。</p>
+<pre><code>char buf[16];
+snprintf(buf, sizeof buf, "%s-%d", name, id);</code></pre>
+<h3>UTF-8/字符 vs 字节</h3>
+<p>UTF-8 中一个汉字 3 字节;`strlen` 返回字节数,不是字符数。按字节反转会破坏多字节序列。需要字符级操作时先解码为码点(或使用库),不要直接按 char 处理。大小写/分类函数参数要转 `unsigned char`。</p>
+<h3>缓存局部性:顺序 vs 随机</h3>
+<p>CPU 以缓存行(通常 64B)加载;顺序访问一次加载多个元素,随机访问每次可能 miss。数组遍历比链表快,不只因为 O(1) 下标,更因为预取和缓存行利用率。优化时先保证访问顺序,再考虑算法常数。</p>
+<pre><code>// 行优先:连续
+for (i) for (j) sum += a[i][j];
+// 列优先:跨行跳,缓存差
+for (j) for (i) sum += a[i][j];</code></pre>
+<h3>性能测量:不要凭感觉</h3>
+<p>用固定输入/多次运行/取中位数;区分冷/热缓存;编译优化开启;避免把 I/O 算进核心逻辑。复杂度决定规模趋势,常数决定小规模;两者都要看。</p>
+
+<h3>数组经典题:两数之和/三数之和</h3>
+<p>无序两数之和用哈希:遍历 x,查 target-x 是否出现过;O(n) 时间/O(n) 空间。有序两数之和用双指针 O(n)/O(1)。三数之和排序+固定+双指针 O(n²),注意去重。四数之和再套一层,剪枝。</p>
+<pre><code>int *seen = calloc(...); // 或哈希表
+for (int i = 0; i &lt; n; i++) {
+    if (find(target - a[i])) return yes;
+    insert(a[i]);
+}</code></pre>
+<h3>数组经典题:轮转/移动零/合并</h3>
+<p>轮转 k 位:三次反转(整体、前 k、后 n-k),O(n)/O(1);或额外数组。移动零:读写指针,非零前移,末尾补零。合并有序数组:从后往前写,避免覆盖。</p>
+<pre><code>reverse(a, 0, n-1); reverse(a, 0, k-1); reverse(a, k, n-1);</code></pre>
+<h3>数组经典题:区间/会议室/最大间隔</h3>
+<p>合并区间:按左端排序,遍历比较当前区间与结果尾;重叠则合并右端。会议室 II:开始/结束事件排序或最小堆。最大间隔:排序后相邻差,或桶排序 O(n)。</p>
+<pre><code>if (cur.l &lt;= last.r) last.r = max(last.r, cur.r);
+else push(cur);</code></pre>
+<h3>数组经典题:缺失/重复/多数</h3>
+<p>1..n 缺失:求和/异或/原地标记;重复:快慢指针找环或原地交换;多数元素:Boyer-Moore 投票 O(n)/O(1)。每种方法都要说明前提(范围/是否可改数组)。</p>
+<pre><code>cand = a[0]; cnt = 1;
+for (i=1..n-1) { if (a[i]==cand) cnt++; else if (--cnt==0) { cand=a[i]; cnt=1; } }</code></pre>
+<h3>数组与哈希的取舍</h3>
+<p>需要按值快速查/去重/计数用哈希;需要有序/范围/第 k 用排序或树;需要连续区间用前缀和/窗口。不要所有题都上哈希;哈希常数大、无序、最坏退化。</p>
+
+<h3>结构体数组/并行数组/对齐</h3>
+<p>数组元素可以是结构体:连续存储,遍历友好;但每个结构体大,缓存行能放的元素少。并行数组(soa)把字段拆成多个数组,适合只访问部分字段/向量化。AoS vs SoA 按访问模式选。</p>
+<pre><code>typedef struct { float x, y, z; } Vec3;
+Vec3 *pts = malloc(n * sizeof *pts);</code></pre>
+<h3>数组排序:qsort/稳定性/比较函数</h3>
+<p>`qsort(base,n,size,cmp)` 不保证稳定;比较函数返回负数/0/正数,不要写 `return a-b`(溢出)。需要稳定排序用归并或先加原始下标。排序结构体时比较字段,不要比较指针。</p>
+<pre><code>int cmp(const void *pa, const void *pb) {
+    int a = *(const int*)pa, b = *(const int*)pb;
+    return (a &gt; b) - (a &lt; b);
+}</code></pre>
+<h3>数组去重/计数/桶</h3>
+<p>值域小用计数数组/桶 O(n+V);值域大用排序后去重 O(n log n) 或哈希 O(n)。去重要保留首次出现顺序时用哈希+结果数组;只判断存在用布尔数组。</p>
+<pre><code>int cnt[256] = {0};
+for (i) cnt[a[i]]++;</code></pre>
+<h3>数组与内存安全</h3>
+<p>边界检查、初始化、释放、别名、整数溢出、realloc 失败、悬空指针。C 的数组错误往往不立即崩溃;用 ASan/UBSan、断言、单元测试覆盖边界。对外接口必须校验长度/下标。</p>
+<pre><code>gcc -fsanitize=address,undefined -g app.c</code></pre>
+<h3>数组性能优化清单</h3>
+<p>顺序访问;减少越界分支(必要时);预分配;避免频繁 realloc;批量移动用 memmove;小数组栈上;大数组堆;热循环避免函数调用/别名;测量后优化。</p>
+<pre><code>for (size_t i = 0; i &lt; n; i++) out[i] = in[i] * 2;</code></pre>
+
+<h3>指针算术与数组边界(深入)</h3>
+<p>合法指针只能指向数组内或“尾后一位”;`a+n` 可比较/相减,但解引用非法。指针相减类型是 ptrdiff_t;两个指针必须同一数组。`&amp;a[i]` 与 `a+i` 等价;`a[i]` 等价 `*(a+i)`,也等价 `i[a]`(可读性差,别用)。</p>
+<pre><code>int *end = a + n;
+for (int *p = a; p != end; ++p) sum += *p;</code></pre>
+<h3>数组作为函数参数:长度/所有权/const</h3>
+<p>`int a[]` 退化为指针,函数不知道长度;必须 `(int *a, size_t n)`。只读用 `const int *a`;返回数组只能返回堆指针/由调用方传入缓冲区,不能返回局部数组。所有权在文档写清:谁分配/谁释放。</p>
+<pre><code>size_t sum(const int *a, size_t n);</code></pre>
+<h3>字符串算法:反转/回文/子串/分词</h3>
+<p>原地反转用双指针;回文跳过非字母数字并统一大小写;子串查找可用 strstr/KMP;分词用 strtok 会修改原串且非线程安全,优先 strtok_r 或手写扫描。UTF-8 不要按字节反转。</p>
+<pre><code>for (int i=0,j=n-1; i&lt;j; i++,j--) swap(&amp;s[i],&amp;s[j]);</code></pre>
+<h3>数组与矩阵的复杂度汇总</h3>
+<p>随机访问 O(1);无序查找 O(n);有序二分 O(log n);插入/删除 O(n);尾部追加摊还 O(1);前缀和查询 O(1)/构建 O(n);二维前缀和查询 O(1)/构建 O(RC);矩阵乘法 O(n³) 朴素。空间换时间要算内存。</p>
+<pre><code>访问 O(1) | 查找 O(n) | 插入 O(n) | 追加摊还 O(1)</code></pre>
+<h3>练习参考:删除重复/合并/轮转</h3>
+<p>删除有序重复:写指针从 1 开始,比较 a[r] 与 a[w-1];合并两个有序数组从后往前;轮转三次反转。先写边界用例,再写代码,最后用断言/打印验证。</p>
+<pre><code>if (n &amp;&amp; (k %= n)) { reverse(0,n-1); reverse(0,k-1); reverse(k,n-1); }</code></pre>
+
+<h3>动态数组的通用化:void* 与元素大小</h3>
+<p>通用容器存 `void *data` + `elem_size`;下标换算用字节;插入/删除用 memmove 按字节移动;比较/释放需函数指针。C 没有模板,通用容器牺牲类型安全,换来复用。企业代码常用宏/生成代码或 C++ 模板。</p>
+<pre><code>typedef struct { void *data; size_t len, cap, esz; } GVec;
+void *at(GVec *v, size_t i) { return (char*)v-&gt;data + i * v-&gt;esz; }</code></pre>
+<h3>容量增长与内存碎片</h3>
+<p>频繁 malloc/free 不同大小块会造成碎片;倍增减少分配次数;长期运行可考虑池/arena。数组扩容需要连续大块,内存不足时失败;分块存储(块表)可避免大块拷贝,但随机访问多一次间接。</p>
+<h3>数组基准测试:append vs reserve</h3>
+<p>对比“逐个 append”和“预分配”的耗时/分配次数;用 clock_gettime/高精度计时;多次取中位数;输入规模递增画曲线。结论应可复现,不要只跑一次。</p>
+<pre><code>clock_gettime(CLOCK_MONOTONIC, &amp;t0); ...; clock_gettime(CLOCK_MONOTONIC, &amp;t1);</code></pre>
+<h3>二维数组的三种内存布局</h3>
+<p>连续一维(推荐)、指针数组(行独立)、VLA(栈)。连续布局缓存好/释放一次;指针数组可不规则/每行独立扩容,但分配/释放多、缓存差。按访问模式选,不要默认 `int **`。</p>
+<pre><code>int (*a)[C] = calloc(R, sizeof *a);</code></pre>
+<h3>数组的不可变/持久化视角</h3>
+<p>函数式编程用不可变数组/持久化向量,修改返回新结构共享大部分数据;Python tuple 不可变但仍是连续引用。理解“可变 vs 不可变”有助于判断拷贝成本/并发安全。</p>
+
+<h3>数组测试:边界/随机/对拍</h3>
+<p>单元测试覆盖空/单/满/越界/扩容/插入删除边界;随机测试与简单参考实现(如 Python list)对拍;ASan 跑一遍;属性测试检查“插入后长度+1/顺序保持/删除后恢复”。测试是数组实现的一部分,不是附加项。</p>
+<pre><code>for i in range(1000): op=rand(); apply(vec, op); assert vec == model</code></pre>
+<h3>数组常见 bug 清单</h3>
+<p>len/cap 混;扩容后旧指针;memmove 字节数错;删除方向错;无符号倒序;空数组取 a[0];下标 off-by-one;realloc 直接覆盖;二维行列传参错;字符串未留 ` `;整数溢出。逐项写检查。</p>
+<h3>从数组到其他结构</h3>
+<p>数组加尾部指针=栈;加头尾指针=双端队列(循环数组);按层存=完全二叉树;桶/计数=哈希/基数排序;连续区间=前缀和。数组是很多结构的底层存储,先把数组边界/扩容练熟。</p>
+<h3>数组节验收</h3>
+<p>能手写动态数组并通过边界/随机对拍;能解释地址/越界/摊还;能正确使用双指针/窗口/前缀和/差分/二分;能说出复杂度和缓存影响。满足即完成。</p>
+
+<h3>二维前缀和完整实现</h3>
+<p>构建 `pre` 大小 (R+1)×(C+1),pre[0][*]=pre[*][0]=0;`pre[i+1][j+1]=a[i][j]+pre[i][j+1]+pre[i+1][j]-pre[i][j]`。查询左上 (r1,c1) 到右下 (r2,c2)(含)用容斥。边界靠多一行一列消除特判。</p>
+<pre><code>int sum = pre[r2+1][c2+1] - pre[r1][c2+1] - pre[r2+1][c1] + pre[r1][c1];</code></pre>
+<h3>差分数组完整实现</h3>
+<p>diff 长度 n+1;区间 [l,r] 加 v;最后从 1 到 n-1 累加。若做二维矩形加,用二维差分四个角;还原用二维前缀和。注意修改后原数组被覆盖,需要保留就先拷贝。</p>
+<pre><code>diff[l] += v; diff[r+1] -= v;
+for (i=1;i&lt;n;i++) diff[i] += diff[i-1];</code></pre>
+<h3>字符串反转/回文完整实现</h3>
+<p>反转:双指针交换;回文:忽略非字母数字、统一大小写;UTF-8 需要先解码。不要用递归反转大字符串(栈溢出)。</p>
+<pre><code>while (i &lt; j) { while (i&lt;j &amp;&amp; !isalnum(s[i])) i++; ... }</code></pre>
+<h3>数组实现循环队列(预告)</h3>
+<p>用固定数组 + head/tail/count 实现队列;tail 环绕 `(tail+1)%cap`;判空 count==0,判满 count==cap。这是数组直接应用,下一节栈与队列展开。</p>
+<pre><code>q-&gt;tail = (q-&gt;tail + 1) % q-&gt;cap; q-&gt;count++;</code></pre>
+
+<h3>数组的内存布局图(文字版)</h3>
+<p>假设 int 4 字节,首地址 0x1000:`a[0]` 0x1000,`a[1]` 0x1004,`a[2]` 0x1008……相邻元素差 4。二维 `a[2][3]` 行优先:`a[1][0]` 在 base+12。指针数组 `int *p[3]` 存的是三个地址,行数据在别处,多一次解引用。</p>
+<pre><code>0x1000: a[0]
+0x1004: a[1]
+0x1008: a[2]</code></pre>
+<h3>数组作为哈希/排序的底层</h3>
+<p>哈希表桶数组、排序的临时数组、堆的完全二叉树、图的邻接矩阵都以数组为底层。理解数组的随机访问/连续存储,才能理解这些结构的性能差异。数组不是“低级”,而是基础设施。</p>
+<h3>面试常见追问</h3>
+<p>为什么下标 0 开始;数组和链表的区别;动态数组扩容为什么摊还 O(1);如何找缺失/重复;如何原地删除;二维数组传参;越界为什么危险;缓存友好是什么意思。能画图+举例回答。</p>
+<h3>错误处理与接口设计</h3>
+<p>数组接口返回错误码/布尔,不要用特殊值(-1)表示所有失败;长度用 size_t;输入校验;失败不修改原状态;文档写所有权/失效条件。C 项目里错误处理比算法更容易出问题。</p>
+<pre><code>int vec_get(const Vec *v, size_t i, int *out);</code></pre>
+
+<h3>数组与链表的选择</h3>
+<p>数组:随机访问 O(1)、缓存好、尾部追加快;插入删除 O(n)、需要连续内存。链表:插入删除 O(1)(已知节点)、不要求连续;随机访问 O(n)、指针开销/缓存差。按访问模式选,不要只看插入复杂度。</p>
+<h3>数组的边界测试用例设计</h3>
+<p>空、单元素、两元素、满容量、扩容临界、下标 0/len-1/len、删除后空、重复元素、负数/大值、全相同。每个用例断言长度/顺序/容量/返回值,不要只看“没崩溃”。</p>
+<pre><code>assert vec.len == expected_len; assert memcmp(...) == 0;</code></pre>
+<h3>数组学习路线</h3>
+<p>先手写动态数组→双指针/窗口→前缀和/差分→二分→二维/字符串→与哈希/排序结合。每步做 5 道题并写复杂度;不要跳过边界。数组练熟,后面的栈/队列/堆/图都容易。</p>
+
+<h3>数组的排序稳定性与原地操作</h3>
+<p>数组插入排序稳定,选择/快排通常不稳定;需要稳定结果时用归并或附加原始下标。原地操作节省内存,但会改输入;接口要说明是否允许修改。双指针/反转/删除都能原地完成。</p>
+<h3>数组与位图/布尔数组</h3>
+<p>值域小且只需存在性时,用位图(每 bit 一个状态)代替 bool 数组,内存省 8 倍;位运算设置/查询。计数仍需整数数组。位图适合去重/集合/布隆过滤器基础。</p>
+<pre><code>bits[x &gt;&gt; 3] |= 1u &lt;&lt; (x &amp; 7);</code></pre>
+<h3>数组在大数据下的分块处理</h3>
+<p>数据太大不能一次读入:分块读/流式处理/外部排序;数组只保留窗口/摘要。不要用“全量数组”处理无限流。分块边界要重叠(滑动窗口)或严格切分,按算法定。</p>
+
+<h3>缓存实测:行优先 vs 列优先</h3>
+<p>同一矩阵按行/列求和,元素数相同,但列优先跨缓存行,耗时可能数倍。用大矩阵(如 4096×4096)测试,固定编译优化,多次取中位数。结论:访问顺序比微优化更重要。</p>
+<pre><code>for (i) for (j) sum += a[i][j]; // 行优先
+for (j) for (i) sum += a[i][j]; // 列优先,慢</code></pre>
+<h3>字符串编码:ASCII/UTF-8/宽字符</h3>
+<p>ASCII 1 字节;UTF-8 变长,中文 3 字节;UTF-16 宽字符 2/4 字节。`char` 字符串按字节,`wchar_t` 按宽字符但平台差异大。跨平台优先 UTF-8 + 明确长度,不要依赖 `wchar_t` 大小。</p>
+<h3>数组总结</h3>
+<p>数组=连续内存+下标;随机访问快,插入删除慢;动态数组靠按比例扩容获得摊还 O(1);双指针/窗口/前缀和/差分/二分是数组上的核心技巧;缓存局部性让数组在实际中很快。下一节链表,重点看“指针换移动”的取舍。</p>
+
+<h3>矩阵题:螺旋/原地旋转/搜索</h3>
+<p>螺旋遍历四边界;旋转先转置再翻转;有序矩阵搜索从右上角开始(比目标大左移,小下移),O(R+C)。矩阵题先画坐标,再写边界,不要凭感觉。</p>
+<pre><code>int i=0,j=C-1; while (i&lt;R &amp;&amp; j&gt;=0) { if (a[i][j]==x) return 1; if (a[i][j]&gt;x) j--; else i++; }</code></pre>
+<h3>数组 API 设计:长度/容量/错误/所有权</h3>
+<p>创建/销毁/增删查/扩容/缩容;每个函数写清前置条件/返回值/是否失效指针;只读接口 const;失败不破坏原状态。API 清晰比实现技巧更重要。</p>
+<h3>练习参考答案(要点)</h3>
+<p>动态数组:倍增+memmove;二分:半开区间;两数之和:哈希/双指针;删除重复:读写指针;窗口:last 数组;前缀和:pre[0]=0;差分:r+1 减;矩阵:行优先。先自己写,再对照。</p>
+
+<h3>嵌入式里的数组:静态分配/内存池</h3>
+<p>MCU 常用静态数组避免堆碎片;容量编译期固定;越界可能踩到其他变量/外设寄存器。用 `static`/全局、明确上限、断言;不要在小栈上放大数组。DMA 缓冲区要对齐/连续,不能是链表。</p>
+<pre><code>static uint8_t rx_buf[256] __attribute__((aligned(4)));</code></pre>
+<h3>数组与位运算:掩码/标志/压缩</h3>
+<p>用整数的每一位表示状态,节省内存;设置/清除/查询用 `| &amp; ~ ^`;注意优先级/类型宽度。位图去重、权限位、硬件寄存器都靠位运算。不要把“位”与“字节”混。</p>
+<pre><code>flags |= 1u &lt;&lt; n; flags &amp;= ~(1u &lt;&lt; n);</code></pre>
+<h3>数组节结束</h3>
+<p>到这里,数组的模型/实现/技巧/性能/工程边界都覆盖。能独立写出带扩容的动态数组并通过边界测试,再进入链表节。</p>
+
+<h3>数组与字符串的边界问题</h3>
+<p>字符串是字符数组,但多了 ` ` 约定;缓冲区大小要包含结尾;`snprintf` 返回“想写的长度”,可能大于缓冲区,不能直接当实际长度;拼接前检查剩余空间。网络/文件读入要限制长度,防溢出。</p>
+<pre><code>int n = snprintf(buf, sizeof buf, "%s", s);
+if (n &lt; 0 || (size_t)n &gt;= sizeof buf) { /* 截断 */ }</code></pre>
+<h3>数组的分配策略:栈/堆/静态/池</h3>
+<p>小且短生命周期用栈;大/跨函数用堆;固定/长期用静态;频繁小对象用池/arena。选择影响碎片/延迟/生命周期。嵌入式优先静态/池,桌面/服务器可用堆。</p>
+<h3>数组练习(进阶)</h3>
+<p>实现通用动态数组(void*)并通过随机对拍;写二维前缀和/差分;实现原地矩阵旋转;写 KMP 前的暴力子串;用位图找重复。每题给复杂度/边界/测试。</p>
+
+<h3>内存对齐与数组元素大小</h3>
+<p>结构体数组的元素大小可能因对齐大于字段和;`sizeof(struct)` 包含填充。按字节移动/排序时必须用 sizeof 元素,不要手算。对齐影响缓存/原子操作;DMA/网络协议常用 packed,但访问可能慢/未对齐。</p>
+<pre><code>printf("%zu\n", sizeof(struct Item));</code></pre>
+<h3>数组题解:最大子数组和</h3>
+<p>Kadane:维护“以当前结尾的最大和”,每步 `cur=max(x,cur+x)`,`best=max(best,cur)`;O(n)/O(1)。全负数时 best 初始化为 a[0],不要用 0。分治 O(n log n) 可练手,但生产用 Kadane。</p>
+<pre><code>cur = best = a[0];
+for (i=1..n-1) { cur = max(a[i], cur + a[i]); best = max(best, cur); }</code></pre>
+<h3>数组与 DP:一维/二维</h3>
+<p>数组是 DP 表的底层:一维滚动/二维网格;注意初始化/边界/空间压缩。最长递增子序列 O(n²)/O(n log n);编辑距离二维;网格路径。先画表再写循环。</p>
+
+<h3>数组与排序:稳定/原地/比较次数</h3>
+<p>数组排序的代价包括比较/移动;插入排序在近乎有序时 O(n),快排平均 O(n log n) 但最坏 O(n²),归并稳定但 O(n) 额外空间。选择看数据规模/有序性/稳定性/内存。</p>
+<pre><code>qsort(a, n, sizeof *a, cmp);</code></pre>
+<h3>数组与查找:线性/二分/哈希</h3>
+<p>无序且只查一次:线性 O(n);多次查有序:排序 O(n log n)+二分 O(log n);频繁查/无序:哈希 O(1) 平均。不要对无序数组直接二分。</p>
+<h3>数组节最终检查</h3>
+<p>能画地址/写动态数组/处理越界/解释摊还/写二分与窗口/前缀和差分/二维布局/缓存影响。做完这些,数组节达标。</p>
+
+<h3>数组的内存模型:栈/堆/静态区</h3>
+<p>局部数组在栈,自动回收;malloc 数组在堆,手动释放;全局/static 在静态区,生命周期全程。栈数组不能返回;堆数组要防泄漏;静态数组要防并发写。生命周期决定能否安全返回指针。</p>
+<h3>数组练习题(自测)</h3>
+<p>1) 写 lower_bound 并测 6 组边界;2) 原地删除所有 0;3) 合并两个有序数组;4) 最长无重复子串;5) 二维前缀和;6) 差分区间加;7) 矩阵转置;8) 动态数组随机对拍。每题写复杂度。</p>
+<h3>数组节结语</h3>
+<p>数组的“简单”是假象:越界、扩容、边界、缓存、所有权都能出错。把本节的实现和测试亲手跑一遍,再进入链表。</p>
+
+<h3>数组 vs 链表:一张表</h3>
+<p>随机访问:数组 O(1),链表 O(n);头部插入:数组 O(n),链表 O(1);尾部追加:数组摊还 O(1),链表 O(1)(有尾指针);内存:数组连续/无指针开销,链表分散/每节点多指针;缓存:数组好,链表差。按操作频率选。</p>
+<h3>数组复杂度速查</h3>
+<p>访问 O(1);查找 O(n)/有序 O(log n);插入/删除 O(n);尾部追加摊还 O(1);扩容单次 O(n);前缀和查询 O(1);二维前缀和构建 O(RC);矩阵乘法 O(n³)。</p>
+<h3>数组实现检查表</h3>
+<p>长度/容量分开;扩容失败不破坏原数组;memmove 字节数正确;下标/边界校验;空/满/单元素;释放一次;文档写失效条件。逐项打勾。</p>
+<h3>数组与缓存行</h3>
+<p>缓存行通常 64B;一个 int 4B,一行 16 个;顺序访问命中率高。跨行/随机访问成本高。结构体数组按字段访问时,考虑拆分数组(SoA)提高缓存利用率。</p>
+<h3>数组边界总表</h3>
+<p>空数组:不能读/删;插入只允许 pos=0;单元素:插入 0/1,删除 0;满容量:先扩容;尾部:插入 pos=len,删除 len-1;越界 pos&gt;len 或 pos≥len 删除。测试逐项覆盖。</p>
+<h3>数组完成标准</h3>
+<p>能手写并通过测试;能解释地址/摊还/缓存;能选对双指针/窗口/前缀和/二分。达到即完成。</p>
+
+<h3>数组内存安全清单</h3>
+<p>ASan/UBSan;边界断言;初始化;释放后置空;realloc 临时指针;长度上限;输入校验;不返回局部数组;二维释放顺序。每次改数组代码都跑一遍。</p>
+<h3>数组与字符串总结</h3>
+<p>数组提供随机访问和连续存储;字符串是带结尾约定的字符数组。两者都受边界/编码/容量约束,先保证安全再谈技巧。</p>
+<h3>数组最终检查</h3>
+<p>动态数组/二分/双指针/窗口/前缀和/差分/二维/字符串各有一份可运行代码和测试,才进入下一节。</p>
+
+<h3>数组要点回顾</h3>
+<p>连续内存、O(1) 下标、O(n) 插入删除、按比例扩容摊还 O(1)、缓存友好、边界危险。这些是数组的全部核心,其余技巧都由它们推出。</p>
+
+<h3>数组练习建议</h3>
+<p>每天 2 题:一天实现类(动态数组/二分),一天应用题(窗口/前缀和/矩阵);写完写复杂度和 5 组边界。</p>
+
+<h3>数组回顾</h3>
+<p>连续/下标/扩容/边界/技巧/性能,六件事讲透即掌握。</p>
+
+
+<h3>数组与链表的衔接</h3>
+<p>数组用连续内存换随机访问,链表用指针换插入删除;理解两者的取舍,才能在实际场景选择容器,而不是背复杂度表。</p>
+
+<h3>数组与连续内存</h3>
+<p>连续内存既带来 O(1) 下标和缓存优势,也带来扩容拷贝与插入移动的代价。</p>
+
+<h3>数组结构总结</h3>
+<p>连续存储、随机访问、缓存友好、插入删除昂贵、扩容摊还;这些决定了数组的适用边界。</p>
+<p>也决定了它的工程用法。</p><p>数组是很多数据结构的基础,也是缓存与内存分析的起点。</p><p>可以。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#model">数组模型</a>
+<a href="#static">静态数组</a>
+<a href="#dynamic">动态数组</a>
+<a href="#index">下标/越界</a>
+<a href="#insert">插入/删除</a>
+<a href="#two-pointer">双指针</a>
+<a href="#window">滑动窗口</a>
+<a href="#prefix">前缀和/差分</a>
+<a href="#matrix">二维/稀疏</a>
+<a href="#string">字符串</a>
+<a href="#complexity">复杂度/缓存</a>
+<a href="#practice">练习/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body>
+</html>
