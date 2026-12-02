@@ -815,7 +815,7 @@ python -c "import myapp; print(myapp.__file__)"</code></pre>
 <p>插件是代码执行,天然有权限;只加载可信来源;校验签名/哈希;限制目录/用户;高安全用子进程/容器/权限隔离。不要用 eval/exec 加载配置字符串。</p>
 <h3>打包常见错误对照表</h3>
 <p>包找不到:src/packages 配置;命令找不到:scripts 拼写/重装;数据缺失:package-data;循环导入:顶层互相 import;版本冲突:约束/lock;安装旧版:缓存/版本号未升;权限:不要 sudo;wheel 标签不匹配:平台/ABI。</p>
-<h3>模块化设计最后建议</h3>
+<h3>模块化设计建议</h3>
 <p>先单文件,超过边界再拆包;公共 API 稳定;依赖方向单向;循环依赖用分层/事件/接口;配置从环境/文件注入;测试安装后的包。模块化是为了可维护,不是为了目录好看。</p>
 
 <h3>importlib.metadata:读取已安装元数据</h3>
@@ -891,9 +891,6 @@ sort -k3 -n t.log | tail -5</code></pre>
 <h3>wheel 标签/平台/ABI</h3>
 <p>标签由 Python 版本、ABI、平台组成;纯 Python `py3-none-any`;C 扩展必须匹配 CPython ABI/OS/架构。构建多平台 wheel 用 CI 矩阵/cibuildwheel;不要伪造标签;目标环境测试。</p>
 <pre><code>python -m pip debug --verbose | sed -n '/Compatible tags/,+10p'</code></pre>
-<h3>模块节验收</h3>
-<p>能解释 import 查找/缓存/包/相对导入/-m;能建 venv+锁;能写 pyproject/入口/构建 wheel;能读/metadata/entry points;能处理循环导入/插件;能排查安装后缺文件/命令;能审计依赖。做到即完成。</p>
-
 <h3>包资源:读取、列出、兼容 zip</h3>
 <p>`files()` 返回可遍历资源;支持 `read_text/read_bytes/iterdir/joinpath`;在 zip 导入时也能工作。不要用 `open(pkg.__file__ + "/data")`;打包后路径可能不存在。资源是只读的;运行时写文件放 `platformdirs`/临时目录。</p>
 <pre><code>from importlib.resources import files
@@ -940,7 +937,7 @@ python -c "import myapp; print(myapp.__file__)"</code></pre>
 <pre><code># 避免
 sys.path.insert(0, ".")
 # 更安全:安装包/绝对路径/受控目录</code></pre>
-<h3>import 与打包的最终检查</h3>
+<h3>导入与打包检查</h3>
 <p>发布前:干净 venv 安装 wheel;导入/版本/入口/数据;检查依赖/哈希;启动时间;卸载。每个问题定位到“构建/安装/导入/运行时”哪一层,不要混在一起改。</p>
 <pre><code>python -m venv /tmp/v
 /tmp/v/bin/pip install dist/*.whl
@@ -955,7 +952,7 @@ importlib.reload(mymod)  # 已 from mymod import f 的 f 仍是旧函数</code><
 <p>`pip-audit` 查已知漏洞;CI 定期跑;升级受影响包;无法升级则隔离/降级风险。构建/发布令牌最小权限;不要把手动上传令牌写进脚本历史。依赖越少,攻击面越小。</p>
 <pre><code>python -m pip install pip-audit
 pip-audit -r requirements.txt</code></pre>
-<h3>模块节最后检查</h3>
+<h3>模块节检查</h3>
 <p>import/包/venv/构建/发布五层都要能在干净环境复现;任何“只在我机器上”都不是完成。</p>
 
 <h3>安装后命令/数据/版本排查</h3>
@@ -971,7 +968,7 @@ mycli --version</code></pre>
 <pre><code># 不推荐
 # __init__.py: from .db import connect; connect()
 # 推荐:暴露函数,由 main 调用</code></pre>
-<h3>可安装包的最小验收</h3>
+<h3>可安装包验收</h3>
 <p>干净 venv 安装 wheel;导入/版本/入口/数据/卸载全部通过;再跑测试。通过后,模块/包/venv 这一节才算完成。</p>
 
 <h3>多进程/子进程中的导入</h3>
@@ -994,7 +991,7 @@ if __name__ == "__main__":
 
 <h3>离线安装</h3>
 <p>目标机无网时,先在联网机 `pip download` 依赖/构建 wheel,再拷贝安装;校验哈希/平台。</p>
-<p>并记录哈希、平台和版本信息。</p></article>
+<p>并记录哈希、平台和版本信息。</p><p>导入系统的启动顺序也值得记住:解释器先加载内置模块和 site,再执行用户代码;`site` 会把 site-packages 加入 sys.path。理解这一步,才能解释为什么虚拟环境激活后能导入本地包、为什么 `-S` 会禁用 site。</p><p>启动顺序决定了 -S/venv/路径的可见性。</p></article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
 <a href="#module">模块基础</a>
