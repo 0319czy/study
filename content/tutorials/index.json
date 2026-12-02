@@ -1865,6 +1865,26 @@
       "next": null,
       "type": "lesson",
       "order": 94
+    },
+    {
+      "lessonId": "python.data",
+      "tutorialId": "python",
+      "chapter": "CSV/JSON/正则数据处理",
+      "title": "CSV/JSON/正则数据处理",
+      "outcome": "CSV/JSON/正则/清洗/聚合/管道",
+      "category": "Python",
+      "canonical": "/python/py-data/",
+      "aliases": [],
+      "coverId": "cover:py-data",
+      "coverPath": "/shared/covers/py-data.svg",
+      "coverAlt": "Python数据",
+      "sourceRef": "/python/py-data/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 95
     }
   ]
 }

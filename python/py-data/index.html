@@ -118,7 +118,917 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><p class="breadcrumb" style="font-size:12px;color:#5a6b7f"><a href="/python/" style="color:#234f9c;text-decoration:none">Python</a> / CSV/JSON/正则数据处理</p><header class="cui-hero"><p class="cui-kicker">PYTHON · SECTION</p><h1>CSV/JSON/正则数据处理</h1><p class="cui-lead">csv/json/re、清洗、统计、转换</p><img src="/shared/covers/py-data.svg" alt="CSV/JSON/正则数据处理" width="480" height="270" style="max-width:100%;border-radius:12px;border:1px solid #d8e2ef;margin-top:10px"></header><p class="cui-note">本小节正文待写;先保留入口、封面和学习目标。</p><div class="cui-actions"><a class="cui-btn primary" href="/python/">回 Python</a><a class="cui-btn" href="/c/">先补 C</a></div></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/python/">Python</a> / CSV/JSON/正则数据处理</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">PYTHON DATA · CSV, JSON, REGEX</p>
+    <h1>CSV/JSON/正则:解析、校验与清洗的边界</h1>
+    <p class="lead">这一节只讲三类数据工具:CSV 的方言/引号/类型、JSON 的类型/编码/schema、正则的引擎/分组/贪婪/回溯。重点是把输入当不可信数据,解析失败能定位、能隔离、能测试。</p>
+    <p class="lesson-meta">适合:学完文件/异常 · 先修:字符串/容器/异常 · 环境:Python 3.10+</p>
+  </div>
+  <img src="/shared/covers/py-data.svg" alt="Python数据处理:CSV表格、JSON与正则" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="Python 十节"><b>Python 十节</b><a href="/python/py-basics/">基础</a><a href="/python/py-types/">容器</a><a href="/python/py-control/">控制/函数</a><a href="/python/py-modules/">模块</a><a href="/python/py-files/">文件</a><a href="/python/py-data/" class="active">数据</a><a href="/python/py-oop/">OOP</a><a href="/python/py-tests/">测试</a><a href="/python/py-cli/">CLI</a><a href="/python/py-project/">项目</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="model">
+<h2>一、数据处理的模型:输入、解析、校验、转换、输出</h2>
+<p>任何数据任务都分五步:读入(编码/来源)、解析(格式)、校验(类型/范围/必填)、转换(清洗/聚合)、输出(格式/编码)。不要一步到底;每步失败要能定位到行/字段/偏移。把解析结果变成明确类型,不要全程传字符串。</p>
+<pre><code>raw = '{"name":"Ada","age":36}'
+import json
+obj = json.loads(raw)          # 解析
+name = obj["name"]             # 取值
+age = int(obj["age"])          # 转换/校验
+print(name, age + 1)
+</code></pre>
+<p>新概念:解析 vs 校验;字符串/数字/布尔/None 的类型;错误定位。输入不可信:缺字段/类型错/超长/非法编码都要处理,不能假设格式正确。</p>
+</section>
+
+<section id="csv">
+<h2>二、CSV:方言、引号、表头与类型</h2>
+<p>CSV 不是“逗号分隔字符串”这么简单:字段可含逗号/引号/换行,用双引号包裹,内部双引号转义为 `""`。用 `csv` 模块处理,不要 `split(",")`。`reader/writer` 按列表;`DictReader/DictWriter` 按表头;`newline=""` 防空行。</p>
+<pre><code>import csv
+with open("a.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["name", "age"])
+    w.writerow(["Ada, Jr.", 36])
+
+with open("a.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        print(row["name"], row["age"])  # age 仍是字符串
+</code></pre>
+<p>新语法:`newline=""`;`writerow`;`DictReader`。CSV 没有类型:所有字段读出来是字符串;数字/日期要显式转换并校验。表头重复/缺失/顺序变化要处理。</p>
+<h3>方言/分隔符/引号策略</h3>
+<p>`delimiter` 分隔符;`quotechar` 引号;`quoting=csv.QUOTE_MINIMAL/ALL/NONE`;`escapechar`;`lineterminator`。不同系统导出可能用 `;`/`\t`/不同换行;先探测/配置,不要硬编码。`Sniffer` 可猜但不保证。</p>
+<pre><code>reader = csv.reader(f, delimiter=";", quotechar='"')
+writer = csv.writer(f, quoting=csv.QUOTE_MINIMAL)
+</code></pre>
+<h3>类型转换/缺失/坏行</h3>
+<p>逐行转换:`int/float/Decimal`;空串→None/默认;范围/枚举校验;坏行记录行号并跳过/中止。不要用 `float("nan")` 混入统计;不要假设每行列数相同。</p>
+<pre><code>def parse_age(s):
+    s = s.strip()
+    if not s: return None
+    n = int(s)
+    if not 0 &lt;= n &lt;= 150: raise ValueError("range")
+    return n</code></pre>
+
+<h3>CSV 方言/引号/换行的精确行为</h3>
+<p>`csv` 的 dialect 控制 delimiter/quotechar/escapechar/doublequote/lineterminator/quoting/skipinitialspace。默认双引号转义(`""`);`escapechar` 用于反斜杠转义。写文件用 `newline=""` 防止 Windows 把 `
+` 再转 `
+` 产生空行。字段含换行时,引号内换行合法,读取会得到跨行字段。</p>
+<pre><code>import csv
+with open("a.csv","w",newline="",encoding="utf-8") as f:
+    w=csv.writer(f,quoting=csv.QUOTE_ALL)
+    w.writerow(["a,b","line1\nline2"])
+</code></pre>
+<h3>字段大小/列数/表头异常</h3>
+<p>`csv.field_size_limit()` 限制单字段;超大字段抛 Error,可按需调大但要防内存。每行列数可能不一致:DictReader 缺列给 None/多列进 None key;显式检查 `len(row)`. 表头重复/空/顺序变化要校验;不要用位置索引假设固定列。</p>
+<pre><code>r=csv.reader(f)
+header=next(r)
+if len(header)!=len(set(header)): raise ValueError("dup header")
+for row in r:
+    if len(row)!=len(header): raise ValueError("bad columns")
+</code></pre>
+<h3>Sniffer/编码/分隔符探测</h3>
+<p>`csv.Sniffer` 可猜分隔符/表头,但只是启发式;小样本/混合格式会猜错。编码仍需明确(UTF-8/BOM/GBK);先按字节/声明判断,不要用 Sniffer 猜编码。探测结果要记录/可覆盖。</p>
+<pre><code>sample=open("a.csv",encoding="utf-8").read(2048)
+dialect=csv.Sniffer().sniff(sample)
+</code></pre>
+
+<h3>CSV 的编码/空行/行尾/大字段</h3>
+<p>读 CSV 必须指定 encoding;Windows 导出可能是 GBK/UTF-8-BOM。`newline=""` 让 csv 处理换行;否则引号内换行/CRLF 会被破坏。`skipinitialspace` 去分隔符后的空格;空行可能产生空列表,需跳过。字段大小限制保护内存,但大字段合法时按需调大并监控。</p>
+<pre><code>with open("a.csv", newline="", encoding="utf-8-sig") as f:
+    for row in csv.reader(f):
+        if not row: continue
+</code></pre>
+<h3>DictReader 的 None key/缺列/多列</h3>
+<p>行比表头长时,多余字段进 `None` key;短时缺的键为 None。业务代码要检查 `None in row`/必需键;不要假设每行完整。表头前后空格/重复列要预处理;写入用 DictWriter 要指定 fieldnames/extrasaction。</p>
+<pre><code>r=csv.DictReader(f)
+for row in r:
+    if None in row: raise ValueError("extra columns")
+    if row.get("name") is None: raise ValueError("missing name")
+</code></pre>
+<h3>方言注册/跨系统交换</h3>
+<p>`csv.register_dialect` 命名方言;Excel 的 TSV/分号 CSV 不同;输出给 Excel 要 UTF-8 BOM/CRLF 按需。交换前确认分隔符/编码/引号/小数分隔符(部分地区逗号小数)。不要默认“CSV 就是逗号”。</p>
+</section>
+
+<section id="json">
+<h2>三、JSON:类型映射、编码与 schema</h2>
+<p>JSON 类型:object→dict、array→list、string→str、number→int/float、true/false→bool、null→None。JSON 没有 tuple/Decimal/日期/NaN 标准;需要约定。`json.loads/dumps`;文件 `load/dump`;`ensure_ascii=False` 保留中文;`indent` 美化。</p>
+<pre><code>import json
+obj = {"name": "中文", "ok": True, "n": None}
+s = json.dumps(obj, ensure_ascii=False, indent=2)
+back = json.loads(s)
+print(back["name"], type(back["ok"]))
+</code></pre>
+<h3>解析错误/类型校验/schema</h3>
+<p>`JSONDecodeError` 含位置;错误信息给行/列/上下文。解析后逐字段校验:必填/类型/范围/枚举;嵌套结构限制深度/大小。复杂项目用 jsonschema/pydantic,小项目手写校验函数。</p>
+<pre><code>def parse_user(o):
+    if not isinstance(o, dict): raise ValueError("object")
+    name = o.get("name")
+    if not isinstance(name, str) or not name: raise ValueError("name")
+    age = o.get("age")
+    if not isinstance(age, int) or age &lt; 0: raise ValueError("age")
+    return name, age</code></pre>
+<h3>序列化边界/特殊值</h3>
+<p>`allow_nan=False` 拒绝 NaN/Inf;`default=` 处理自定义对象;`sort_keys` 稳定输出;浮点精度/大整数/Unicode 转义。不要用 JSON 存二进制(用 base64/单独文件);不要反序列化不可信 pickle(JSON 安全但不校验语义)。</p>
+<pre><code>json.dumps({"x": float("nan")}, allow_nan=False)  # ValueError
+</code></pre>
+
+<h3>编解码钩子/自定义类型</h3>
+<p>`json.dumps(default=fn)` 处理不可序列化对象;`loads(object_hook=fn)` 改 dict 构造;`parse_float=Decimal` 精确小数;`parse_int` 控制大整数。钩子要可预测/无副作用;不要让钩子执行任意代码。</p>
+<pre><code>from decimal import Decimal
+import json
+s='{"price": 1.23}'
+obj=json.loads(s, parse_float=Decimal)
+print(obj["price"] + Decimal("1"))
+</code></pre>
+<h3>深度/大小/循环/特殊值</h3>
+<p>JSON 可嵌套很深;解析前限制大小/深度(标准库无直接深度参数,可递归校验/用第三方)。循环引用 dumps 抛 ValueError;NaN/Inf 默认输出非标准,`allow_nan=False` 拒绝。大文件用流式解析(ijson)或逐行 JSON Lines。</p>
+<pre><code>json.dumps({"x": float("inf")}, allow_nan=False)  # ValueError
+</code></pre>
+<h3>JSON Lines/多文档</h3>
+<p>JSON Lines 每行一个对象,适合日志/流式;逐行 loads,坏行隔离;不要整个文件当一个大 JSON。输出时每行紧凑 JSON + 换行;编码 UTF-8。</p>
+<pre><code>for line in f:
+    try: obj=json.loads(line)
+    except json.JSONDecodeError as e: bad.append((e.lineno,e.msg))
+</code></pre>
+
+<h3>JSON schema/类型校验的层次</h3>
+<p>语法校验(loads)只管格式;语义校验要检查必填/类型/范围/枚举/嵌套。手写校验函数适合小结构;jsonschema 适合外部契约;pydantic 适合应用边界。校验失败给字段路径/原因,不要只“invalid”。</p>
+<pre><code>def require_str(o,k):
+    v=o.get(k)
+    if not isinstance(v,str) or not v: raise ValueError(f"{k}: str required")
+    return v
+</code></pre>
+<h3>JSON 数字/精度/大整数</h3>
+<p>JSON number 不限精度,但 Python float 有精度;金额用 parse_float=Decimal;大整数 Python 可存,但下游可能溢出。序列化 Decimal 用 default=str 会变字符串;需要显式格式。测试往返精度。</p>
+<pre><code>json.loads('{"x": 1.10}', parse_float=Decimal)["x"]</code></pre>
+<h3>安全:深度/大小/重复键</h3>
+<p>不可信 JSON 可能超大/超深/重复键;限制请求体/解析深度;重复键标准未定义,Python 保留最后;业务校验不要依赖重复键。JSON 不执行代码,但后续使用要防注入。</p>
+</section>
+
+<section id="regex">
+<h2>四、正则基础:字符、量词、分组、锚点</h2>
+<p>`re.search` 任意位置;`match` 开头;`fullmatch` 全串;`findall` 所有;`sub` 替换;`split` 分割。字符类 `[abc]`/`\d\w\s`;量词 `* + ? {m,n}`;分组 `()`;锚点 `^ $`;转义 `\.`。用原始字符串 `r"..."`。</p>
+<pre><code>import re
+m = re.search(r"(\\d{4})-(\\d{2})", "date 2026-12")
+print(m.group(0), m.group(1), m.group(2))
+print(re.findall(r"\\d+", "a1 b22"))
+</code></pre>
+<p>新语法:`r""`;分组;`group`;`findall`。`search` 返回 Match/None;先判空再取 group。`findall` 有分组时返回元组/分组内容,行为要确认。</p>
+<h3>贪婪/非贪婪/回溯</h3>
+<p>`.*` 贪婪,`.*?` 非贪婪;正则引擎可能回溯爆炸(嵌套量词/长输入)。限制输入长度/用更精确模式/避免灾难性回溯。`re` 不支持原子组(3.11 有 possessive? 3.11 支持 `*+`)。</p>
+<pre><code>re.search(r"&lt;.*?&gt;", "&lt;a&gt;&lt;b&gt;").group()  # &lt;a&gt;
+</code></pre>
+<h3>编译/标志/替换</h3>
+<p>`re.compile` 复用;`IGNORECASE/MULTILINE/DOTALL/VERBOSE`;`sub` 用函数/反向引用 `\1`。编译后的 Pattern 可缓存;不要在循环里重复 compile。替换内容要转义用户输入。</p>
+<pre><code>pat = re.compile(r"\\b\\w+\\b")
+print(pat.sub(lambda m: m.group().upper(), "hi there"))
+</code></pre>
+
+<h3>匹配对象/分组/命名/非捕获</h3>
+<p>Match 的 `group(0)` 全匹配,`group(n)` 分组,`groups()` 全部,`groupdict()` 命名;`start/end/span` 位置;未匹配分组为 None。非捕获 `(?:...)` 不占编号;命名 `(?P&lt;name&gt;...)` 更可读。`findall` 有分组时返回分组,不是全匹配。</p>
+<pre><code>m=re.search(r"(?P&lt;y&gt;\d{4})-(?P&lt;m&gt;\d{2})","2026-12")
+print(m.group(0), m.group("y"), m.span())
+</code></pre>
+<h3>替换/回调/反向引用</h3>
+<p>`sub(pattern, repl, text)`;repl 可含 `\1`/`\g&lt;name&gt;`;用函数可条件替换。替换用户输入要 `re.escape` 或函数返回字面量;不要拼接替换串。`count` 限制次数。</p>
+<pre><code>re.sub(r"\b(\w+)", lambda m: m.group(1).upper(), "hi there")
+</code></pre>
+<h3>编译/缓存/标志/性能</h3>
+<p>`re.compile` 复用;模块级缓存有限;循环内不要重复 compile。`IGNORECASE/MULTILINE/DOTALL/VERBOSE/ASCII`。灾难性回溯:避免 `(a+)+`/嵌套量词,限制输入长度;高安全场景用 RE2/regex 超时。</p>
+<pre><code>pat=re.compile(r"^\d{4}-\d{2}$")
+assert pat.fullmatch("2026-12")
+</code></pre>
+
+<h3>灾难性回溯的识别/修复</h3>
+<p>嵌套量词 `(a+)+`、可选重叠 `(a|aa)+` 在长失败输入上指数回溯。修复:具体字符类、锚点、占有量词(3.11 `*+`/`++`)、限制长度、换引擎/超时。测试长输入失败路径,不要只测匹配。</p>
+<pre><code># 危险:嵌套量词
+# re.match(r"(a+)+$", "a"*30 + "b")
+# 修复:限定/具体模式
+</code></pre>
+<h3>正则编译/缓存/多行/Unicode</h3>
+<p>compile 一次复用;模块级缓存;`MULTILINE` 改变 ^$;`DOTALL` 让 . 匹配换行;`VERBOSE` 加注释;`ASCII` 限制 \w。Unicode 字符类/大小写有语言规则;测试中文/emoji。</p>
+<pre><code>pat=re.compile(r"^\w+$", re.ASCII)
+</code></pre>
+<h3>正则替换/模板注入</h3>
+<p>替换串的反向引用 `\1`;用户输入作为替换内容用函数返回字面量;不要把用户输入拼进 pattern。模板引擎不要用正则硬解析嵌套结构。</p>
+</section>
+
+<section id="regex2">
+<h2>五、正则进阶:分组、前后查找、边界</h2>
+<p>命名分组 `(?P&lt;name&gt;...)`;非捕获 `(?:...)`;前后查找 `(?=...)`/`(?&lt;=...)` 不消费字符;单词边界 `\b`。前后查找有长度/引擎限制;复杂解析不要硬用正则。</p>
+<pre><code>m = re.search(r"(?P&lt;y&gt;\\d{4})-(?P&lt;m&gt;\\d{2})", "2026-12")
+print(m.groupdict())
+print(re.findall(r"(?&lt;=\\$)\\d+", "price $12 and $30"))
+</code></pre>
+<h3>验证 vs 提取</h3>
+<p>验证用 `fullmatch`/锚点,提取用 search/findall;不要用“包含”判断合法。邮箱/URL/日期用专门库/解析器,正则只做粗筛。国际化/边界情况多。</p>
+<h3>替换/模板/安全</h3>
+<p>`re.sub` 的替换串中 `\1`/`\g&lt;name&gt;`;用户输入替换要用函数/`re.escape`。正则 DoS:限制长度/复杂度/超时(第三方 regex 模块)。</p>
+<pre><code>re.sub(r"\\s+", " ", text).strip()</code></pre>
+
+<h3>前后查找/边界/多行</h3>
+<p>`(?=...)` 正前瞻、`(?!...)` 负前瞻、`(?&lt;=...)` 正后顾、`(?&lt;!...)` 负后顾;后顾通常要求固定长度。`^/$` 默认字符串边界,`MULTILINE` 后按行;`\b` 单词边界。前后查找不消费字符,适合“包含但不提取”。</p>
+<pre><code>re.findall(r"(?&lt;=\$)\d+", "a $12 b $30")  # ['12','30']
+</code></pre>
+<h3>验证/提取/解析的分工</h3>
+<p>简单格式用 fullmatch 验证;提取用 search/findall;嵌套/转义结构(HTML/JSON/CSV/URL)用专用解析器。正则做邮箱/URL 只能粗筛,边界情况多。解析失败要报位置/原值。</p>
+<h3>Unicode/大小写/字符类</h3>
+<p>`\w/\d/\s` 默认 Unicode 语义;`ASCII` 标志改变;`re.IGNORECASE` 对 Unicode 有特殊规则。中文/emoji/组合字符不要假设单字符。测试多语言输入。</p>
+
+<h3>前后查找的限制/替代</h3>
+<p>后顾通常固定长度;变量长度后顾在标准 re 不支持(第三方 regex 可以)。复杂条件用捕获+后处理,不要堆前后查找。前后查找不消费,适合密码规则/包含判断。</p>
+<h3>验证 vs 规范化</h3>
+<p>验证只判断;规范化要单独 trim/大小写/全半角;不要把 normalize 塞进正则。邮箱/电话/URL 用库/服务校验,正则只粗筛。错误消息给用户可理解的原因。</p>
+<pre><code>phone=re.sub(r"[^0-9+]", "", raw)
+if not re.fullmatch(r"\+?\d{6,15}", phone): raise ValueError
+</code></pre>
+<h3>正则测试/可读性</h3>
+<p>用 VERBOSE 拆解复杂模式;测试匹配/不匹配/边界/长输入;命名分组;避免一行超长。正则不是“越短越强”,可读/可维护优先。</p>
+</section>
+
+<section id="clean">
+<h2>六、清洗:缺失、重复、类型、单位</h2>
+<p>清洗规则要显式:缺失值(空/None/"NA")、重复(按什么键)、类型(数字/日期)、单位(统一)、大小写/空白。不要静默丢弃坏数据;记录计数/样本。清洗前后行数/分布对比。</p>
+<pre><code>def clean_row(row):
+    name = (row.get("name") or "").strip()
+    age = parse_age(row.get("age", ""))
+    return {"name": name, "age": age}
+</code></pre>
+<h3>去重/排序/分组</h3>
+<p>去重按键 tuple;保序用 dict.fromkeys;分组用 defaultdict;排序显式 key。不要依赖输入顺序;输出稳定排序。重复键冲突策略(保留第一条/合并/报错)写清。</p>
+<h3>日期/数字/单位</h3>
+<p>日期解析用 datetime.strptime/fromisoformat;时区明确;数字用 Decimal 处理金额;单位换算集中函数。解析失败保留原值/记录,不要猜。</p>
+<pre><code>from datetime import datetime
+dt = datetime.fromisoformat("2026-12-02T10:00:00+08:00")
+print(dt.date())
+</code></pre>
+
+<h3>缺失/重复/归一化的判定</h3>
+<p>缺失值集合明确:None/""/"NA"/"null"/"-";不要把所有空都当 0。重复键定义(全部字段/业务主键);保留策略(首条/末条/合并)。归一化:trim/大小写/全半角/单位;归一化前后保存映射/日志。</p>
+<pre><code>MISSING={"", "NA", "null", "-"}
+def norm(s):
+    s=(s or "").strip()
+    return None if s in MISSING else s
+</code></pre>
+<h3>日期/数字/单位转换</h3>
+<p>日期用 fromisoformat/strptime,时区明确;失败保留原值并记录。数字用 int/float/Decimal;千分位/百分号/货币符号先清洗;范围校验。单位换算集中函数,避免散落魔法数。</p>
+<pre><code>from datetime import datetime
+def parse_dt(s):
+    return datetime.fromisoformat(s.replace("Z","+00:00"))
+</code></pre>
+<h3>清洗的可逆性/审计</h3>
+<p>保留原始行/字段,输出清洗后值+规则版本;不要覆盖源文件。统计每规则影响行数;异常值样本人工复核。可逆/可追溯比“洗得干净”重要。</p>
+
+<h3>清洗规则版本/审计</h3>
+<p>每条规则编号/说明/影响计数;输出原始值+清洗值+规则版本;可回滚。不要静默修改金额/日期/标识;异常样本人工复核。规则测试用固定样本。</p>
+<h3>缺失值策略</h3>
+<p>删除/填充/保留缺失;填充用均值/中位数/业务默认,但要在报告中标注。缺失不是 0;统计时分开。填充会改变分布,谨慎。</p>
+<pre><code>if value is None: value = default
+</code></pre>
+<h3>重复/冲突解决</h3>
+<p>重复键检测;保留最新/最全/人工确认;冲突字段记录来源。去重后行数变化要报告。不要只 drop_duplicates 不解释。</p>
+</section>
+
+<section id="aggregate">
+<h2>七、聚合:计数、分组、TopN、透视</h2>
+<p>计数 Counter;分组 defaultdict(list/sum);TopN heapq.nlargest;透视用 dict of dict;平均/中位数/分位数用 statistics。先过滤无效数据;分组键归一化;输出排序。</p>
+<pre><code>from collections import Counter, defaultdict
+c = Counter()
+g = defaultdict(float)
+for row in rows:
+    c[row["level"]] += 1
+    g[row["user"]] += row["amount"]
+print(c.most_common(3), sorted(g.items(), key=lambda kv: -kv[1])[:3])
+</code></pre>
+<h3>流式 vs 全量</h3>
+<p>能流式就流式(计数/求和);需要排序/全局分位数才全量/外部排序。内存估算:行数×字段大小;超限用数据库/分块。不要 DataFrame 一把梭(依赖/内存)。</p>
+<h3>精度/舍入</h3>
+<p>浮点累加误差;金额 Decimal;统计输出格式明确;百分比分母为 0 处理。不要用 round 做金融舍入。</p>
+
+<h3>分组/透视/窗口</h3>
+<p>分组键归一化;多字段分组用 tuple;透视 dict[行][列];窗口/累计需要排序/状态。Counter 只计数;求和/均值用 dict;TopN 用 heapq;分位数需全量/近似算法。输出排序稳定。</p>
+<pre><code>from collections import defaultdict
+pivot=defaultdict(lambda: defaultdict(float))
+for r in rows: pivot[r["city"]][r["month"]] += r["amount"]
+</code></pre>
+<h3>精度/缺失/分母为零</h3>
+<p>金额 Decimal;浮点比较 isclose;百分比分母 0 返回 None/0 并标注;缺失不参与均值或单独统计。不要用 round 做金融舍入。</p>
+<h3>流式聚合的极限</h3>
+<p>计数/求和/最值可流式;中位数/去重/TopN 需内存或堆;精确分位数需全量/外部排序。内存估算/分块/数据库;不要假装流式能算一切。</p>
+
+<h3>分组键归一化/空组</h3>
+<p>城市名大小写/空格/别名先归一;分组键缺失单独组;空组不出现。输出按计数/金额排序;TopN 的并列处理。多字段分组用 tuple,顺序一致。</p>
+<h3>分位数/中位数/直方图</h3>
+<p>statistics.quantiles/median;大数据近似/直方图;分位数定义(插值)要说明。不要用平均值代替分布;异常值影响均值。</p>
+<pre><code>import statistics
+print(statistics.median([1,2,3,4]))
+</code></pre>
+<h3>聚合精度/单位</h3>
+<p>金额 Decimal;单位统一(元/分);百分比分母;四舍五入规则。输出格式/精度固定,便于比对。</p>
+</section>
+
+<section id="pipeline">
+<h2>八、数据管道:错误隔离、日志、可复现</h2>
+<p>管道:读→解析→校验→转换→输出;坏记录隔离到 rejects 文件(含原因/行号);统计成功/失败;退出码。输入/输出编码固定;排序/时间/随机种子可复现。</p>
+<pre><code>good, bad = [], []
+for lineno, raw in enumerate(reader, 1):
+    try:
+        good.append(transform(raw))
+    except (ValueError, KeyError) as e:
+        bad.append({"line": lineno, "error": str(e), "raw": raw})
+</code></pre>
+<h3>日志/指标/隐私</h3>
+<p>记录处理数量/耗时/失败率;日志不含敏感数据;样本脱敏。失败可重试/跳过策略明确;最终报告成功/失败/跳过。</p>
+<h3>测试数据/回归</h3>
+<p>固定小样本(正常/边界/坏数据);断言输出稳定;更新 schema 时更新测试。不要只测“能跑”。</p>
+
+<h3>坏记录隔离/报告</h3>
+<p>每条坏记录记录行号/原始字段/错误类型;写 rejects.csv/jsonl;不要只计数。成功/失败/跳过分开;最终退出码。坏记录可能含敏感数据,权限/保留期控制。</p>
+<pre><code>bad.append({"line": i, "error": str(e), "raw": row})
+</code></pre>
+<h3>幂等/重跑/增量</h3>
+<p>输出带版本/时间;重跑覆盖或追加策略明确;增量处理用游标/文件偏移/时间戳;失败重跑不重复计数。幂等键/去重。</p>
+<h3>数据契约/测试</h3>
+<p>输入 schema/字段类型/必填/范围写成文档+校验;测试正常/边界/坏数据;round-trip(CSV/JSON)验证;大文件性能。契约变更要版本化。</p>
+
+<h3>数据契约/版本/兼容</h3>
+<p>字段名/类型/必填/范围/单位写成 schema;版本升级兼容旧数据;未知字段保留/拒绝策略。输入/输出都校验;契约变更跑回归。</p>
+<h3>重跑/增量/幂等</h3>
+<p>输出文件带版本/时间;幂等键;增量游标;失败重跑不重复。并发写输出要锁/临时文件。记录输入哈希/行数。</p>
+<h3>性能/内存/大文件</h3>
+<p>流式处理;分块;避免全量 list;聚合状态大小估算;超限用数据库/外部排序。性能测试用真实规模。</p>
+</section>
+
+<section id="practice">
+<h2>九、练习与验收</h2>
+<p>1) 读 CSV 统计各城市平均年龄;2) JSON 配置校验/默认值;3) 正则提取日志时间/级别;4) 清洗手机号/日期;5) 分组 TopN;6) 坏行隔离报告;7) 输出 JSON/CSV 并校验 round-trip;8) 大文件流式统计。每题写边界/失败路径。</p>
+<pre><code>def roundtrip(obj):
+    import json
+    return json.loads(json.dumps(obj, ensure_ascii=False))
+</code></pre>
+<p>验收:能正确用 csv/json/re;能处理编码/引号/类型/schema/坏数据;能流式聚合;能写测试。做到这些,数据节完成。</p>
+</section>
+
+
+<h3>实战:CSV→JSON ETL 全流程</h3>
+<p>需求:读销售 CSV(列:date,city,amount,currency),校验/清洗,聚合成 JSON 报告。步骤:读表头→逐行解析(日期/金额/枚举)→坏行隔离→分组聚合→JSON 输出→round-trip 校验。金额用 Decimal,日期用 date,城市 trim/别名归一,未知货币拒绝。</p>
+<pre><code>import csv, json
+from collections import defaultdict
+from decimal import Decimal, InvalidOperation
+from datetime import date
+
+def parse_row(r):
+    d = date.fromisoformat(r["date"])
+    city = r["city"].strip()
+    if not city: raise ValueError("city")
+    amt = Decimal(r["amount"])
+    if amt &lt; 0: raise ValueError("amount")
+    if r["currency"] != "CNY": raise ValueError("currency")
+    return d, city, amt
+
+def etl(inp, out):
+    agg = defaultdict(Decimal); bad = []
+    with open(inp, newline="", encoding="utf-8-sig") as f:
+        for i, r in enumerate(csv.DictReader(f), 2):
+            try:
+                d, city, amt = parse_row(r)
+                agg[city] += amt
+            except (ValueError, KeyError, InvalidOperation) as e:
+                bad.append({"line": i, "error": str(e)})
+    report = {"total": str(sum(agg.values())),
+              "by_city": {k: str(v) for k, v in sorted(agg.items())},
+              "bad": bad}
+    with open(out, "w", encoding="utf-8") as g:
+        json.dump(report, g, ensure_ascii=False, indent=2)
+    return report
+</code></pre>
+<p>边界:空文件/缺表头/缺列/多列;日期格式;金额千分位/负值;重复城市;编码 BOM;输出 Decimal 转字符串避免 JSON 精度。测试坏行不终止、坏行行号、聚合正确、输出可 round-trip。</p>
+<h3>实战:日志正则解析器</h3>
+<p>格式 `2026-12-02 10:00:00 ERROR module message`;用命名分组提取时间/级别/模块/消息;级别枚举校验;时间解析失败/级别未知计坏行。消息可含空格,用 `(?P&lt;msg&gt;.*)` 放最后;不要用贪婪导致跨行。</p>
+<pre><code>import re
+from datetime import datetime
+LINE = re.compile(
+    r"^(?P&lt;ts&gt;\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) "
+    r"(?P&lt;lvl&gt;DEBUG|INFO|WARN|ERROR) "
+    r"(?P&lt;mod&gt;\S+) (?P&lt;msg&gt;.*)$"
+)
+def parse(line):
+    m = LINE.match(line.rstrip("\n"))
+    if not m: raise ValueError("format")
+    return datetime.strptime(m["ts"], "%Y-%m-%d %H:%M:%S"), m["lvl"], m["mod"], m["msg"]
+</code></pre>
+<p>边界:多空格/制表符/无消息/中文消息/超长行/时区。正则只解析固定格式;复杂日志用分词/JSON Lines。测试匹配/不匹配/坏行统计。</p>
+<h3>实战:JSON 配置校验/迁移</h3>
+<p>读配置:必填字段/类型/范围/枚举;未知字段保留;版本迁移 v1→v2;损坏回退默认。校验函数返回字段路径错误;迁移纯函数可测;写回原子保存。</p>
+<pre><code>def validate(cfg):
+    if not isinstance(cfg, dict): raise ValueError("$: object")
+    if not isinstance(cfg.get("port"), int): raise ValueError("$.port: int")
+    if not 1 &lt;= cfg["port"] &lt;= 65535: raise ValueError("$.port: range")
+    return cfg
+
+def migrate(cfg):
+    if cfg.get("version", 1) == 1:
+        cfg = dict(cfg, version=2, timeout=cfg.get("timeout", 30))
+    return cfg
+</code></pre>
+<p>边界:缺字段/类型错/超大/深层嵌套/重复键;迁移幂等;写回保留未知字段。测试正常/坏 JSON/旧版本/迁移后字段。</p>
+
+<h3>清洗规则:空值/异常值/重复/单位</h3>
+<p>空值不是 0;异常值(负数年龄/超大金额)要拒/夹/标记;重复按业务键;单位统一(分/元、cm/m)。每条规则记录影响计数;输出原始+清洗值;异常样本人工复核。清洗函数纯/可测,不要藏在循环里。</p>
+<pre><code>def clean_amount(s):
+    s = s.replace(",", "").strip()
+    v = Decimal(s)
+    if not Decimal("0") &lt;= v &lt;= Decimal("1000000"):
+        raise ValueError("amount range")
+    return v
+</code></pre>
+<h3>分组聚合的键/顺序/空组</h3>
+<p>城市别名映射;大小写/空格归一;多字段键 tuple;输出按金额降序/名称升序;空组不输出。分组缺失值单独组并标注。聚合结果带样本数,避免“平均值 0 但无数据”。</p>
+<pre><code>from collections import defaultdict
+g=defaultdict(lambda: {"n":0,"sum":Decimal(0)})
+for city, amt in rows:
+    x=g[city]; x["n"]+=1; x["sum"]+=amt
+</code></pre>
+<h3>TopN/分位数/异常值</h3>
+<p>TopN 用 heapq;并列按名称稳定;分位数说明算法;异常值用 IQR/z-score 但别自动删除。输出统计(均值/中位数/最大/最小/缺失)比单值可靠。</p>
+<pre><code>import heapq
+top=heapq.nlargest(3, g.items(), key=lambda kv: kv[1]["sum"])
+</code></pre>
+<h3>数据校验:字段/类型/范围/跨字段</h3>
+<p>单字段校验后做跨字段(开始≤结束/总额=明细和);错误路径定位;批量校验收集全部错误而不是遇错即停(视场景)。校验层与解析层分开,便于测试/复用。</p>
+<pre><code>errors=[]; 
+if start &gt; end: errors.append("start&gt;end")
+if total != sum(items): errors.append("total mismatch")
+</code></pre>
+<h3>输出/round-trip</h3>
+<p>CSV/JSON 输出后读回校验:字段数/类型/编码/特殊字符/Decimal 字符串;JSON ensure_ascii=False;CSV newline=""。round-trip 测试能发现转义/精度问题。</p>
+<pre><code>assert json.loads(json.dumps(obj, ensure_ascii=False)) == obj
+</code></pre>
+<h3>性能/内存</h3>
+<p>流式读写;聚合状态大小估算;TopN 堆;大排序用外部/数据库;避免 list 全量。性能测试用真实规模;先正确再优化。</p>
+
+<h3>CSV/TSV/Excel 交换的细节</h3>
+<p>Excel 导出 CSV 常用 UTF-8 BOM/CRLF/分号(地区设置);TSV 用 tab。导入 Excel 时 BOM/编码/换行要处理;导出给 Excel 可写 UTF-8 BOM。数字小数分隔符可能逗号,不要直接 float。字段含公式前缀(`=`)防 CSV 注入,导出时转义/加引号。</p>
+<pre><code>with open("a.csv","w",encoding="utf-8-sig",newline="") as f:
+    csv.writer(f).writerows([["name","value"],["a",1]])
+</code></pre>
+<h3>JSON Lines/流式 JSON</h3>
+<p>JSON Lines 每行独立对象,适合日志/大数据;逐行解析,坏行隔离;不要 read() 整个文件。普通大 JSON 数组可用流式解析器(ijson)或分块;标准 json 需要完整文档。输出 JSONL 用紧凑 separators,一行一个。</p>
+<pre><code>with open("a.jsonl", encoding="utf-8") as f:
+    for i,line in enumerate(f,1):
+        try: obj=json.loads(line)
+        except json.JSONDecodeError as e: bad.append((i,e.msg))
+</code></pre>
+<h3>JSON 序列化的类型/精度</h3>
+<p>Decimal/date 不能直接 dumps;用 default 转字符串/ISO;浮点精度;大整数;键必须是 str(非 str 会转/报错)。sort_keys 稳定;separators 紧凑;ensure_ascii 决定中文转义。测试 round-trip。</p>
+<pre><code>def default(o):
+    if isinstance(o, Decimal): return str(o)
+    if isinstance(o, date): return o.isoformat()
+    raise TypeError(type(o))
+json.dumps(obj, default=default, ensure_ascii=False)</code></pre>
+<h3>正则替换/提取实战</h3>
+<p>提取日志时间/级别用命名分组;清洗手机号/空格用 sub;替换用函数避免注入。复杂格式先切分再正则;不要用正则解析嵌套括号/HTML。</p>
+<pre><code>clean = re.sub(r"\s+", " ", raw).strip()
+m = re.match(r"(?P&lt;name&gt;[A-Za-z]+)\s+(?P&lt;n&gt;\d+)", "Ada 36")
+print(m.groupdict())</code></pre>
+<h3>正则边界/Unicode/性能</h3>
+<p>fullmatch 验证;search 提取;findall 分组行为;边界 ;Unicode 字符类;灾难回溯限制输入/模式。编译复用;不要循环 compile。</p>
+<pre><code>pat=re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+print(pat.findall("a@b.com c@d.cn"))</code></pre>
+
+<h3>手写 CSV 状态机(理解 csv 模块)</h3>
+<p>CSV 字段可含逗号/引号/换行,所以不能 split。状态:字段开始/普通/引号内/引号结束。遇逗号结束字段,遇换行结束行,引号内 `""` 表示一个引号。手写易错,生产用 csv 模块;理解状态机才能调试方言/坏文件。</p>
+<pre><code># 状态机骨架
+state="start"; field=[]; row=[]; rows=[]
+for ch in text:
+    if state=="quoted":
+        if ch=='"': state="quote_end"
+        else: field.append(ch)
+    elif state=="quote_end":
+        if ch=='"': field.append('"'); state="quoted"
+        elif ch==',': row.append("".join(field)); field=[]; state="start"
+        elif ch=='\n': row.append("".join(field)); rows.append(row); row=[]; field=[]; state="start"
+    elif ch==',': row.append("".join(field)); field=[]
+    elif ch=='"': state="quoted"
+    elif ch=='\n': row.append("".join(field)); rows.append(row); row=[]; field=[]
+    else: field.append(ch)
+</code></pre>
+<h3>JSON schema 校验/嵌套路径</h3>
+<p>手写校验返回错误路径 `$.users[0].age`;校验顺序:类型→必填→范围→跨字段。嵌套数组逐项校验,限制深度/数量。jsonschema 用声明式 schema;错误信息定位;未知字段策略。</p>
+<pre><code>def check_user(u, path="$"):
+    if not isinstance(u, dict): raise ValueError(path+": object")
+    if "name" not in u: raise ValueError(path+".name: required")
+    if not isinstance(u["name"], str): raise ValueError(path+".name: str")
+</code></pre>
+<h3>正则引擎/回溯/占有量词</h3>
+<p>Python re 回溯引擎;嵌套量词可指数。3.11 支持占有量词 `*+`/`++`/`?+` 防回溯;或改写具体模式/限制长度/换 regex 模块超时。匹配失败长输入是重点测试。</p>
+<pre><code># 占有量词(3.11+)
+re.match(r"\d++", "12345")
+</code></pre>
+<h3>数据管道:重跑/幂等/版本</h3>
+<p>输出带 run_id/输入哈希/规则版本;重跑覆盖同一输出或写新版本;幂等键防重复。失败保留中间结果/坏行;恢复后继续。不要静默覆盖人工修正。</p>
+<pre><code>run={"input_sha256": sha, "rules": "v3", "rows": n}
+</code></pre>
+<h3>测试:固定样本/属性/round-trip</h3>
+<p>固定正常/边界/坏样本;属性:输出行数=成功+失败;round-trip;聚合总和=明细和;正则匹配/不匹配。测试数据放 tests/data,不依赖网络。</p>
+<pre><code>assert sum(v for _,v in good) == report["total"]
+</code></pre>
+
+<h3>CSV 错误处理:坏行/编码/列数/超大字段</h3>
+<p>CSV 错误分:编码错(解码阶段)、列数错(行结构)、类型错(业务)、字段超限(资源)。编码错整文件可能不可读,先探测/隔离;列数错记录行号跳过;类型错逐字段;超大字段设置上限并报警。不要一个 except 包住整批。</p>
+<pre><code>bad=[]
+for i,row in enumerate(csv.reader(f),1):
+    if len(row)!=ncols:
+        bad.append((i,"columns",row[:3])); continue
+    try: process(row)
+    except ValueError as e: bad.append((i,str(e),row[:3]))
+</code></pre>
+<p>恢复:坏行写 rejects.csv;统计成功/失败;退出码;可人工修复后重跑。不要静默丢弃;不要因一行坏终止全部(除非数据完整性要求)。</p>
+<h3>JSON 错误处理:语法/类型/缺失/嵌套</h3>
+<p>语法错 JSONDecodeError 有位置;类型/缺失错由校验层抛 ValueError;嵌套过深限制;大文档流式。错误信息带字段路径/行号;坏记录隔离;不要部分应用配置。</p>
+<pre><code>try:
+    cfg=json.loads(text)
+except json.JSONDecodeError as e:
+    raise ValueError(f"line {e.lineno} col {e.colno}: {e.msg}") from e
+</code></pre>
+<h3>正则错误:模式/性能/替换注入</h3>
+<p>`re.error` 模式语法;用户输入拼 pattern 要 escape;替换回调返回字面量;长输入回溯;测试超时/失败。不要用正则做权限/安全判断的唯一依据。</p>
+<pre><code>try: pat=re.compile(user_pat)
+except re.error as e: raise ValueError("bad pattern") from e
+</code></pre>
+<h3>清洗/聚合边界案例</h3>
+<p>负金额/零金额/空城市/重复订单/跨时区日期/货币小数;聚合分母 0;TopN 并列;分位数小样本。每个边界写测试,输出报告标注跳过/异常。</p>
+<pre><code>if n == 0: avg = None  # 不要用 0 冒充
+</code></pre>
+
+<h3>数据契约:字段名/类型/必填/范围/单位</h3>
+<p>契约写清:字段名/类型/必填/默认/范围/单位/枚举/唯一性。输入/输出都校验;未知字段保留/拒绝;版本兼容。契约变更跑回归;错误路径可定位。契约是团队接口,不是注释。</p>
+<pre><code>SCHEMA={
+ "date": {"type": date, "required": True},
+ "amount": {"type": Decimal, "min": 0},
+ "city": {"type": str, "required": True},
+}
+</code></pre>
+<h3>聚合:透视/累计/窗口</h3>
+<p>透视 dict[row][col];累计需要排序;窗口(移动平均)保持队列/和;分组输出含样本数。浮点/Decimal 精度;空组;排序稳定性。先明确指标定义,再写代码。</p>
+<pre><code>from collections import deque
+def moving_avg(xs, k):
+    q=deque(); s=0; out=[]
+    for x in xs:
+        q.append(x); s+=x
+        if len(q)&gt;k: s-=q.popleft()
+        out.append(s/len(q))
+    return out
+</code></pre>
+<h3>清洗:映射/别名/单位</h3>
+<p>城市/类别别名用 dict 映射;未知值保留并报告;单位换算表;日期时区统一。归一化只用于匹配,显示保留原文。规则集中/版本化/可测。</p>
+<pre><code>ALIAS={"bj":"北京","beijing":"北京"}
+city=ALIAS.get(raw.strip().lower(), raw.strip())
+</code></pre>
+<h3>测试:样本/属性/性能</h3>
+<p>固定样本覆盖正常/边界/坏数据;属性(总数=成功+失败/聚合和=明细);round-trip;大文件性能。测试数据独立;断言错误类型/路径/报告。</p>
+<pre><code>assert report["total"] == sum(amounts)
+</code></pre>
+<h3>性能:流式/分块/内存</h3>
+<p>逐行/分块;聚合状态估算;TopN 堆;大排序外部;避免全量 list/DataFrame。性能基准用真实数据;先正确再优化。</p>
+
+<h3>CSV 状态机边界:引号/换行/空字段/末尾</h3>
+<p>引号只在字段开头有意义;引号内 `""` 转义;引号结束后的字符必须是分隔符/换行/EOF,否则是坏格式。空字段是连续分隔符;末尾空字段需保留;文件末尾无换行仍结束最后一行。CRLF 需在状态机里当换行处理。理解这些边界,才能判断第三方导出为什么“多一列/少一行”。</p>
+<pre><code># 关键判断
+if state == "quote_end" and ch not in (",", "\n", "\r"):
+    raise ValueError("data after closing quote")
+</code></pre>
+<h3>JSON 校验框架:路径/全部错误/嵌套</h3>
+<p>校验返回错误列表而非遇错即抛,便于一次修完;错误路径 `$.users[2].age`;类型/必填/范围/枚举/唯一/跨字段。嵌套数组限制数量/深度;未知字段策略。校验与解析分离,便于复用/测试。</p>
+<pre><code>def validate(obj):
+    errs=[]
+    if not isinstance(obj, dict): return ["$: object required"]
+    if "users" not in obj: errs.append("$.users: required")
+    elif not isinstance(obj["users"], list): errs.append("$.users: list")
+    else:
+        for i,u in enumerate(obj["users"]):
+            if not isinstance(u, dict): errs.append(f"$.users[{i}]: object")
+    return errs
+</code></pre>
+<h3>正则回溯/占有量词/超时</h3>
+<p>嵌套量词在失败长串上指数回溯;用具体字符类/锚点/占有量词(3.11 `*+`)或限制长度。测试 `re.match(r"(a+)+$", "a"*30+"b")` 的耗时;生产对用户输入限长或使用支持超时的引擎。</p>
+<pre><code># 3.11+ 占有量词,减少回溯
+re.match(r"\d++", "12345")
+</code></pre>
+<h3>数据管道测试夹具</h3>
+<p>固定输入文件/坏行/空文件;断言输出行数/聚合/错误报告;round-trip;失败不删除输入。用 pytest tmp_path;测试数据小且可读;性能测试单独。</p>
+<pre><code>def test_etl(tmp_path):
+    inp=tmp_path/"in.csv"; inp.write_text("date,city,amount,currency\n...", encoding="utf-8")
+    report=etl(inp, tmp_path/"out.json")
+    assert report["bad"] == []
+</code></pre>
+<h3>聚合精度/单位/分母</h3>
+<p>金额 Decimal;百分比分母 0 返回 None;平均用 sum/n 并保留样本数;分位数说明算法;单位统一后聚合。输出格式固定,便于比对/回归。</p>
+<pre><code>avg = (total / n) if n else None
+</code></pre>
+<h3>清洗幂等/可重跑</h3>
+<p>同一输入重复清洗结果一致;规则版本;不修改源文件;输出可覆盖但保留 run 信息。幂等测试:清洗两次结果相同。</p>
+<pre><code>assert clean(clean(x)) == clean(x)
+</code></pre>
+
+<h3>CSV 方言/Excel/大字段的实际配置</h3>
+<p>Excel 常见 UTF-8 BOM/CRLF;导出给 Excel 用 `utf-8-sig`,`newline=""`;TSV 用 `\t`;分号 CSV 常见于欧洲。`csv.field_size_limit` 默认约 128KB,大文本字段要显式调大并限制内存;`QUOTE_ALL` 可避免公式/逗号问题,但体积大。</p>
+<pre><code>csv.field_size_limit(10_000_000)
+with open("a.csv","w",encoding="utf-8-sig",newline="") as f:
+    w=csv.writer(f,delimiter=",",quoting=csv.QUOTE_MINIMAL)
+</code></pre>
+<h3>JSON 流式/JSONL/大文档</h3>
+<p>大 JSON 数组标准库需整体加载;JSON Lines 逐行处理;ijson 可流式解析。输出 JSONL 一行一个紧凑对象,便于追加/并行。坏行隔离;行号/错误位置记录。</p>
+<pre><code>with open("a.jsonl","a",encoding="utf-8") as f:
+    f.write(json.dumps(obj,ensure_ascii=False,separators=(",",":"))+"\n")
+</code></pre>
+<h3>JSON 安全/类型/精度</h3>
+<p>不可信 JSON:限制大小/深度;重复键保留最后;数字精度用 Decimal;日期用 ISO 字符串;不要 pickle。输出 default 处理 Decimal/date;allow_nan=False。round-trip 测试。</p>
+<pre><code>json.loads(s, parse_float=Decimal, parse_int=int)
+</code></pre>
+<h3>正则分组/替换/提取</h3>
+<p>命名分组可读;非捕获不占编号;替换用函数处理条件/转义;`findall` 有分组返回分组。提取日志/电话/金额时先定义边界,再写模式。</p>
+<pre><code>m=re.search(r"(?P&lt;cur&gt;\$)?(?P&lt;amt&gt;\d+(?:\.\d+)?)", "price $12.50")
+print(m.groupdict())
+</code></pre>
+<h3>正则测试/性能</h3>
+<p>测试匹配/不匹配/边界/长失败输入;compile 复用;避免嵌套量词;用户输入限长;复杂解析用专用库。正则错误 re.error;替换注入用函数。</p>
+<pre><code>pat=re.compile(r"^[A-Z]{2}\d{4}$")
+assert pat.fullmatch("AB1234")
+</code></pre>
+<h3>数据页最终验收</h3>
+<p>能读写 CSV/JSON 并处理编码/引号/类型/坏行;能写/调正则并避免回溯;能清洗/聚合/输出可 round-trip;能定位错误/写测试。做到即完成。</p>
+
+<h3>CSV 编码/字符集/字段转义的完整边界</h3>
+<p>编码在打开文件时确定;CSV 模块处理字符层,不处理字节编码。UTF-8 BOM 会出现在第一个表头(`\ufeffname`),用 utf-8-sig 或去 BOM。非 UTF-8 文件先转码;不要用 errors=ignore 静默丢字符。字段转义由 dialect 决定;引号/换行/分隔符组合要测试。</p>
+<pre><code>with open("a.csv", newline="", encoding="utf-8-sig") as f:
+    rows=list(csv.reader(f))
+assert rows[0][0].lstrip("\ufeff") == "name"</code></pre>
+<h3>JSON 解析错误/部分文档/流式</h3>
+<p>JSONDecodeError 的 pos/lineno/colno;错误文档不要部分应用。多文档(JSONL)逐行;大数组用 ijson;嵌套深度限制。序列化错误 TypeError/ValueError;default 函数要覆盖所有类型。</p>
+<pre><code>try:
+    obj=json.loads(text)
+except json.JSONDecodeError as e:
+    print(e.msg, e.lineno, e.colno)
+</code></pre>
+<h3>正则提取/替换的边界</h3>
+<p>提取用 search/finditer;替换用 sub;分组引用;替换用户输入用函数。`split` 保留分隔符需捕获组。前后查找不消费;边界  对中文可能不适用。测试空串/Unicode/长输入。</p>
+<pre><code>for m in re.finditer(r"\d+", "a1b22"):
+    print(m.group(), m.span())
+</code></pre>
+<h3>清洗/聚合的错误累积</h3>
+<p>校验收集全部错误,不要遇错即停;聚合忽略缺失但报告;分母 0 返回 None;输出样本数。错误报告按行/字段排序,便于修复。</p>
+<pre><code>errors.sort(key=lambda e: (e["line"], e["field"]))
+</code></pre>
+<h3>性能/内存/真实规模</h3>
+<p>CSV/JSON 解析是 CPU/内存热点;流式/分块;避免全量 list;正则编译;聚合状态估算。基准用真实数据;不要只测 10 行。</p>
+<h3>数据节收尾</h3>
+<p>CSV/JSON/正则三件套的共性:输入不可信、格式有边界、失败要定位、输出要可验证。掌握这些,再进入 OOP。</p>
+
+<h3>CSV 表头/列映射/稳定输出</h3>
+<p>表头可能有空格/大小写/BOM/重复;导入时规范化并保存映射;输出固定列顺序,不依赖输入顺序。DictWriter 需 fieldnames;extrasaction 决定多余字段报错/忽略。列缺失用 None,不要错位填充。</p>
+<pre><code>header=[h.strip().lstrip("\ufeff") for h in next(reader)]
+idx={h:i for i,h in enumerate(header)}
+out=csv.DictWriter(f, fieldnames=["name","age"], extrasaction="raise")
+</code></pre>
+<h3>JSON 对象/数组/根类型</h3>
+<p>JSON 根可以是对象/数组/标量;解析后先判断类型再取字段。数组逐项校验;空数组/空对象边界。嵌套路径错误;未知字段保留/拒绝策略。不要把 JSON 根假设为 dict。</p>
+<pre><code>obj=json.load(f)
+if not isinstance(obj, list): raise ValueError("root list required")
+for i,item in enumerate(obj): validate_item(item,i)
+</code></pre>
+<h3>正则模式设计:可读/可测/安全</h3>
+<p>复杂模式用 VERBOSE 分行/注释;命名分组;锚点;避免嵌套量词;限制输入长度;测试正常/异常/长失败。正则不是解析器;嵌套/转义结构用库。</p>
+<pre><code>PAT=re.compile(r"""
+ ^(?P&lt;date&gt;\d{4}-\d{2}-\d{2})
+ \s+
+ (?P&lt;level&gt;DEBUG|INFO|WARN|ERROR)
+""", re.VERBOSE)
+</code></pre>
+<h3>数据管道错误报告/退出码</h3>
+<p>报告成功/失败/跳过数量+样本;坏记录文件;退出码非零;日志不含敏感数据。失败可重试/跳过策略写清;重跑幂等。</p>
+<pre><code>return 0 if not bad else 1
+</code></pre>
+<h3>数据测试/回归</h3>
+<p>固定样本+属性+round-trip;坏数据/编码/大字段/长行;正则长输入;聚合边界。测试数据版本化;变更契约跑回归。</p>
+
+<h3>CSV 引号/转义/末尾空字段的测试用例</h3>
+<p>测试字段含逗号/引号/换行/前后空格/空串/末尾空字段;输出再读回比较;不同方言分别测。错误示例:`split(",")` 会拆错引号内逗号;手写状态机要处理 `""`。测试应断言行列结构,不只是“没抛异常”。</p>
+<pre><code>rows=[["a,b",'x"y',"line1\nline2",""]]
+# writer→reader 应还原 rows</code></pre>
+<h3>JSON 精度/往返/Decimal</h3>
+<p>float 0.1 往返可能丢精度;金额用 Decimal+字符串;日期用 ISO;集合/tuple 转 list。round-trip 断言类型/值;不要只比字符串。大整数/NaN/Inf 特殊处理。</p>
+<pre><code>from decimal import Decimal
+x=Decimal("0.10")
+s=json.dumps({"x":str(x)})
+assert json.loads(s)["x"]=="0.10"</code></pre>
+<h3>正则前后查找/边界/多行</h3>
+<p>前后查找不消费;后顾固定长度限制;MULTILINE 改变 ^$;DOTALL 让 . 匹配换行;VERBOSE 注释。边界/Unicode 测试;不要用正则解析嵌套。</p>
+<pre><code>re.findall(r"(?&lt;=\$)\d+", "$12 $30")  # ['12','30']</code></pre>
+<h3>聚合/排序/并列</h3>
+<p>TopN 并列按次键排序保证稳定;分组键缺失单独组;输出含样本数/单位。排序 key 明确;不要依赖输入顺序。</p>
+<pre><code>sorted(g.items(), key=lambda kv:(-kv[1], kv[0]))</code></pre>
+<h3>数据页最终检查</h3>
+<p>编码/引号/类型/坏行/正则性能/round-trip/测试覆盖。逐项过,再进入 OOP。</p>
+
+<h3>CSV 方言/分隔符/引号配置的实战</h3>
+<p>欧洲 CSV 常用分号/逗号小数;TSV 制表符;Excel 可能带 BOM/CRLF。用 dialect 参数显式配置,不要猜;输出给目标系统前用目标方言 round-trip。字段含分隔符时引号包裹;引号内换行合法。</p>
+<pre><code>csv.writer(f, delimiter=";", quotechar='"', quoting=csv.QUOTE_MINIMAL)
+csv.reader(f, delimiter=";", quotechar='"')
+</code></pre>
+<h3>JSON 编解码钩子的边界</h3>
+<p>default 只处理不可序列化对象;object_hook 改 dict;parse_float=Decimal;parse_constant 处理 NaN/Inf。钩子抛异常会中断解析;不要执行副作用/网络。钩子测试覆盖所有分支。</p>
+<pre><code>json.loads("{\"x\":1}", parse_float=Decimal, object_hook=dict)</code></pre>
+<h3>正则编译/标志/替换回调</h3>
+<p>compile 一次;IGNORECASE/MULTILINE/DOTALL/VERBOSE/ASCII;sub 回调返回字面量;反向引用。用户输入拼 pattern/替换串要 escape/函数。测试空/Unicode/长串。</p>
+<pre><code>pat=re.compile(r"\b\w+\b", re.ASCII)
+pat.sub(lambda m:m.group().upper(), "hi there")</code></pre>
+<h3>数据管道:批处理/并发/顺序</h3>
+<p>批量处理保持输出顺序;并发处理用队列/分区;失败记录;不要并发写同一输出文件。大文件单线程流式更简单;并发收益需测量。</p>
+<pre><code>from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=4) as ex:
+    results=list(ex.map(process, files))</code></pre>
+<h3>数据页收尾/验收</h3>
+<p>CSV/JSON/正则的机制、边界、错误、测试都过一遍;能独立写 ETL/校验/日志解析。达到即完成。</p>
+
+<h3>CSV 错误恢复/坏行报告</h3>
+<p>列数错/类型错/编码错分别处理;坏行写 rejects;统计行号;可修复后重跑。编码错可能整文件不可读,先检测;类型错逐字段。不要用一个 try 包整批导致无法定位。</p>
+<pre><code>bad.append({"line": i, "raw": row[:5], "error": str(e)})</code></pre>
+<h3>JSON 校验错误路径</h3>
+<p>错误路径 `$.users[0].age`;一次收集多个错误;嵌套数组限制;未知字段策略。错误消息给字段/类型/期望值;不要只 invalid。</p>
+<pre><code>errors.append(f"$.users[{i}].age: int required")</code></pre>
+<h3>正则安全/性能测试</h3>
+<p>限制用户输入长度;避免嵌套量词;编译复用;测试长失败串;必要时用超时/RE2。正则只做粗筛,安全判断用专门解析/校验。</p>
+<pre><code>assert len(user_input) &lt;= 1024</code></pre>
+<h3>数据页实践清单</h3>
+<p>CSV 方言/引号/编码/BOM/表头/坏行;JSON 类型/schema/精度/流式;正则分组/前后查找/回溯;清洗/聚合/管道/测试。逐项写最小代码。</p>
+
+<h3>CSV 与 JSON 的语义差异</h3>
+<p>CSV 是表格:列固定、值多为字符串、无嵌套;JSON 是树:类型/嵌套/可选字段。CSV 转 JSON 要决定列类型/嵌套结构/缺失;JSON 转 CSV 要扁平化/数组展开/字段并集。转换前定义 schema,不要丢字段/类型。</p>
+<pre><code>row={"name":"Ada","tags":["a","b"]}
+# CSV 需要扁平化 tags,例如 tags="a|b"</code></pre>
+<h3>正则提取 vs 解析器</h3>
+<p>简单分隔字段用 split/csv;固定日志行用正则;嵌套/转义(JSON/HTML/URL)用专用解析器。正则提取后仍要类型转换/校验;不要用正则验证复杂语义。</p>
+<h3>数据管道错误码/幂等</h3>
+<p>成功 0,部分失败 1,致命 2;输出带 run_id/输入哈希;重跑覆盖/追加策略明确;失败保留坏行。不要静默成功。</p>
+<pre><code>return 0 if not bad else 1</code></pre>
+<h3>数据页验收</h3>
+<p>能独立完成 CSV→JSON ETL、JSON 校验、日志正则解析、清洗/聚合/测试。做到即完成。</p>
+
+<h3>数据测试矩阵:CSV/JSON/正则</h3>
+<p>CSV:空/只有表头/缺列/多列/引号内逗号/引号内换行/双引号转义/BOM/CRLF/超大字段/坏编码。JSON:空/标量/数组/嵌套/重复键/NaN/大整数/截断/坏转义/深度。正则:匹配/不匹配/空串/Unicode/长失败串/分组/替换。每类断言输出结构/错误类型/行号。</p>
+<pre><code>import pytest
+@pytest.mark.parametrize("raw", ['{"a":1}', '{"a":}'])
+def test_json(raw):
+    try: json.loads(raw)
+    except json.JSONDecodeError: pass</code></pre>
+<h3>性能/内存:解析器选择</h3>
+<p>CSV 逐行流式;JSONL 逐行;大 JSON 用 ijson;正则 compile;聚合状态估算。避免一次性 list/DataFrame;性能测试真实规模;先正确再优化。CPU 密集可多进程,IO 密集线程/async。</p>
+<pre><code># 流式聚合,内存 O(1)
+for row in csv.DictReader(f): total += int(row["n"])</code></pre>
+<h3>安全:CSV 注入/JSON 大小/正则 DoS</h3>
+<p>CSV 导出到 Excel 防公式注入(前缀 `'`/转义);JSON 限制请求体/深度;正则限制输入/复杂度。不要反序列化不可信 pickle;数据来自用户要校验/转义/限流。</p>
+<pre><code>def safe_cell(s):
+    return "'" + s if s.startswith(("=","+","-","@")) else s</code></pre>
+
+<h3>CSV 状态机完整伪代码</h3>
+<p>状态:start/field/quoted/quote_end。start 遇引号进 quoted,否则 field;field 遇逗号提交,遇换行提交行;quoted 遇引号进 quote_end;quote_end 遇引号回到 quoted(转义),遇逗号/换行提交。EOF 提交最后字段/行。这个状态机解释为什么 split 不可靠。</p>
+<pre><code>def parse_csv(text):
+    rows=[]; row=[]; field=[]; state="start"
+    for ch in text:
+        if state=="quoted":
+            if ch=='"': state="quote_end"
+            else: field.append(ch)
+        elif state=="quote_end":
+            if ch=='"': field.append('"'); state="quoted"
+            elif ch==',': row.append("".join(field)); field=[]; state="start"
+            elif ch=='\n': row.append("".join(field)); rows.append(row); row=[]; field=[]; state="start"
+            else: raise ValueError("bad quote")
+        elif ch=='"': state="quoted"
+        elif ch==',': row.append("".join(field)); field=[]
+        elif ch=='\n': row.append("".join(field)); rows.append(row); row=[]; field=[]
+        else: field.append(ch)
+    if state=="quoted": raise ValueError("unterminated")
+    if field or row: row.append("".join(field)); rows.append(row)
+    return rows
+</code></pre>
+<h3>JSON 校验函数完整示例</h3>
+<p>校验根对象/数组/字段类型/范围/嵌套;收集错误;错误路径;限制数组长度/深度。校验函数不修改输入;测试正常/缺字段/类型错/越界。</p>
+<pre><code>def validate(obj):
+    errs=[]
+    if not isinstance(obj, dict): return ["$: object"]
+    if not isinstance(obj.get("name"), str): errs.append("$.name: str")
+    age=obj.get("age")
+    if not isinstance(age, int): errs.append("$.age: int")
+    elif not 0&lt;=age&lt;=150: errs.append("$.age: range")
+    return errs
+</code></pre>
+<h3>正则测试/替换完整示例</h3>
+<p>compile/命名分组/fullmatch 验证;sub 回调;测试匹配/不匹配/长输入。不要用正则解析嵌套结构。</p>
+<pre><code>PAT=re.compile(r"^(?P&lt;id&gt;[A-Z]{2})(?P&lt;num&gt;\d{4})$")
+m=PAT.fullmatch("AB1234"); assert m and m["id"]=="AB"
+</code></pre>
+
+<h3>CSV/JSON 互转的类型决策</h3>
+<p>CSV→JSON:每行 dict;类型按 schema 转换;空字段→None;列名规范化。JSON→CSV:扁平化嵌套;数组转分隔字符串/多行;字段并集;缺失补空。转换前定 schema,转换后 round-trip/校验。</p>
+<pre><code>def row_to_obj(row):
+    return {"name": row["name"].strip(), "age": int(row["age"])}</code></pre>
+<h3>正则提取数字/日期/标识</h3>
+<p>数字含负号/小数/千分位;日期 ISO;标识限字符集/长度。提取后用类型转换/校验,不要直接信任。边界用锚点/前后查找。</p>
+<pre><code>m=re.search(r"-?\d+(?:\.\d+)?", text)
+value=float(m.group()) if m else None</code></pre>
+<h3>数据页最后:用真实文件验收</h3>
+<p>准备一份含引号/换行/坏行/BOM 的 CSV 和一份嵌套 JSON/JSONL;跑 ETL/校验/正则解析;检查坏行报告/round-trip/退出码。通过即完成。</p>
+
+<h3>解析性能的测量/优化</h3>
+<p>用 timeit/真实文件测;区分读 IO/解析/聚合;先减少重复解析/全量 list,再微优化。CSV 用 csv 模块;JSON 用 orjson 可选但引入依赖;正则可预编译。优化后跑正确性/round-trip。</p>
+<pre><code>import timeit
+print(timeit.timeit(lambda: list(csv.reader(f)), number=1))</code></pre>
+<h3>错误消息/可观测性</h3>
+<p>错误含格式/行号/字段/原值摘要;统计成功/失败;日志脱敏。不要只打印异常类型;用户提示与内部日志分开。</p>
+<h3>数据页收尾</h3>
+<p>CSV/JSON/正则的机制、边界、性能、安全、测试都覆盖;能独立写 ETL/校验/解析即完成。</p>
+
+<h3>CSV/JSON 解析的异常定位</h3>
+<p>CSV reader 抛 csv.Error 时可记录当前行/字段;JSONDecodeError 有 pos/lineno/colno;正则 re.error 有模式位置。错误信息带原始片段(截断/脱敏),便于修数据。不要把异常统一成“解析失败”。</p>
+<pre><code>except json.JSONDecodeError as e:
+    print(e.lineno, e.colno, e.pos, e.msg)</code></pre>
+<h3>正则替换/分组的安全边界</h3>
+<p>替换回调返回字符串;反向引用用 `\g&lt;name&gt;`;用户输入作为替换内容要 escape。分组太多/嵌套影响可读性;命名分组+VERBOSE。测试替换后内容。</p>
+<pre><code>re.sub(r"(?P&lt;w&gt;\w+)", r"&lt;\g&lt;w&gt;&gt;", "ab")</code></pre>
+<h3>数据页完成标准</h3>
+<p>能解释 CSV 引号/方言、JSON 类型/校验、正则引擎/回溯;能处理坏行/编码/精度;能写测试。达到即完成。</p>
+
+<h3>CSV/JSON 互转中的空值/类型/顺序</h3>
+<p>CSV 空串 vs 缺失列:统一为 None;数字/布尔转换失败保留原文并报告;JSON 对象键顺序不保证语义,但输出可 sort_keys 稳定;CSV 列顺序显式。转换后校验字段并集/类型。</p>
+<pre><code>def to_none(s):
+    return None if s == "" else s</code></pre>
+<h3>正则提取后的类型校验</h3>
+<p>正则只保证形状,不保证范围/语义;提取后 int/date 转换并校验;失败记录原值。不要用正则做金额/日期/邮箱的最终合法性判断。</p>
+<pre><code>raw=m.group("n"); n=int(raw)
+if not 0&lt;=n&lt;=100: raise ValueError</code></pre>
+<h3>数据页最终证词</h3>
+<p>三种格式的共同点:输入不可信、边界多、错误要定位。把解析、校验、转换、输出分开,代码才可测。</p>
+
+<h3>数据格式检查表</h3>
+<p>CSV:编码/BOM/分隔符/引号/CRLF/列数/表头/大字段/公式注入。JSON:根类型/必填/类型/范围/嵌套/精度/NaN/重复键/大小。正则:compile/分组/锚点/回溯/输入长度/替换注入。清洗:缺失/重复/单位/日期/审计。输出:编码/格式/round-trip/错误码。</p>
+<h3>从数据到结论</h3>
+<p>统计前先明确问题/口径/过滤条件;缺失/异常/重复处理方式影响结论;输出样本数/置信/限制。不要用平均值掩盖分布;图表/分位数辅助。</p>
+<h3>数据页结束</h3>
+<p>CSV/JSON/正则 + 清洗/聚合/管道/测试完成;下一节面向对象。</p>
+
+<h3>常见错误对照</h3>
+<p>CSV 用 split 导致引号内逗号错;忘 newline="" 导致空行;不指定编码乱码;表头 BOM 字段名不匹配;大字段超限。JSON 根类型假设错;数字精度丢;NaN 输出非标准;重复键依赖。正则用贪婪跨字段;嵌套量词回溯;分组编号错;用户输入未 escape。逐项写测试。</p>
+<pre><code># CSV 读
+with open(p, newline="", encoding="utf-8-sig") as f: ...
+# JSON 精度
+json.loads(s, parse_float=Decimal)
+# 正则编译
+PAT=re.compile(r"...")
+</code></pre>
+<h3>数据页验收</h3>
+<p>能独立完成 CSV/JSON 读写、校验、正则提取、清洗聚合、坏行报告、测试。完成即进入 OOP。</p>
+
+<h3>格式/类型映射表</h3>
+<p>CSV 只有字符串;JSON 有 string/number/bool/null/object/array。转换时:空串→None;数字→int/Decimal;true/false→bool;数组→list;对象→dict。反向转换:None→空/ null;Decimal→字符串;日期→ISO。映射规则写进 schema,避免各处不同。</p>
+<h3>数据质量指标</h3>
+<p>统计缺失率/重复率/类型错误率/范围异常;输出样本数/时间范围/来源;质量阈值/告警。指标随管道记录,便于回归。</p>
+<h3>数据页结束</h3>
+<p>格式、类型、边界、错误、测试都覆盖;继续 OOP。</p>
+
+<h3>数据管道发布前检查</h3>
+<p>输入/输出 schema 固定;编码显式;坏行隔离;聚合口径明确;错误码/日志/指标;测试样本/round-trip;大文件流式;敏感数据脱敏。逐项过一遍再上线。</p>
+<h3>数据页完成</h3>
+<p>CSV/JSON/正则的机制与边界已经讲细,进入 OOP。</p>
+
+<h3>数据页收尾</h3>
+<p>把 CSV/JSON/正则的示例亲手跑一遍,用坏数据验证错误处理,再进入 OOP。</p>
+
+
+<p>最后用真实文件跑一遍:含引号/换行/BOM 的 CSV、嵌套 JSON/JSONL、长失败输入的正则;检查坏行报告、round-trip 和退出码,再进入 OOP。</p><p>并保留坏样本作回归。</p><p>并复核。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#model">处理模型</a>
+<a href="#csv">CSV</a>
+<a href="#json">JSON</a>
+<a href="#regex">正则基础</a>
+<a href="#regex2">正则进阶</a>
+<a href="#clean">清洗</a>
+<a href="#aggregate">聚合</a>
+<a href="#pipeline">管道</a>
+<a href="#practice">练习/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
