@@ -118,7 +118,1016 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><p class="breadcrumb" style="font-size:12px;color:#5a6b7f"><a href="/python/" style="color:#234f9c;text-decoration:none">Python</a> / 面向对象与类型注解</p><header class="cui-hero"><p class="cui-kicker">PYTHON · SECTION</p><h1>面向对象与类型注解</h1><p class="cui-lead">class/对象/继承/组合、dataclass、typing</p><img src="/shared/covers/py-oop.svg" alt="面向对象与类型注解" width="480" height="270" style="max-width:100%;border-radius:12px;border:1px solid #d8e2ef;margin-top:10px"></header><p class="cui-note">本小节正文待写;先保留入口、封面和学习目标。</p><div class="cui-actions"><a class="cui-btn primary" href="/python/">回 Python</a><a class="cui-btn" href="/c/">先补 C</a></div></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/python/">Python</a> / 面向对象与类型注解</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">PYTHON OOP · CLASSES, DUNDERS, TYPING</p>
+    <h1>面向对象与类型注解:对象模型、协议与类型边界</h1>
+    <p class="lead">这一节讲清:类/实例属性到底存在哪里,方法为什么自动带 self,继承/MRO 怎么找属性,dunder 如何定义行为,property/descriptor 怎么工作,dataclass/ABC/Protocol/typing 怎么选。不堆设计模式名词。</p>
+    <p class="lesson-meta">适合:学完容器/函数/数据 · 先修:函数/模块/异常 · 环境:Python 3.10+</p>
+  </div>
+  <img src="/shared/covers/py-oop.svg" alt="Python面向对象与类型注解:类、对象、继承与类型" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="Python 十节"><b>Python 十节</b><a href="/python/py-basics/">基础</a><a href="/python/py-types/">容器</a><a href="/python/py-control/">控制/函数</a><a href="/python/py-modules/">模块</a><a href="/python/py-files/">文件</a><a href="/python/py-data/">数据</a><a href="/python/py-oop/" class="active">OOP</a><a href="/python/py-tests/">测试</a><a href="/python/py-cli/">CLI</a><a href="/python/py-project/">项目</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="class">
+<h2>一、类与实例:属性、方法、self</h2>
+<p>`class Name:` 定义类;`__init__` 初始化实例;方法第一个参数 `self` 是实例。实例属性在 `__init__` 里赋值;类属性在类体里定义,所有实例共享。方法定义在类上,通过实例访问时绑定成 bound method,自动传入实例。</p>
+<pre><code>class Point:
+    kind = "point"          # 类属性
+    def __init__(self, x, y):
+        self.x = x          # 实例属性
+        self.y = y
+    def norm(self):
+        return (self.x**2 + self.y**2) ** 0.5
+
+p = Point(3, 4)
+print(p.kind, p.x, p.norm())
+print(Point.kind, Point.norm(p))
+</code></pre>
+<p>新语法:类体;`__init__`;`self`;类/实例属性。`Point.norm(p)` 未绑定调用需手动传 self;`p.norm()` 自动绑定。类属性可变对象(list/dict)会被所有实例共享,修改要小心。</p>
+<pre><code>class Bad:
+    items = []           # 所有实例共享
+    def add(self, x): self.items.append(x)
+a, b = Bad(), Bad()
+a.add(1); print(b.items)  # [1]
+</code></pre>
+<h3>属性查找/实例字典/类字典</h3>
+<p>实例属性存 `__dict__`(除非 slots);类属性存类 `__dict__`;查找先实例再类(再基类)。给实例赋值只改实例;给类赋值影响后续查找。`hasattr/getattr/setattr` 动态访问;不要用它替代明确属性。</p>
+<pre><code>p = Point(1,2)
+p.z = 9
+print(p.__dict__)        # {'x':1,'y':2,'z':9}
+print(Point.__dict__.keys())
+</code></pre>
+
+<h3>属性查找的精确顺序</h3>
+<p>实例访问 `obj.x`:先看数据描述符(类里定义 __set__/__delete__),再实例 __dict__,再类/基类(非数据描述符/普通属性),最后 __getattr__。`__getattribute__` 是总入口,重写风险高;`__getattr__` 只在正常查找失败时调用。理解顺序才能解释 property 为什么优先、实例为什么能覆盖普通方法。</p>
+<pre><code>class C:
+    def __getattr__(self, name):
+        return f"missing:{name}"
+c=C(); print(c.x)  # missing:x
+c.x=1; print(c.x)  # 1(实例字典优先)
+</code></pre>
+<h3>绑定方法/函数对象</h3>
+<p>类里的函数是 function 描述符,通过实例访问返回 bound method(绑定 self);`Class.method` 是 function,`obj.method` 是 method。`types.MethodType` 可手动绑定;装饰器返回函数/可调用对象时注意绑定语义。不要把实例属性设成同名函数导致 self 丢失。</p>
+<pre><code>import types
+class A:
+    def f(self, x): return x
+a=A()
+print(a.f(1), A.f(a,1), type(a.f))</code></pre>
+<h3>__slots__/内存/继承</h3>
+<p>slots 预声明属性,省 __dict__,属性访问更快;不能动态加字段;继承 slots 要每类声明;与默认参数/多继承有约束。大量小对象用 slots/namedtuple;普通业务类不必。</p>
+<pre><code>class P:
+    __slots__=("x","y")
+    def __init__(self,x,y): self.x=x; self.y=y
+</code></pre>
+</section>
+
+<section id="method">
+<h2>二、实例方法、类方法、静态方法</h2>
+<p>实例方法首参 self;`@classmethod` 首参 cls,常用于替代构造/工厂;`@staticmethod` 无自动参数,只是命名空间里的函数。工厂方法返回子类实例时用 classmethod。</p>
+<pre><code>class Point:
+    def __init__(self, x, y): self.x, self.y = x, y
+    @classmethod
+    def origin(cls):
+        return cls(0, 0)
+    @staticmethod
+    def manhattan(a, b):
+        return abs(a.x-b.x) + abs(a.y-b.y)
+
+print(Point.origin().x, Point.manhattan(Point(0,0), Point(1,1)))
+</code></pre>
+<h3>property:把方法当属性</h3>
+<p>`@property` 定义 getter;`@x.setter` 定义 setter;`@x.deleter`。适合校验/计算属性/只读;不要在 getter 做重 IO。属性名与方法名一致;内部用 `_x` 存储避免递归。</p>
+<pre><code>class Temp:
+    def __init__(self, c): self._c = c
+    @property
+    def f(self): return self._c * 9/5 + 32
+    @property
+    def c(self): return self._c
+    @c.setter
+    def c(self, v):
+        if v &lt; -273.15: raise ValueError
+        self._c = v
+</code></pre>
+<h3>描述符/`__get__/__set__`</h3>
+<p>描述符是定义 `__get__/__set__/__delete__` 的类属性,控制属性访问;property 本身就是描述符。数据描述符优先于实例字典;非数据描述符(只有 __get__)可被实例覆盖。自定义校验/ORM 字段常用。</p>
+<pre><code>class Positive:
+    def __set_name__(self, owner, name): self.name = "_" + name
+    def __get__(self, obj, owner): return getattr(obj, self.name)
+    def __set__(self, obj, value):
+        if value &lt;= 0: raise ValueError
+        setattr(obj, self.name, value)
+</code></pre>
+
+<h3>property/描述符的调用链</h3>
+<p>property 是数据描述符:getter 在读取时调用,setter 在赋值时调用;只读 property 无 setter,赋值抛 AttributeError。描述符 `__set_name__` 在类创建时调用,可自动记录属性名;`__get__(obj,owner)` 的 obj 为 None 时是类访问。</p>
+<pre><code>class Field:
+    def __set_name__(self, owner, name): self.name="_"+name
+    def __get__(self, obj, owner): return getattr(obj,self.name)
+    def __set__(self, obj, v): setattr(obj,self.name,v)
+class U:
+    name=Field()
+u=U(); u.name="a"; print(u.name)
+</code></pre>
+<h3>缓存/计算属性/失效</h3>
+<p>计算属性用 property 每次算;需要缓存用 functools.cached_property(实例字典缓存,要求 __dict__)。缓存失效要显式清除;多线程/可变对象注意。不要在 property 里做网络/大 IO。</p>
+<pre><code>from functools import cached_property
+class Data:
+    @cached_property
+    def size(self): return 42
+</code></pre>
+<h3>方法解析/描述符优先级</h3>
+<p>数据描述符优先于实例字典;非数据描述符/普通属性可被实例覆盖。property 是数据描述符,所以实例不能直接覆盖同名属性;需要 setter 或改内部名。</p>
+</section>
+
+<section id="inheritance">
+<h2>三、继承、super 与 MRO</h2>
+<p>`class Child(Base):`;`super()` 按 MRO 调下一个类;多继承用 C3 线性化,`Cls.__mro__` 可看顺序。重写方法要兼容签名/语义;初始化用 `super().__init__` 确保父类初始化。不要用继承只为复用函数,组合优先。</p>
+<pre><code>class A:
+    def hi(self): return "A"
+class B(A):
+    def hi(self): return "B" + super().hi()
+print(B().hi(), B.__mro__)
+</code></pre>
+<h3>多继承/协作式初始化</h3>
+<p>多继承的 `super()` 沿 MRO 合作,每个类只处理自己的部分并调用 super;参数用关键字避免冲突。菱形继承下不要重复初始化同一资源。MRO 冲突会 TypeError。</p>
+<pre><code>class Base:
+    def __init__(self, **kw): super().__init__()
+class Logged(Base):
+    def __init__(self, **kw): self.log=True; super().__init__(**kw)
+</code></pre>
+<h3>组合/委托优先</h3>
+<p>“有一个”用组合(成员对象),“是一个”才继承。组合更灵活/易测;继承暴露父类实现/脆弱基类问题。委托可显式转发少量方法。</p>
+<pre><code>class Engine:
+    def start(self): ...
+class Car:
+    def __init__(self): self.engine = Engine()
+    def start(self): self.engine.start()
+</code></pre>
+
+<h3>MRO/C3/协作式 super 的细节</h3>
+<p>MRO 是类的方法查找顺序;多继承按 C3 线性化,保证每个类只出现一次/子类在前。`super()` 不是“父类”,而是 MRO 下一个类;协作式初始化每层只处理自己的参数并调用 super,避免重复初始化。MRO 冲突(顺序矛盾)会 TypeError。</p>
+<pre><code>class A: pass
+class B(A): pass
+class C(A): pass
+class D(B,C): pass
+print(D.__mro__)  # D,B,C,A,object</code></pre>
+<h3>重写/扩展/调用父类</h3>
+<p>重写要兼容签名/返回/异常;扩展用 super 调用父实现;不要复制父类代码。模板方法:父类定义流程,子类实现步骤。final 类/方法可用 typing.final 提示。</p>
+<pre><code>class Base:
+    def run(self): return self.step()
+    def step(self): raise NotImplementedError
+class Impl(Base):
+    def step(self): return 1
+</code></pre>
+<h3>继承的脆弱性/组合</h3>
+<p>继承耦合父类实现;父类改动可能破坏子类。组合/委托更灵活;只有真正 is-a/多态才继承。混入(Mixin)只提供小功能,不单独实例化。</p>
+</section>
+
+<section id="dunder">
+<h2>四、dunder:让对象像内建类型</h2>
+<p>`__repr__` 调试表示;`__str__` 用户表示;`__eq__` 相等;`__hash__` 哈希;`__len__/__bool__` 真值;`__iter__/__next__` 迭代;`__getitem__` 索引;`__enter__/__exit__` 上下文;`__call__` 可调用。实现要遵守契约。</p>
+<pre><code>class Money:
+    def __init__(self, cents): self.cents = cents
+    def __repr__(self): return f"Money({self.cents})"
+    def __eq__(self, other): return isinstance(other, Money) and self.cents == other.cents
+    def __hash__(self): return hash(self.cents)
+print(Money(100) == Money(100), len({Money(1), Money(1)}))
+</code></pre>
+<h3>eq/hash 契约/排序</h3>
+<p>相等对象 hash 必须相同;重写 `__eq__` 默认 `__hash__=None`;可变对象不要做键。排序可实现 `__lt__`/`functools.total_ordering`;不要实现一半比较。`NotImplemented` 让 Python 尝试反射。</p>
+<pre><code>from functools import total_ordering
+@total_ordering
+class Version:
+    def __init__(self, n): self.n = n
+    def __eq__(self, o): return isinstance(o, Version) and self.n == o.n
+    def __lt__(self, o): return self.n &lt; o.n
+</code></pre>
+<h3>容器/上下文/调用</h3>
+<p>实现 `__len__/__getitem__/__iter__/__contains__` 像容器;`__enter__/__exit__` 管理资源;`__call__` 让实例像函数。不要滥用以至于行为难懂。</p>
+<pre><code>class Tag:
+    def __init__(self, name): self.name=name
+    def __enter__(self): print("&lt;"+self.name+"&gt;"); return self
+    def __exit__(self, *exc): print("&lt;/"+self.name+"&gt;")
+</code></pre>
+
+<h3>eq/hash/排序/不可变契约</h3>
+<p>相等对象 hash 必须相同;重写 eq 后默认 unhashable;需要 dict 键/集合时显式 hash。排序实现 __lt__ 或 total_ordering;比较返回 NotImplemented 让反射处理。值对象通常 frozen/不可变。</p>
+<pre><code>from dataclasses import dataclass
+@dataclass(frozen=True)
+class P:
+    x:int; y:int
+print(P(1,2)==P(1,2), len({P(1,2),P(1,2)}))
+</code></pre>
+<h3>len/bool/iter/contains 的一致性</h3>
+<p>实现 __len__ 后 bool 默认看长度;显式 __bool__ 可覆盖。__iter__ 返回迭代器;__contains__ 可优化成员判断;__getitem__ 支持索引/切片。容器协议要一致,避免 len 与实际迭代数量不符。</p>
+<pre><code>class Box:
+    def __init__(self,xs): self.xs=list(xs)
+    def __len__(self): return len(self.xs)
+    def __iter__(self): return iter(self.xs)
+    def __contains__(self,x): return x in self.xs
+</code></pre>
+<h3>call/enter/exit/repr 的边界</h3>
+<p>__call__ 让实例可调用,但不要隐藏重逻辑;__enter__/__exit__ 管理资源,__exit__ 返回 True 吞异常要慎用;__repr__ 应可调试/尽量可 eval;__str__ 面向用户。异常路径也要清理。</p>
+</section>
+
+<section id="dataclass">
+<h2>五、dataclass/namedtuple/普通类</h2>
+<p>dataclass 自动生成 `__init__/__repr__/__eq__`;`field(default_factory=...)` 处理可变默认;`frozen=True` 不可变/可哈希;`slots=True` 省内存;`order=True` 生成比较。namedtuple 轻量不可变;普通类适合复杂行为/封装。</p>
+<pre><code>from dataclasses import dataclass, field
+@dataclass
+class User:
+    name: str
+    tags: list[str] = field(default_factory=list)
+    age: int = 0
+u = User("Ada"); u.tags.append("admin")
+print(u)
+</code></pre>
+<h3>dataclass 的边界/序列化</h3>
+<p>dataclass 不校验类型(注解不强制);`asdict` 递归但慢/循环引用;`frozen` 不是深度不可变(内部 list 仍可变);`slots` 与继承/默认值有约束。需要校验用 `__post_init__`/pydantic。</p>
+<pre><code>@dataclass
+class Range:
+    lo: int
+    hi: int
+    def __post_init__(self):
+        if self.lo &gt; self.hi: raise ValueError
+</code></pre>
+<h3>选择标准</h3>
+<p>纯数据/值对象→dataclass/namedtuple;需要不变量/行为/资源→普通类;配置→dataclass+校验;高性能大量小对象→slots/namedtuple。不要为了自动生成方法牺牲封装。</p>
+
+<h3>dataclass 生成的方法/继承/默认值</h3>
+<p>默认生成 __init__/__repr__/__eq__;frozen 生成 __hash__;order 生成比较;slots 需 3.10+。继承时字段顺序父类在前;默认值不能跟在无默认字段后;可变默认必须 default_factory。__post_init__ 做校验/派生字段。</p>
+<pre><code>@dataclass
+class A:
+    x:int
+    y:int=0
+@dataclass
+class B(A):
+    z:int=1
+print(B(1))
+</code></pre>
+<h3>asdict/astuple/循环/性能</h3>
+<p>asdict 递归复制,慢/循环引用报错;深层大对象手写序列化。frozen 只防字段 reassign,内部 list 仍可变;需要深度不可变用 tuple/frozenset。slots 与 cached_property 冲突。</p>
+<h3>dataclass vs pydantic/namedtuple</h3>
+<p>dataclass 标准库/无运行时校验;pydantic 解析/校验外部数据;namedtuple 轻量不可变。内部值对象 dataclass,外部 JSON 边界 pydantic/TypedDict+手写校验。</p>
+</section>
+
+<section id="abc">
+<h2>六、ABC、Protocol 与接口</h2>
+<p>`abc.ABC` + `@abstractmethod` 强制子类实现;`Protocol` 做结构化子类型(鸭子类型),不需要继承。ABC 适合运行时检查/共享实现;Protocol 适合类型检查/解耦。`@runtime_checkable` 可 isinstance Protocol(只检查方法名)。</p>
+<pre><code>from abc import ABC, abstractmethod
+class Repo(ABC):
+    @abstractmethod
+    def get(self, key): ...
+
+from typing import Protocol
+class Closeable(Protocol):
+    def close(self) -> None: ...
+</code></pre>
+<h3>接口设计/依赖倒置</h3>
+<p>依赖抽象而不是具体实现;接口小/稳定;实现可替换/可测。不要为每个类造接口;按变化点抽象。Protocol 让第三方类无需继承。</p>
+<pre><code>def save(repo: Repo, key, value):
+    repo.put(key, value)</code></pre>
+<h3>isinstance/issubclass/注册虚拟子类</h3>
+<p>`ABC.register` 注册虚拟子类;`isinstance` 会认;但不要滥用导致类型关系隐式。Protocol 运行检查只查属性存在,不查签名。</p>
+
+<h3>ABC/abstractmethod/register</h3>
+<p>ABC 不能直接实例化(有抽象方法);子类必须实现;`register` 注册虚拟子类让 isinstance 通过,但不继承实现。ABC 可提供共享实现/模板方法。Protocol 结构化,不需要继承,适合解耦。</p>
+<pre><code>from abc import ABC, abstractmethod
+class Repo(ABC):
+    @abstractmethod
+    def get(self,k): ...
+    def get_or_none(self,k):
+        try: return self.get(k)
+        except KeyError: return None
+</code></pre>
+<h3>Protocol/runtime_checkable</h3>
+<p>Protocol 定义方法/属性签名,实现类无需继承;`@runtime_checkable` 只检查成员存在,不检查签名/类型。类型检查器用 Protocol 做静态鸭子类型;运行时校验要更严格。</p>
+<pre><code>from typing import Protocol, runtime_checkable
+@runtime_checkable
+class Closeable(Protocol):
+    def close(self) -> None: ...
+</code></pre>
+<h3>接口粒度/版本</h3>
+<p>接口小/稳定/按变化点;不要为每个类造接口。新增方法会破坏实现者,考虑默认实现/新 Protocol。文档写清契约/异常/所有权。</p>
+</section>
+
+<section id="typing">
+<h2>七、类型注解:typing/泛型/类型收窄</h2>
+<p>注解是元数据,运行不强制;mypy/pyright 静态检查。基础:`list[int]/dict[str,int]/tuple[int,...]/Optional/Union`(3.10 `|`);`Callable`;`TypeVar` 泛型;`Generic`;`Protocol`;`Literal`;`TypedDict`;`Final`。注解不影响性能(除求值)。</p>
+<pre><code>from typing import TypeVar, Generic
+T = TypeVar("T")
+class Box(Generic[T]):
+    def __init__(self, value: T): self.value = value
+    def get(self) -&gt; T: return self.value
+print(Box[int](1).get())
+</code></pre>
+<h3>Optional/Union/类型收窄</h3>
+<p>`Optional[T]` = T|None;使用前判 None;`isinstance`/`assert` 收窄;`cast` 只告诉检查器不转换。不要用 `# type: ignore` 掩盖问题;类型检查失败先修注解/逻辑。</p>
+<pre><code>def f(x: int | None) -&gt; int:
+    if x is None: return 0
+    return x + 1
+</code></pre>
+<h3>TypedDict/数据边界</h3>
+<p>JSON/dict 用 TypedDict 描述键/类型;运行时仍需校验。dataclass 适合内部对象;TypedDict 适合外部 JSON 形状。类型注解不能替代输入校验。</p>
+<pre><code>from typing import TypedDict
+class User(TypedDict):
+    name: str
+    age: int
+</code></pre>
+
+<h3>泛型/TypeVar/协变逆变</h3>
+<p>TypeVar 表示类型参数;Generic 定义泛型类;`covariant=True` 只读容器可协变,`contravariant` 用于输入;可变容器应 invariant。`bound` 限制类型;`ParamSpec` 装饰器;`Concatenate`。不要滥用 Any。</p>
+<pre><code>from typing import TypeVar, Generic
+T=TypeVar("T")
+class Box(Generic[T]):
+    def __init__(self,v:T): self.v=v
+    def get(self)->T: return self.v
+</code></pre>
+<h3>Optional/Union/Literal/TypedDict/NotRequired</h3>
+<p>Optional 表示 None;Literal 限定值;TypedDict 描述 dict 形状(total=False/NotRequired);Final 常量。运行时校验仍需手写/pydantic;注解不强制。`cast` 不转换,只骗检查器。</p>
+<pre><code>from typing import TypedDict, NotRequired
+class User(TypedDict):
+    name: str
+    age: NotRequired[int]
+</code></pre>
+<h3>类型收窄/忽略/严格模式</h3>
+<p>isinstance/None 判断/assert 可收窄;`# type: ignore[code]` 要具体;严格模式逐步启用。类型检查是工具,不是运行时安全;外部输入必须校验。</p>
+</section>
+
+<section id="design">
+<h2>八、设计:封装、不变量、依赖</h2>
+<p>封装不是“所有属性都私有”,而是暴露稳定接口/保护不变量。用 `_` 表示内部;property 校验;方法保持对象合法。避免贫血对象+到处改字段;也避免 god class。依赖注入/组合提升可测性。</p>
+<pre><code>class Account:
+    def __init__(self, balance=0): self._balance = balance
+    def deposit(self, x):
+        if x &lt;= 0: raise ValueError
+        self._balance += x
+    @property
+    def balance(self): return self._balance
+</code></pre>
+<h3>继承 vs 组合 vs 函数</h3>
+<p>行为复用优先组合/函数;继承用于“is-a”/多态;不要为省几行继承。策略用可调用对象/Protocol;状态用类;纯计算用函数。设计模式不是目标,可维护才是。</p>
+<h3>测试对象/边界</h3>
+<p>测试公开行为/不变量,不测私有实现;用 fake/stub 替代外部依赖;异常路径;相等/哈希/排序契约。对象创建后不变量必须成立。</p>
+
+<h3>封装/不变量/失败原子性</h3>
+<p>对象创建后不变量成立;修改方法要么成功要么回滚;property 校验;不要暴露可变内部(list/dict)直接引用,返回副本/只读视图。`_` 表示内部,不是安全边界。</p>
+<pre><code>class Stack:
+    def __init__(self): self._xs=[]
+    def push(self,x): self._xs.append(x)
+    def pop(self):
+        if not self._xs: raise IndexError
+        return self._xs.pop()
+</code></pre>
+<h3>依赖注入/可测性</h3>
+<p>依赖通过参数/构造传入,不在内部 new;接口用 Protocol/ABC;测试用 fake/stub。避免全局单例/隐藏 IO。对象职责单一,方法短。</p>
+<pre><code>class Service:
+    def __init__(self, repo): self.repo=repo
+    def run(self,k): return self.repo.get(k)
+</code></pre>
+<h3>继承/组合/函数选择</h3>
+<p>is-a/多态→继承;has-a→组合;无状态转换→函数。Mixin 小功能。设计模式按问题用,不要为模式而模式。</p>
+</section>
+
+<section id="practice">
+<h2>九、练习与验收</h2>
+<p>1) Point 类 + property 校验;2) Money 值对象 eq/hash/排序;3) 继承/MRO 示例;4) 组合替代继承;5) dataclass 配置+校验;6) ABC/Protocol 接口;7) 泛型 Box;8) TypedDict 校验 JSON;9) 上下文管理器;10) 写测试。每题解释“为什么这样设计”。</p>
+<pre><code>@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+    def norm(self) -&gt; float:
+        return (self.x**2 + self.y**2) ** 0.5
+</code></pre>
+<p>验收:能解释属性查找/self/类方法/继承/MRO/dunder/property/dataclass/ABC/Protocol/typing;能写不可变值对象/可测接口;能避免共享可变类属性/eq-hash 错误。做到这些,OOP 节完成。</p>
+</section>
+
+
+<h3>描述符/属性访问的完整例子</h3>
+<p>数据描述符(有 __set__)优先于实例字典;非数据描述符(只有 __get__)可被实例覆盖。`__set_name__` 记录字段名;`__get__(None, owner)` 返回描述符本身(类访问)。property/classmethod/staticmethod 都是描述符。</p>
+<pre><code>class Field:
+    def __set_name__(self, owner, name): self.name="_"+name
+    def __get__(self, obj, owner):
+        if obj is None: return self
+        return getattr(obj,self.name)
+    def __set__(self,obj,v): setattr(obj,self.name,v)
+class U:
+    name=Field()
+u=U(); u.name="x"; print(u.name, U.name)
+</code></pre>
+<h3>__getattr__/__getattribute__ 的边界</h3>
+<p>__getattribute__ 拦截所有访问,重写易递归/破坏;__getattr__ 只在找不到时调用。动态代理可用 __getattr__,但性能/可发现性差;明确属性优先。`getattr(obj,name,default)` 安全取。</p>
+<pre><code>class Proxy:
+    def __init__(self,obj): self._obj=obj
+    def __getattr__(self,name): return getattr(self._obj,name)
+</code></pre>
+<h3>绑定方法/类方法/静态方法的调用差异</h3>
+<p>实例方法绑定 self;classmethod 绑定 cls,可被类/实例调用;staticmethod 无绑定。工厂 classmethod 支持子类;staticmethod 只是命名空间。装饰器顺序影响绑定。</p>
+<pre><code>class A:
+    @classmethod
+    def make(cls): return cls()
+print(type(A.make()).__name__)</code></pre>
+<h3>MRO/协作式初始化示例</h3>
+<p>多继承每层用 super 协作;参数用关键字传递,避免位置冲突;MRO 冲突抛 TypeError。不要手动调用多个父类 __init__ 导致重复初始化。</p>
+<pre><code>class A:
+    def __init__(self, **kw): super().__init__()
+class B(A):
+    def __init__(self, **kw): self.b=True; super().__init__(**kw)
+class C(A):
+    def __init__(self, **kw): self.c=True; super().__init__(**kw)
+class D(B,C): pass
+print(D().__dict__, D.__mro__)
+</code></pre>
+<h3>dunder 契约/容器/值对象</h3>
+<p>eq/hash 一致;不可变值对象用 frozen;排序用 total_ordering;容器实现 len/iter/contains 一致。__repr__ 调试;__str__ 用户。不要实现 __eq__ 后用默认 hash 做键。</p>
+<pre><code>from dataclasses import dataclass
+@dataclass(frozen=True, order=True)
+class V:
+    major:int; minor:int
+print(sorted([V(1,2),V(1,1)]))</code></pre>
+<h3>dataclass 字段/继承/序列化边界</h3>
+<p>字段顺序/默认值;default_factory;frozen/slots;asdict 循环引用;嵌套 dataclass 序列化手写。pydantic 做外部校验,dataclass 做内部值对象。</p>
+<pre><code>@dataclass
+class C:
+    tags: list[str] = field(default_factory=list)</code></pre>
+<h3>ABC/Protocol 的选择/测试</h3>
+<p>需要共享实现/运行时强制→ABC;只需静态接口→Protocol。测试用 fake 实现 Protocol;isinstance 对 Protocol 只查成员。接口版本化,不要频繁加方法。</p>
+<pre><code>class FakeRepo:
+    def get(self,k): return "x"</code></pre>
+
+<h3>TypeVar/协变/逆变/约束</h3>
+<p>TypeVar 约束类型;covariant 只读/生产者,contravariant 只写/消费者,可变容器 invariant。`bound=Base` 限制上界;`ParamSpec` 描述装饰器参数;`Concatenate` 前置参数。错误方差会让类型检查器拒绝合法代码。</p>
+<pre><code>from typing import TypeVar, Generic
+T=TypeVar("T")
+class Stack(Generic[T]):
+    def __init__(self): self._xs:list[T]=[]
+    def push(self,x:T): self._xs.append(x)
+    def pop(self)->T: return self._xs.pop()
+</code></pre>
+<h3>Protocol/结构化类型/泛型 Protocol</h3>
+<p>Protocol 支持泛型/属性/方法;实现无需继承;runtime_checkable 只查成员。适合第三方类/测试 fake。Protocol 方法签名用于静态检查,运行时校验要额外做。</p>
+<pre><code>from typing import Protocol, TypeVar
+T=TypeVar("T")
+class Repo(Protocol[T]):
+    def get(self,k:str)->T: ...</code></pre>
+<h3>TypedDict/Unpack/Literal/Annotated</h3>
+<p>TypedDict 描述 JSON/dict 形状;NotRequired/Required;Unpack 展开 kwargs;Literal 限定值;Annotated 附加元数据。运行时仍要校验;类型只帮助静态检查。</p>
+<pre><code>from typing import TypedDict, NotRequired
+class Cfg(TypedDict):
+    host:str
+    port:NotRequired[int]</code></pre>
+<h3>mypy/pyright 配置/渐进类型</h3>
+<p>从核心模块开始;strict 逐步;忽略具体错误码;第三方 stub;`Any` 最小化。CI 跑类型检查;类型错误先修模型,不要全用 ignore。</p>
+<pre><code># mypy.ini: strict = True(逐步)</code></pre>
+<h3>对象测试/契约</h3>
+<p>测试公开行为/不变量/异常;eq/hash/排序;上下文清理;接口 fake。不要测私有字段;属性/描述符测试 get/set/只读。测试对象创建失败路径。</p>
+<pre><code>def test_account():
+    a=Account(); a.deposit(10); assert a.balance==10
+    with pytest.raises(ValueError): a.deposit(-1)</code></pre>
+
+<h3>property/描述符的测试/边界</h3>
+<p>测试 getter/setter/只读/非法值;描述符类访问 `U.name`;`__set_name__` 自动字段名;继承 slots;property 里异常类型。不要只测正常值;只读属性赋值应抛 AttributeError。</p>
+<pre><code>with pytest.raises(AttributeError):
+    obj.readonly = 1</code></pre>
+<h3>类/实例属性共享的测试</h3>
+<p>类属性可变对象被实例共享;修改实例属性不会改类;修改类属性影响未覆盖实例。测试“两个实例互不影响”/“类属性确实共享”要明确意图,避免隐式共享 bug。</p>
+<pre><code>class C: items=[]
+a,b=C(),C(); a.items.append(1); assert b.items==[1]</code></pre>
+<h3>继承/MRO 的测试</h3>
+<p>方法解析顺序;super 调用;抽象方法未实现;多继承初始化只一次。用 `__mro__` 断言/行为断言;不要只测子类输出。</p>
+<pre><code>assert D.__mro__[:3] == (D,B,C)</code></pre>
+<h3>值对象/不可变/哈希测试</h3>
+<p>相等/哈希/排序;frozen 赋值抛 FrozenInstanceError;内部可变字段仍可变(说明局限);dict 键/set 去重。不可变对象线程安全(字段不可变时)。</p>
+<pre><code>assert len({P(1,2),P(1,2)}) == 1</code></pre>
+<h3>对象设计检查表</h3>
+<p>职责单一?不变量?公开 API 小?依赖注入?可测?异常/资源?eq/hash?继承必要?类型注解?逐项过。对象不是“把函数塞进类”。</p>
+
+<h3>策略/适配器/工厂(对象版)</h3>
+<p>策略:把算法封装成对象/可调用,运行时替换;适配器:包装不兼容接口;工厂:集中创建/返回子类。用 Protocol/ABC 定义接口,依赖注入;不要为简单 if 引入模式。测试用 fake 实现。</p>
+<pre><code>class Strategy(Protocol):
+    def calc(self, x:int) -> int: ...
+class Double:
+    def calc(self,x): return x*2
+class Service:
+    def __init__(self, s:Strategy): self.s=s
+    def run(self,x): return self.s.calc(x)</code></pre>
+<h3>仓储/依赖倒置</h3>
+<p>业务层依赖 Repo 接口,基础设施实现(数据库/文件/内存);测试用内存实现。接口方法少/稳定;异常/事务边界写清。不要业务代码直接 import 数据库驱动。</p>
+<pre><code>class Repo(Protocol):
+    def get(self,key:str)->dict: ...
+    def put(self,key:str,val:dict)->None: ...</code></pre>
+<h3>观察者/回调/事件</h3>
+<p>观察者:订阅/通知;注意取消订阅/异常隔离/顺序;异步场景用队列。简单场景用回调列表,不要过度抽象。避免循环引用/内存泄漏。</p>
+<pre><code>class Bus:
+    def __init__(self): self.subs=[]
+    def subscribe(self,fn): self.subs.append(fn)
+    def emit(self,x):
+        for fn in list(self.subs):
+            try: fn(x)
+            except Exception as e: print("sub failed",e)</code></pre>
+<h3>dataclass/pydantic/普通类选择</h3>
+<p>内部值对象 dataclass(frozen/slots);外部输入 pydantic/手写校验;需要行为/资源普通类;轻量记录 namedtuple。不要把 ORM 模型/网络对象混在一起。</p>
+<pre><code>@dataclass(frozen=True)
+class Money:
+    cents:int
+    currency:str="CNY"</code></pre>
+<h3>对象边界/序列化/版本</h3>
+<p>对象字段变化要版本/迁移;序列化显式字段;不要 pickle 不可信数据;循环引用处理。API 对象与内部对象分离。</p>
+
+<h3>typing: Any/object/NoReturn/Never/TypeGuard</h3>
+<p>Any 放弃检查;object 是所有类型父类;NoReturn/Never 表示不返回;TypeGuard/TypeIs 收窄;overload 表达重载;Protocol 解耦。不要用 Any 掩盖错误;逐步严格。</p>
+<pre><code>from typing import TypeGuard
+def is_str(x:object) -> TypeGuard[str]:
+    return isinstance(x,str)</code></pre>
+<h3>类型注解的运行成本/前向引用</h3>
+<p>注解默认在函数定义时求值(除非 from __future__ import annotations);复杂注解可能慢/循环引用。用字符串/`TYPE_CHECKING` 避免循环;`get_type_hints` 解析。注解不强制运行时类型。</p>
+<pre><code>from __future__ import annotations
+class Node:
+    def __init__(self, next: Node | None = None): ...</code></pre>
+<h3>属性协议/只读/可写</h3>
+<p>property 只读;Protocol 属性可声明;dataclass frozen 只读。运行时可被绕过,类型检查器约束;不要依赖注解做安全边界。</p>
+<pre><code>class P(Protocol):
+    @property
+    def name(self) -> str: ...</code></pre>
+<h3>对象组合/委托的代码量</h3>
+<p>组合需要转发方法时,显式少量转发比多继承清晰;大量转发可 `__getattr__` 但降低可发现性。接口小/职责清晰时组合成本低。</p>
+<h3>不可变/共享/线程安全</h3>
+<p>frozen dataclass 字段不可变,但内部 list 可变;真正不可变用 tuple/frozenset/复制。共享可变对象需锁;不可变对象可安全共享。不要假设“frozen=线程安全”。</p>
+
+<h3>容器对象完整实现</h3>
+<p>实现 `__len__/__getitem__/__iter__/__contains__`;索引支持负/切片;越界抛 IndexError;迭代返回迭代器。继承 collections.abc.Sequence 获得 mixin;可变容器实现 set/del/insert。测试空/越界/切片。</p>
+<pre><code>from collections.abc import Sequence
+class Vec(Sequence):
+    def __init__(self,xs): self._xs=list(xs)
+    def __getitem__(self,i): return self._xs[i]
+    def __len__(self): return len(self._xs)</code></pre>
+<h3>数值对象/运算符重载</h3>
+<p>`__add__/__sub__/__mul__` 返回新对象;`__iadd__` 原地;`__radd__` 反射;比较;`__neg__`。不要重载到语义不清;类型检查返回 NotImplemented。</p>
+<pre><code>class Money:
+    def __init__(self,c): self.c=c
+    def __add__(self,o):
+        if not isinstance(o,Money): return NotImplemented
+        return Money(self.c+o.c)</code></pre>
+<h3>上下文/资源/异常</h3>
+<p>__enter__ 返回资源;__exit__ 清理;返回 True 吞异常慎用;异常参数类型/值/traceback。资源类实现 close/with;__del__ 不做关键清理。</p>
+<pre><code>class Conn:
+    def __enter__(self): return self
+    def __exit__(self,*exc): self.close(); return False</code></pre>
+<h3>描述符/property 的性能/复杂度</h3>
+<p>描述符每次访问调用 Python 代码,比普通属性慢;热路径避免复杂 property。cached_property 缓存。描述符适合校验/ORM/惰性,不适合高频微属性。</p>
+<h3>元类/`__init_subclass__`(少用)</h3>
+<p>元类控制类创建;`__init_subclass__` 轻量注册子类;不要为炫技用元类。插件注册/验证可用 class decorator/注册表。</p>
+<pre><code>class Base:
+    def __init_subclass__(cls, **kw):
+        super().__init_subclass__(**kw)
+        print("registered", cls.__name__)</code></pre>
+
+<h3>dataclass: field/继承/序列化/校验</h3>
+<p>`field(default/default_factory/init=False/repr=False/compare=False)`;继承字段顺序;frozen/slots;`__post_init__` 校验;`asdict/astuple` 递归。`init=False` 派生字段;`compare=False` 排除比较。不要用 mutable default。</p>
+<pre><code>from dataclasses import dataclass, field
+@dataclass
+class Order:
+    items:list[str]=field(default_factory=list)
+    total:int=field(init=False,default=0)
+    def __post_init__(self): self.total=len(self.items)</code></pre>
+<h3>dataclass vs attrs/pydantic</h3>
+<p>dataclass 标准/无校验;attrs 功能多(validators/converters);pydantic 外部解析/校验/序列化。内部值对象 dataclass;API 边界 pydantic;轻量不可变 namedtuple。不要混用多套模型。</p>
+<h3>ABC/Protocol 接口测试</h3>
+<p>ABC 抽象方法未实现不能实例化;Protocol fake 实现;接口方法签名/异常/所有权。测试多实现可替换;依赖注入。不要测具体实现细节。</p>
+<pre><code>class FakeRepo:
+    def __init__(self): self.d={}
+    def get(self,k): return self.d[k]
+    def put(self,k,v): self.d[k]=v</code></pre>
+<h3>MRO/多继承实战</h3>
+<p>菱形继承;协作式 super;Mixin 小功能;MRO 冲突;不要重复初始化。打印 `__mro__` 调试;单继承优先。</p>
+<h3>对象/类型设计检查</h3>
+<p>值对象/实体/服务区分;实体有身份;值对象不可变;服务无状态;仓储接口。注解/测试/文档跟随。避免 god object。</p>
+
+<h3>描述符实现校验/惰性/缓存</h3>
+<p>描述符适合可复用字段校验/ORM/惰性加载;`__set_name__` 记录字段;`__get__` 区分实例/类;`__set__` 校验。惰性描述符首次计算后写实例缓存;注意 slots/线程安全。</p>
+<pre><code>class Lower:
+    def __set_name__(self,owner,name): self.name="_"+name
+    def __get__(self,obj,owner): return getattr(obj,self.name)
+    def __set__(self,obj,v):
+        if not isinstance(v,str): raise TypeError
+        setattr(obj,self.name,v.lower())</code></pre>
+<h3>property vs 描述符 vs __getattr__</h3>
+<p>property 单类简单;描述符可复用;__getattr__ 动态代理但难发现/易递归。优先 property/描述符;动态代理明确文档/类型。</p>
+<h3>类型注解与运行时校验的分工</h3>
+<p>注解给静态检查/IDE;运行时输入仍要 isinstance/范围/业务校验。pydantic 在边界做解析/校验;内部 dataclass 信任不变量。不要用注解替代安全校验。</p>
+<pre><code>def parse(x:object)->int:
+    if not isinstance(x,int): raise TypeError
+    return x</code></pre>
+<h3>泛型容器/协变/只读</h3>
+<p>只读容器可协变;可变容器 invariant;`Sequence`/`Mapping` 接口比 list/dict 更宽。返回只读视图;不要暴露可变内部。</p>
+<h3>对象性能/内存</h3>
+<p>大量小对象用 slots/namedtuple;property/描述符有调用开销;继承层级影响属性查找。先测量再优化;可读性优先。</p>
+
+<h3>策略/工厂/适配器的代码边界</h3>
+<p>策略对象无状态或显式状态;工厂返回接口而非具体类;适配器只转换接口不做业务。依赖注入构造/参数;测试 fake。不要用模式名掩盖简单函数。</p>
+<pre><code>class Notifier(Protocol):
+    def send(self,msg:str)->None: ...
+class Email:
+    def send(self,msg): ...
+class Service:
+    def __init__(self,n:Notifier): self.n=n
+    def alert(self): self.n.send("x")</code></pre>
+<h3>仓储/工作单元/事务边界</h3>
+<p>仓储封装持久化;业务层不直接 SQL;事务边界明确;异常回滚。小项目不要过度抽象;接口按测试/替换需要。</p>
+<h3>组合/继承重构案例</h3>
+<p>子类只为复用函数→改组合/函数;多继承复杂→拆 Mixin/组合;god class→按职责拆服务。重构保持测试通过。</p>
+<h3>对象测试/fake/mock 边界</h3>
+<p>优先 fake 实现接口;mock 验证交互;不要过度 mock 导致测试实现。测试行为/不变量/异常;属性/描述符 get/set;dataclass 校验。</p>
+<pre><code>class FakeClock:
+    def now(self): return 0</code></pre>
+<h3>对象序列化/版本/兼容</h3>
+<p>显式字段/版本;不 pickle 不可信;dataclass asdict 用 schema;字段新增默认;API/内部模型分离。</p>
+
+<h3>泛型类/函数/约束/默认类型参数</h3>
+<p>泛型函数 `def first[T](xs:list[T])->T`(3.12 语法);传统 TypeVar;bound 约束;默认类型参数(3.13)。泛型容器要保持元素类型;不要用 Any。返回类型与输入一致。</p>
+<pre><code>from typing import TypeVar
+T=TypeVar("T")
+def first(xs:list[T])->T:
+    if not xs: raise ValueError
+    return xs[0]</code></pre>
+<h3>overload/协议/结构化类型</h3>
+<p>@overload 描述多种输入输出;实现只有一个;类型检查器选签名。Protocol 让第三方类满足接口;不要为类型检查强行继承。</p>
+<pre><code>from typing import overload
+@overload
+def f(x:int)->int: ...
+@overload
+def f(x:str)->str: ...
+def f(x): return x</code></pre>
+<h3>TypeGuard/收窄/断言</h3>
+<p>TypeGuard 返回 bool 并收窄;isinstance/None 判断;assert 可收窄但运行时可能被 -O 移除;cast 不校验。外部输入仍需校验。</p>
+<pre><code>def is_int(x:object)->TypeGuard[int]:
+    return isinstance(x,int)</code></pre>
+<h3>mypy/pyright 严格化/第三方</h3>
+<p>逐步 strict;忽略具体错误码;stub 包;`py.typed` 标记;CI 类型检查。注解错误先修模型/接口,不要全 ignore。</p>
+<h3>类型与文档/测试</h3>
+<p>类型是接口文档的一部分;测试运行行为;类型检查静态。两者都跑。API 变更更新注解/测试/CHANGELOG。</p>
+
+<h3>值对象完整实现:eq/hash/order/不可变</h3>
+<p>值对象按值相等/可哈希/可排序;frozen dataclass 最简;手写要实现 eq/hash/lt 且一致;内部字段不可变。用于 dict 键/集合/比较。测试相等/哈希/排序/赋值失败。</p>
+<pre><code>from dataclasses import dataclass
+@dataclass(frozen=True, order=True)
+class SemVer:
+    major:int; minor:int; patch:int
+print(sorted([SemVer(1,2,0),SemVer(1,1,9)]))</code></pre>
+<h3>容器对象完整实现:len/getitem/iter</h3>
+<p>实现 Sequence 协议;负索引/切片/越界;迭代器;contains。可变容器加 set/del/insert;不要返回内部 list。测试空/单/越界/切片。</p>
+<pre><code>class Bag:
+    def __init__(self,xs=()): self._xs=list(xs)
+    def __len__(self): return len(self._xs)
+    def __getitem__(self,i): return self._xs[i]
+    def __iter__(self): return iter(self._xs)</code></pre>
+<h3>上下文/资源对象</h3>
+<p>__enter__ 返回资源/self;__exit__ 清理;异常参数;__exit__ 返回 True 吞异常慎用。资源对象支持 with/close;__del__ 不关键清理。</p>
+<pre><code>class Lock:
+    def __enter__(self): self.acquire(); return self
+    def __exit__(self,*exc): self.release(); return False</code></pre>
+<h3>运算符重载/数值对象</h3>
+<p>返回新对象/NotImplemented;实现 radd;类型检查;__eq__/__hash__;不要改变操作数。测试类型错误/混合类型。</p>
+<pre><code>def __add__(self,o):
+    if not isinstance(o,Money): return NotImplemented
+    return Money(self.c+o.c)</code></pre>
+<h3>descriptor/cached_property 性能</h3>
+<p>描述符每次访问调用 Python;热路径不用;cached_property 首次缓存;slots 冲突。测量再优化。</p>
+
+<h3>从过程式到对象:重构判断</h3>
+<p>什么时候需要对象:有长期状态/不变量、多个操作共享数据、需要多态/替换、资源生命周期。只是“一组函数+数据”可以用 dataclass/模块;不要把所有函数塞类。重构步骤:识别数据+不变量→封装→测试→替换调用。</p>
+<pre><code># 过程式
+def deposit(balance, x): return balance + x
+# 对象保护不变量
+class Account:
+    def deposit(self, x): ...</code></pre>
+<h3>对象边界/服务/实体/值对象</h3>
+<p>实体有身份(用户/订单);值对象无身份(金额/坐标);服务无状态(计算/编排);仓储持久化。边界清晰,避免 god object/贫血模型。DTO 只传数据,不塞业务。</p>
+<h3>依赖注入/构造/测试</h3>
+<p>依赖从构造/参数传入;不要内部 new 全局单例;测试替换 fake。接口小;生命周期明确。框架可用容器,小项目手工注入。</p>
+<pre><code>class Service:
+    def __init__(self, repo): self.repo=repo</code></pre>
+<h3>继承重构:提取组合/协议</h3>
+<p>子类只为复用→组合;多继承复杂→Mixin/委托;类型分支→多态/策略;超级类→拆服务。每步跑测试。</p>
+<h3>对象文档/类型/测试</h3>
+<p>公开 API/不变量/异常/所有权写文档;注解;测试行为。对象不是“代码容器”,是维护不变量的边界。</p>
+
+<h3>ABC 具体例子:模板方法+注册</h3>
+<p>ABC 定义抽象步骤+共享流程;子类实现步骤;抽象方法未实现不能实例化。`register` 虚拟子类让 isinstance 通过但不继承代码;慎用。测试所有子类满足接口。</p>
+<pre><code>from abc import ABC, abstractmethod
+class Parser(ABC):
+    def parse(self,text):
+        return self.fields(self.pre(text))
+    def pre(self,text): return text.strip()
+    @abstractmethod
+    def fields(self,text): ...</code></pre>
+<h3>Protocol + fake + 依赖倒置</h3>
+<p>Protocol 定义最小接口;业务依赖 Protocol;测试 fake 不继承;第三方类自动满足。运行时校验只查成员;契约/异常/所有权文档化。</p>
+<pre><code>class Clock(Protocol):
+    def now(self)->float: ...
+class FakeClock:
+    def now(self): return 0.0</code></pre>
+<h3>dataclass 完整:校验/派生/序列化</h3>
+<p>__post_init__ 校验/派生;field(init=False);asdict;frozen;slots。外部输入不要直接 dataclass(**json) 不校验;用 pydantic/TypedDict+校验。</p>
+<pre><code>@dataclass
+class Range:
+    lo:int; hi:int
+    def __post_init__(self):
+        if self.lo&gt;self.hi: raise ValueError</code></pre>
+<h3>类型/接口/实现的分层</h3>
+<p>领域模型(纯)+接口+实现(IO/DB)+应用服务(编排)。UI/CLI 只调用应用服务;领域不依赖框架。测试领域纯函数/对象。</p>
+<h3>对象代码审查清单</h3>
+<p>不变量?公开接口?依赖方向?eq/hash?资源?异常?类型?测试?文档?逐项。</p>
+
+<h3>typing: Callable/ParamSpec/Concatenate 示例</h3>
+<p>Callable[[int],str] 描述函数;ParamSpec 保留装饰器参数;Concatenate 前置参数;TypeVarTuple 变长泛型。装饰器类型最易丢签名,用 ParamSpec/TypeVar 保持。</p>
+<pre><code>from typing import Callable, ParamSpec, TypeVar
+P=ParamSpec("P"); R=TypeVar("R")
+def deco(fn:Callable[P,R])->Callable[P,R]:
+    def w(*a:P.args,**k:P.kwargs)->R: return fn(*a,**k)
+    return w</code></pre>
+<h3>typing: Final/ClassVar/Literal/Annotated</h3>
+<p>Final 常量;ClassVar 类变量(不属于实例);Literal 限定值;Annotated 附加元数据(校验/文档)。运行时仍不强制;类型检查/框架读取。</p>
+<pre><code>from typing import Final, ClassVar, Literal
+MAX:Final=10
+Mode=Literal["r","w"]</code></pre>
+<h3>property/描述符测试细节</h3>
+<p>测试 getter/setter/只读/非法值/类访问;描述符 `__set_name__`;继承 slots;property 异常类型。不要只测正常值。</p>
+<pre><code>with pytest.raises(AttributeError): obj.ro=1</code></pre>
+<h3>继承/MRO/协作初始化测试</h3>
+<p>断言 __mro__;多继承只初始化一次;抽象方法未实现;super 调用。行为测试优先于实现细节。</p>
+<h3>对象/接口版本</h3>
+<p>API 新增方法破坏实现;Protocol 可加可选方法/默认;版本化;弃用警告。测试旧实现兼容。</p>
+
+<h3>__slots__/内存/继承的边界</h3>
+<p>slots 取消 __dict__,省内存/快属性;不能动态加字段;子类要再声明 slots;与 cached_property/多继承有冲突。大量小对象可测内存收益;业务类不必。</p>
+<pre><code>import sys
+class A:
+    __slots__=("x",)
+    def __init__(self,x): self.x=x
+print(sys.getsizeof(A(1)))</code></pre>
+<h3>__getattribute__/__getattr__/代理</h3>
+<p>__getattribute__ 拦截所有访问,重写易递归;__getattr__ 仅缺失时。代理对象用 __getattr__ 转发;明确属性/类型;性能/可发现性差。</p>
+<pre><code>class Proxy:
+    def __init__(self,obj): object.__setattr__(self,"_obj",obj)
+    def __getattr__(self,n): return getattr(self._obj,n)</code></pre>
+<h3>上下文/异常/资源顺序</h3>
+<p>__exit__ 收到异常三元组;返回 True 吞异常;资源按 LIFO 关闭;ExitStack 动态。不要在 __del__ 做关键清理。</p>
+<h3>对象序列化/复制/比较</h3>
+<p>显式字段;copy/deepcopy;eq/hash;版本。dataclass asdict;自定义 __reduce__ 少用。测试往返/嵌套/循环。</p>
+<h3>对象性能/可读性</h3>
+<p>属性/描述符/方法调用有开销;热路径用简单数据/局部变量;先测量。可读性/正确性优先。</p>
+
+<h3>策略/工厂/适配器完整代码</h3>
+<p>策略接口只一个方法;工厂返回接口;适配器包装旧接口。构造注入;测试 fake。模式服务于替换/测试,不增加层。</p>
+<pre><code>class Encoder(Protocol):
+    def encode(self,obj)->bytes: ...
+class JsonEncoder:
+    def encode(self,obj): return json.dumps(obj).encode()
+class Service:
+    def __init__(self,enc:Encoder): self.enc=enc</code></pre>
+<h3>观察者/事件/回调的边界</h3>
+<p>订阅/取消/异常隔离/顺序;异步用队列;避免循环引用。简单回调列表足够;不要造事件总线框架。</p>
+<pre><code>class Bus:
+    def __init__(self): self._subs=[]
+    def sub(self,fn): self._subs.append(fn); return lambda: self._subs.remove(fn)
+    def emit(self,x):
+        for fn in tuple(self._subs): fn(x)</code></pre>
+<h3>对象生命周期/资源/关闭</h3>
+<p>显式 close/with;__del__ 不可靠;池化对象归还;关闭幂等;异常路径清理。测试资源泄漏。</p>
+<pre><code>class Res:
+    def close(self):
+        if not self._closed: self._closed=True</code></pre>
+<h3>对象与模块/函数的边界</h3>
+<p>无状态用函数;模块做命名空间;对象有状态/不变量;服务编排。不要为了 OOP 把所有函数塞类。</p>
+<h3>OOP 检查表</h3>
+<p>不变量/接口/依赖/eq-hash/资源/类型/测试/文档。逐项。</p>
+
+<h3>Protocol/ABC 的契约测试</h3>
+<p>测试每个实现满足接口;抽象方法未实现;fake 替换;异常/返回值。Protocol 不能强制运行时,测试补足。接口变更跑所有实现。</p>
+<pre><code>def test_repo(repo):
+    repo.put("k",{"v":1}); assert repo.get("k")=={"v":1}</code></pre>
+<h3>dataclass 边界/继承/默认值</h3>
+<p>默认值顺序;default_factory;frozen/hash;slots;__post_init__。子类字段顺序;asdict 循环。测试构造失败/相等/哈希。</p>
+<pre><code>@dataclass(frozen=True)
+class P:
+    x:int=0; y:int=0</code></pre>
+<h3>类型注解/运行时校验</h3>
+<p>注解静态;输入校验运行时;边界用 pydantic/手写;内部信任不变量。测试类型错误/None/范围。</p>
+<h3>对象/依赖注入/测试</h3>
+<p>构造注入;fake;不 new 全局;接口小。测试服务编排,不测数据库。</p>
+<h3>OOP 完成标准</h3>
+<p>能解释属性查找/self/MRO/dunder/property/descriptor/dataclass/ABC/Protocol/typing;能写值对象/接口/可测服务;避免共享可变类属性/eq-hash 错误。达到即完成。</p>
+
+<h3>property/descriptor 完整代码</h3>
+<p>property 校验并保护内部字段;只读属性;setter 抛异常。描述符复用校验;__set_name__ 自动生成内部名。测试 get/set/非法/只读。</p>
+<pre><code>class Temp:
+    def __init__(self,c): self.c=c
+    @property
+    def c(self): return self._c
+    @c.setter
+    def c(self,v):
+        if v&lt;-273.15: raise ValueError
+        self._c=v</code></pre>
+<h3>dataclass 完整:校验/派生/序列化</h3>
+<p>__post_init__ 校验;field(init=False) 派生;asdict;frozen。外部输入先校验再构造。测试非法构造/派生/相等。</p>
+<pre><code>@dataclass
+class Range:
+    lo:int; hi:int
+    def __post_init__(self):
+        if self.lo&gt;self.hi: raise ValueError
+    @property
+    def span(self): return self.hi-self.lo</code></pre>
+<h3>ABC/Protocol 完整:接口+实现</h3>
+<p>ABC 抽象方法+共享流程;Protocol 最小接口;fake 测试。接口文档化异常/返回值。</p>
+<pre><code>class Repo(Protocol):
+    def get(self,k:str)->dict: ...
+class MemoryRepo:
+    def __init__(self): self.d={}
+    def get(self,k): return self.d[k]</code></pre>
+<h3>对象代码审查清单</h3>
+<p>不变量/接口/依赖/eq-hash/资源/类型/测试/文档。逐项过。</p>
+
+<h3>继承/组合重构案例</h3>
+<p>子类只为复用→组合;多继承→Mixin/委托;类型分支→多态/策略。重构保持行为测试;小步。</p>
+<pre><code>class Service:
+    def __init__(self, repo): self.repo=repo
+    def get(self,k): return self.repo.get(k)</code></pre>
+<h3>对象/函数/模块的边界</h3>
+<p>无状态转换用函数;命名空间用模块;有状态/不变量用对象;编排用服务。不要用类包一层函数。</p>
+<h3>不可变/共享/线程</h3>
+<p>frozen 字段不可变但内部可变;真正不可变用 tuple/frozenset;共享可变加锁;不可变可共享。测试并发/复制。</p>
+<h3>对象序列化/版本/兼容</h3>
+<p>显式字段/版本;不 pickle 不可信;新增字段默认;API/内部模型分离。测试旧数据/往返。</p>
+<h3>OOP 最终验收</h3>
+<p>能写值对象/容器/上下文/接口/服务;解释属性查找/MRO/dunder/descriptor/typing;测试不变量/异常。达到即完成。</p>
+
+<h3>类型注解/Protocol 实战</h3>
+<p>接口用 Protocol;实现不继承;测试 fake;泛型保持类型。注解不校验运行时,边界校验。严格模式逐步。</p>
+<pre><code>class Store(Protocol):
+    def get(self,k:str)->dict: ...
+    def put(self,k:str,v:dict)->None: ...</code></pre>
+<h3>对象测试/不变量</h3>
+<p>测试构造/属性/方法/异常/eq-hash/资源;不测私有;fake 依赖。不变量在每次修改后成立。</p>
+<h3>对象性能/内存</h3>
+<p>slots/namedtuple 省内存;property/描述符有开销;继承查找;先测量。可读性优先。</p>
+<h3>OOP 收尾</h3>
+<p>对象是维护不变量的边界;类型是接口文档;测试是契约。三者一起用。</p>
+
+<h3>dataclass/普通类/值对象选择</h3>
+<p>纯数据值对象 dataclass(frozen/order);需要行为/资源普通类;轻量不可变 namedtuple;外部输入 pydantic。选择看校验/行为/性能,不看流行。</p>
+<pre><code>@dataclass(frozen=True)
+class Point:
+    x:int; y:int</code></pre>
+<h3>对象/接口文档/版本</h3>
+<p>公开方法/异常/所有权/不变量写文档;注解;测试。接口新增方法考虑默认/新 Protocol;版本化。弃用警告/迁移。</p>
+<h3>继承/组合最终判断</h3>
+<p>is-a 且需要多态→继承;has-a/复用→组合;无状态→函数。Mixin 小功能;避免深继承。</p>
+<h3>OOP 完成</h3>
+<p>属性查找/MRO/dunder/property/descriptor/dataclass/ABC/Protocol/typing 都能讲清并写测试,即完成。</p>
+
+<h3>容器/上下文/可调用对象完整示例</h3>
+<p>容器实现 len/getitem/iter;上下文实现 enter/exit;可调用实现 call。行为符合内建直觉;测试空/越界/异常/清理。</p>
+<pre><code>class Buf:
+    def __init__(self): self._xs=[]
+    def __len__(self): return len(self._xs)
+    def __getitem__(self,i): return self._xs[i]
+    def __enter__(self): return self
+    def __exit__(self,*e): self._xs.clear(); return False</code></pre>
+<h3>描述符/校验复用</h3>
+<p>描述符可复用到多个类;__set_name__ 生成内部名;校验/转换集中。property 单类更简单。</p>
+<pre><code>class Positive:
+    def __set_name__(self,owner,name): self.n="_"+name
+    def __get__(self,obj,owner): return getattr(obj,self.n)
+    def __set__(self,obj,v):
+        if v&lt;=0: raise ValueError
+        setattr(obj,self.n,v)</code></pre>
+<h3>对象测试/边界</h3>
+<p>测试构造/不变量/异常/eq-hash/资源/接口 fake;属性 get/set/只读;继承 MRO。不测私有实现。</p>
+<h3>OOP 收尾</h3>
+<p>对象/类型/接口/测试四位一体;避免为模式而模式。</p>
+
+<h3>对象/函数式/数据类的边界</h3>
+<p>值对象/数据类适合传数据;服务对象编排;纯函数计算;模块命名空间。不要把状态藏在全局;不要用类包装无状态函数。选择让测试/维护最简单。</p>
+<h3>对象设计最后检查</h3>
+<p>不变量/接口/依赖方向/eq-hash/资源/异常/类型/测试/文档。逐项过。</p>
+<h3>OOP 完成标准</h3>
+<p>能写值对象、容器、上下文、接口、服务;解释属性查找/MRO/dunder/descriptor/dataclass/ABC/Protocol/typing;测试不变量/失败路径。做到即完成,进入测试节。</p>
+
+<h3>typing/Protocol/泛型最后示例</h3>
+<p>接口用 Protocol;泛型容器保持元素类型;TypeVar 约束;测试 fake。注解只静态,输入仍校验。mypy/pyright CI。</p>
+<pre><code>from typing import Protocol, TypeVar
+T=TypeVar("T")
+class Box(Protocol[T]):
+    def get(self)->T: ...</code></pre>
+<h3>对象/类型/测试的交付</h3>
+<p>对象代码要:不变量文档/类型注解/公开 API/测试。没有测试的“设计”不可信。先写行为测试,再重构。</p>
+<h3>OOP 收尾</h3>
+<p>属性查找、MRO、dunder、property/descriptor、dataclass、ABC/Protocol、typing、组合/依赖注入都覆盖;进入测试节。</p>
+
+<h3>完整值对象/服务/仓储示例</h3>
+<p>值对象 Money 不可变;服务 PaymentService 依赖 Repo/Notifier;仓储接口 Protocol;测试 fake。对象边界清晰/可替换。</p>
+<pre><code>@dataclass(frozen=True)
+class Money:
+    cents:int
+class Repo(Protocol):
+    def save(self, m:Money)->None: ...
+class Service:
+    def __init__(self, repo:Repo): self.repo=repo
+    def pay(self,m:Money): self.repo.save(m)</code></pre>
+<h3>对象测试清单</h3>
+<p>构造/不变量/属性/方法/异常/eq-hash/上下文清理/接口 fake。测试公开行为,不测实现细节。</p>
+<h3>OOP 最后</h3>
+<p>能写/解释/测试对象与类型,即完成。</p>
+
+<h3>OOP 常见错误清单</h3>
+<p>共享可变类属性;eq 重写未处理 hash;可变默认参数;super 未调用;MRO 冲突;property 递归;dataclass 可变默认;frozen 内部仍可变;类型注解当校验;接口过大;继承为复用。逐项写测试/修复。</p>
+<pre><code># eq/hash 契约
+a=Money(1); b=Money(1)
+assert a==b and hash(a)==hash(b)</code></pre>
+<h3>OOP/类型/测试的最终验收</h3>
+<p>能独立写对象模型/接口/类型注解/测试,能解释属性查找/MRO/dunder;避免 eq-hash/共享状态/继承滥用。做到即完成。</p>
+
+<h3>对象/类型测试的代码</h3>
+<p>用 pytest 测试不变量/异常/属性/接口;fake 替代依赖;dataclass frozen 赋值异常;Protocol fake。测试稳定/独立。</p>
+<pre><code>def test_range():
+    with pytest.raises(ValueError): Range(2,1)
+def test_frozen():
+    p=Point(1,2)
+    with pytest.raises(FrozenInstanceError): p.x=3</code></pre>
+<h3>OOP 完成</h3>
+<p>对象模型/类型/接口/测试都过;进入测试节。</p>
+
+<h3>property/描述符的最后一个例子</h3>
+<p>property 校验;描述符复用;类访问;只读。测试 get/set/非法/只读。</p>
+<pre><code>class User:
+    def __init__(self): self._age=0
+    @property
+    def age(self): return self._age
+    @age.setter
+    def age(self,v):
+        if v&lt;0: raise ValueError
+        self._age=v</code></pre>
+<h3>OOP 最终检查</h3>
+<p>不变量/属性查找/MRO/dunder/类型/测试。逐项过。</p>
+
+<h3>属性/类型/接口最后的对照</h3>
+<p>实例属性 vs 类属性;property vs 描述符;ABC vs Protocol;dataclass vs 普通类。按“需不需要共享/校验/运行时强制/自动生成”选择,不要都上。</p>
+<pre><code># 选择速记
+共享状态→类属性(慎用)
+单类校验→property
+复用字段→descriptor
+契约+共享→ABC
+结构化解耦→Protocol</code></pre>
+<h3>OOP 完</h3>
+<p>能解释并写测试,即完成。</p>
+
+<h3>对象/类型/接口的测试顺序</h3>
+<p>先测构造/不变量,再测方法/异常,再测接口 fake/可替换,最后测 eq/hash/排序/上下文。对象测试不依赖真实 IO。</p>
+<pre><code>def test_service():
+    s=Service(FakeRepo())
+    s.pay(Money(100))
+    assert s.repo.saved</code></pre>
+<h3>类型注解/运行校验的分工</h3>
+<p>注解给静态检查;输入校验给运行时;测试给行为。三者互补,不能互相替代。</p>
+<h3>OOP 收尾</h3>
+<p>对象边界/接口/类型/测试都覆盖;进入测试节。</p>
+
+<h3>OOP 设计最终检查表</h3>
+<p>1) 对象是否保护不变量;2) 接口是否最小;3) 依赖是否注入;4) 是否滥用继承;5) eq/hash 是否一致;6) 可变共享是否安全;7) 类型注解是否准确;8) 异常/资源是否处理;9) 是否有测试;10) 文档是否说明契约。逐项。</p>
+<h3>对象/类型交付示例</h3>
+<p>一个可交付对象模块应包含:类型注解、公开 API、异常说明、测试、使用示例。没有测试/文档的设计无法维护。先把行为写清楚,再选 class/dataclass/Protocol。</p>
+<h3>OOP 收尾</h3>
+<p>把示例亲手运行,再进入测试。</p>
+
+<h3>OOP 最终验收</h3>
+<p>能独立写值对象/容器/上下文/接口/服务,能解释属性查找/MRO/dunder/property/descriptor/dataclass/ABC/Protocol/typing,能测试不变量/异常。达到即完成。</p>
+
+
+<p>OOP 交付检查:每个对象有类型注解、公开 API、异常说明和至少一个行为测试;没有测试的设计不算完成。</p><p>并把测试/类型检查纳入 CI。</p><p>OOP 的交付物是对象模型、类型接口和测试,不是类名列表。</p><p>并持续维护这些契约。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#class">类/实例/self</a>
+<a href="#method">方法/property</a>
+<a href="#inheritance">继承/MRO</a>
+<a href="#dunder">dunder</a>
+<a href="#dataclass">dataclass</a>
+<a href="#abc">ABC/Protocol</a>
+<a href="#typing">typing/泛型</a>
+<a href="#design">设计/封装</a>
+<a href="#practice">练习/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">

@@ -1885,6 +1885,26 @@
       "next": null,
       "type": "lesson",
       "order": 95
+    },
+    {
+      "lessonId": "python.oop",
+      "tutorialId": "python",
+      "chapter": "面向对象与类型注解",
+      "title": "面向对象与类型注解",
+      "outcome": "类/继承/MRO/dunder/property/dataclass/ABC/Protocol/typing",
+      "category": "Python",
+      "canonical": "/python/py-oop/",
+      "aliases": [],
+      "coverId": "cover:py-oop",
+      "coverPath": "/shared/covers/py-oop.svg",
+      "coverAlt": "Python OOP",
+      "sourceRef": "/python/py-oop/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 96
     }
   ]
 }
