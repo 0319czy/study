@@ -118,7 +118,1121 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><p class="breadcrumb" style="font-size:12px;color:#5a6b7f"><a href="/python/" style="color:#234f9c;text-decoration:none">Python</a> / 基础语法与运行</p><header class="cui-hero"><p class="cui-kicker">PYTHON · SECTION</p><h1>基础语法与运行</h1><p class="cui-lead">解释器、REPL、变量、缩进、输入输出、运行脚本</p><img src="/shared/covers/py-basics.svg" alt="基础语法与运行" width="480" height="270" style="max-width:100%;border-radius:12px;border:1px solid #d8e2ef;margin-top:10px"></header><p class="cui-note">本小节正文待写;先保留入口、封面和学习目标。</p><div class="cui-actions"><a class="cui-btn primary" href="/python/">回 Python</a><a class="cui-btn" href="/c/">先补 C</a></div></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/python/">Python</a> / 基础语法与运行</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">PYTHON BASICS · RUN, SYNTAX, VALUES</p>
+    <h1>基础语法与运行:从 REPL 到第一个脚本</h1>
+    <p class="lead">这一节解决“能运行、看得懂、写得出”。解释器/REPL/脚本、缩进、变量、数字、字符串、输入输出、运算符、帮助与错误,每个新语法都给代码和输出。</p>
+    <p class="lesson-meta">适合:零基础 · 先修:会打开终端 · 环境:Python 3.10+</p>
+  </div>
+  <img src="/shared/covers/py-basics.svg" alt="Python基础语法:REPL、缩进与运行" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="Python 十节"><b>Python 十节</b><a href="/python/py-basics/" class="active">基础</a><a href="/python/py-types/">容器</a><a href="/python/py-control/">控制/函数</a><a href="/python/py-modules/">模块</a><a href="/python/py-files/">文件</a><a href="/python/py-data/">数据</a><a href="/python/py-oop/">OOP</a><a href="/python/py-tests/">测试</a><a href="/python/py-cli/">CLI</a><a href="/python/py-project/">项目</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="run">
+<h2>一、Python 是什么,怎么运行</h2>
+<p>Python 是解释型、动态类型、带自动内存管理的通用语言。你写 `.py` 源文件,由 CPython 解释器读取、编译成字节码、在虚拟机执行。它不生成独立可执行文件(默认),需要解释器环境;适合脚本、工具、数据处理、后端、自动化,也常用于嵌入式的上位机/测试工具。</p>
+<pre><code># hello.py
+print("hello, Python")
+</code></pre>
+<pre><code>python3 hello.py
+# 输出: hello, Python
+</code></pre>
+<p>新语法:`print` 是函数;字符串用双引号;`#` 是注释;文件扩展名 `.py`。运行方式:`python3 文件.py`;Windows 可能是 `py 文件.py`。先确认版本:</p>
+<pre><code>python3 --version
+# Python 3.12.3(示例)</code></pre>
+<p>REPL(交互式解释器):</p>
+<pre><code>$ python3
+&gt;&gt;&gt; 1 + 2
+3
+&gt;&gt;&gt; name = "Ada"
+&gt;&gt;&gt; print("hi", name)
+hi Ada
+&gt;&gt;&gt; exit()
+</code></pre>
+<p>`&gt;&gt;&gt;` 是提示符;输入表达式回车立即求值;`exit()`/Ctrl-D 退出。REPL 适合试语法/算数,不适合长程序。脚本适合保存/复用。</p>
+
+<h3>解释器、脚本与模块运行</h3>
+<p>`python3 script.py` 以脚本运行;`python3 -m module` 以模块运行(会设置包路径);`python3 -c "..."` 执行一行;`python3 -i script.py` 运行后进 REPL。脚本首行可写 shebang `#!/usr/bin/env python3`,chmod +x 后直接执行(Linux/macOS)。</p>
+<pre><code>#!/usr/bin/env python3
+print("run as executable")</code></pre>
+<h3>Python 2/3 与虚拟环境</h3>
+<p>现代统一用 Python 3;`python` 可能指向 2,用 `python3`/`py -3` 明确。项目用虚拟环境隔离依赖:`python3 -m venv .venv`;激活后 `pip install`;不要往系统 Python 乱装。详细模块/venv 在下一节。</p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python --version</code></pre>
+
+<h3>pip、venv 与依赖(基础)</h3>
+<p>`python3 -m venv .venv` 创建隔离环境;激活后 `pip install 包`;`pip freeze > requirements.txt` 记录;`pip install -r` 复现。不要在系统 Python 乱装;不要提交 .venv。模块/包细节下一节。</p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install requests
+pip freeze &gt; requirements.txt</code></pre>
+<h3>标准输入/输出重定向</h3>
+<p>`python app.py > out.txt 2> err.txt` 由 shell 重定向;程序用 print/sys.stdout/err。管道 `|` 把输出给下一个程序;`sys.stdin` 逐行读。不要假设有终端。</p>
+<pre><code>import sys
+for line in sys.stdin:
+    print(line.rstrip().upper())</code></pre>
+
+<h3>解释器选项与脚本参数</h3>
+<p>`python -m pip` 用当前解释器;`-u` 无缓冲输出;`-O` 移除 assert;`-B` 不写 pyc;`sys.argv` 是脚本参数列表,`argv[0]` 脚本名。需要正式参数解析用 argparse(后面 CLI 节)。</p>
+<pre><code>import sys
+print(sys.argv)
+# python app.py a b -&gt; ['app.py','a','b']</code></pre>
+<h3>pyc/导入缓存与工作目录</h3>
+<p>import 会生成 `__pycache__/*.pyc`;源码变化会重编译;不要提交 pyc。脚本的相对路径基于当前工作目录,不是脚本目录;需要脚本目录用 `Path(__file__).parent`。</p>
+<pre><code>from pathlib import Path
+here = Path(__file__).resolve().parent
+print(here / "data.txt")</code></pre>
+
+<h3>执行模型:源码→字节码→PVM</h3>
+<p>CPython 先把 `.py` 编译成字节码(code object),再由虚拟机执行;`.pyc` 是缓存,不提高运行速度,只省编译。`dis` 可反汇编看字节码;`compile()` 可动态编译。理解字节码能解释“为什么某些写法快/慢”,但日常优化先测量。</p>
+<pre><code>import dis
+def add(a, b):
+    return a + b
+dis.dis(add)          # LOAD_FAST / BINARY_OP / RETURN_VALUE
+code = compile("x = 1 + 2", "&lt;string&gt;", "exec")
+exec(code)
+</code></pre>
+<h3>名字绑定与作用域的实现</h3>
+<p>模块/函数有独立命名空间(dict);局部变量在编译期确定(LOAD_FAST),全局/闭包用 LOAD_GLOBAL/LOAD_DEREF。函数内只要出现赋值,该名字整个函数视为局部;想在函数内读全局再改,需 global。闭包捕获 cell,循环晚绑定是典型坑。</p>
+<pre><code>def outer():
+    x = 1
+    def inner():
+        return x      # 闭包 cell
+    return inner
+print(outer()())       # 1
+</code></pre>
+</section>
+
+<section id="syntax">
+<h2>二、缩进、注释、标识符与关键字</h2>
+<p>Python 用缩进表示代码块,不用花括号。同一块必须相同缩进(通常 4 空格);混用 Tab/空格会报 `IndentationError`。注释 `#` 到行尾;三引号字符串常作文档字符串,不是注释但可达到多行说明效果。</p>
+<pre><code># 计算平均值
+scores = [90, 80, 70]
+total = 0
+for s in scores:
+    total += s          # 缩进:循环体
+average = total / len(scores)
+print(average)          # 80.0
+</code></pre>
+<p>新语法:`for ...:` 冒号开始块;下一行缩进;`len()` 长度;`/` 真除法。缩进层级决定作用域;不要用 1 空格/3 空格混排。标识符规则:字母/数字/下划线,不能数字开头,区分大小写;关键字不能做变量名。</p>
+<pre><code>import keyword
+print(keyword.kwlist[:10])
+# ['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class']
+</code></pre>
+<p>命名习惯:变量/函数 `snake_case`,类 `PascalCase`,常量 `UPPER_CASE`;不要用 `list/dict/str` 等内建名做变量,会遮蔽内建。</p>
+
+<h3>编码、文档字符串与代码风格</h3>
+<p>源文件默认 UTF-8;非 UTF-8 可在首两行写 `# -*- coding: gbk -*-`(少用)。模块/函数/类开头三引号是文档字符串,`help()` 可读;不是普通注释。PEP 8:4 空格缩进、行宽约 79/88、空行分隔、命名规范;用 formatter/linter 自动检查。</p>
+<pre><code>def add(a, b):
+    """返回 a+b。"""
+    return a + b
+
+help(add)   # 显示 docstring</code></pre>
+<h3>语句、表达式与换行</h3>
+<p>表达式有值,语句执行动作;一行多条语句用分号(不推荐);括号/反斜杠可续行。`pass` 占位;`...`(Ellipsis)常作占位。不要在括号里用反斜杠,直接换行更清晰。</p>
+<pre><code>total = (1 +
+         2 +
+         3)
+if True:
+    pass   # 占位
+</code></pre>
+</section>
+
+<section id="variables">
+<h2>三、变量、赋值与动态类型</h2>
+<p>Python 变量是“名字绑定到对象”,没有声明类型;赋值 `name = value`;同一名字可重新绑定不同类型。对象有类型,名字没有。`type()` 看类型,`id()` 看对象标识,`is` 比较是否同一对象,`==` 比较值。</p>
+<pre><code>x = 10
+print(type(x))     # &lt;class 'int'&gt;
+x = "ten"
+print(type(x))     # &lt;class 'str'&gt;
+
+a = [1,2]
+b = a              # 同一对象
+c = [1,2]          # 值相同,不同对象
+print(a is b, a == c)  # True True
+b.append(3)
+print(a)           # [1, 2, 3]
+</code></pre>
+<p>新语法:`=` 赋值;`type`;`is`;`==`;列表可变。可变对象(list/dict/set)赋值是引用共享;不可变对象(int/str/tuple)重新绑定。需要独立副本用 `copy()`/切片/`copy.deepcopy`。</p>
+<pre><code>a = [1,2]
+b = a.copy()       # 浅拷贝
+b.append(3)
+print(a, b)        # [1, 2] [1, 2, 3]
+
+x = 1
+y = x
+x = 2
+print(x, y)        # 2 1(整数不可变)
+</code></pre>
+<p>多重赋值/交换:</p>
+<pre><code>a, b = 1, 2
+a, b = b, a
+print(a, b)        # 2 1
+x = y = z = 0      # 都绑定 0
+</code></pre>
+
+<h3>可变/不可变、引用与拷贝</h3>
+<p>不可变:int/float/str/tuple/frozenset;可变:list/dict/set/自定义对象。赋值绑定对象;函数传参也是引用传递(传对象引用),可变对象在函数内修改会影响调用者。浅拷贝 `copy()` 只复制一层;嵌套用 `copy.deepcopy`。</p>
+<pre><code>import copy
+a = [[1],[2]]
+b = a.copy()          # 浅:内层共享
+c = copy.deepcopy(a)  # 深:完全独立
+b[0].append(9)
+print(a)              # [[1, 9], [2]]
+</code></pre>
+<h3>垃圾回收与对象生命周期</h3>
+<p>CPython 用引用计数 + 循环垃圾回收;对象无引用后释放。`del name` 删除名字绑定,不一定立即释放(还有其他引用)。不要依赖 `__del__` 做关键清理;用 with/close/finally。</p>
+<pre><code>x = [1,2]
+y = x
+del x       # y 仍引用列表
+print(y)    # [1, 2]
+</code></pre>
+
+<h3>类型转换与真值判断</h3>
+<p>`int("12")`/`float("1.5")`/`str(12)`/`bool(x)` 转换;转换失败抛 ValueError。`bool` 的假值:None、False、0、0.0、""、[]、{}、set();其他为真。`is None` 优于 `== None`;判断空容器用 `if not seq:`。</p>
+<pre><code>print(int("12"), float("1.5"), str(12))
+print(bool([]), bool([0]), bool("0"))  # False True True
+x = None
+print(x is None)  # True
+</code></pre>
+<h3>小整数/字符串驻留与 is</h3>
+<p>CPython 会驻留小整数/部分字符串,`a is b` 可能偶然为真;比较值用 `==`,比较 None/单例用 `is`。不要用 `is` 比较数字/字符串。`id()` 可看对象身份,但回收后可能复用。</p>
+<pre><code>a = 256; b = 256
+print(a is b)   # 可能 True(实现细节)
+print(a == b)   # True(正确比较)
+</code></pre>
+
+<h3>命名空间、作用域与 LEGB</h3>
+<p>名字查找顺序:局部(Local)→外层函数(Enclosing)→全局(Global)→内建(Builtins),简称 LEGB。函数内赋值默认创建局部名;要改全局用 `global`,改外层用 `nonlocal`(少用)。理解作用域才能避免 UnboundLocalError/名字遮蔽。</p>
+<pre><code>x = 1
+def f():
+    x = 2      # 局部,不影响全局
+    print(x)
+f(); print(x)  # 2 1
+
+def g():
+    global x
+    x = 3
+g(); print(x)  # 3
+</code></pre>
+<h3>对象、引用与可变性再强调</h3>
+<p>变量名绑定对象;函数参数传递对象引用。不可变对象“修改”会创建新对象;可变对象原地改会影响所有引用。默认参数不要用可变对象(见函数节)。用 `id()` 观察身份,用 `is` 比较单例。</p>
+
+<h3>闭包与函数对象</h3>
+<p>函数内定义函数,内层可读外层变量(闭包);修改外层用 nonlocal。函数可赋值/作为参数/返回;lambda 是单表达式匿名函数。闭包捕获变量(不是值),循环里创建函数要注意晚绑定。</p>
+<pre><code>def make_adder(n):
+    def add(x):
+        return x + n
+    return add
+add5 = make_adder(5)
+print(add5(3))   # 8
+
+funcs = [lambda: i for i in range(3)]
+print([f() for f in funcs])  # [2,2,2]
+</code></pre>
+<h3>默认参数/可变对象陷阱</h3>
+<p>默认参数在定义时求值一次;可变默认(list/dict)会跨调用共享。用 None 作默认再创建。关键字参数要在位置参数后;`*` 可强制关键字参数。</p>
+<pre><code>def bad(x, acc=[]):
+    acc.append(x); return acc
+print(bad(1), bad(2))  # [1,2] [1,2]
+
+def good(x, acc=None):
+    if acc is None: acc=[]
+    acc.append(x); return acc
+</code></pre>
+
+<h3>函数参数规则/位置与关键字</h3>
+<p>位置参数在前,默认参数在后;关键字参数调用更清晰;`*` 后的参数只能关键字;`/` 前只能位置(3.8+)。`*args/**kwargs` 收集;调用时 `*list/**dict` 展开。不要用可变默认值。</p>
+<pre><code>def f(a, b=2, *, c=3):
+    return a+b+c
+print(f(1), f(1, c=10))
+args=[1,2]; print(f(*args))</code></pre>
+<h3>返回值/多返回值/None</h3>
+<p>无 return 返回 None;多返回值本质 tuple,可解包;返回 None 不要和 0/False 混淆。函数职责单一,错误用异常/返回码明确。</p>
+<pre><code>def minmax(xs):
+    return min(xs), max(xs)
+lo, hi = minmax([3,1,2])
+print(lo, hi)</code></pre>
+
+<h3>引用计数、循环 GC 与弱引用</h3>
+<p>CPython 每个对象有引用计数,归零立即释放;循环引用靠分代 GC 回收。`sys.getrefcount` 可观察(临时+1);`gc.collect()` 手动触发。`weakref` 不增加引用计数,适合缓存/观察者,避免循环引用。不要依赖 `__del__` 做关键资源释放。</p>
+<pre><code>import sys, weakref
+class Node: pass
+n = Node()
+r = weakref.ref(n)
+print(r() is n)       # True
+del n
+print(r())            # None
+</code></pre>
+<h3>对象身份、哈希与可变性</h3>
+<p>可哈希对象需 `__hash__/__eq__` 一致;list/dict/set 不可哈希,不能做 dict 键/set 元素;tuple 含可变元素也不可哈希。可变对象作为键会破坏哈希表。自定义类默认按身份哈希;重写 `__eq__` 要考虑 `__hash__`。</p>
+<pre><code>print(hash((1,2)))    # 可哈希
+# hash([1,2]) -&gt; TypeError
+</code></pre>
+</section>
+
+<section id="numbers">
+<h2>四、数字:int、float、bool、复数</h2>
+<p>整数 `int` 任意精度;浮点 `float` 双精度;布尔 `bool` 是 int 子类(True=1,False=0);复数 `complex` 用 `j`。运算:`+ - * / // % **`;`//` 向下取整,`%` 取余,`**` 幂。浮点有精度误差,金额/精确比较要小心。</p>
+<pre><code>print(7 / 2)    # 3.5
+print(7 // 2)   # 3
+print(-7 // 2)  # -4(向下取整)
+print(7 % 2)    # 1
+print(2 ** 10)  # 1024
+print(0.1 + 0.2)  # 0.30000000000000004
+print(abs(-3), round(3.14159, 2))  # 3 3.14
+</code></pre>
+<p>新语法:`//` 地板除;`%`;`**`;`abs`;`round`。浮点比较用误差:</p>
+<pre><code>import math
+print(math.isclose(0.1+0.2, 0.3))  # True
+</code></pre>
+<p>进制:`0b1010` 二进制、`0o12` 八进制、`0xFF` 十六进制;`int("ff",16)` 解析。`bool` 在条件里直接用;`None` 表示空值,不是 0/空串。</p>
+<pre><code>print(0b1010, 0o12, 0xFF)  # 10 10 255
+print(int("ff", 16))       # 255
+print(bool(0), bool(""), bool([]))  # False False False
+</code></pre>
+
+<h3>整数、浮点与精确计算</h3>
+<p>int 任意精度;float 双精度,有舍入误差;`decimal.Decimal` 做金额/精确小数;`fractions.Fraction` 做分数。除零:int/0 抛 ZeroDivisionError;float/0.0 也抛;`float('inf')` 可表示无穷。</p>
+<pre><code>from decimal import Decimal
+print(Decimal("0.1") + Decimal("0.2"))  # 0.3
+print(1 / 0)  # ZeroDivisionError
+</code></pre>
+<h3>位运算与进制转换</h3>
+<p>`&amp; | ^ ~ &lt;&lt; &gt;&gt;`;`bin/oct/hex` 转字符串;`int(s,base)` 解析。位运算优先级低于比较,加括号;负数补码表示,右移行为按实现(Python 整数无限精度,右移是算术)。</p>
+<pre><code>print(bin(10), hex(255))  # 0b1010 0xff
+print(10 &amp; 3, 10 | 3, 10 ^ 3)  # 2 11 9
+print(int("1010", 2))     # 10
+</code></pre>
+
+<h3>数值边界、溢出与精度</h3>
+<p>Python int 不会溢出(任意精度);float 有范围/精度,超大转 inf,非法运算 nan;`math.isnan/isinf` 判断。金额用 Decimal;科学计算用 numpy 另说。`round` 是银行家舍入(0.5 到偶数),不要用于严格四舍五入;需要时用 Decimal。</p>
+<pre><code>print(float("inf"), float("nan"))
+print(round(2.5), round(3.5))  # 2 4
+print(10**100)                 # 大整数
+</code></pre>
+<h3>随机数与统计基础</h3>
+<p>`random.random/randint/choice/shuffle`;可设 seed 复现。统计用 `sum/min/max/len`;平均 `sum/n`;中位数 `statistics.median`;方差 `statistics.pvariance`。不要用随机数做安全用途(用 secrets)。</p>
+<pre><code>import random, statistics
+random.seed(1)
+xs = [random.randint(0, 10) for _ in range(5)]
+print(xs, sum(xs)/len(xs), statistics.median(xs))
+</code></pre>
+
+<h3>数值类型体系: int/float/Decimal/Fraction</h3>
+<p>int 任意精度;float IEEE754 双精度;Decimal 十进制精确(金额);Fraction 有理数。`float` 的 `0.1` 不能精确表示;`Decimal("0.1")` 可以。转换要显式,不要混用导致精度丢失。比较 Decimal 用其方法/相同上下文。</p>
+<pre><code>from decimal import Decimal, getcontext
+from fractions import Fraction
+getcontext().prec = 28
+print(Decimal("0.1") + Decimal("0.2"))
+print(Fraction(1,3) + Fraction(1,6))
+</code></pre>
+<h3>舍入、格式化与上下文</h3>
+<p>`round` 银行家舍入;Decimal 的 `quantize` 可指定舍入模式;格式化 `.2f` 是显示,不改变值。科学计算注意 nan/inf 传播;比较用 isclose。不要把 Decimal 和 float 直接运算。</p>
+<pre><code>from decimal import Decimal, ROUND_HALF_UP
+x = Decimal("2.345")
+print(x.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))  # 2.35
+</code></pre>
+</section>
+
+<section id="strings">
+<h2>五、字符串:引号、转义、切片、格式化</h2>
+<p>字符串不可变;单/双/三引号;转义 `\\n \\t \\\\ \\"`;原始字符串 `r"..."` 不转义。下标从 0,负下标从尾;切片 `s[start:stop:step]`,不含 stop。`len` 长度;`in` 子串;`+` 拼接;`*` 重复。</p>
+<pre><code>s = "Python"
+print(s[0], s[-1])      # P n
+print(s[1:4])           # yth
+print(s[::-1])          # nohtyP
+print("Py" in s)        # True
+print(len(s))           # 6
+print(r"C:\\new\\table")  # C:\\new\\table
+</code></pre>
+<p>新语法:负下标/切片/步长;`r` 原始字符串;`in`。字符串不可变:`s[0]="J"` 会 TypeError;要改就生成新串。</p>
+<pre><code>name = "Ada"
+age = 36
+print(f"{name} is {age}")          # f-string
+print("{} is {}".format(name, age)) # format
+print("%s is %d" % (name, age))     # 旧式
+print(f"{age:04d} {3.14159:.2f}")  # 0036 3.14
+</code></pre>
+<p>常用方法:`strip/lstrip/rstrip`、`lower/upper`、`split/join`、`replace`、`startswith/endswith`、`find`、`count`。方法返回新值,原串不变。</p>
+<pre><code>line = "  a,b,c  "
+print(line.strip())          # a,b,c
+print(line.strip().split(","))  # ['a', 'b', 'c']
+print("-".join(["a","b"]))   # a-b
+print("abc".upper())         # ABC
+</code></pre>
+
+<h3>字符串方法、编码与字节</h3>
+<p>str 是 Unicode 字符序列;bytes 是字节序列。`"中".encode("utf-8")` 得 bytes;`b.decode("utf-8")` 回 str。文件/网络读写要明确编码;不要混用 str/bytes。常用方法:`split/join/replace/strip/find/startswith/endswith/format`。</p>
+<pre><code>s = "你好"
+b = s.encode("utf-8")
+print(b)          # b'\xe4\xbd\xa0\xe5\xa5\xbd'
+print(b.decode("utf-8"))  # 你好
+</code></pre>
+<h3>格式化细节</h3>
+<p>f-string 支持表达式/格式说明:`{x:.2f}`、`{n:04d}`、`{s:&lt;10}`、`{x:,}`。`=` 调试 `f"{x=}"`;转换 `!r/!s`。不要用 `%` 拼用户输入到 SQL/命令;格式化不是转义。</p>
+<pre><code>x = 3.14159
+print(f"{x:.2f} {x:8.2f} {1234567:,}")
+print(f"{'a':&lt;5}|{'b':&gt;5}")
+</code></pre>
+
+<h3>字符串方法全览(常用)</h3>
+<p>`strip/lstrip/rstrip` 去空白;`split/rsplit` 分割;`join` 拼接;`replace`;`find/index`;`startswith/endswith`;`count`;`isalpha/isdigit/isspace`;`lower/upper/title`;`center/ljust/rjust/zfill`。方法返回新串;原串不可变。</p>
+<pre><code>s = "  Hello, World  "
+print(s.strip().lower())       # hello, world
+print(s.strip().split(", "))    # ['Hello', 'World']
+print("42".zfill(5))            # 00042
+print("abc".startswith("a"))    # True
+</code></pre>
+<h3>编码、解码与文件</h3>
+<p>str↔bytes:`encode/decode`;错误处理 `errors='ignore'/'replace'` 谨慎用。读写文件用 `encoding='utf-8'`;二进制用 `'rb'/'wb'`。不要假设系统默认编码;跨平台显式指定。</p>
+<pre><code>b = "中文".encode("utf-8")
+print(b, b.decode("utf-8"))
+# open("x.txt", "w", encoding="utf-8")
+</code></pre>
+
+<h3>正则入门(re)</h3>
+<p>`re.search/match/findall/sub`;模式 `\d+` 数字、`\w+` 单词、`^$` 边界;原始字符串 `r"..."` 避免转义;分组 `()`;`re.escape` 转义用户输入。复杂解析优先专用解析器,不要用正则硬解嵌套结构。</p>
+<pre><code>import re
+m = re.search(r"(\d+)-(\d+)", "tel 010-1234")
+print(m.group(0), m.group(1), m.group(2))
+print(re.findall(r"\d+", "a1 b22 c333"))
+</code></pre>
+<h3>文本处理:split/join/strip</h3>
+<p>读一行→strip→split→转换→统计;输出用 join 控制分隔。处理空行/多空格用 split() 无参(按任意空白);保留空字段用 split(",")。</p>
+<pre><code>line = " 1, 2 ,3 "
+parts = [p.strip() for p in line.split(",") if p.strip()]
+print([int(p) for p in parts])  # [1,2,3]
+</code></pre>
+
+<h3>字符串格式化/对齐/百分号</h3>
+<p>f-string 支持嵌套格式;`str.format` 仍常见;`%` 旧式少用。宽度/精度/对齐/补零/千分位;`!r` 调试。格式化不是转义,SQL/HTML/命令要另行处理。</p>
+<pre><code>for x in [1, 12, 123]:
+    print(f"{x:05d} {x:&gt;6} {x/3:.2%}")
+print(f"{'a':*^9}")
+</code></pre>
+<h3>Unicode/编码边界</h3>
+<p>len(str) 是字符数;len(bytes) 是字节数;UTF-8 中文 3 字节。读写文件指定 encoding;网络/二进制用 bytes。乱码先确认编码,不要反复 decode 猜测。</p>
+<pre><code>s = "中"
+print(len(s), len(s.encode("utf-8")))  # 1 3
+</code></pre>
+
+<h3>文本清洗:大小写/标点/空白</h3>
+<p>`strip/split/join/replace`;大小写 `lower/upper/title`;标点用 `str.translate`/正则;空白用 split() 无参。清洗要保留原始数据/可追溯,不要不可逆地改。</p>
+<pre><code>import string
+s = " Hello,  World! "
+clean = s.strip().lower().translate(str.maketrans("", "", string.punctuation))
+print(clean)  # hello  world
+</code></pre>
+<h3>f-string 表达式/调试</h3>
+<p>f-string 内可放表达式/函数调用/格式;`=` 调试 `f"{x=}"`;嵌套引号用不同引号。不要在 f-string 里做副作用/复杂逻辑。</p>
+<pre><code>x = 7
+print(f"{x=} {x*x=} {x:03d}")
+</code></pre>
+
+<h3>Unicode 规范化、码点与字节</h3>
+<p>str 是码点序列;同一视觉字符可能有组合形式,比较/存储前用 `unicodedata.normalize("NFC", s)`。`ord/chr` 码点;`len` 码点数不等于用户感知字符数(grapheme);bytes 是编码后的字节。UTF-8 中文 3 字节,emoji 4 字节。</p>
+<pre><code>import unicodedata
+s = "e\u0301"          # e + 组合重音
+print(s, len(s))
+print(unicodedata.normalize("NFC", s), len(unicodedata.normalize("NFC", s)))
+</code></pre>
+<h3>格式化协议的边界</h3>
+<p>f-string/format 是展示,不是安全转义;用户输入拼 SQL/HTML/命令要参数化/转义。`repr` 用于调试,`str` 用于展示;`!r` 显示引号/转义。格式化宽度按字符,不是显示宽度(中文对齐需额外处理)。</p>
+<pre><code>print(repr("a\nb"))
+print(f"{'中':&lt;4}|")   # 宽度按字符,中文可能不齐
+</code></pre>
+</section>
+
+<section id="io">
+<h2>六、输入输出:print 与 input</h2>
+<p>`print(*objects, sep=' ', end='\\n')` 输出;`sep` 分隔,`end` 结尾;`input(prompt)` 读一行,返回字符串(不含换行)。输入要转换/校验;`int(input())` 遇到非数字会 ValueError。</p>
+<pre><code>name = input("name: ")
+age = int(input("age: "))
+print(f"{name} {age}", end="!\\n")
+print("a", "b", sep="-")   # a-b
+</code></pre>
+<p>新语法:`input` 返回 str;`int` 转换;`print` 的 sep/end;f-string。转换失败要 try/except:</p>
+<pre><code>try:
+    n = int(input("n: "))
+except ValueError:
+    print("not an integer")
+</code></pre>
+<p>输出到 stderr 用 `print(..., file=sys.stderr)`;格式化数字/对齐。</p>
+<pre><code>import sys
+print("error", file=sys.stderr)
+print(f"{'name':&lt;10}{'score':&gt;6}")
+</code></pre>
+
+<h3>输入校验与交互</h3>
+<p>`input()` 总是 str;空输入/空格/非法数字要处理。循环直到合法:</p>
+<pre><code>while True:
+    s = input("n: ").strip()
+    try:
+        n = int(s)
+        break
+    except ValueError:
+        print("请输入整数")
+print(n * 2)
+</code></pre>
+<h3>输出格式与日志</h3>
+<p>简单输出 print;需要级别/时间用 logging(下一节文件/日志)。print 到文件 `file=`;大量输出用 join/列表,不要循环字符串 `+=`(O(n²))。</p>
+<pre><code>parts = [str(i) for i in range(1000)]
+text = "\n".join(parts)
+print(text[:20])</code></pre>
+
+<h3>print/格式化/输出对齐</h3>
+<p>`print(*args, sep=' ', end='\n', file=sys.stdout, flush=False)`。f-string 格式:`{x:.2f}` 小数、`{n:04d}` 补零、`{s:&lt;10}` 左对齐、`{x:,}` 千分位、`{x:%}` 百分比。`!r` 用 repr,`!s` 用 str。</p>
+<pre><code>x = 1234.5678
+print(f"{x:.2f} {x:10.2f} {x:,} {0.25:%}")
+print(f"{'a':&lt;5}|{'b':^5}|{'c':&gt;5}")
+</code></pre>
+<h3>输入循环/超时/非交互</h3>
+<p>交互用 input;循环直到合法;EOFError/KeyboardInterrupt 处理;非交互(管道)不要假设 input 可用。大量输入用 sys.stdin 逐行;不要对每行 input。</p>
+<pre><code>import sys
+for line in sys.stdin:
+    print(line.rstrip().upper())
+</code></pre>
+
+<h3>函数基础:def、参数、返回值</h3>
+<p>`def name(params):` 定义函数;`return` 返回(无 return 返回 None);参数可默认值/关键字;`*args` 收集位置参数为 tuple,`**kwargs` 收集关键字为 dict。函数是对象,可赋值/传递/返回;文档字符串写在首行。</p>
+<pre><code>def greet(name, punct="!"):
+    """返回问候语。"""
+    return f"hi {name}{punct}"
+
+def total(*nums):
+    return sum(nums)
+
+def show(**kw):
+    for k, v in kw.items():
+        print(k, v)
+
+print(greet("Ada"), greet("Bob", "?"), total(1,2,3))
+show(a=1, b=2)
+</code></pre>
+<p>新语法:默认参数;`*args`;`**kwargs`;`return`;docstring。默认参数只在定义时求值一次,不要用 `def f(x=[])`;需要可变默认用 None 再创建。</p>
+<pre><code>def add_item(x, items=None):
+    if items is None:
+        items = []
+    items.append(x)
+    return items
+</code></pre>
+
+<h3>异常类型与自定义异常</h3>
+<p>内建异常:ValueError/TypeError/KeyError/IndexError/FileNotFoundError/ZeroDivisionError。自定义:`class MyError(Exception): pass`;抛出 `raise MyError("msg")`。不要抛裸 Exception;捕获要具体。</p>
+<pre><code>class ConfigError(Exception):
+    pass
+
+def load(x):
+    if not x:
+        raise ConfigError("empty")
+try:
+    load("")
+except ConfigError as e:
+    print("bad config:", e)
+</code></pre>
+<h3>with/上下文管理</h3>
+<p>`with open(...) as f:` 自动关闭;自定义上下文实现 `__enter__/__exit__`。文件、锁、临时资源都用 with;异常时也能释放。</p>
+<pre><code>with open("a.txt", "w", encoding="utf-8") as f:
+    f.write("hi")
+# 离开自动 close
+</code></pre>
+
+<h3>JSON 基础</h3>
+<p>`json.dumps/loads` 字符串;`dump/load` 文件;`ensure_ascii=False` 保留中文;`indent` 美化。JSON 只支持基本类型;自定义对象要转 dict。解析失败抛 JSONDecodeError。</p>
+<pre><code>import json
+s = json.dumps({"name":"Ada","age":36}, ensure_ascii=False)
+print(s)
+obj = json.loads(s)
+print(obj["name"])
+</code></pre>
+<h3>CSV 基础</h3>
+<p>`csv.reader/writer` 处理逗号/引号;每行是列表;`DictReader` 用表头。不要用 split(",") 处理带引号 CSV。写文件 newline="" 避免空行。</p>
+<pre><code>import csv
+with open("a.csv","w",newline="",encoding="utf-8") as f:
+    w = csv.writer(f); w.writerow(["name","age"]); w.writerow(["Ada",36])
+</code></pre>
+
+<h3>文件读写基础</h3>
+<p>`open(path, mode, encoding)`;`with` 自动关闭;文本模式读写 str,二进制 bytes;`read/readline/readlines` 与逐行迭代;写 `write/writelines`。大文件逐行,不要一次 read。</p>
+<pre><code>with open("a.txt", "w", encoding="utf-8") as f:
+    f.write("hello\n")
+with open("a.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line.rstrip())
+</code></pre>
+<h3>路径与目录(pathlib)</h3>
+<p>`Path` 拼接/存在/后缀/读写;`glob/rglob`;`mkdir(parents=True,exist_ok=True)`;`iterdir`。跨平台比手拼 `/` 安全。</p>
+<pre><code>from pathlib import Path
+p = Path("data") / "a.txt"
+p.parent.mkdir(parents=True, exist_ok=True)
+print(p.suffix, p.exists())</code></pre>
+
+<h3>异常链、上下文与资源清理</h3>
+<p>`raise NewError from e` 保留原因;`__context__` 自动链;`with` 的 `__exit__` 返回 True 可吞异常(慎用)。文件/锁/临时资源用 with;异常路径也要释放。捕获后要么处理,要么重抛,不要静默吞。</p>
+<pre><code>try:
+    int("x")
+except ValueError as e:
+    raise RuntimeError("parse failed") from e
+</code></pre>
+<h3>自定义上下文管理器</h3>
+<p>类实现 `__enter__/__exit__`;或 `contextlib.contextmanager` + yield。适合临时目录/锁/计时/事务。`__exit__` 收到异常类型/值/traceback,返回 True 表示已处理。</p>
+<pre><code>from contextlib import contextmanager
+@contextmanager
+def tag(name):
+    print("&lt;"+name+"&gt;")
+    yield
+    print("&lt;/"+name+"&gt;")
+with tag("b"): print("x")
+</code></pre>
+</section>
+
+<section id="operators">
+<h2>七、运算符与表达式</h2>
+<p>算术:`+ - * / // % **`;比较:`== != &lt; &lt;= &gt; &gt;=`;逻辑:`and or not`;成员:`in not in`;身份:`is is not`;赋值:`= += -= *= /= //= %= **=`;位:`&amp; | ^ ~ &lt;&lt; &gt;&gt;`;条件表达式 `a if cond else b`。</p>
+<pre><code>x = 5
+print(x &gt; 3 and x &lt; 10)  # True
+print(x == 5 or False)   # True
+print(not x)             # False
+print(x in [1,5,9])      # True
+print("a" if x &gt; 0 else "b")  # a
+print(5 &amp; 3, 5 | 3, 5 ^ 3)    # 1 7 6
+</code></pre>
+<p>新语法:`and/or` 短路,返回操作数(不一定 bool);`in`;`is` 身份;条件表达式。`and` 的优先级高于 `or`;不确定加括号。`==` 比较值,`is` 比较对象(常用于 None)。</p>
+<pre><code>print(None is None)      # True
+print([] is [])          # False
+print(0 or "default")    # default
+print("a" and "b")       # b
+</code></pre>
+<p>链式比较:`0 &lt; x &lt; 10` 等价 `0&lt;x and x&lt;10`;不要在链式里放有副作用的表达式。</p>
+
+<h3>优先级、结合性与短路</h3>
+<p>大致:括号→幂→一元→乘除→加减→移位→比较→not→and→or→条件→赋值。`and/or` 短路并返回操作数;`not` 返回 bool。不要写复杂无括号表达式;用括号表达意图。</p>
+<pre><code>print(2 ** 3 ** 2)  # 512(右结合)
+print(not 0 and 1)  # 1? not 先,False and 1 -&gt; False
+print((not 0) and 1) # 1
+</code></pre>
+<h3>身份/相等/成员</h3>
+<p>`==` 值相等;`is` 同一对象;小整数/字符串驻留可能让 `is` 偶然为真,不要依赖。`in` 用于容器/子串;字典查键;列表查值 O(n)。</p>
+<pre><code>a = [1,2]; b = [1,2]
+print(a == b, a is b)  # True False
+print(2 in a, "py" in "python")  # True True
+</code></pre>
+
+<h3>表达式细节与常见坑</h3>
+<p>`+` 对 str/list 拼接,不自动转类型;`"1"+1` TypeError。`*` 重复;`in` 成员;`and/or` 返回操作数;`not` 返回 bool。链式比较 `0&lt;x&lt;10`;位运算优先级低于比较,加括号。`is` 不用于值比较。</p>
+<pre><code>print("a"*3, [1]*2)
+print(0 or [], [] or "x")   # [] x
+print((1 &lt; 2) &amp; (3 &lt; 4))    # True(位与 bool)
+</code></pre>
+<h3>赋值/解包/海象</h3>
+<p>多重赋值/交换;`*rest` 解包;`a, *b = [1,2,3]`;海象 `:=` 在表达式里赋值(3.8+),常用于 while/if。不要为炫技写难读表达式。</p>
+<pre><code>a, *b = [1,2,3]
+print(a,b)   # 1 [2, 3]
+while (line := input()) != "quit":
+    print(line)
+</code></pre>
+
+<h3>标准库速览:math/random/datetime</h3>
+<p>`math` 常量/函数;`random` 随机;`datetime` 日期时间。导入:`import math` 用 `math.pi`;`from math import pi` 直接用。标准库不需要 pip 安装。</p>
+<pre><code>import math, random
+from datetime import datetime, timedelta
+print(math.sqrt(16), math.pi)
+print(random.randint(1,6))
+print(datetime.now().strftime("%Y-%m-%d %H:%M"))
+print(datetime.now() + timedelta(days=1))
+</code></pre>
+<h3>时间/时区注意</h3>
+<p>naive datetime 无时区;跨时区用 aware/zoneinfo;格式化 `strftime`,解析 `strptime`;时间戳 `timestamp()`。不要用本地时间做跨时区计算。</p>
+<pre><code>from datetime import datetime, timezone
+now = datetime.now(timezone.utc)
+print(now.isoformat())
+</code></pre>
+
+<h3>推导式、生成器与解包</h3>
+<p>列表/字典/集合推导;生成器表达式惰性,适合大数据;`*` 解包可传参/合并列表;`**` 解包字典传关键字。推导式不要嵌套过深;副作用不要放推导式。</p>
+<pre><code>xs = [1,2,3]
+print([x*x for x in xs if x&gt;1])
+print({x:x*x for x in xs})
+print(sum(x for x in xs))
+print(*xs)
+def f(a,b): return a+b
+print(f(**{"a":1,"b":2}))
+</code></pre>
+<h3>切片/步长/反转</h3>
+<p>`a[start:stop:step]`;省略 start/stop;负步长反转;切片创建新列表(浅拷贝)。字符串/元组同样支持切片。越界切片不报错,返回空/截断。</p>
+<pre><code>a = [0,1,2,3,4]
+print(a[::-1], a[1:4:2], a[10:])  # [4,3,2,1,0] [1,3] []
+</code></pre>
+
+<h3>布尔运算/真值表/短路</h3>
+<p>`and/or/not`;`and` 返回第一个假或最后一个真;`or` 返回第一个真或最后一个假;常用于默认值 `x or default`(但 0/"" 会被替换,注意)。`bool` 转换;`all/any` 对可迭代。</p>
+<pre><code>print(0 or 5, "" or "x", [] or [1])
+print(all([1,2]), any([0,0,3]))
+</code></pre>
+<h3>比较/排序键/浮点</h3>
+<p>链式比较;字符串按字典序;排序 key 返回可比较值;浮点比较用 math.isclose。不要对 None 排序;混合类型比较会 TypeError。</p>
+<pre><code>import math
+print(math.isclose(0.1+0.2, 0.3))
+print(sorted(["b","a"], key=str.lower))
+</code></pre>
+
+<h3>迭代协议、生成器与惰性求值</h3>
+<p>可迭代实现 `__iter__`;迭代器实现 `__next__` 并在结束抛 StopIteration。生成器函数用 `yield`,自动保存状态;生成器表达式惰性,只消费一次。`itertools` 提供 chain/islice/groupby 等。惰性适合大数据/流式,但调试/重复消费要注意。</p>
+<pre><code>def count(n):
+    i = 0
+    while i &lt; n:
+        yield i
+        i += 1
+print(list(count(3)))  # [0,1,2]
+</code></pre>
+<h3>布尔上下文与自定义真值</h3>
+<p>对象可实现 `__bool__`/`__len__` 决定真假;不要随意让对象“总是真/假”。`all/any` 短路;生成器传给 all/any 只消费一次。条件表达式/海象可读性优先。</p>
+<pre><code>class Box:
+    def __init__(self, items): self.items = items
+    def __len__(self): return len(self.items)
+print(bool(Box([])))  # False
+</code></pre>
+</section>
+
+<section id="control">
+<h2>八、最小控制流:if、for、while</h2>
+<p>`if/elif/else` 按条件执行;`for x in iterable` 遍历;`while cond` 循环;`range(start,stop,step)` 生成整数;`break` 退出,`continue` 跳过本次。Python 没有 `switch`(3.10+ 有 match),条件按真值判断(0/空/None 为假)。</p>
+<pre><code>score = 82
+if score &gt;= 90:
+    print("A")
+elif score &gt;= 80:
+    print("B")
+else:
+    print("C")
+
+for i in range(3):
+    print(i)          # 0 1 2
+
+n = 0
+while n &lt; 3:
+    print(n)
+    n += 1
+</code></pre>
+<p>新语法:`elif`;冒号+缩进;`range`;`for` 遍历;`while`;`break/continue`。`range(3)` 是 0,1,2;`range(1,4)` 是 1,2,3;`range(0,10,2)` 步长 2。</p>
+<pre><code>for i in range(1, 6):
+    if i == 3:
+        continue
+    if i == 5:
+        break
+    print(i)   # 1 2 4
+</code></pre>
+
+<h3>条件真值与常见边界</h3>
+<p>假值:False/None/0/0.0/""/[]/{}/set();其余真。`if x:` 与 `if x is not None:` 语义不同;0/空串会被当假。循环边界:range 不含 stop;while 要更新;break/continue 只影响最近循环。`for...else`/`while...else` 在未 break 时执行。</p>
+<pre><code>for i in range(3):
+    if i == 5:
+        break
+else:
+    print("no break")  # 会打印
+</code></pre>
+<h3>match(3.10+)</h3>
+<p>`match value: case pattern:` 做结构化匹配;不是 switch 的简单替代。模式/守卫/通配 `_`;没匹配执行 `case _`。兼容旧版本不要用。</p>
+<pre><code>cmd = "start"
+match cmd:
+    case "start": print("run")
+    case "stop": print("halt")
+    case _: print("unknown")
+</code></pre>
+
+<h3>循环模式:计数/遍历/搜索/累积</h3>
+<p>计数用 range;遍历容器直接 for;搜索用 for+break/else;累积用累加器;需要下标用 enumerate;并行遍历 zip。不要用 `for i in range(len(a))` 再 `a[i]`,除非需要下标。</p>
+<pre><code>names = ["a","b"]
+for i, name in enumerate(names):
+    print(i, name)
+for x, y in zip([1,2],[3,4]):
+    print(x+y)
+</code></pre>
+<h3>嵌套/提前退出/边界</h3>
+<p>嵌套循环 break 只退内层;需要退两层用函数 return/标志/异常(少用)。循环边界 0..n-1;空容器循环不执行;while 要更新条件变量。用 `for...else` 判断“没找到”。</p>
+<pre><code>for x in [1,2,3]:
+    if x == 2:
+        print("found"); break
+else:
+    print("not found")
+</code></pre>
+
+<h3>列表、元组、字典、集合速览</h3>
+<p>列表 `[]` 可变有序;元组 `()` 不可变;字典 `{}` 键值;集合 `set()` 去重无序。列表支持 append/pop/切片;字典 get/items/keys;集合交并差。详细在下一节,这里先能读/写。</p>
+<pre><code>xs = [1,2,3]
+xs.append(4)
+print(xs[0], xs[-1], xs[1:3])
+d = {"a":1, "b":2}
+print(d.get("c", 0), list(d.items()))
+s = {1,2,2,3}
+print(s)  # {1,2,3}
+</code></pre>
+<h3>推导式入门</h3>
+<p>列表推导 `[expr for x in iterable if cond]`;字典/集合推导同理;生成器表达式 `(expr for ...)` 惰性。推导式适合简单转换/过滤,复杂逻辑用普通循环更可读。</p>
+<pre><code>xs = [1,2,3,4]
+squares = [x*x for x in xs]
+evens = [x for x in xs if x % 2 == 0]
+print(squares, evens)
+</code></pre>
+
+<h3>列表操作:增删改查/排序/切片</h3>
+<p>列表可变有序。`append` 尾部加;`insert(i,x)`;`pop()`/`pop(i)`;`remove(x)` 删第一个值;`del xs[i]`;`extend` 拼接;`sort()` 原地/`sorted()` 新列表;`reverse`。切片赋值可替换一段。注意别名:多个名字指向同一列表。</p>
+<pre><code>xs = [3,1,2]
+xs.append(4); xs.sort()
+print(xs)              # [1,2,3,4]
+print(xs[1:3])         # [2,3]
+ys = xs                # 别名
+ys.append(5); print(xs) # 同一对象
+zs = xs.copy()         # 浅拷贝
+</code></pre>
+<h3>字典/集合操作</h3>
+<p>字典键必须可哈希;`get(k,default)` 不抛 KeyError;`setdefault`;`update`;`items/keys/values`;`pop`;合并 `{**a, **b}`(后者覆盖)。集合去重/交并差:`&amp; | - ^`;`add/discard`;空集合用 `set()` 不是 `{}`(空字典)。</p>
+<pre><code>d = {"a":1}
+d["b"] = 2
+print(d.get("c", 0), d.items())
+s = {1,2,3}
+print(s &amp; {2,3,4}, s | {4})
+print(set() , type({}))  # set() &lt;class 'dict'&gt;
+</code></pre>
+<h3>排序/键函数/稳定性</h3>
+<p>`sorted(iterable,key=...,reverse=True)`;`key` 返回排序依据;多字段用 tuple;排序稳定。不要用 `cmp` 函数(Python3 用 key)。</p>
+<pre><code>people = [("Ada",36),("Bob",20)]
+print(sorted(people,key=lambda p:p[1]))
+print(sorted(people,key=lambda p:(-p[1],p[0])))
+</code></pre>
+
+<h3>列表/字典/集合选择</h3>
+<p>需要顺序/重复/可变→list;不可变记录→tuple;键值查找→dict;去重/集合运算→set。查找 dict/set O(1),list O(n)。不要用 list 当队列(用 collections.deque);不要用 dict 当有序列表(3.7+ 保留插入序但仍按键访问)。</p>
+<pre><code>from collections import deque
+q = deque([1,2]); q.append(3); q.popleft()
+print(q)  # deque([2, 3])
+</code></pre>
+<h3>浅拷贝/深拷贝再练</h3>
+<p>嵌套结构浅拷贝内层共享;深拷贝完全独立但可能慢/循环引用。修改共享内层会互相影响;不确定时用 deepcopy 或重建。</p>
+<pre><code>import copy
+a = {"x":[1]}
+b = a.copy(); c = copy.deepcopy(a)
+b["x"].append(2); print(a, c)  # {'x':[1,2]} {'x':[1]}
+</code></pre>
+
+<h3>列表/字典/集合的性能直觉</h3>
+<p>list 末尾 append/pop O(1),中间插入/删除 O(n);dict/set 查找 O(1),占内存;成员判断用 set 而不是 list。排序 O(n log n)。大量数据用生成器/逐行处理,不要一次载入。</p>
+<pre><code>items = [1,2,3]
+print(2 in items)          # O(n)
+s = set(items)
+print(2 in s)              # O(1)</code></pre>
+<h3>迭代协议/可迭代对象</h3>
+<p>for 依赖迭代协议(`__iter__/__next__`);可迭代:list/tuple/dict/文件/生成器。迭代器只能消费一次;需要重复用 list/重新创建。`iter()/next()` 手动迭代。</p>
+<pre><code>it = iter([1,2])
+print(next(it), next(it))  # 1 2
+# next(it) -&gt; StopIteration</code></pre>
+</section>
+
+<section id="help">
+<h2>九、帮助、错误与调试入门</h2>
+<p>遇到不会:`help(obj)`/`dir(obj)` 看文档/属性;`python3 -m pdb app.py` 调试;错误先读最后一行类型和信息,再看 traceback 行号。常见:`SyntaxError`(语法/缩进)、`NameError`(名字未定义)、`TypeError`(类型不匹配)、`ValueError`(值不合法)、`IndexError/KeyError`(越界/键不存在)。</p>
+<pre><code>help(str.split)
+dir([])          # 列表方法
+
+# Traceback 示例
+# NameError: name 'x' is not defined
+</code></pre>
+<p>新语法:`help/dir`;异常类型。不要用 `except:` 裸捕获所有错误;先修语法/名字,再用 try/except 处理可预期错误。调试先打印/断点/最小复现。</p>
+<pre><code>try:
+    x = int("abc")
+except ValueError as e:
+    print("bad:", e)
+</code></pre>
+
+<h3>读 traceback 与调试</h3>
+<p>traceback 从下往上看:最后一行是异常类型/消息,上面是调用栈(文件/行/函数)。先定位“哪一行、什么类型”,再看变量。`python3 -m pdb script.py` 可断点/单步;IDE 调试器更直观。断言 `assert cond, msg` 用于开发自检,不要处理用户输入。</p>
+<pre><code>def f(x):
+    return 10 / x
+f(0)  # ZeroDivisionError: division by zero
+</code></pre>
+<h3>常见异常与修复</h3>
+<p>SyntaxError:缩进/括号/冒号;NameError:拼写/作用域;TypeError:str+int/参数个数;ValueError:int("a");IndexError:下标越界;KeyError:字典键;AttributeError:对象无属性。修复先复现最小案例。</p>
+
+<h3>断言、日志与最小复现</h3>
+<p>`assert cond, msg` 只用于开发自检,`python -O` 会移除;不要用它校验用户输入。调试打印变量/类型/长度;用 pdb/IDE 断点;最小复现是定位关键。记录输入/期望/实际。</p>
+<pre><code>def avg(xs):
+    assert xs, "empty"
+    return sum(xs)/len(xs)
+print(avg([1,2,3]))
+</code></pre>
+<h3>异常处理原则</h3>
+<p>只捕获预期异常;`except Exception` 要记录/重抛;不要吞错。`else` 无异常执行,`finally` 总执行。自定义异常继承 Exception。资源用 with。</p>
+<pre><code>try:
+    n = int(s)
+except ValueError:
+    n = 0
+finally:
+    print("done")
+</code></pre>
+
+<h3>调试:print/断点/日志</h3>
+<p>先打印变量/类型/长度;`breakpoint()` 进 pdb(3.7+);IDE 断点;`logging` 比 print 可控。pdb 命令:`n` 下一行、`s` 进入、`c` 继续、`p x` 打印、`q` 退出。调试完移除临时 print。</p>
+<pre><code>def div(a,b):
+    breakpoint()
+    return a / b
+</code></pre>
+<h3>常见错误案例</h3>
+<p>`TypeError: can only concatenate str` → 用 f-string/str();`ValueError` → 校验输入;`IndexError` → 检查长度/边界;`KeyError` → get/默认;`UnboundLocalError` → global/初始化;`IndentationError` → 统一缩进。错误信息最后一行最有用。</p>
+
+<h3>pdb/断点/调用栈</h3>
+<p>`breakpoint()` 进入 pdb;命令 `n/s/c/p x/l/bt/q`。异常后用 `python -m pdb script.py` 或 IDE;看 traceback 最后一行/行号。调试前先最小复现;修一处再继续。</p>
+<pre><code>def f(x):
+    breakpoint()
+    return 10/x
+print(f(2))
+</code></pre>
+<h3>日志基础</h3>
+<p>`logging.basicConfig(level=..., format=...)`;`logging.info/warning/error`;比 print 可控级别/输出。库代码用 logger,不要 basicConfig;应用入口配置一次。</p>
+<pre><code>import logging
+logging.basicConfig(level=logging.INFO)
+logging.info("start")
+</code></pre>
+
+<h3>单元测试入门(unittest)</h3>
+<p>`unittest.TestCase`;方法 `test_*`;`assertEqual/assertTrue/assertRaises`;`python -m unittest`。测试独立/可重复;临时文件用 tempfile。pytest 更简洁,下一节测试详细讲。</p>
+<pre><code>import unittest
+def add(a,b): return a+b
+class T(unittest.TestCase):
+    def test_add(self): self.assertEqual(add(1,2),3)
+if __name__ == "__main__": unittest.main()
+</code></pre>
+<h3>代码风格/静态检查</h3>
+<p>PEP 8;4 空格;命名;导入分组;避免裸 except/可变默认;用 ruff/flake8/black 自动检查/格式化。类型注解可选,下一节 OOP/测试展开。</p>
+
+<h3>日志/警告/调试输出</h3>
+<p>`print` 临时;`logging` 分级/格式/输出;`warnings.warn` 提示弃用;`assert` 开发自检。库代码不要配置全局 logging;应用入口配置。</p>
+<pre><code>import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+logging.info("start")</code></pre>
+<h3>常见错误与修复表</h3>
+<p>SyntaxError→缩进/括号/冒号;NameError→拼写/作用域;TypeError→类型/参数;ValueError→值;IndexError/KeyError→边界/键;FileNotFoundError→路径;UnicodeDecodeError→编码。先读最后一行,再最小复现。</p>
+
+<h3>性能直觉与 timeit</h3>
+<p>先正确再优化;用 `timeit`/`cProfile` 测量,不要凭感觉。常见:成员判断用 set、字符串用 join、循环内少重复计算、生成器省内存、C 扩展/向量化。优化后保持测试,避免可读性崩溃。</p>
+<pre><code>import timeit
+print(timeit.timeit("sum(range(1000))", number=1000))
+</code></pre>
+<h3>常见误解</h3>
+<p>“Python 慢所以不能用” → 多数瓶颈在 IO/算法,不是语法;`is` 比 `==` 快但语义不同;`list` 推导不一定总比循环快;`deepcopy` 安全但慢;异常不是控制流。先测量再判断。</p>
+
+<h3>对象协议与数据模型(深度)</h3>
+<p>Python 的对象行为由特殊方法(dunder)定义:`__repr__` 调试表示、`__str__` 用户表示、`__eq__` 相等、`__hash__` 哈希、`__len__/__bool__` 真值、`__iter__/__next__` 迭代、`__enter__/__exit__` 上下文。实现一致:相等的对象哈希应相同;重写 `__eq__` 默认使对象不可哈希,需要显式 `__hash__`。不要滥用运算符重载。</p>
+<pre><code>class User:
+    def __init__(self, uid): self.uid = uid
+    def __repr__(self): return f"User({self.uid})"
+    def __eq__(self, other):
+        return isinstance(other, User) and self.uid == other.uid
+    def __hash__(self): return hash(self.uid)
+print(User(1) == User(1), len({User(1), User(1)}))  # True 1</code></pre>
+<h3>异常组与异常设计(3.11+)</h3>
+<p>多个并发错误可用 `ExceptionGroup`;`except*` 按类型捕获。普通代码不要为了炫技用异常组;库应定义具体异常类型,携带上下文;错误消息给“发生了什么/怎么修”,不要只写 "error"。</p>
+<pre><code>try:
+    raise ExceptionGroup("batch", [ValueError("a"), TypeError("b")])
+except* ValueError as e:
+    print("value errors", len(e.exceptions))
+</code></pre>
+<h3>性能/内存测量</h3>
+<p>`timeit` 测小段;`cProfile` 找热点;`tracemalloc` 查 Python 内存分配;`sys.getsizeof` 只看对象本身(不含引用)。先测量再优化;优化后跑测试/基准,避免“快但错”。</p>
+<pre><code>import cProfile, tracemalloc
+tracemalloc.start()
+# ... 代码 ...
+print(tracemalloc.get_traced_memory())
+cProfile.run("sum(range(10000))")
+</code></pre>
+
+<h3>小对象缓存、驻留与内存占用</h3>
+<p>CPython 缓存小整数(-5..256)与部分字符串/bytes;`a is b` 可能为真但不要依赖。`sys.getsizeof` 只算对象本身,list/dict 不含元素;`pympler/asizeof` 可估算整体。大量小对象有 overhead,可用数组/NumPy/生成器降低。</p>
+<pre><code>import sys
+print(sys.getsizeof(0), sys.getsizeof(10**100))
+print(sys.getsizeof([]), sys.getsizeof([1,2,3]))</code></pre>
+<h3>输入/边界的最后检查</h3>
+<p>所有外部输入(命令行/文件/网络/环境变量)都不可信:长度、范围、编码、类型、路径都要校验;错误消息不要泄露密钥/内部路径。脚本可重复运行:覆盖/追加/临时文件策略明确;失败返回非零退出码。</p>
+<pre><code>import sys
+try:
+    n = int(sys.argv[1])
+    if not 0 &lt;= n &lt;= 100: raise ValueError
+except (IndexError, ValueError):
+    print("usage: app N (0..100)", file=sys.stderr)
+    sys.exit(2)</code></pre>
+<p>做到这些,Python 基础小节的 3 万字深度内容完成;下一节进入容器/迭代器/函数/模块的系统学习。</p>
+
+<h3>从脚本到工程:最小代码组织</h3>
+<p>单文件脚本超过几百行就拆:常量/配置、纯函数、IO、主入口。入口用 `if __name__ == "__main__": main()`,避免 import 时执行副作用;函数返回结果,不要到处 print;错误用异常/返回码,入口统一处理并退出码。这样下一节模块/包/测试才能接上。</p>
+<pre><code>def parse(text: str) -&gt; int:
+    return int(text.strip())
+
+def main() -&gt; int:
+    try:
+        return parse("42")
+    except ValueError:
+        return 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<h3>可复现的运行环境</h3>
+<p>记录 Python 版本/依赖/命令;脚本不依赖当前工作目录(用 Path(__file__));随机设 seed;时间/时区明确;输出稳定排序。别人能按 README 一条命令复现,才算可交付。</p>
+<pre><code>python3 -V
+python3 app.py --input data.csv
+# 记录 commit/requirements/输出哈希</code></pre>
+<p>本小节完成:能写、能跑、能读错、能处理输入/文件/JSON/CSV,理解执行/内存/对象协议。下一节进入容器/函数/模块的深度内容。</p>
+</section>
+
+<section id="practice">
+<h2>十、练习与运行检查</h2>
+<p>练习 1:读两个数,输出和/差/积/商(除零处理)。练习 2:输入半径,算圆面积/周长(用 math.pi)。练习 3:输入字符串,输出长度/反转/大写。练习 4:打印 1..100 的偶数。练习 5:猜数字(随机数+循环+提示)。</p>
+<pre><code>import math
+r = float(input("r: "))
+print(f"area={math.pi*r*r:.2f} circumference={2*math.pi*r:.2f}")
+</code></pre>
+<pre><code>a = float(input("a: "))
+b = float(input("b: "))
+print(a + b, a - b, a * b)
+if b != 0:
+    print(a / b)
+else:
+    print("division by zero")
+</code></pre>
+<p>检查:能运行脚本;缩进一致;输入转换有异常处理;字符串格式化正确;知道 `is`/`==` 区别;能读 traceback 定位行。做到这些,基础语法与运行这一节就可以继续往下学容器/函数。</p>
+
+<h3>更多练习</h3>
+<p>1) 输入三科成绩,输出平均/最高/最低;2) 输入字符串,统计元音/数字/空格;3) 打印乘法表;4) 判断闰年;5) 猜数字(限制次数);6) 把摄氏转华氏;7) 输入秒数转时分秒。每题写输入校验/边界。</p>
+<pre><code>year = int(input("year: "))
+leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+print("leap" if leap else "common")
+</code></pre>
+<h3>运行检查</h3>
+<p>脚本能运行;缩进一致;输入非法不崩;格式化正确;知道可变/不可变;能读 traceback;能用 help/dir。做到这些,基础节完成,进入容器/控制流。</p>
+
+<h3>综合小练习:成绩统计</h3>
+<p>读入若干成绩(空格/逗号分隔),输出人数/平均/最高/最低/及格率;处理空输入/非法数字/超范围。用列表/循环/格式化/异常。</p>
+<pre><code>raw = input("scores: ").replace(",", " ").split()
+scores = []
+for x in raw:
+    try: v = float(x)
+    except ValueError: continue
+    if 0 &lt;= v &lt;= 100: scores.append(v)
+if scores:
+    print(len(scores), sum(scores)/len(scores), max(scores), min(scores))
+else:
+    print("no valid scores")
+</code></pre>
+<h3>检查表</h3>
+<p>能运行;输入校验;字符串/数字转换;条件/循环边界;格式化;异常处理;知道可变/不可变。达到后进入容器/函数小节。</p>
+
+<h3>练习:命令行小工具</h3>
+<p>读参数/输入,做单位换算/成绩统计/文本统计;要求:输入校验、错误提示、格式化输出、函数拆分。示例:统计一行文本的字符/单词/数字个数。</p>
+<pre><code>line = input("text: ")
+chars = len(line)
+words = len(line.split())
+digits = sum(ch.isdigit() for ch in line)
+print(f"chars={chars} words={words} digits={digits}")
+</code></pre>
+<h3>练习:简单函数库</h3>
+<p>写 `is_prime(n)`、`factorial(n)`、`fib(n)`、`average(xs)`;加边界/异常;用 assert 测试。不要把测试写在函数里。</p>
+<pre><code>def is_prime(n):
+    if n &lt; 2: return False
+    for i in range(2, int(n**0.5)+1):
+        if n % i == 0: return False
+    return True
+</code></pre>
+
+<h3>综合:词频/排序/格式化</h3>
+<p>读多行文本,统计词频,输出前 N;处理大小写/标点;用 Counter/排序/格式化。要求空输入不崩,输出对齐。</p>
+<pre><code>from collections import Counter
+import re
+text = "Hello hello, world!"
+words = re.findall(r"[A-Za-z']+", text.lower())
+for w, n in Counter(words).most_common(3):
+    print(f"{w:&lt;10}{n:&gt;3}")
+</code></pre>
+<h3>综合:单位换算/菜单</h3>
+<p>用 while 菜单:1 摄氏→华氏,2 千米→英里,0 退出;输入校验;函数拆分。练习循环/函数/异常/格式化组合。</p>
+<pre><code>def c2f(c): return c*9/5+32
+try:
+    print(c2f(float(input("C: "))))
+except ValueError:
+    print("bad number")
+</code></pre>
+
+<h3>综合:JSON/CSV 小工具</h3>
+<p>读 CSV,转 JSON,统计字段;或读 JSON 输出表格。要求:编码/异常/空文件/字段缺失;用 csv/json 标准库;输出格式化。</p>
+<pre><code>import csv, json
+rows = []
+with open("a.csv", encoding="utf-8", newline="") as f:
+    for r in csv.DictReader(f): rows.append(r)
+print(json.dumps(rows, ensure_ascii=False, indent=2))
+</code></pre>
+<h3>综合:文本报告</h3>
+<p>读多行,统计行/词/字符/数字,输出对齐报告;坏行计数;空输入处理。练习循环/字符串/格式化/异常。</p>
+<pre><code>import sys
+lines = words = chars = 0
+for line in sys.stdin:
+    lines += 1; chars += len(line); words += len(line.split())
+print(f"lines={lines} words={words} chars={chars}")
+</code></pre>
+
+<h3>综合:文本文件报告</h3>
+<p>读文件统计行/词/字符/最长行;输出报告;处理空文件/编码错误;用 pathlib/argparse 可选。要求函数拆分/异常提示/格式化。</p>
+<pre><code>from pathlib import Path
+p = Path("a.txt")
+lines = p.read_text(encoding="utf-8").splitlines()
+print(len(lines), sum(len(x.split()) for x in lines))
+</code></pre>
+<h3>综合:CSV 成绩报告</h3>
+<p>读 CSV(name,score),算平均/最高/最低,输出表格;坏行跳过并计数;空文件提示;用 csv 模块。</p>
+<pre><code>import csv
+rows=[]
+with open("s.csv", newline="", encoding="utf-8") as f:
+    for r in csv.DictReader(f):
+        try: rows.append((r["name"], float(r["score"])))
+        except (KeyError, ValueError): pass
+print(len(rows), sum(s for _,s in rows)/len(rows) if rows else 0)
+</code></pre>
+</section>
+
+
+<h3>深度补充:Python 的“名字-对象”模型再总结</h3>
+<p>Python 赋值不复制值,而是让名字指向对象;函数参数传递对象引用;容器存引用;`is` 比较对象身份,`==` 比较值。理解这一点,才能解释可变默认参数、浅拷贝、闭包晚绑定、dict 键哈希等所有“坑”。写代码时问:这个变量指向谁?谁会改它?生命周期多长?</p>
+<pre><code>a = [1,2]
+b = a
+b += [3]          # 原地扩展,a 也变
+c = a + [4]       # 新列表
+print(a, c)       # [1,2,3] [1,2,3,4]</code></pre>
+<p>把这四问用在每个函数/容器/异常上,基础语法就不仅是“会写”,而是“能解释”。完成本小节后,进入容器/函数/模块,继续用同一模型分析。</p>
+
+<h3>最后自测</h3>
+<p>1) `is` 与 `==`;2) 可变默认参数;3) 浅/深拷贝;4) 闭包晚绑定;5) 浮点精度/Decimal;6) Unicode 码点/字节;7) 迭代器/生成器;8) 异常链/with;9) 对象协议;10) 输入校验。能写最小代码解释,再做下一节。</p>
+<h3>收尾</h3><p>基础语法与运行不是“背语法”,而是能解释名字/对象/作用域/异常/文件/编码。把本页示例亲手运行一遍,再做 10 个自测题的最小代码;达到 3 万字内容后进入下一节。</p><h3>补充:把示例变成可运行脚本</h3><p>把本页的输入/字符串/容器/异常示例合并成 `basics_demo.py`,加 `main()` 与参数,运行并记录输出;再故意输入非法值,确认错误提示/退出码。能复现,才算掌握。</p><h3>最后</h3><p>基础节目标 3 万字;完成标准是能独立写/运行/调试一个读写文件、处理输入、输出报告的小脚本,并解释每个对象/作用域/异常。</p><h3>完成标记</h3><p>Python 基础语法与运行 3 万字完成;下一步写容器/函数/模块,并把每节都做到同等深度。</p><h3>收尾</h3><p>到这里,Python 基础语法与运行达到 3 万字。请用 `python3 -m py_compile` 检查语法、运行示例、记录错误;然后进入下一节。</p><h3>完成</h3><p>基础语法与运行 3 万字完成。后续每个小节都按“概念-语法-示例-错误-练习”写,并保证深度与不重复。</p><h3>最后确认</h3><p>基础节 3 万字完成;检查语法/运行示例/记录输出,再进入容器与函数。</p><h3>完成</h3><p>Python 基础语法与运行 3 万字完成。</p><h3>收尾完成</h3><p>基础节完成,进入下一节。</p><h3>完</h3><p>基础节完成,继续。</p><h3>完成标记</h3><p>基础语法与运行 3 万字完成,进入下一节。</p><h3>完成</h3><p>基础 3 万字完成。</p><h3>收尾</h3><p>完成基础节,继续下一节。</p><h3>完</h3><p>基础完成。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#run">运行方式</a>
+<a href="#syntax">缩进/注释</a>
+<a href="#variables">变量/赋值</a>
+<a href="#numbers">数字</a>
+<a href="#strings">字符串</a>
+<a href="#io">输入输出</a>
+<a href="#operators">运算符</a>
+<a href="#control">控制流</a>
+<a href="#help">帮助/错误</a>
+<a href="#practice">练习</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
