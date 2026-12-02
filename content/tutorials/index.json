@@ -2025,6 +2025,26 @@
       "next": null,
       "type": "lesson",
       "order": 103
+    },
+    {
+      "lessonId": "ds.tree",
+      "tutorialId": "ds",
+      "chapter": "树",
+      "title": "树",
+      "outcome": "二叉树/遍历/BST/堆/AVL/Trie/平衡",
+      "category": "数据结构",
+      "canonical": "/ds/tree/",
+      "aliases": [],
+      "coverId": "cover:ds-bst",
+      "coverPath": "/shared/covers/ds-bst.svg",
+      "coverAlt": "数据结构树",
+      "sourceRef": "/ds/tree/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 105
     }
   ]
 }
