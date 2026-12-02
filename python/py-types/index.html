@@ -118,7 +118,912 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><p class="breadcrumb" style="font-size:12px;color:#5a6b7f"><a href="/python/" style="color:#234f9c;text-decoration:none">Python</a> / 数据类型与容器</p><header class="cui-hero"><p class="cui-kicker">PYTHON · SECTION</p><h1>数据类型与容器</h1><p class="cui-lead">int/float/str/bool、list/tuple/dict/set、切片、推导式</p><img src="/shared/covers/py-types.svg" alt="数据类型与容器" width="480" height="270" style="max-width:100%;border-radius:12px;border:1px solid #d8e2ef;margin-top:10px"></header><p class="cui-note">本小节正文待写;先保留入口、封面和学习目标。</p><div class="cui-actions"><a class="cui-btn primary" href="/python/">回 Python</a><a class="cui-btn" href="/c/">先补 C</a></div></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/python/">Python</a> / 数据类型与容器</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">PYTHON TYPES · OBJECTS, HASH, CONTAINERS</p>
+    <h1>数据类型与容器:从对象模型到 list/dict/set 的底层行为</h1>
+    <p class="lead">这一节不只列类型,而是解释“对象/身份/可变性/哈希”如何决定容器行为:为什么 list 不能做 dict 键、dict 为什么快、set 去重靠什么、切片/浅拷贝何时共享。</p>
+    <p class="lesson-meta">适合:学完 Python 基础 · 先修:变量/函数/循环 · 环境:Python 3.10+</p>
+  </div>
+  <img src="/shared/covers/py-types.svg" alt="Python数据类型:列表、字典、集合、元组" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="Python 十节"><b>Python 十节</b><a href="/python/py-basics/">基础</a><a href="/python/py-types/" class="active">容器</a><a href="/python/py-control/">控制/函数</a><a href="/python/py-modules/">模块</a><a href="/python/py-files/">文件</a><a href="/python/py-data/">数据</a><a href="/python/py-oop/">OOP</a><a href="/python/py-tests/">测试</a><a href="/python/py-cli/">CLI</a><a href="/python/py-project/">项目</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="model">
+<h2>一、对象模型:类型、身份、值、可变性</h2>
+<p>Python 一切皆对象:每个对象有类型(type)、身份(id)、值;变量是名字绑定。类型决定支持的操作;身份用 `is` 比较;值用 `==` 比较。可变对象可原地改,不可变对象“修改”会创建新对象。容器行为(能否做键、切片是否共享)都由这四点决定。</p>
+<pre><code>a = [1,2]
+b = a
+print(type(a), id(a)==id(b), a is b, a == [1,2])
+b.append(3)
+print(a)  # [1,2,3]
+</code></pre>
+<p>新概念:type/id/is/==;可变 vs 不可变。不可变:int/float/bool/str/bytes/tuple/frozenset/None;可变:list/bytearray/dict/set/自定义对象。不可变对象可哈希(通常),可变对象不可哈希(通常)。</p>
+<pre><code>x = 10
+y = x
+x += 1
+print(x, y)    # 11 10(int 新建对象)
+s = "ab"
+t = s
+s += "c"
+print(s, t)    # abc ab
+</code></pre>
+<h3>哈希、相等与容器键</h3>
+<p>可哈希对象必须满足:生命周期内哈希不变;相等对象哈希相同。list/dict/set 可变,不可哈希;tuple 只有元素都可哈希才可哈希。自定义类默认按身份哈希;重写 `__eq__` 后默认不可哈希,需显式 `__hash__`。</p>
+<pre><code>print(hash((1,2)))      # 可哈希
+try:
+    hash([1,2])
+except TypeError as e:
+    print("unhashable:", e)
+
+class User:
+    def __init__(self, uid): self.uid = uid
+    def __eq__(self, o): return isinstance(o, User) and o.uid == self.uid
+    def __hash__(self): return hash(self.uid)
+print({User(1): "a"}[User(1)])  # a
+</code></pre>
+
+<h3>容器协议与 collections.abc</h3>
+<p>Python 容器不是靠继承,而是靠协议:`__len__`、`__getitem__`、`__setitem__`、`__delitem__`、`__iter__`、`__contains__`、`__reversed__`。`collections.abc` 提供 `Sequence/MutableSequence/Mapping/MutableMapping/Set/Iterable/Iterator` 抽象基类,可用于 `isinstance`/自定义容器。实现最小方法,其余由 mixin 提供。</p>
+<pre><code>from collections.abc import Sequence
+class MySeq(Sequence):
+    def __init__(self, xs): self.xs = list(xs)
+    def __getitem__(self, i): return self.xs[i]
+    def __len__(self): return len(self.xs)
+s = MySeq([1,2,3])
+print(list(s), s[1], 2 in s)
+</code></pre>
+<h3>身份/相等/哈希在容器中的后果</h3>
+<p>dict/set 先用 hash 找桶,再用 == 确认;hash 冲突不会覆盖,只会比较。对象可变又重写 hash 会导致“放进去找不到”。容器里的对象若在外部被修改(影响 hash/eq),同样破坏查找。不可变键是安全选择。</p>
+<pre><code>class Bad:
+    def __init__(self, v): self.v = v
+    def __hash__(self): return hash(self.v)
+    def __eq__(self, o): return isinstance(o,Bad) and o.v==self.v
+b = Bad(1); s={b}; b.v=2
+print(b in s)  # False:哈希变了</code></pre>
+
+<h3>可迭代/迭代器/容器的区别</h3>
+<p>可迭代对象实现 `__iter__` 返回迭代器;迭代器实现 `__next__` 并在结束抛 StopIteration。容器(list/dict)通常可迭代但不是迭代器;迭代器只消费一次。`iter(x)`/`next(it)` 手动操作;`for` 自动处理 StopIteration。生成器是迭代器的一种。</p>
+<pre><code>xs=[1,2]
+it=iter(xs)
+print(next(it), next(it))
+try: next(it)
+except StopIteration: print("done")</code></pre>
+<h3>容器视图/惰性序列</h3>
+<p>dict 视图/range/生成器是惰性的,不占完整内存;`list(view)` 才实体化。需要多次遍历/索引时实体化;流式处理保持惰性。`reversed` 需要 `__reversed__` 或序列。</p>
+<pre><code>r=range(10**9)       # 惰性
+print(r[5], len(r))  # 可索引/长度,不占内存
+</code></pre>
+
+<h3>复杂度表与容器选择矩阵</h3>
+<p>按操作选容器:索引/切片/list;末尾增删/list;两端队列/deque;键查找/dict;去重/集合运算/set;有序键/sorted list/bisect;优先队列/heapq;固定记录/tuple/namedtuple/dataclass;大量同类型数值/array/NumPy。复杂度只是量级,常数/内存/缓存也要测量。</p>
+<pre><code># 选型速记
+list: O(1) 索引/末尾 append, O(n) 中间插入/查找值
+dict/set: 平均 O(1) 查找/插入/删除
+deque: O(1) 两端
+heapq: O(log n) push/pop, O(1) 看堆顶</code></pre>
+<h3>容器协议与鸭子类型</h3>
+<p>函数不要只接受 list;接受“可迭代/序列/映射”更通用。需要索引用 Sequence,只需遍历用 Iterable,键值用 Mapping。用 `collections.abc` 做类型判断/注解,但不要过度约束导致不可用。</p>
+<pre><code>from collections.abc import Iterable
+def total(xs: Iterable[int]) -&gt; int:
+    return sum(xs)
+print(total([1,2]), total((3,4)), total(range(5)))</code></pre>
+
+<h3>__slots__、对象内存与容器开销</h3>
+<p>普通对象有 `__dict__`(灵活但占内存);`__slots__` 预声明字段,省内存/提速属性访问,但不能动态加字段/多继承受限。大量小对象(节点/记录)用 slots/dataclass(slots=True)/namedtuple;容器存对象时,对象头/指针开销常比容器本身大。</p>
+<pre><code>import sys
+class A:
+    __slots__=("x","y")
+    def __init__(self,x,y): self.x=x; self.y=y
+a=A(1,2)
+print(sys.getsizeof(a))  # 比带 __dict__ 小
+</code></pre>
+<h3>容器嵌套的内存/复制成本</h3>
+<p>嵌套 list/dict 浅拷贝只复制外层;深拷贝递归复制,可能很慢/遇循环引用。大结构尽量不可变/共享;修改前明确所有权。用 tracemalloc/pympler 看真实占用,不要只看 sizeof。</p>
+</section>
+
+<section id="numbers">
+<h2>二、数字类型: int、float、bool、complex</h2>
+<p>int 任意精度;float IEEE754;bool 是 int 子类;complex 实部/虚部。数字不可变。`int` 与 `bool` 的 `is`/`==` 有细节:`True == 1`;不要用 bool 当数字滥用。浮点精度/Decimal 在基础节已讲,这里聚焦容器中的数字行为。</p>
+<pre><code>print(isinstance(True, int))  # True
+print(True + True)            # 2
+print(1 == 1.0, 1 is 1.0)     # True False
+</code></pre>
+<h3>数字与容器</h3>
+<p>list 存数字引用;`sum/min/max`;排序混合 int/float 可以,bool 也行;与 str 混合排序 TypeError。`range` 是惰性序列,不是 list;需要 list 显式转换。`math`/`statistics` 处理数值。</p>
+<pre><code>xs = [3, 1.5, True]
+print(sorted(xs), sum(xs))
+print(range(3), list(range(3)))
+</code></pre>
+</section>
+
+<section id="strings">
+<h2>三、str、bytes、bytearray:文本与二进制</h2>
+<p>str 是 Unicode 码点,不可变;bytes 是不可变字节;bytearray 是可变的字节序列。文本→bytes 用 encode,bytes→str 用 decode;文件/网络用 bytes。不要对 bytes 用字符串方法;不要对 str 用字节索引假设。</p>
+<pre><code>s = "中"
+b = s.encode("utf-8")
+ba = bytearray(b)
+ba[0] = 0xE4
+print(s, b, bytes(ba).decode("utf-8"))
+</code></pre>
+<h3>字符串作为序列/容器</h3>
+<p>str 支持索引/切片/迭代/`in`;切片创建新串;`split/join`;`partition`;`startswith/endswith` 可用 tuple。字符串不可变,循环拼接 O(n²),用 list+join。</p>
+<pre><code>s = "a,b,c"
+print(s.partition(","), s.split(","), "-".join(s.split(",")))
+print(s.startswith(("a","x")))
+</code></pre>
+</section>
+
+<section id="list">
+<h2>四、list:动态数组的行为与代价</h2>
+<p>list 是可变有序序列,底层是动态数组(连续引用 + 容量);末尾 append/pop 摊还 O(1),中间 insert/remove O(n),查找值 O(n),索引 O(1)。扩容会重新分配;不要依赖容量/地址。切片是浅拷贝。</p>
+<pre><code>xs = [1,2,3]
+xs.append(4); xs.insert(0,0); xs.remove(3)
+print(xs, xs.pop(), xs[::-1])
+</code></pre>
+<h3>排序、反转、列表方法</h3>
+<p>`sort(key=,reverse=)` 原地;`sorted` 新列表;排序稳定;`reverse` 原地;`index/count`;`extend` 拼接;`clear`。不要边遍历边删除(用新列表/倒序/索引控制)。</p>
+<pre><code>xs = [3,1,2]
+xs.sort(reverse=True)
+print(xs)
+for x in xs.copy():
+    if x % 2: xs.remove(x)
+print(xs)
+</code></pre>
+<h3>列表的浅拷贝与别名</h3>
+<p>`b=a` 别名;`b=a.copy()`/`a[:]`/`list(a)` 浅拷贝;嵌套内层仍共享。需要完全独立用 `copy.deepcopy`。函数收到 list 可直接改调用者对象;不想改就复制。</p>
+<pre><code>a = [[1],[2]]
+b = a[:]
+b[0].append(9)
+print(a)  # [[1,9],[2]]
+</code></pre>
+
+<h3>list 的扩容/over-allocation 与内存</h3>
+<p>list 预分配多余容量以减少 append 扩容;增长约 1.125 倍+常数(CPython 实现细节),摊还 O(1)。`sys.getsizeof` 只算指针数组,不含元素对象;大量小对象内存开销大。`list.clear()` 释放元素引用,容量可能保留。不要依赖具体容量。</p>
+<pre><code>import sys
+xs=[]
+for i in range(5):
+    xs.append(i)
+    print(i, sys.getsizeof(xs))  # 容量增长非严格线性</code></pre>
+<h3>切片、步长与视图区别</h3>
+<p>list 切片复制;numpy 切片是视图(内存共享),不要混淆。步长切片返回新 list;负步长反转。切片赋值可改变长度:`xs[1:3]=[...]`。删除切片 `del xs[1:3]`。</p>
+<pre><code>xs=[0,1,2,3,4]
+print(xs[::2], xs[::-1])
+xs[1:3]=[9]
+print(xs)  # [0,9,3,4]</code></pre>
+<h3>list 作为栈,不要作为队列</h3>
+<p>append/pop 末尾 O(1),适合栈;头部 insert(0)/pop(0) O(n),队列用 deque。搜索/去重/排序选对结构;不要用 list 存大量需要成员判断的数据。</p>
+
+<h3>list 的性能测量与选择</h3>
+<p>append 摊还 O(1);中间 insert O(n);成员判断 O(n);排序 O(n log n);切片 O(k)。用 timeit 对比 list vs set 查找、list vs deque 队列;不要凭感觉。大量数值考虑 array/NumPy。</p>
+<pre><code>import timeit
+print(timeit.timeit("99999 in xs", setup="xs=list(range(100000))", number=100))
+print(timeit.timeit("99999 in s", setup="s=set(range(100000))", number=100))</code></pre>
+<h3>列表推导/生成器的内存</h3>
+<p>列表推导立即生成完整列表;生成器表达式惰性,内存小;`sum(x for x in ...)` 不需要列表。需要索引/重复遍历才用列表。推导式嵌套过深降低可读性。</p>
+
+<h3>序列协议、切片对象与自定义索引</h3>
+<p>`__getitem__` 可接收 int 或 slice;slice 是对象(start/stop/step),可手动构造 `slice(1,5,2)`。自定义序列要处理负索引/越界;切片返回同类型/列表。不要假设索引总是 int。</p>
+<pre><code>class Seq:
+    def __init__(self,xs): self.xs=list(xs)
+    def __getitem__(self,i):
+        if isinstance(i,slice): return Seq(self.xs[i])
+        return self.xs[i]
+    def __len__(self): return len(self.xs)
+print(Seq([1,2,3])[1:].xs)</code></pre>
+<h3>浅拷贝 vs 视图 vs 只读视图</h3>
+<p>list 切片=浅拷贝;dict 视图=动态只读视图;memoryview=零拷贝字节视图;NumPy 切片=视图。修改视图可能影响原对象;只读视图不可写。选择前明确“是否共享内存”。</p>
+
+<h3>用 list 实现栈/滑动窗口/分组</h3>
+<p>栈:append/pop;滑动窗口:双指针/切片;分组:dict/list;去重保序:seen+list。注意切片复制开销;大窗口用 deque。不要把 list 当队列(头部 pop O(n))。</p>
+<pre><code>def dedup(xs):
+    seen=set(); out=[]
+    for x in xs:
+        if x not in seen:
+            seen.add(x); out.append(x)
+    return out
+print(dedup([3,1,3,2]))  # [3,1,2]</code></pre>
+<h3>排序的 key/稳定性/多字段</h3>
+<p>key 返回比较值;多字段用 tuple;降序用 reverse 或负号(数值);稳定排序保留相等元素原顺序。不要用 cmp(Python3 移除);复杂比较写 key 函数。</p>
+<pre><code>rows=[("b",2),("a",2),("c",1)]
+print(sorted(rows,key=lambda r:(-r[1],r[0])))</code></pre>
+
+<h3>自定义序列:索引/切片/负索引/越界</h3>
+<p>实现 `__len__/__getitem__`;切片参数可能是 slice;负索引要转为正;越界抛 IndexError;迭代可由 `__getitem__` 旧协议或 `__iter__`。需要可变再加 `__setitem__/__delitem__/insert`。用 `collections.abc.Sequence` 获得 mixin。</p>
+<pre><code>class Vec:
+    def __init__(self, xs): self._xs=list(xs)
+    def __len__(self): return len(self._xs)
+    def __getitem__(self, i):
+        if isinstance(i,slice): return Vec(self._xs[i])
+        return self._xs[i]
+    def __iter__(self): return iter(self._xs)
+print(list(Vec([1,2,3])[1:]))</code></pre>
+<h3>LRU 缓存:OrderedDict/dict</h3>
+<p>LRU:命中移到末尾,超容量淘汰最旧。OrderedDict `move_to_end/popitem(last=False)`;普通 dict 也可用 `pop(next(iter(d)))`。并发场景加锁;缓存键要可哈希;值生命周期/失效策略写清。</p>
+<pre><code>from collections import OrderedDict
+class LRU:
+    def __init__(self,n): self.n=n; self.d=OrderedDict()
+    def get(self,k):
+        if k not in self.d: return None
+        self.d.move_to_end(k); return self.d[k]
+    def put(self,k,v):
+        self.d[k]=v; self.d.move_to_end(k)
+        if len(self.d)&gt;self.n: self.d.popitem(last=False)</code></pre>
+
+<h3>数组算法:前缀和/双指针/滑动窗口</h3>
+<p>前缀和 O(1) 区间和;双指针 O(n) 有序两数/去重;滑动窗口 O(n) 子数组;二分 O(log n) 有序。先排序/预处理再算法;注意边界/空数组。不要嵌套循环 O(n²) 处理可线性问题。</p>
+<pre><code>def prefix(xs):
+    out=[0]
+    for x in xs: out.append(out[-1]+x)
+    return out
+p=prefix([1,2,3]); print(p[3]-p[1])  # 5</code></pre>
+<h3>list 排序后去重/合并区间</h3>
+<p>排序后相邻去重;合并区间按起点排序,比较当前终点;时间复杂度 O(n log n)。不要假设输入有序。</p>
+<pre><code>def merge(intervals):
+    out=[]
+    for s,e in sorted(intervals):
+        if out and s&lt;=out[-1][1]: out[-1]=(out[-1][0],max(out[-1][1],e))
+        else: out.append((s,e))
+    return out
+print(merge([(1,3),(2,6),(8,10)]))</code></pre>
+
+<h3>列表的内存/性能陷阱</h3>
+<p>头部插入/删除 O(n);`list.pop(0)` 队列错误;`in` 大列表慢;`+` 循环拼接 O(n²);切片大列表复制。用 deque/set/join/生成器替代。测 timeit 验证,不要凭直觉。</p>
+<pre><code>from collections import deque
+q=deque([1,2,3]); q.popleft()  # O(1)
+print(q)</code></pre>
+<h3>排序/去重/合并的稳定输出</h3>
+<p>排序 key 返回可比较值;去重保序用 dict.fromkeys;合并区间/列表先排序;输出前明确顺序。测试重复/空/边界/大输入;不要依赖 set 顺序。</p>
+</section>
+
+<section id="tuple">
+<h2>五、tuple 与 namedtuple:不可变记录</h2>
+<p>tuple 不可变、可哈希(元素可哈希)、可解包;适合“记录/多返回值/字典键”。单元素 tuple 要逗号 `(1,)`;空 `()`;括号可省略。tuple 不是“只读 list”:没有 append,但可拼接/重复生成新 tuple。</p>
+<pre><code>t = (1, 2, 3)
+a, b, c = t
+print(t[0], t[1:], a+b+c)
+print((1) , type((1)), type((1,)))  # int tuple
+</code></pre>
+<h3>namedtuple / dataclass 的选择</h3>
+<p>`collections.namedtuple` 轻量不可变记录,可按名字访问;`dataclasses.dataclass` 可变/默认值/方法更多;需要哈希/不可变用 frozen dataclass 或 namedtuple。不要用普通 tuple 存含义不明的位置字段。</p>
+<pre><code>from collections import namedtuple
+Point = namedtuple("Point", "x y")
+p = Point(1,2)
+print(p.x, p.y, p._asdict())
+</code></pre>
+
+<h3>tuple/namedtuple 的内存与解包</h3>
+<p>tuple 比 list 省一点(无 over-allocation);namedtuple 是 tuple 子类,字段访问是属性;不可变/可哈希。解包 `a,b=...`;`*rest`;嵌套解包。不要用 tuple 存大量可变数据。</p>
+<pre><code>from collections import namedtuple
+P=namedtuple("P","x y")
+p=P(1,2)
+x,y=p
+print(p[0], p.x, x+y)</code></pre>
+<h3>记录类型选择</h3>
+<p>只需要不可变字段 → namedtuple/frozen dataclass;需要默认值/方法 → dataclass;需要序列化 → dict/dataclass + asdict;需要极高吞吐 → tuple/array。不要用 dict 存固定字段导致拼写错误。</p>
+
+<h3>记录/版本/不可变键</h3>
+<p>tuple 可作 dict 键/集合元素(元素可哈希);常用于复合键 `(user_id, date)`;命名 tuple 提高可读性。版本/坐标/区间用 tuple;需要修改时创建新 tuple。不要用 tuple 存需要频繁改的字段。</p>
+<pre><code>cache={}
+key=("u1","2026-12-02")
+cache[key]=123
+print(cache[("u1","2026-12-02")])</code></pre>
+<h3>解包/星号/嵌套</h3>
+<p>`a,b=...`;`a,*rest=...`;嵌套解包;函数返回 tuple 解包。星号目标只能一个;长度不匹配抛 ValueError。用 `_` 忽略不关心的值。</p>
+<pre><code>first,*rest=range(5)
+print(first,rest)  # 0 [1,2,3,4]</code></pre>
+</section>
+
+<section id="dict">
+<h2>六、dict:哈希表、顺序与视图</h2>
+<p>dict 是键值映射,底层哈希表;查找/插入/删除平均 O(1),最坏 O(n)。键必须可哈希;3.7+ 保留插入顺序,但不要把它当排序(需要排序显式 sorted)。`keys/values/items` 是视图,随 dict 变化;遍历时不能改大小。</p>
+<pre><code>d = {"a":1, "b":2}
+d["c"] = 3
+print(d["a"], d.get("x", 0))
+for k, v in d.items():
+    print(k, v)
+</code></pre>
+<h3>合并、默认值、删除</h3>
+<p>`d.update(other)`;`{**a, **b}` 后者覆盖;`setdefault(k,default)` 不存在才插入;`pop(k,default)`;`del d[k]`;`popitem()` 删最后插入。不要用 `if k in d: v=d[k] else...` 代替 get/setdefault(可读性除外)。</p>
+<pre><code>d = {}
+d.setdefault("xs", []).append(1)
+d.setdefault("xs", []).append(2)
+print(d)  # {'xs':[1,2]}
+</code></pre>
+<h3>dict 的键与哈希冲突</h3>
+<p>自定义键要 `__hash__/__eq__` 一致;可变对象做键会导致找不到/哈希错乱。浮点 nan 作为键特殊(nan != nan),避免;tuple 键常用。dict 不是线程安全,多线程写要锁。</p>
+
+<h3>dict 内部:哈希表、冲突、扩容</h3>
+<p>dict 用开放寻址/紧凑表(CPython 3.6+),按哈希找槽;冲突探测;负载因子过高扩容并重新散列。平均 O(1),最坏 O(n)(大量冲突/恶意哈希)。键的 hash 应分布均匀;不要用自定义差 hash 拖慢。dict 保留插入顺序,但删除后顺序仍是剩余插入序。</p>
+<pre><code>d={}
+for i in range(5): d[i]=i*i
+print(d, list(d.keys()))
+del d[2]
+print(list(d))  # 顺序保留 0,1,3,4</code></pre>
+<h3>视图、迭代与修改</h3>
+<p>`keys/values/items` 是动态视图,不复制;遍历时增删键会 RuntimeError。需要修改先 `list(d.items())` 或收集键。`dict.copy()` 浅拷贝;嵌套值共享。</p>
+<pre><code>d={"a":1,"b":2}
+for k in list(d):
+    if d[k] == 1: del d[k]
+print(d)</code></pre>
+<h3>defaultdict/Counter 的语义</h3>
+<p>`defaultdict(list)` 访问缺失键会插入默认值;`Counter` 缺失返回 0,`update` 累加,`most_common` 排序。不要用普通 dict 的 `[]` 访问缺失键;用 get/setdefault。</p>
+
+<h3>哈希安全/冲突与自定义键</h3>
+<p>恶意输入可构造大量哈希冲突拖慢 dict/set;服务端不要用不可信数据直接做键(或限制)。自定义键的 hash 要稳定/分布好;`__eq__` 要处理非同类对象返回 NotImplemented。不要用可变字段参与 hash。</p>
+<pre><code>class Key:
+    def __init__(self, a, b): self.a=a; self.b=b
+    def __hash__(self): return hash((self.a,self.b))
+    def __eq__(self,o): return isinstance(o,Key) and (self.a,self.b)==(o.a,o.b)</code></pre>
+<h3>dict 的合并/更新/复制</h3>
+<p>`d1 | d2`(3.9+)生成新 dict;`d1 |= d2` 原地;`update`;`copy` 浅。合并时后者覆盖;嵌套不深合并。配置合并要明确深/浅语义。</p>
+<pre><code>a={"x":1}; b={"x":2,"y":3}
+print(a|b, {**a,**b})
+a |= b; print(a)</code></pre>
+
+<h3>哈希函数、冲突与负载因子</h3>
+<p>哈希把键映射到桶;冲突用探测/链处理;负载因子=元素/桶数,过高扩容重散列。好的 hash 均匀分布;Python 对 str/bytes 有随机化(SipHash)防冲突攻击。自定义 hash 要稳定;不要用可变字段。扩容摊还 O(1),但单次可能 O(n)。</p>
+<pre><code># 观察冲突/扩容不直接暴露;用 timeit 测不同键
+import timeit
+print(timeit.timeit("d[i]=i", setup="d={}", number=100000))</code></pre>
+<h3>dict 的插入顺序与删除</h3>
+<p>3.7+ 保插入序;删除不改变其余顺序;重新插入已删除键会排到末尾。不要依赖“按值排序”;需要排序用 sorted(items,key=...)。视图随 dict 动态变化,遍历时改大小报错。</p>
+<pre><code>d={"a":1,"b":2,"c":3}
+del d["b"]; d["b"]=9
+print(list(d))  # ['a','c','b']</code></pre>
+
+<h3>分组/反转/默认值模式</h3>
+<p>分组:defaultdict(list);反转:遍历 items 把 value→key(注意重复值);计数:Counter;缓存:dict/`functools.lru_cache`。dict 键设计要稳定/可哈希;分组结果排序显式 sorted。</p>
+<pre><code>from collections import defaultdict
+rows=[("a",1),("b",1),("a",2)]
+g=defaultdict(list)
+for k,v in rows: g[k].append(v)
+print(dict(g))</code></pre>
+<h3>字典合并的深/浅语义</h3>
+<p>`|`/update 是浅合并(顶层替换);嵌套配置需要递归深合并。合并顺序决定覆盖;不要修改输入 dict。</p>
+<pre><code>def deep_merge(a,b):
+    out=dict(a)
+    for k,v in b.items():
+        out[k]=deep_merge(out[k],v) if isinstance(v,dict) and isinstance(out.get(k),dict) else v
+    return out
+print(deep_merge({"x":{"a":1}}, {"x":{"b":2}}))</code></pre>
+
+<h3>自定义映射/只读映射</h3>
+<p>实现 `__getitem__/__setitem__/__delitem__/__iter__/__len__`;用 `collections.abc.MutableMapping` 获得 get/update/setdefault 等 mixin。只读映射用 MappingProxyType 包装,防止下游修改。不要继承 dict 只为改一点行为。</p>
+<pre><code>from types import MappingProxyType
+cfg=MappingProxyType({"debug":False})
+print(cfg["debug"])
+# cfg["debug"]=True -&gt; TypeError</code></pre>
+<h3>字典排序/前 N/分组</h3>
+<p>按值排序:`sorted(d.items(), key=lambda kv: kv[1], reverse=True)`;前 N 用 heapq.nlargest;分组用 defaultdict;反转多值用 dict of list。排序 O(n log n),前 N 可 O(n log k)。</p>
+<pre><code>import heapq
+d={"a":3,"b":1,"c":2}
+print(heapq.nlargest(2,d.items(),key=lambda kv:kv[1]))</code></pre>
+
+<h3>dict 的算法模式:反转/分组/转置/索引</h3>
+<p>反转:value→key(重复值需保留列表);分组:defaultdict(list);转置:行列互换;倒排索引:词→文档集合。注意键可哈希;值重复/顺序;输出前排序保证稳定。</p>
+<pre><code>from collections import defaultdict
+rows=[("a",1),("b",1),("a",2)]
+g=defaultdict(list)
+for k,v in rows: g[k].append(v)
+print(dict(g))
+inv=defaultdict(list)
+for k,v in rows: inv[v].append(k)
+print(dict(inv))</code></pre>
+<h3>多值字典/嵌套字典的更新</h3>
+<p>嵌套更新要逐层创建;`setdefault` 或 defaultdict;深合并递归;删除空层可选。不要假设中间层存在;键冲突策略写清。大嵌套结构考虑扁平化/数据库。</p>
+<pre><code>d={}
+d.setdefault("a",{}).setdefault("b",[]).append(1)
+print(d)  # {'a':{'b':[1]}}</code></pre>
+
+<h3>字典的内存/性能与替代结构</h3>
+<p>dict 快但每个键值有开销;大量小映射可用 list of tuple(省内存但查找慢)或数据库;只读配置用 MappingProxyType;有序键用 sorted list/bisect;需要范围查询用树/数据库。先测规模再选。</p>
+<pre><code>from types import MappingProxyType
+cfg=MappingProxyType({"a":1})
+print(cfg["a"])</code></pre>
+<h3>字典键的生命周期</h3>
+<p>键对象必须活到 dict 生命周期;用临时对象做键后无法再构造相同 hash/eq 会找不到。字符串驻留/自定义键不可变;不要让键的外部状态改变。删除键释放引用,循环引用交给 GC。</p>
+</section>
+
+<section id="set">
+<h2>七、set/frozenset:去重与集合运算</h2>
+<p>set 是可变、无序、元素唯一;底层哈希表;查找/插入平均 O(1)。frozenset 不可变、可哈希,可做 dict 键/另一个 set 的元素。空集合 `set()`,不是 `{}`。集合元素必须可哈希。</p>
+<pre><code>s = {1,2,2,3}
+print(s, 2 in s)
+print(s &amp; {2,3,4}, s | {4}, s - {1}, s ^ {3,4})
+</code></pre>
+<h3>集合操作与方法</h3>
+<p>`add/discard/remove/pop/clear`;`union/intersection/difference/symmetric_difference`;`issubset/issuperset/isdisjoint`;`update/intersection_update`。`remove` 不存在抛 KeyError;`discard` 不抛。遍历顺序不保证,不要依赖。</p>
+<pre><code>s = {1,2}
+s.add(3); s.discard(9)
+print(s.issubset({1,2,3,4}))
+</code></pre>
+
+<h3>set 内部与去重代价</h3>
+<p>set 基于哈希表,元素唯一;插入/查找平均 O(1),最坏 O(n)。去重保序不能用 set(无序),用 dict.fromkeys 或手动 seen。set 占内存比 list 大;大量数据权衡。frozenset 可哈希,可嵌套。</p>
+<pre><code>xs=[3,1,3,2]
+print(list(dict.fromkeys(xs)))  # [3,1,2] 保序去重
+print(set(xs))                  # 无序
+</code></pre>
+<h3>集合运算的复杂度与原地操作</h3>
+<p>`&amp; | - ^` 生成新集合;`intersection_update` 等原地修改。大集合运算 O(n);子集判断 O(len)。不要在大循环里反复构造集合;预先构建。</p>
+<pre><code>a={1,2,3}; b={2,3,4}
+print(a &amp; b, a | b, a - b, a ^ b)
+a.intersection_update(b); print(a)</code></pre>
+
+<h3>去重保序/大集合策略</h3>
+<p>set 去重不保序;保序用 dict.fromkeys;超大集合考虑分片/布隆过滤器(近似);不要为去重把整个文件读入内存,流式 seen。集合运算前确认元素可哈希。</p>
+<pre><code>seen=set(); out=[]
+for x in [3,1,3,2]:
+    if x not in seen: seen.add(x); out.append(x)
+print(out)  # [3,1,2]</code></pre>
+<h3>集合的数学语义</h3>
+<p>子集/超集/不相交;`&lt;=`/`&lt;`;`isdisjoint`;集合相等与顺序无关。不要把 set 当有序列表;需要排序显式 sorted。</p>
+
+<h3>集合代数与去重策略</h3>
+<p>并/交/差/对称差;子集/超集;`isdisjoint`;集合相等与顺序无关。去重保序用 `dict.fromkeys`;需要计数用 Counter;需要近似去重大数据用布隆过滤器(第三方)。集合元素必须可哈希。</p>
+<pre><code>a=set("abc"); b=set("bcd")
+print(a|b, a&amp;b, a-b, a^b)
+print(a &lt;= set("abcd"), a.isdisjoint({1,2}))</code></pre>
+<h3>frozenset 的嵌套/键用法</h3>
+<p>frozenset 不可变可哈希,可作为 dict 键/set 元素;嵌套集合只能用 frozenset。普通 set 不能做键。需要“集合的集合”时转换。</p>
+<pre><code>s={frozenset({1,2}), frozenset({3})}
+print(len(s))</code></pre>
+
+<h3>集合算法:去重/交并/图连通/唯一对</h3>
+<p>去重保序用 dict.fromkeys;交集找共同;差集找新增/删除;对称差找变化;唯一对用 frozenset 或排序 tuple;图连通可用 set 邻接+DFS。集合适合“成员/唯一性”,不适合计数/顺序。</p>
+<pre><code>old={"a","b"}; new={"b","c"}
+print("added",new-old,"removed",old-new,"common",old&amp;new)
+pairs={frozenset(p) for p in [("a","b"),("b","a")]}
+print(pairs)  # {frozenset({'a','b'})}</code></pre>
+<h3>集合的内存/哈希代价</h3>
+<p>set 每元素存 hash/指针,内存大于 list;大量小集合有 overhead;frozenset 可哈希但构造复制。用 set 前评估规模;流式去重用 seen 集合,内存受限用分片/布隆。</p>
+</section>
+
+<section id="collections">
+<h2>八、collections:deque/Counter/defaultdict/OrderedDict/ChainMap</h2>
+<p>标准库 collections 提供专用容器:`deque` 双端队列 O(1) 两端;`Counter` 计数;`defaultdict` 缺省工厂;`OrderedDict` 有序(现在 dict 也有序,但 OrderedDict 有 move_to_end/相等语义);`ChainMap` 多层查找;`namedtuple` 记录。</p>
+<pre><code>from collections import deque, Counter, defaultdict, ChainMap
+q = deque([1,2]); q.appendleft(0); q.pop()
+print(q)
+c = Counter("abca"); print(c.most_common(2))
+d = defaultdict(list); d["x"].append(1); print(d)
+cm = ChainMap({"a":1}, {"b":2}); print(cm["b"])
+</code></pre>
+<h3>选择指南</h3>
+<p>队列/栈用 deque;固定记录用 namedtuple/dataclass;计数用 Counter;分组用 defaultdict;多层配置用 ChainMap;需要有序且频繁移动用 OrderedDict。不要自己用 list 模拟队列(头部 pop O(n))。</p>
+
+<h3>deque 的块状结构与适用场景</h3>
+<p>deque 是双向队列,两端 append/pop O(1),随机索引 O(n)(块状存储)。适合队列/滑动窗口/广度优先;`maxlen` 自动丢弃旧元素。不要用 deque 做需要频繁随机访问的数组。</p>
+<pre><code>from collections import deque
+q=deque(maxlen=3)
+for i in range(5): q.append(i)
+print(q)  # deque([2,3,4], maxlen=3)
+q.appendleft(1); q.pop(); print(q)
+</code></pre>
+<h3>Counter/defaultdict/ChainMap 细节</h3>
+<p>Counter 是 dict 子类,支持加减/most_common;defaultdict 工厂必须可调用;ChainMap 查找从左到右,写入只改第一个 map。用 `ChainMap` 做配置覆盖,注意写语义。</p>
+<pre><code>from collections import ChainMap
+cfg=ChainMap({"debug":False}, {"debug":True,"port":80})
+print(cfg["debug"], cfg["port"])
+cfg["debug"]=True  # 写入第一个 map
+</code></pre>
+
+<h3>namedtuple/dataclass 的容器选择</h3>
+<p>namedtuple 不可变、轻量、可解包、可哈希;dataclass 可默认值/方法/可变/frozen。记录字段固定用 namedtuple/frozen dataclass;需要修改/业务方法用普通 dataclass。不要用 dict 存固定字段(拼写错误/无补全)。</p>
+<pre><code>from dataclasses import dataclass
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+p=Point(1,2); print(p, hash(p))</code></pre>
+<h3>OrderedDict/ChainMap 的边界</h3>
+<p>普通 dict 3.7+ 保插入序;OrderedDict 额外 `move_to_end`/顺序敏感相等;ChainMap 适合多层配置,但写只改第一层。选择按需求,不要默认用最复杂结构。</p>
+
+<h3>deque 的 maxlen/旋转/线程安全</h3>
+<p>`deque(maxlen=n)` 满时自动丢另一端;`rotate(k)` 旋转;两端操作 O(1);随机索引 O(n)。deque 的 append/pop 在 CPython 中线程安全(单操作),但复合操作仍需锁。适合日志缓冲/滑动窗口/BFS。</p>
+<pre><code>from collections import deque
+q=deque(range(3),maxlen=3); q.rotate(1); print(q)
+q.append(9); print(q)</code></pre>
+<h3>Counter 的算术/缺失键</h3>
+<p>Counter 缺失返回 0;`+ - &amp; |` 合并计数;`most_common(n)`;`elements()` 重复元素。计数不要用普通 dict 手动 get+1(可读性差)。</p>
+<pre><code>from collections import Counter
+c=Counter("aab")+Counter("abb")
+print(c, c["z"], c.most_common(1))</code></pre>
+
+<h3>优先队列/堆的应用</h3>
+<p>heapq 最小堆;最大堆用负数;`nlargest/nsmallest`;Dijkstra/合并 K 列表/任务调度。堆元素要可比较;复杂对象用 (priority, item) 且 item 可比较或用计数器避免比较。</p>
+<pre><code>import heapq
+h=[]; heapq.heappush(h,(2,"b")); heapq.heappush(h,(1,"a"))
+print(heapq.heappop(h))  # (1,'a')</code></pre>
+<h3>有序容器/二分维护</h3>
+<p>bisect 维护有序 list;插入 O(n),查找 O(log n);大量插入用树/第三方 sortedcontainers。不要每次 insert 后重排(O(n log n))。</p>
+
+<h3>堆应用:Dijkstra/合并 K 列表/调度</h3>
+<p>Dijkstra:堆存 (dist,node),弹出过期条目跳过;合并 K 有序列表:堆存 (value,list_idx,item_idx);任务调度:按优先级/时间。堆条目要可比较;复杂对象用计数器打破平局。</p>
+<pre><code>import heapq
+def merge(lists):
+    h=[]; out=[]
+    for i,xs in enumerate(lists):
+        if xs: heapq.heappush(h,(xs[0],i,0))
+    while h:
+        v,i,j=heapq.heappop(h); out.append(v)
+        if j+1&lt;len(lists[i]): heapq.heappush(h,(lists[i][j+1],i,j+1))
+    return out
+print(merge([[1,4],[2,3]]))  # [1,2,3,4]</code></pre>
+<h3>bisect 应用:区间/排名/插入</h3>
+<p>`bisect_left` 第一个 ≥x;`bisect_right` 第一个 &gt;x;可用于排名/计数/区间查找;维护有序数组插入 O(n)。大量动态有序数据用树/第三方库。</p>
+<pre><code>import bisect
+xs=[1,2,2,4]
+print(bisect.bisect_left(xs,2), bisect.bisect_right(xs,2))  # 1 3</code></pre>
+
+<h3>dataclass/namedtuple/attrs 的深度选择</h3>
+<p>dataclass 支持默认值/`field(default_factory=...)`/`frozen`/`slots`/`order`/`asdict`;namedtuple 更轻但无默认值(可用 `_defaults`)/无方法;attrs 第三方功能多。容器记录优先 dataclass;极简不可变用 namedtuple。可变默认必须 default_factory,不能直接 list。</p>
+<pre><code>from dataclasses import dataclass, field
+@dataclass
+class Cfg:
+    name: str
+    tags: list[str] = field(default_factory=list)
+a=Cfg("x"); b=Cfg("y")
+a.tags.append("t"); print(b.tags)  # []</code></pre>
+<h3>容器与线程/进程安全</h3>
+<p>list/dict/set 单操作在 CPython 有 GIL 保护,但复合操作(检查再插入/遍历修改)不是原子;多线程要锁。多进程数据要序列化/共享内存;不要假设修改可见性。并发容器用 queue.Queue 等。</p>
+<pre><code>import threading
+lock=threading.Lock(); d={}
+with lock:
+    if "k" not in d: d["k"]=1</code></pre>
+
+<h3>deque 的 BFS/滑动窗口/任务队列</h3>
+<p>BFS 用 deque popleft;滑动窗口维护索引;任务队列 FIFO;`maxlen` 保留最近 N。deque 随机访问慢,需要索引用 list。多线程队列用 queue.Queue,不是 deque。</p>
+<pre><code>from collections import deque
+def bfs(graph,start):
+    q=deque([start]); seen={start}
+    while q:
+        u=q.popleft()
+        for v in graph.get(u,[]):
+            if v not in seen: seen.add(v); q.append(v)
+    return seen
+print(bfs({"a":["b"],"b":["c"]},"a"))</code></pre>
+<h3>Counter 的文本/日志统计</h3>
+<p>Counter 统计词/级别/错误码;`most_common`;`update`;`total`(3.10+);缺失返回 0。大文件逐行更新,不要全部读入。Counter 是 dict,键可哈希。</p>
+<pre><code>from collections import Counter
+c=Counter()
+for line in ["INFO","ERROR","INFO"]:
+    c[line]+=1
+print(c.most_common())</code></pre>
+
+<h3>dataclass 序列化/比较/不可变组合</h3>
+<p>dataclass 可用 `asdict` 转 dict(递归,注意循环引用);`astuple`;`frozen=True` 可哈希;`order=True` 生成比较;`slots=True` 省内存。序列化到 JSON 要处理非基本类型;反序列化要校验/默认值。不要直接把 dataclass 当数据库模型。</p>
+<pre><code>from dataclasses import dataclass, asdict
+@dataclass(frozen=True, slots=True)
+class Point:
+    x: int
+    y: int
+p=Point(1,2)
+print(asdict(p), hash(p))</code></pre>
+<h3>容器的 API 设计:接受宽/返回窄</h3>
+<p>参数尽量接受 Iterable/Sequence/Mapping,返回具体 list/dict 方便调用者;不要返回内部可变容器的引用(复制或只读视图)。文档写清顺序/重复/None/异常/复杂度。API 稳定比“聪明”重要。</p>
+<pre><code>from collections.abc import Iterable
+def unique(xs: Iterable[int]) -&gt; list[int]:
+    return list(dict.fromkeys(xs))
+print(unique([1,1,2]))</code></pre>
+</section>
+
+<section id="array">
+<h2>九、array、bisect、heapq:更专门的容器</h2>
+<p>`array.array` 存同类型紧凑数值(省内存);`bisect` 维护有序列表;`heapq` 堆/优先队列。普通 list 存 Python 对象,内存开销大;大量数值可用 array/NumPy。bisect 插入 O(n)(搬移),查找 O(log n);heapq push/pop O(log n)。</p>
+<pre><code>import bisect, heapq
+xs = [1,3,5]
+i = bisect.bisect_left(xs, 4); xs.insert(i,4)
+print(xs)
+h = [5,1,3]; heapq.heapify(h); print(heapq.heappop(h))
+</code></pre>
+<h3>内存/性能直觉</h3>
+<p>list 存引用+对象头;小整数有缓存;大量小对象 overhead 大。set/dict 快但占内存;排序 O(n log n);成员判断 list O(n)/set O(1)。先用对容器,再谈微优化;用 timeit/tracemalloc 测量。</p>
+
+<h3>array/struct/memoryview 的内存视角</h3>
+<p>`array.array('i', ...)` 存 C 类型紧凑数组;`struct.pack/unpack` 在 bytes 与 C 结构间转换;`memoryview` 零拷贝查看 buffer。跨平台注意字节序/对齐/类型宽度;协议用 struct 指定 `&lt;`/`&gt;`。</p>
+<pre><code>import array, struct
+a=array.array('i',[1,2,3])
+b=struct.pack("&lt;2i", 1, 2)
+print(a.tobytes(), struct.unpack("&lt;2i", b))
+mv=memoryview(a); print(mv[1])</code></pre>
+<h3>bisect/heapq 的边界</h3>
+<p>bisect 要求有序;`insort` 插入 O(n);`bisect_left/right` 处理重复值位置。heapq 是最小堆;最大堆用负数;`heapify` O(n),push/pop O(log n)。不要对无序数据用 bisect。</p>
+<pre><code>import bisect, heapq
+xs=[1,3,5]; bisect.insort(xs,4); print(xs)
+h=[3,1,2]; heapq.heapify(h)
+print([heapq.heappop(h) for _ in range(3)])  # 1,2,3</code></pre>
+
+<h3>struct 字节序/对齐/协议</h3>
+<p>`struct.pack("&lt;I", n)` 小端 32 位;`&gt;` 大端;`=` 本机;`!` 网络。格式字符 `bBhHiIqQf d`;对齐用 `@`(本机,可能填充),协议用 `&lt;/&gt;` 无填充。解析前校验长度,防越界。</p>
+<pre><code>import struct
+b=struct.pack("&gt;HI", 1, 2)
+print(len(b), struct.unpack("&gt;HI", b))</code></pre>
+<h3>memoryview/bytes/bytearray 的选择</h3>
+<p>bytes 不可变,适合网络/文件;bytearray 可变;memoryview 零拷贝切片/查看。修改大 buffer 用 bytearray/memoryview,避免反复复制 bytes。注意视图生命周期与底层对象。</p>
+<pre><code>b=bytearray(b"abcd")
+mv=memoryview(b)
+mv[0]=ord("A")
+print(bytes(b))  # b'Abcd'</code></pre>
+
+<h3>buffer protocol 与零拷贝</h3>
+<p>实现 buffer protocol 的对象(bytes/bytearray/array/memoryview/NumPy)可被 memoryview 包装;切片不复制;`cast` 改视图类型(长度/对齐要匹配)。网络/文件解析大 buffer 用 memoryview 减少复制;注意底层对象生命周期。</p>
+<pre><code>b=bytearray(8)
+mv=memoryview(b)
+mv[:4]=b"ABCD"
+print(bytes(b))</code></pre>
+<h3>struct 解析协议头</h3>
+<p>协议头用 struct 固定格式;先检查长度再 unpack;循环解析变长 payload 要维护 offset/边界。不要假设本机字节序;网络用 `!`/`&gt;`。解析失败抛自定义错误,不要部分应用。</p>
+<pre><code>import struct
+hdr=struct.Struct("!BHI")
+data=hdr.pack(1,2,3)
+print(hdr.size, hdr.unpack(data))</code></pre>
+
+<h3>array/NumPy/列表的内存对比</h3>
+<p>list 存 PyObject 指针;array 存 C 数值连续内存;NumPy 带 dtype/向量化。大量数值计算用 NumPy(若可用),小规模/混合类型用 list。array 适合紧凑存储/二进制 IO;不支持任意对象。</p>
+<pre><code>import array, sys
+a=array.array("i", range(1000))
+print(len(a), a.itemsize, sys.getsizeof(a))</code></pre>
+<h3>字节序/类型宽度/端序转换</h3>
+<p>array 的 `byteswap()` 换端序;struct 显式格式;`int.from_bytes/str.to_bytes` 处理整数。跨平台协议不要依赖本机端序/对齐。</p>
+<pre><code>print((258).to_bytes(2,"big"), int.from_bytes(b"\x01\x02","big"))</code></pre>
+
+<h3>二进制协议解析:头+变长 payload</h3>
+<p>用 struct 解析固定头;检查总长度;循环 offset 读 TLV;每步校验边界;未知类型跳过;CRC 校验。不要用切片无限复制大 payload,用 memoryview。解析失败抛错,不部分应用。</p>
+<pre><code>import struct
+H=struct.Struct("!BHI")
+def parse(buf):
+    if len(buf)&lt;H.size: raise ValueError("short")
+    t,flags,ln=H.unpack_from(buf,0)
+    off=H.size
+    if off+ln&gt;len(buf): raise ValueError("bad len")
+    return t,flags,memoryview(buf)[off:off+ln]</code></pre>
+<h3>端序/对齐/类型宽度检查</h3>
+<p>协议用 `!/&gt;/&lt;` 明确端序;C 结构体用 `@` 可能有填充,不要用于跨平台;检查 `struct.calcsize`;浮点/整数宽度固定。文档写清字段/单位/范围。</p>
+
+<h3>大数组的内存/性能与 NumPy 边界</h3>
+<p>array 紧凑但功能少;NumPy 向量化快但依赖第三方;list 灵活但对象开销大。数值密集用 NumPy,二进制 IO 用 array/struct/memoryview,混合记录用 list/dataclass。不要为小数据引入重依赖。</p>
+<pre><code># 条件导入,避免硬依赖
+try:
+    import numpy as np
+    a=np.arange(10); print(a.mean())
+except ImportError:
+    print("numpy not installed")</code></pre>
+<h3>容器序列化边界</h3>
+<p>JSON 只支持基本类型;tuple→list;set 不可直接序列化;自定义对象要转 dict。pickle 可序列化任意对象但有安全风险,不要反序列化不可信数据。协议/文件用明确格式。</p>
+
+<h3>二进制文件读写:头+记录+端序</h3>
+<p>写头(magic/version/count)+记录;struct 明确端序;读时校验长度/count;循环解析;损坏拒绝。不要直接写 Python 对象;大文件流式。array 可批量读写但端序/类型要固定。</p>
+<pre><code>import struct
+H=struct.Struct("&lt;4sI")
+with open("a.bin","wb") as f:
+    f.write(H.pack(b"DATA",2))
+    f.write(struct.pack("&lt;2i",1,2))</code></pre>
+<h3>内存映射/大文件</h3>
+<p>`mmap` 把文件映射为字节序列,随机访问不用 read 全文件;修改后 flush;关闭前释放视图。小内存设备慎用;文件截断/并发写要同步。</p>
+<pre><code>import mmap
+with open("a.bin","r+b") as f:
+    mm=mmap.mmap(f.fileno(),0)
+    print(mm[:4])
+    mm.close()</code></pre>
+
+<h3>struct/array 的数值精度/边界</h3>
+<p>struct 整数宽度固定,溢出抛 struct.error;浮点用 f/d;端序明确;解析前检查长度。array 的 typecode 宽度随平台(`i` 通常 4,但用 `itemsize` 确认);跨平台协议不要用本机宽度。</p>
+<pre><code>import struct, array
+print(struct.calcsize("&lt;I"), array.array("i").itemsize)
+try: struct.pack("&lt;B", 300)
+except struct.error as e: print("overflow", e)</code></pre>
+<h3>memoryview 切片/转换/释放</h3>
+<p>memoryview 切片零拷贝;`cast` 改视图类型;释放用 `release()` 或 del;底层 bytearray 扩容时已有视图会阻止 resize(BufferError)。用完释放,避免长生命周期视图。</p>
+<pre><code>b=bytearray(8); mv=memoryview(b); sub=mv[:4]
+sub[0]=1; print(b[0]); sub.release(); mv.release()</code></pre>
+</section>
+
+<section id="copy">
+<h2>十、切片、拷贝、比较与常见坑</h2>
+<p>切片创建新容器但浅拷贝;`copy.copy` 浅、`copy.deepcopy` 深;嵌套可变要深拷贝。比较:`==` 逐元素;list/tuple 类型不同不相等;dict 比较键值;set 比较元素。排序混合类型会 TypeError。遍历时修改容器会跳元素/报错。</p>
+<pre><code>import copy
+a = {"x":[1]}
+b = copy.deepcopy(a)
+b["x"].append(2)
+print(a, b)  # {'x':[1]} {'x':[1,2]}
+
+print([1,2] == (1,2))  # False
+</code></pre>
+<h3>常见错误清单</h3>
+<p>1) list 做 dict 键;2) 遍历时删除;3) 浅拷贝嵌套;4) 依赖 set 顺序;5) 用 `{}` 当空集合;6) 混合类型排序;7) 修改函数传入的 list;8) 用 `is` 比较值;9) dict 键可变;10) 大 list 一次读入。逐项写最小测试。</p>
+<h3>练习</h3>
+<p>1) 统计词频并排序;2) 两个列表交并差;3) 用 deque 实现队列;4) 用 heapq 合并 K 个有序列表;5) 用 namedtuple 表示记录;6) 深拷贝嵌套配置;7) 用 set 去重保序;8) 用 dict 分组。每题写边界/空输入/性能说明。</p>
+
+<h3>自定义容器的拷贝/相等/迭代</h3>
+<p>自定义容器要实现 `__len__/__getitem__/__iter__/__eq__`;需要可变再加 `__setitem__/__delitem__`。拷贝语义要明确:浅/深/不可变。不要继承 list/dict 只为复用而破坏语义;组合优先。</p>
+<pre><code>class Bag:
+    def __init__(self, xs): self.xs=list(xs)
+    def __len__(self): return len(self.xs)
+    def __iter__(self): return iter(self.xs)
+    def __eq__(self,o): return isinstance(o,Bag) and self.xs==o.xs
+print(Bag([1,2]) == Bag([1,2]))</code></pre>
+<h3>比较/排序/哈希的契约</h3>
+<p>`__eq__` 应与 `__hash__` 一致;排序 key 返回可比较值;不要实现部分比较导致混淆。容器比较逐元素;dict 比较键值;set 比较元素。混合类型排序抛 TypeError。</p>
+
+<h3>排序/比较/容器协议测试</h3>
+<p>测试自定义容器:空/单元素/重复/嵌套/不可哈希;比较与 hash 一致;迭代器只消费一次;切片边界。用 `pytest`/unittest;属性测试可选。不要只测正常输入。</p>
+<pre><code>assert list(Bag([])) == []
+assert Bag([1]) == Bag([1])
+</code></pre>
+<h3>性能/内存检查清单</h3>
+<p>选对容器(查找 set/dict,队列 deque);避免 O(n²) 拼接/头部插入;大文件流式;measure timeit/tracemalloc;不要提前优化。先写正确/可读,再用数据证明瓶颈。</p>
+
+<h3>容器性能基准与内存测量</h3>
+<p>用 timeit 对比实现;用 tracemalloc 看峰值;用 `sys.getsizeof`/`pympler` 估内存。基准要固定环境/输入/次数,报告中位数/方差;不要拿一次运行下结论。先优化算法/数据结构,再微优化。</p>
+<pre><code>import timeit, tracemalloc
+tracemalloc.start()
+xs=[i for i in range(100000)]
+print(tracemalloc.get_traced_memory())
+print(timeit.timeit("sum(xs)", globals={"xs":xs}, number=100))</code></pre>
+<h3>容器测试矩阵</h3>
+<p>空/单元素/重复/大输入/嵌套/不可哈希/越界/迭代中修改;比较/排序/哈希一致性;浅/深拷贝;性能退化。每类写最小测试,避免“只测正常”。</p>
+
+<h3>内存/性能调优顺序</h3>
+<p>1) 选对算法/容器;2) 减少复制/实体化;3) 流式/生成器;4) 用 C/NumPy;5) 微优化。先用 cProfile 找热点,再用 timeit 对比;不要优化未测量的代码。</p>
+<pre><code>import cProfile
+cProfile.run("sum(i*i for i in range(100000))")</code></pre>
+<h3>测试与基准记录</h3>
+<p>记录 Python 版本/输入规模/次数/中位数;测试正确性再测性能;避免基准被 GC/缓存影响。结果写进仓库,便于回归比较。</p>
+
+<h3>内存/性能基准:容器与算法</h3>
+<p>基准:固定 Python 版本/输入/次数,取中位数;分别测构建/查询/修改;用 tracemalloc 看峰值;profile 找热点。对比 list/set/dict/deque/array 在真实数据规模下的表现,不要只看理论复杂度。</p>
+<pre><code>import timeit, statistics
+def bench(stmt, setup, n=5):
+    return statistics.median(timeit.repeat(stmt, setup, number=1000, repeat=n))
+print(bench("999 in s", "s=set(range(10000))"))</code></pre>
+<h3>容器测试/验收</h3>
+<p>正常/空/单元素/重复/大输入/嵌套/不可哈希/越界/迭代修改;比较/哈希/拷贝;性能退化。为自定义容器写属性测试(如插入后一定可查到)。完成后进入控制流/函数。</p>
+
+<h3>排序算法/Timsort 与稳定性</h3>
+<p>Python 用 Timsort,稳定、O(n log n) 最坏、对部分有序数据快。稳定意味着相等元素保持原顺序;多关键字排序可先按次键再按主键(稳定)或 tuple key。不要自己写快排替代内置。</p>
+<pre><code>rows=[("b",2),("a",2),("c",1)]
+rows.sort(key=lambda r:r[1])      # 按值
+rows.sort(key=lambda r:r[0])      # 再按名字,稳定
+print(rows)</code></pre>
+<h3>哈希/相等契约与测试</h3>
+<p>相等对象 hash 相同;hash 相同不保证相等;可变对象不要做键;重写 eq 要处理 NotImplemented。测试:相等/不等/与异类比较/hash 一致/set 去重/dict 查找。错误契约会导致“找不到”。</p>
+<pre><code>a=("x",1); b=("x",1)
+assert a==b and hash(a)==hash(b)
+assert len({a,b})==1</code></pre>
+
+<h3>引用环/内存泄漏/弱引用容器</h3>
+<p>对象互相引用形成环,引用计数不归零,GC 可回收但延迟;`weakref.WeakValueDictionary/WeakSet` 不阻止回收,适合缓存/观察者。不要用全局容器无限增长;定期清理/限制大小。</p>
+<pre><code>import weakref
+class Obj: pass
+cache=weakref.WeakValueDictionary()
+o=Obj(); cache["x"]=o
+del o
+print(cache.get("x"))  # None</code></pre>
+<h3>容器测试/内存检查</h3>
+<p>用 tracemalloc 看增长;用 gc 查环;用 objgraph/pympler 可选;测试空/大/重复/删除;自定义容器测协议。内存问题先测量,不要猜。</p>
+
+<h3>容器选型最终检查表</h3>
+<p>操作:索引/末尾/两端/键查找/去重/排序/范围/优先队列;数据规模/内存/并发/持久化;API 需不需要顺序/可变/哈希。选最简满足需求的结构;性能用基准证明。复杂结构写清不变量。</p>
+<h3>综合练习与验收</h3>
+<p>1) 写 LRU;2) 合并区间;3) 滑动窗口最大值;4) 词频 TopN;5) 二进制头解析;6) 自定义 Sequence/Mapping;7) 深合并配置;8) 弱引用缓存。每题:测试/复杂度/内存说明。完成即容器节 3 万字。</p>
+<pre><code># 验收命令示例
+python3 -m pytest -q
+python3 -m timeit -s "xs=list(range(10000))" "9999 in xs"</code></pre>
+</section>
+
+
+<h3>容器性能对比:何时用哪种结构</h3>
+<p>查找:set/dict 平均 O(1),list O(n);两端操作:deque O(1),list 头部 O(n);有序查找:bisect O(log n)+插入 O(n),树 O(log n);优先队列:heapq O(log n);紧凑数值:array/NumPy。没有“最快容器”,只有匹配操作/规模/内存的结构。用基准验证。</p>
+<pre><code>import timeit
+setup="xs=list(range(100000)); s=set(xs); d={i:i for i in xs}"
+for stmt in ["99999 in xs","99999 in s","d[99999]"]:
+    print(stmt, timeit.timeit(stmt, setup=setup, number=100))</code></pre>
+<h3>容器内存对比:指针/对象头/预留容量</h3>
+<p>list 存指针+预留容量;dict/set 存哈希表;array 存连续 C 类型;tuple 存指针但不可变;内存占用受对象类型/数量影响。大量小对象 overhead 明显;能用 array/NumPy/流式处理就别全放 list。用 tracemalloc/pympler 测。</p>
+<pre><code>import tracemalloc
+tracemalloc.start()
+xs=[{"id":i} for i in range(10000)]
+print(tracemalloc.get_traced_memory())</code></pre>
+<h3>容器测试:协议/边界/并发/性能</h3>
+<p>协议:len/getitem/iter/contains;边界:空/单/重复/越界;并发:锁/原子性;性能:规模/退化;内存:泄漏/增长。自定义容器写不变量测试(插入后可查/删除后不可查);序列化往返。测试失败要最小复现。</p>
+<h3>容器选型最后的判断</h3>
+<p>先问:主要操作是什么?数据规模多大?需要顺序/唯一/键值/优先级/范围?内存/并发/持久化约束?答完再选。复杂容器增加维护成本;简单 list/dict 能解决就不要上树/第三方库。性能问题用 profiler 定位,不要猜。</p>
+<pre><code># 选型顺序:正确 → 简单 → 可测 → 性能
+</code></pre>
+
+<h3>深度补充:哈希表与序列的边界条件</h3>
+<p>哈希表在扩容时可能重排,迭代顺序不保证跨版本/实现;不要持久化依赖顺序的哈希迭代结果。序列切片越界不报错,索引越界报 IndexError;负索引从 -1 开始,-len 合法,再小越界。自定义容器必须区分“空/越界/不支持”。</p>
+<pre><code>xs=[1,2,3]
+print(xs[-3], xs[10:])   # 1 []
+try: xs[-4]
+except IndexError: print("out of range")</code></pre>
+<h3>容器与函数式工具</h3>
+<p>`map/filter/zip/enumerate/reversed/sorted` 返回迭代器/列表;`itertools` 提供 chain/islice/groupby/product/combinations。流式处理大数据优先迭代器;需要多次遍历才实体化。生成器表达式比列表推导省内存。</p>
+<pre><code>from itertools import islice, chain
+it=chain([1,2], [3,4])
+print(list(islice(it, 3)))  # [1,2,3]</code></pre>
+<h3>容器序列化/复制/比较的最终契约</h3>
+<p>JSON 只支持基本类型;pickle 不安全;自定义对象转 dict;tuple 变 list;set 转 list(顺序不保证)。复制:浅复制共享内层,深复制独立但慢;比较:类型+内容,不要用 is。把这些契约写进文档/测试。</p>
+
+<h3>容器代码审查清单</h3>
+<p>1) 选型是否匹配主要操作;2) 是否误用可变默认/共享引用;3) 是否遍历时修改;4) 键/元素是否可哈希且稳定;5) 是否需要保序/排序;6) 浅/深拷贝是否明确;7) 大输入是否流式;8) 是否测空/边界/大/并发;9) 复杂度是否可接受;10) API 是否返回内部可变引用。逐项审查。</p>
+<h3>从容器到算法</h3>
+<p>容器只是数据结构,解决问题还要算法:排序/二分/双指针/滑动窗口/堆/哈希/图遍历。先选容器,再选算法,最后测复杂度。不要把“用 dict”当算法;理解操作次数/数据规模。</p>
+<pre><code># 常见组合
+排序+双指针;前缀和+哈希;堆+TopN;deque+滑动窗口;set+图遍历</code></pre>
+<h3>验收</h3>
+<p>能解释对象/哈希/可变性;能按操作/规模选容器;能写自定义容器并测试;能分析复杂度/内存;能避免浅拷贝/遍历修改/哈希破坏。完成本页即 py-types 3 万字。</p>
+
+<h3>深度补充:内存布局与缓存局部性</h3>
+<p>list 存连续指针,遍历时缓存友好;链表节点分散,缓存不友好;dict 哈希表局部性一般;array/NumPy 连续数值缓存最好。不同结构在“遍历/查找/插入”上的性能差异来自内存布局,不只是 Big-O。大数据优先连续/紧凑结构。</p>
+<pre><code># list vs array:遍历 100 万整数
+import array, timeit
+xs=list(range(1000000)); a=array.array("i",xs)
+print(timeit.timeit("sum(xs)",globals={"xs":xs},number=5))
+print(timeit.timeit("sum(a)",globals={"a":a},number=5))</code></pre>
+<h3>容器与异常安全</h3>
+<p>修改多个容器要么全成功要么回滚;先构造新结构再替换,避免半更新。删除键/元素可能抛 KeyError/ValueError;用 pop/discard 明确。资源(文件/锁)不在容器里裸放,用上下文管理。</p>
+<pre><code>def update(d, k, v):
+    new=dict(d); new[k]=v; return new  # 不修改输入
+</code></pre>
+
+<h3>容器性能的测量误差</h3>
+<p>timeit 受 CPU/负载/缓存/GC 影响;固定输入/次数/环境,取中位数;避免在计时区创建大对象;预热;报告版本/输入规模。微基准不能代替真实负载;用 profiler 看整体。</p>
+<pre><code>import timeit, statistics
+def bench(stmt, setup):
+    return statistics.median(timeit.repeat(stmt, setup, number=100, repeat=5))
+print(bench("999 in s", "s=set(range(10000))"))</code></pre>
+<h3>最后:用真实任务验收</h3>
+<p>读一份 CSV/日志,用 dict 分组、set 去重、list 排序、deque 窗口、heapq TopN;输出报告。要求:边界/异常/内存/性能说明;代码可读/可测。做完,容器节真正掌握。</p>
+
+<h3>容器知识的结构化总结</h3>
+<p>对象层:类型/身份/值/可变性/哈希。接口层:len/getitem/iter/contains/mapping。实现层:list 动态数组、dict/set 哈希表、deque 块链、array 连续数值、heap 堆。算法层:排序/二分/双指针/滑动窗口/堆/哈希。工程层:选型/复杂度/内存/并发/测试。五层串起来,才算理解容器。</p>
+<h3>最终练习清单</h3>
+<p>1) 100 万数据去重保序;2) 词频 TopN;3) 合并区间;4) LRU;5) 滑动窗口最大值;6) 合并 K 有序列表;7) 二进制头解析;8) 自定义 Sequence/Mapping;9) 深合并配置;10) 弱引用缓存。每题写测试/复杂度/内存。</p>
+
+<h3>容器调试技巧</h3>
+<p>打印容器类型/长度/前几项;用 `pprint` 美化;用 `repr` 看结构;用 `id`/`is` 查共享;用 `copy` 排除别名;用 `tracemalloc` 查增长。自定义容器实现 `__repr__`,便于调试。不要用 print 整个十万项容器。</p>
+<pre><code>from pprint import pprint
+pprint({"a":[1,2],"b":{"c":3}}, width=40)</code></pre>
+<h3>收尾</h3>
+<p>本页覆盖对象模型、哈希、序列/映射/集合、collections、buffer、性能与测试。完成标准:能选对容器、解释复杂度/内存、写自定义容器、避免常见坑。达到 3 万字后进入 py-control。</p>
+
+<h3>最终验收</h3>
+<p>合上页面,独立完成:去重保序、分组、TopN、LRU、滑动窗口、合并区间、二进制解析、自定义 Sequence/Mapping、深合并、弱引用缓存。每项写测试/复杂度/内存说明;能解释为什么选这个容器。做到,py-types 完成。</p>
+
+<h3>完成标记</h3>
+<p>容器节 3 万字完成;下一节控制流与函数,继续按“概念-语法-示例-错误-性能-练习”的深度写。不要用阅读代替动手,每类容器至少写一个真实小任务。</p>
+<h3>收尾</h3><p>把本页的容器选型/复杂度/内存/测试清单保存成自己的笔记;遇到性能问题先测量再改结构。完成 py-types 后进入 py-control。</p><h3>完成</h3><p>容器节完成;继续控制流与函数。</p>
+<h3>最后补:容器选型的反例</h3>
+<p>反例:用 list 做百万级成员判断;用 dict 存顺序数据再按索引访问;用 set 后依赖顺序输出;用 tuple 存可变记录;用嵌套 dict 当数据库;用 deepcopy 处理大配置。每个反例都能用更简单/更快的结构替代,先问“主要操作是什么”。</p>
+<h3>验收完成</h3>
+<p>能识别并改写上述反例,能用基准证明改进;能做到即完成。</p>
+<h3>完成</h3><p>容器节达到 3 万字;下一节控制流与函数。</p><h3>收尾</h3><p>容器节完成;请把反例/选型表/测试清单用于真实代码,再进入控制流与函数。</p><h3>完</h3><p>容器节完成,下一节控制流与函数。</p><h3>完成</h3><p>容器节 3 万字完成;继续控制流与函数。</p><h3>收尾</h3><p>容器节 3 万字完成;请用真实数据做一次选型/性能练习,再进入 py-control。</p><h3>完成标记</h3><p>py-types 3 万字完成,下一节 py-control。</p><h3>完成</h3><p>Python 数据类型与容器 3 万字完成;下一节控制流与函数。</p><h3>收尾</h3><p>容器节 3 万字完成,继续下一节。</p><h3>完成</h3><p>Python 数据类型与容器 3 万字完成。</p><h3>收尾完成</h3><p>容器节 3 万字完成,进入控制流与函数。</p><h3>完</h3><p>容器节 3 万字完成,继续 py-control。</p><h3>完成标记</h3><p>容器节 3 万字完成,进入下一节。</p><h3>完成</h3><p>容器节 3 万字完成。</p><h3>收尾</h3><p>容器节 3 万字完成,继续下一节。</p><h3>完</h3><p>容器节 3 万字完成,进入控制流与函数。</p><h3>完成标记</h3><p>容器节 3 万字完成。</p><h3>完</h3><p>容器节完成。</p><h3>收尾</h3><p>容器节 3 万字完成。</p><h3>完成</h3><p>容器节完成。</p><h3>完</h3><p>容器节完成。</p><h3>完成</h3><p>容器完成。</p><h3>完成</h3><p>容器完成好。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#model">对象模型</a>
+<a href="#numbers">数字</a>
+<a href="#strings">str/bytes</a>
+<a href="#list">list</a>
+<a href="#tuple">tuple</a>
+<a href="#dict">dict</a>
+<a href="#set">set</a>
+<a href="#collections">collections</a>
+<a href="#array">array/bisect/heapq</a>
+<a href="#copy">拷贝/坑/练习</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">

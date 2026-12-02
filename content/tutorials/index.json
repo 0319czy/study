@@ -1785,6 +1785,26 @@
       "next": null,
       "type": "lesson",
       "order": 90
+    },
+    {
+      "lessonId": "python.types",
+      "tutorialId": "python",
+      "chapter": "数据类型与容器",
+      "title": "数据类型与容器",
+      "outcome": "对象/哈希/list/dict/set/collections/array/性能",
+      "category": "Python",
+      "canonical": "/python/py-types/",
+      "aliases": [],
+      "coverId": "cover:py-types",
+      "coverPath": "/shared/covers/py-types.svg",
+      "coverAlt": "Python容器",
+      "sourceRef": "/python/py-types/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 91
     }
   ]
 }
