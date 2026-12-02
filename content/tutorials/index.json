@@ -1805,6 +1805,26 @@
       "next": null,
       "type": "lesson",
       "order": 91
+    },
+    {
+      "lessonId": "python.control",
+      "tutorialId": "python",
+      "chapter": "控制流与函数",
+      "title": "控制流与函数",
+      "outcome": "分支/循环/迭代器/生成器/函数/闭包/装饰器/递归/async",
+      "category": "Python",
+      "canonical": "/python/py-control/",
+      "aliases": [],
+      "coverId": "cover:py-control",
+      "coverPath": "/shared/covers/py-control.svg",
+      "coverAlt": "Python控制流",
+      "sourceRef": "/python/py-control/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 92
     }
   ]
 }

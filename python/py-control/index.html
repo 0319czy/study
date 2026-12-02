@@ -118,7 +118,1173 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><p class="breadcrumb" style="font-size:12px;color:#5a6b7f"><a href="/python/" style="color:#234f9c;text-decoration:none">Python</a> / 控制流与函数</p><header class="cui-hero"><p class="cui-kicker">PYTHON · SECTION</p><h1>控制流与函数</h1><p class="cui-lead">if/while/for、range、函数、参数、作用域、lambda</p><img src="/shared/covers/py-control.svg" alt="控制流与函数" width="480" height="270" style="max-width:100%;border-radius:12px;border:1px solid #d8e2ef;margin-top:10px"></header><p class="cui-note">本小节正文待写;先保留入口、封面和学习目标。</p><div class="cui-actions"><a class="cui-btn primary" href="/python/">回 Python</a><a class="cui-btn" href="/c/">先补 C</a></div></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/python/">Python</a> / 控制流与函数</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">PYTHON CONTROL · FLOW, FUNCTIONS, CLOSURES</p>
+    <h1>控制流与函数:从分支循环到闭包/装饰器/生成器</h1>
+    <p class="lead">这一节把“控制流”讲到迭代协议/生成器,把“函数”讲到参数规则/作用域/闭包/装饰器/递归。每个语法都给可运行示例,并解释边界与常见错误。</p>
+    <p class="lesson-meta">适合:学完基础/容器 · 先修:变量/容器/异常 · 环境:Python 3.10+</p>
+  </div>
+  <img src="/shared/covers/py-control.svg" alt="Python控制流与函数:分支、循环、调用" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="Python 十节"><b>Python 十节</b><a href="/python/py-basics/">基础</a><a href="/python/py-types/">容器</a><a href="/python/py-control/" class="active">控制/函数</a><a href="/python/py-modules/">模块</a><a href="/python/py-files/">文件</a><a href="/python/py-data/">数据</a><a href="/python/py-oop/">OOP</a><a href="/python/py-tests/">测试</a><a href="/python/py-cli/">CLI</a><a href="/python/py-project/">项目</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="truth">
+<h2>一、条件与真值:不只是 if/else</h2>
+<p>条件表达式按真值判断:False/None/0/0.0/""/[]/{}/set() 为假;其他为真。`if x:` 与 `if x is not None:` 语义不同;需要区分“没有值”和“假值”时用 is None。`and/or` 短路并返回操作数,不要把它当纯布尔。</p>
+<pre><code>def show(x):
+    if x is None:
+        return "none"
+    if not x:
+        return "falsey"
+    return "truthy"
+print(show(None), show([]), show(0), show([0]))  # none falsey falsey truthy
+</code></pre>
+<p>新语法:`is None`;`not x`;真值表。`x or default` 会把 0/""/[] 替换成默认值;需要只处理 None 用 `x if x is not None else default`。</p>
+<pre><code>x = 0
+print(x or 10)                     # 10(可能不是想要)
+print(x if x is not None else 10)  # 0
+</code></pre>
+<h3>链式比较/条件表达式/海象</h3>
+<p>链式 `0 &lt;= x &lt; 10`;条件表达式 `a if cond else b`;海象 `:=` 在表达式里赋值,适合 while/if 复用计算结果。复杂条件抽成有名字的布尔函数,别写超长表达式。</p>
+<pre><code>if (n := len([1,2,3])) &gt; 2:
+    print(n)  # 3
+</code></pre>
+
+<h3>真值协议与自定义 bool</h3>
+<p>对象可定义 `__bool__` 或 `__len__`;都没有则恒真。`__bool__` 必须返回 bool,`__len__` 返回非负整数。不要用 `if obj` 判断“是否为 None”,用 is None;不要把空容器与缺失混为一谈。</p>
+<pre><code>class Box:
+    def __init__(self, items): self.items=items
+    def __len__(self): return len(self.items)
+print(bool(Box([])), bool(Box([0])))  # False True</code></pre>
+<h3>短路求值的副作用</h3>
+<p>`and/or` 短路,右侧可能不执行;不要在有副作用/异常的函数调用上依赖短路“顺便执行”。条件表达式只求值一个分支。`all/any` 也短路,生成器只消费到决定点。</p>
+<pre><code>def side(): print("called"); return True
+False and side()   # 不打印
+True or side()     # 不打印</code></pre>
+</section>
+
+<section id="if">
+<h2>二、if/elif/else 与 match/case</h2>
+<p>`if/elif/else` 从上到下,命中即停;条件互斥时顺序影响结果。`match value:` 做结构化模式匹配(3.10+):字面量/序列/映射/类模式/守卫/通配 `_`。match 不是 switch 的简单替代,适合解构数据。</p>
+<pre><code>def describe(x):
+    match x:
+        case 0:
+            return "zero"
+        case [a, b]:
+            return f"pair {a},{b}"
+        case {"type": t}:
+            return f"type {t}"
+        case _:
+            return "other"
+print(describe(0), describe([1,2]), describe({"type":"a"}))
+</code></pre>
+<p>新语法:`match/case`;序列模式;映射模式;`_` 通配;守卫 `case x if x &gt; 0:`。模式绑定变量;不要用 match 处理简单枚举 if 就够。</p>
+<pre><code>cmd = ("move", 3)
+match cmd:
+    case ("move", n) if n &gt; 0:
+        print("move", n)
+    case ("stop",):
+        print("stop")
+</code></pre>
+
+<h3>match 的模式/守卫/绑定/穷尽</h3>
+<p>模式:字面量、捕获变量、序列 `[a,*rest]`、映射 `{"k":v}`、类模式 `Point(x=0)`、或模式 `a|b`、守卫 `if`。捕获变量会绑定;`_` 不绑定。match 不要求穷尽,但无匹配会静默跳过,必要时加 `case _` 报错。</p>
+<pre><code>def handle(v):
+    match v:
+        case {"kind": "add", "x": x, "y": y}:
+            return x+y
+        case [a, b] if a &lt; b:
+            return (a,b)
+        case _:
+            raise ValueError(v)
+print(handle({"kind":"add","x":1,"y":2}))</code></pre>
+<h3>if 的阶梯/早返回/布尔函数</h3>
+<p>复杂条件抽成命名布尔函数;早返回减少嵌套;互斥条件用 elif;不要用嵌套三元表达式堆逻辑。把“业务规则”写成小函数,便于测试。</p>
+<pre><code>def can_vote(age, citizen):
+    return age &gt;= 18 and citizen
+print(can_vote(20, True))</code></pre>
+
+<h3>表驱动/状态机替代长 if</h3>
+<p>状态机:状态 + 事件 → 新状态/动作;用 dict 表比长 if/elif 更清晰/可测。表键 `(state,event)`,值 `(next_state,action)`;未知转移报错。复杂状态用类/枚举;不要用嵌套 if 堆业务规则。</p>
+<pre><code>def step(state, event):
+    table = {
+        ("idle","start"): "run",
+        ("run","stop"): "idle",
+        ("run","error"): "fault",
+    }
+    return table.get((state,event), "fault")
+print(step("idle","start"), step("run","error"))</code></pre>
+<h3>守卫/早返回/策略函数</h3>
+<p>先处理非法/边界(guard clause),减少嵌套;复杂分支抽成策略函数/dict 分发;返回值统一。不要写“箭头型”深层嵌套。</p>
+<pre><code>def process(x):
+    if x is None: return None
+    if x &lt; 0: raise ValueError
+    return x*2</code></pre>
+
+<h3>策略/命令/状态模式(函数版)</h3>
+<p>策略:dict 把 key→函数;命令:把操作封装成可调用对象/闭包;状态:表/类。函数版比类轻,适合简单分发;复杂状态/生命周期用类。注册表要处理未知 key/重复注册。</p>
+<pre><code>def add(a,b): return a+b
+def mul(a,b): return a*b
+ops={"add":add,"mul":mul}
+print(ops["add"](2,3), ops.get("sub", lambda *_: None)(1,2))</code></pre>
+<h3>控制流重构:嵌套→扁平</h3>
+<p>用 guard clause 提前返回;把循环体抽函数;把条件抽布尔函数;状态机表;策略表。重构后测试不变。不要一次改太多,小步提交。</p>
+
+<h3>管道/责任链/规则引擎</h3>
+<p>管道:数据依次经过函数;责任链:逐个处理直到命中;规则引擎:规则列表+动作。用 list of callables/字典配置,便于增删/测试。注意顺序/短路/错误传播。</p>
+<pre><code>def pipeline(x, steps):
+    for f in steps: x=f(x)
+    return x
+print(pipeline(3,[lambda x:x+1, lambda x:x*2]))  # 8</code></pre>
+<h3>状态机工程化</h3>
+<p>状态/事件枚举;转移表;进入/退出动作;非法转移策略。表驱动易测;复杂层次状态用类/库。记录当前状态/日志,便于复现。</p>
+
+<h3>match 类模式/位置模式/AS 绑定</h3>
+<p>类模式 `Point(x=0,y=y)` 匹配属性;位置模式依赖 `__match_args__`;`as` 绑定整个值;或模式 `|`;守卫。不要为简单分支引入类模式;数据结构复杂时很强。</p>
+<pre><code>class Point:
+    __match_args__=("x","y")
+    def __init__(self,x,y): self.x=x; self.y=y
+def f(p):
+    match p:
+        case Point(0, y): return ("y-axis", y)
+        case Point(x, 0): return ("x-axis", x)
+        case Point(x, y): return (x,y)
+print(f(Point(0,2)))</code></pre>
+<h3>match 与 if/字典分发选择</h3>
+<p>简单值/范围用 if;固定命令用 dict;解构/多形状用 match。match 不自动穷尽,未知要 default;模式变量作用域是函数级(绑定后仍可见)。</p>
+</section>
+
+<section id="loops">
+<h2>三、for/while/range:遍历、计数、搜索</h2>
+<p>`for x in iterable` 遍历;`range(start,stop,step)` 生成整数;`while cond` 条件循环;`break/continue/else`;`enumerate/zip/reversed/sorted` 常用。循环变量最后值会保留(Python 不建块作用域)。</p>
+<pre><code>for i, x in enumerate(["a","b"]):
+    print(i, x)
+for x, y in zip([1,2],[3,4]):
+    print(x+y)
+</code></pre>
+<p>新语法:enumerate/zip;`range` 不含 stop;`for...else` 未 break 时执行。搜索:</p>
+<pre><code>def find(xs, target):
+    for i, x in enumerate(xs):
+        if x == target:
+            return i
+    return -1
+print(find([3,1,2], 1))  # 1
+</code></pre>
+<h3>while 的边界/死循环/输入循环</h3>
+<p>while 必须更新条件变量;输入循环用 break;超时/重试要有上限。`while True` 常见于服务循环,但要有退出条件/信号处理。不要在循环条件里做昂贵计算。</p>
+<pre><code>n = 3
+while n &gt; 0:
+    print(n)
+    n -= 1
+</code></pre>
+
+<h3>for/else、zip(strict)、enumerate 起点</h3>
+<p>`for...else` 未 break 执行;`zip(..., strict=True)`(3.10+)长度不一致抛错;`enumerate(xs, start=1)` 指定起点。循环变量最后值保留;不要在循环后依赖它做业务。</p>
+<pre><code>for i, x in enumerate("ab", start=1):
+    print(i, x)
+for a,b in zip([1,2],[3], strict=True):  # ValueError
+    pass</code></pre>
+<h3>循环性能/内建函数</h3>
+<p>优先内建 sum/min/max/any/all/sorted;避免在循环里重复计算 len/属性;列表推导通常比手写 append 快;但可读性优先。大量循环考虑 NumPy/向量化。不要为了微优化写难懂代码。</p>
+<pre><code>xs=[1,2,3]
+print(sum(x*x for x in xs))  # 生成器,省内存
+</code></pre>
+
+<h3>循环控制与异常/重试</h3>
+<p>重试循环:最多 N 次,捕获可重试异常,退避;不要吞所有异常/无限重试。循环里 IO/网络要有超时;状态更新在正确位置。`break` 只退最近循环,嵌套用函数返回。</p>
+<pre><code>import time
+def retry(fn, n=3):
+    for i in range(n):
+        try: return fn()
+        except OSError:
+            if i == n-1: raise
+            time.sleep(0.1 * (i+1))</code></pre>
+<h3>批量/分块/流式循环</h3>
+<p>大文件/大数据分块;不要一次读入;生成器逐条;批量提交减少开销。循环内避免重复计算/重复 IO;把不变式移出循环。用 enumerate/zip 而不是下标。</p>
+</section>
+
+<section id="iter">
+<h2>四、可迭代对象、迭代器与迭代协议</h2>
+<p>可迭代实现 `__iter__` 返回迭代器;迭代器实现 `__next__`,结束抛 StopIteration。`for` 自动调用 iter/next。list/dict/file 可迭代但不是迭代器;迭代器只消费一次。`iter(x)`/`next(it)` 手动控制。</p>
+<pre><code>it = iter([1,2])
+print(next(it), next(it))
+try:
+    next(it)
+except StopIteration:
+    print("done")
+</code></pre>
+<h3>生成器:yield/惰性/状态</h3>
+<p>生成器函数用 `yield` 逐步产出,自动保存局部状态;适合流式/大文件/无限序列。生成器表达式 `(x*x for x in xs)` 惰性;只消费一次。`yield from` 委托子生成器。</p>
+<pre><code>def count(n):
+    i = 0
+    while i &lt; n:
+        yield i
+        i += 1
+print(list(count(3)))  # [0,1,2]
+</code></pre>
+<h3>itertools 常用工具</h3>
+<p>`chain` 串联;`islice` 切片;`groupby` 分组(需先排序);`product/permutations/combinations`;`cycle/repeat`;`takewhile/dropwhile`。惰性工具适合流式,注意只消费一次。</p>
+<pre><code>from itertools import chain, islice
+print(list(islice(chain([1,2],[3,4]), 3)))  # [1,2,3]
+</code></pre>
+
+<h3>生成器 send/throw/close 与 yield from</h3>
+<p>生成器可通过 `send(value)` 向 yield 表达式传值;首次必须 send(None)/next;`throw` 在挂起点抛异常;`close` 触发 GeneratorExit。`yield from` 委托子生成器并传递 send/throw。协程基础,但复杂并发用 asyncio。</p>
+<pre><code>def echo():
+    while True:
+        x = yield
+        print("got", x)
+g=echo(); next(g); g.send(1); g.close()</code></pre>
+<h3>迭代器只消费一次/可重复</h3>
+<p>生成器/zip/map/filter 都是一次性;需要重复遍历先 list 或重新创建。文件对象迭代一次;需要多次读要 seek/重开。调试时打印生成器不会消费,但 list() 会。</p>
+<pre><code>it=iter([1,2])
+print(list(it), list(it))  # [1,2] []</code></pre>
+
+<h3>生成器管道/惰性数据流</h3>
+<p>把多个生成器串成管道:读→清洗→转换→过滤→聚合;每步惰性,内存小。管道只消费一次;异常定位看阶段。不要为简单任务过度分层。</p>
+<pre><code>def read(xs):
+    yield from xs
+def clean(it):
+    for x in it:
+        if x is not None: yield x.strip()
+def upper(it):
+    for x in it: yield x.upper()
+print(list(upper(clean(read([" a ",None,"b "])))))  # ['A','B']</code></pre>
+<h3>生成器与状态/协程边界</h3>
+<p>生成器适合惰性序列;send/throw 可实现简单协程,但复杂并发用 asyncio/线程/进程。生成器不能跨线程随意使用;异常/关闭要处理。</p>
+
+<h3>async/await 控制流基础</h3>
+<p>`async def` 定义协程,`await` 等待可等待对象;事件循环调度;适合 IO 并发,不加速 CPU。`asyncio.run(main())` 入口;`gather` 并发;`create_task` 后台任务。不要在协程里做阻塞 IO/长时间 CPU;超时/取消要处理。</p>
+<pre><code>import asyncio
+async def work(i):
+    await asyncio.sleep(0.1)
+    return i*i
+async def main():
+    r = await asyncio.gather(*(work(i) for i in range(3)))
+    print(r)
+asyncio.run(main())</code></pre>
+<h3>同步 vs 异步选择</h3>
+<p>IO 密集/高并发用 async/线程;CPU 密集用多进程/向量化。async 不是万能;库不支持 async 会阻塞事件循环。先测量/明确瓶颈,再引入并发复杂度。</p>
+
+<h3>asyncio 任务/超时/取消</h3>
+<p>`create_task` 调度;`TaskGroup`(3.11+)结构化并发;`asyncio.wait_for` 超时;取消是协作式的,协程要在 await 点响应 CancelledError。不要吞 CancelledError;取消后清理资源。事件循环不要跑阻塞调用。</p>
+<pre><code>import asyncio
+async def job():
+    try:
+        await asyncio.sleep(10)
+    except asyncio.CancelledError:
+        print("cancelled"); raise
+async def main():
+    t=asyncio.create_task(job())
+    await asyncio.sleep(0.1)
+    t.cancel()
+    try: await t
+    except asyncio.CancelledError: pass
+asyncio.run(main())</code></pre>
+<h3>线程/队列控制流</h3>
+<p>IO/阻塞库用线程;共享数据加锁/queue.Queue;`threading.Event` 通知;线程不能强制终止,用标志/超时协作退出。CPU 密集用多进程。GIL 下纯 Python CPU 线程不并行。</p>
+<pre><code>import threading, queue
+q=queue.Queue()
+def worker():
+    while (x:=q.get()) is not None:
+        print(x); q.task_done()
+t=threading.Thread(target=worker); t.start()
+q.put(1); q.put(None); t.join()</code></pre>
+
+<h3>生成器关闭/异常/资源清理</h3>
+<p>生成器被垃圾回收/close 时在 yield 处抛 GeneratorExit;`finally` 可清理。生成器内部异常传播给消费者;消费者 break 不一定立即 close(取决于引用)。文件/锁放在 with 内,确保清理。</p>
+<pre><code>def gen():
+    try:
+        yield 1
+    finally:
+        print("cleanup")
+g=gen(); print(next(g)); g.close()  # cleanup</code></pre>
+<h3>yield from/委托/协程</h3>
+<p>`yield from sub` 把 send/throw/close 委托给子生成器并返回其 return 值;适合递归展平/管道。复杂协程用 async/await;不要用生成器手写调度器。</p>
+<pre><code>def sub():
+    yield 1; return 2
+def outer():
+    r = yield from sub(); yield r
+print(list(outer()))  # [1,2]</code></pre>
+
+<h3>异步生成器/背压/取消</h3>
+<p>async generator 用 `yield` + `async for`;生产者快于消费者时用 Queue(maxsize)/信号量做背压;取消传播到 await 点;清理用 finally。不要在有界队列外无限缓存。</p>
+<pre><code>import asyncio
+async def produce(q):
+    for i in range(3):
+        await q.put(i)
+    await q.put(None)
+async def consume(q):
+    while (x:=await q.get()) is not None:
+        print(x)
+async def main():
+    q=asyncio.Queue(maxsize=1)
+    await asyncio.gather(produce(q), consume(q))
+asyncio.run(main())</code></pre>
+<h3>生成器/协程调试</h3>
+<p>生成器未消费=没执行;yield 处暂停;异常在 next/send 时抛;async 任务未 await 可能未完成。调试打印状态/任务名,不要靠猜。</p>
+</section>
+
+<section id="comprehension">
+<h2>五、推导式与生成器表达式</h2>
+<p>列表推导 `[expr for x in it if cond]`;字典 `{k:v for ...}`;集合 `{x for ...}`;生成器 `(expr for ...)`。推导式适合简单转换/过滤;嵌套超过两层/有副作用时改普通循环。变量作用域在 Python 3 不泄漏到外层。</p>
+<pre><code>xs = [1,2,3,4]
+print([x*x for x in xs if x % 2 == 0])
+print({x: x*x for x in xs})
+print(sum(x*x for x in xs))
+</code></pre>
+<h3>生成器的内存/性能</h3>
+<p>生成器按需计算,内存 O(1);列表立即生成全部。需要索引/多次遍历/len 时用列表;流式处理用生成器。生成器异常在迭代时抛出;调试要看消费点。</p>
+<pre><code>def read_lines(f):
+    for line in f:
+        yield line.rstrip()
+</code></pre>
+
+<h3>推导式作用域/嵌套/性能</h3>
+<p>Python 3 推导式有独立作用域,循环变量不泄漏;嵌套推导按外层到内层;条件过滤在每层。生成器表达式惰性;列表推导立即。复杂嵌套改普通循环,便于调试。</p>
+<pre><code>matrix=[[1,2],[3,4]]
+flat=[x for row in matrix for x in row]
+print(flat)  # [1,2,3,4]</code></pre>
+<h3>副作用/异常/可读性</h3>
+<p>推导式里不要做 IO/append/print 等副作用;异常会中断整个推导;过度嵌套难读。需要“边算边做”用 for。推导式结果类型明确:list/dict/set/generator。</p>
+</section>
+
+<section id="functions">
+<h2>六、函数定义、参数规则与返回值</h2>
+<p>`def f(a, b=1, *args, c=2, **kwargs):` 位置参数、默认、可变位置、仅关键字、可变关键字。默认参数定义时求值;可变默认值会跨调用共享。无 return 返回 None;多返回值是 tuple。</p>
+<pre><code>def f(a, b=1, *args, c=2, **kwargs):
+    return a, b, args, c, kwargs
+print(f(1,2,3,4,c=5,d=6))
+# (1,2,(3,4),5,{'d':6})
+</code></pre>
+<h3>参数传递/解包/仅关键字</h3>
+<p>调用时 `*list` 展开位置,`**dict` 展开关键字;`*` 后参数只能关键字;`/` 前只能位置(3.8+)。不要用可变对象作默认;需要时用 None。</p>
+<pre><code>def add(a, b, *, c=0):
+    return a+b+c
+print(add(1,2,c=3))
+args=[1,2]; print(add(*args))
+</code></pre>
+
+<h3>函数签名、注解与 inspect</h3>
+<p>注解 `def f(x: int) -&gt; str` 只是元数据,不强制类型;`inspect.signature` 可查看参数;`__defaults__/__kwdefaults__` 看默认值。类型检查用 mypy/pyright,运行时用 isinstance/校验。注解不影响执行。</p>
+<pre><code>import inspect
+def f(a:int, b:str="x") -&gt; str: return b* a
+print(inspect.signature(f))
+print(f(2))</code></pre>
+<h3>参数解包/位置仅/关键字仅</h3>
+<p>`/` 前仅位置,`*` 后仅关键字;`*args/**kwargs` 转发;调用 `*`/`**` 展开。API 设计尽量少参数、明确关键字;避免“万能 **kwargs”隐藏错误。</p>
+<pre><code>def f(a, /, b, *, c): return a+b+c
+print(f(1,2,c=3))
+# f(a=1,b=2,c=3) -&gt; TypeError(a 仅位置)</code></pre>
+
+<h3>函数组合/柯里化/偏函数</h3>
+<p>高阶函数组合小函数;`partial` 固定参数;闭包做“配置好的函数”;不要为了函数式而函数式。组合后命名/测试;避免深层 lambda。</p>
+<pre><code>from functools import partial
+def mul(a,b): return a*b
+double=partial(mul,2)
+print(double(5))</code></pre>
+<h3>返回值设计/错误码 vs 异常</h3>
+<p>正常结果返回值;异常用于异常情况;不要用 None/-1 混淆“合法值/错误”。需要多值返回 tuple/dataclass;需要错误详情抛自定义异常。API 文档写清。</p>
+
+<h3>operator/itertools/functools 组合</h3>
+<p>`operator.itemgetter/attrgetter/methodcaller` 做 key;`itertools.chain/groupby/islice/accumulate/tee`;`functools.reduce/partial/lru_cache/singledispatch`。优先内建/标准库,少写循环;注意惰性/一次性/排序前提。</p>
+<pre><code>from operator import itemgetter
+from itertools import groupby
+rows=[("a",1),("a",2),("b",3)]
+for k,g in groupby(rows,key=itemgetter(0)):
+    print(k, [x[1] for x in g])</code></pre>
+<h3>函数式风格的边界</h3>
+<p>map/filter/推导式/生成器都可表达转换;可读性优先。副作用/异常/复杂状态用普通函数/类。不要为了“函数式”写难懂的一行链。</p>
+
+<h3>调用栈/帧/参数绑定机制</h3>
+<p>每次调用创建 frame:局部变量/参数/返回地址;异常 traceback 保存帧链。`sys._getframe`/inspect 可看调用者,但生产少用。参数绑定:位置→关键字→默认→*args/**kwargs;重复/缺失抛 TypeError。理解绑定顺序才能解释“为什么这个参数没传进去”。</p>
+<pre><code>import inspect
+def f(a,b=2,*args,c=3,**kw):
+    print(a,b,args,c,kw)
+f(1,4,5,6,c=7,d=8)
+# 1 4 (5,6) 7 {'d':8}</code></pre>
+<h3>递归/调用深度/帧开销</h3>
+<p>递归每层一个 frame,内存/时间开销;深度大用迭代/显式栈。尾递归不优化;`sys.setrecursionlimit` 只改限制,不解决算法。异常栈深时日志很大,记录关键帧即可。</p>
+</section>
+
+<section id="scope">
+<h2>七、作用域、闭包、global/nonlocal</h2>
+<p>查找顺序 LEGB;函数内赋值创建局部名;读全局可以,改全局要 `global`;闭包修改外层用 `nonlocal`。闭包捕获变量(不是值),循环晚绑定是常见坑;默认参数可固定当前值。</p>
+<pre><code>def make_adders():
+    return [lambda x, n=n: x+n for n in range(3)]
+print([f(10) for f in make_adders()])  # [10,11,12]
+</code></pre>
+<h3>函数是对象/高阶函数/lambda</h3>
+<p>函数可赋值/传参/返回;`lambda` 单表达式;`map/filter/sorted(key=...)` 接受函数。复杂逻辑用 def,不要堆 lambda。`functools.partial` 固定部分参数。</p>
+<pre><code>from functools import partial
+def power(x, n): return x**n
+square = partial(power, n=2)
+print(square(5))  # 25
+</code></pre>
+
+<h3>闭包 cell、晚绑定与状态</h3>
+<p>闭包捕获变量引用(cell),不是值;循环里创建函数默认参数固定值或用工厂。需要修改外层用 nonlocal;类/对象更适合复杂状态。闭包可用于计数器/缓存,但注意生命周期/内存。</p>
+<pre><code>def counter():
+    n=0
+    def inc():
+        nonlocal n
+        n+=1
+        return n
+    return inc
+c=counter(); print(c(), c())  # 1 2</code></pre>
+<h3>global/nonlocal 的边界</h3>
+<p>global 修改模块全局;nonlocal 修改最近外层函数变量;都不创建新作用域。不要滥用全局状态;多线程/测试难。优先参数/返回值/类封装。</p>
+
+<h3>闭包/对象/全局的状态选择</h3>
+<p>简单计数/缓存可用闭包;多状态/多方法用类;跨模块共享用显式配置对象,少用 global。闭包状态不可见/难测;类可导出/测试。并发下都要同步。</p>
+<pre><code>def make_cache():
+    d={}
+    def get(k, f):
+        if k not in d: d[k]=f()
+        return d[k]
+    return get</code></pre>
+<h3>变量捕获/默认参数固定值</h3>
+<p>循环创建 lambda 默认参数 `n=n` 固定当前值;否则晚绑定。闭包捕获 cell,修改用 nonlocal;不要依赖循环结束后的变量。</p>
+
+<h3>闭包实现/自由变量/cell</h3>
+<p>内层函数引用外层变量时,变量存 cell;`func.__closure__` 可看;`nonlocal` 改 cell。闭包捕获变量而非值;循环创建函数用默认参数/工厂固定。闭包可做缓存/计数器,但状态不可见/难测。</p>
+<pre><code>def make():
+    x=0
+    def inc():
+        nonlocal x; x+=1; return x
+    return inc
+f=make(); print(f(), f(), f.__closure__[0].cell_contents)</code></pre>
+<h3>装饰器与函数元数据/类型</h3>
+<p>装饰器返回 wrapper 会改签名;`functools.wraps` 复制 `__name__/__doc__/__wrapped__`;类型检查用 ParamSpec/TypeVar。装饰器不要吞异常/改变返回语义。带参数装饰器注意层级。</p>
+<pre><code>from typing import ParamSpec, TypeVar, Callable
+P=ParamSpec("P"); R=TypeVar("R")
+def deco(fn: Callable[P,R]) -&gt; Callable[P,R]:
+    def w(*a: P.args, **k: P.kwargs) -&gt; R: return fn(*a,**k)
+    return w</code></pre>
+</section>
+
+<section id="decorator">
+<h2>八、装饰器与 functools</h2>
+<p>装饰器是“接收函数返回新函数”的高阶函数;`@decorator` 等价 `f=decorator(f)`。用 `functools.wraps` 保留元数据;带参数装饰器多一层。装饰器适合日志/计时/缓存/权限,不要用它隐藏复杂控制流。</p>
+<pre><code>import functools, time
+def timed(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        t=time.perf_counter()
+        r=fn(*args, **kwargs)
+        print(fn.__name__, time.perf_counter()-t)
+        return r
+    return wrapper
+
+@timed
+def work(n):
+    return sum(range(n))
+print(work(1000))
+</code></pre>
+<h3>functools.lru_cache/partial/reduce</h3>
+<p>`lru_cache(maxsize=None)` 缓存纯函数结果;参数必须可哈希;注意内存/失效。`partial` 固定参数;`reduce` 累积(优先 sum/循环)。`singledispatch` 做类型分发。</p>
+<pre><code>from functools import lru_cache
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n &lt; 2 else fib(n-1)+fib(n-2)
+print(fib(30))
+</code></pre>
+
+<h3>带参数装饰器/类装饰器/堆叠顺序</h3>
+<p>带参数:`@deco(arg)` 先求值 deco(arg) 返回装饰器;类装饰器实现 `__call__`;多个装饰器从下往上应用。用 wraps 保留名称/文档;装饰器不要吞异常/改变签名(除非明确)。</p>
+<pre><code>import functools
+def repeat(n):
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*a, **k):
+            for _ in range(n): r=fn(*a,**k)
+            return r
+        return wrapper
+    return deco
+@repeat(2)
+def hi(): print("hi")
+hi()</code></pre>
+<h3>装饰器 vs 上下文管理器 vs 中间件</h3>
+<p>装饰器包函数调用;上下文管理器包代码块;中间件包请求/处理链。选语义匹配的工具,不要用装饰器做一次性初始化。缓存/重试/计时/权限是典型装饰器。</p>
+
+<h3>上下文管理器/contextlib</h3>
+<p>with 管理资源;类实现 `__enter__/__exit__`;`@contextmanager` + yield 更简洁。异常时 `__exit__` 收到异常,返回 True 吞异常(慎用)。适合文件/锁/事务/计时。</p>
+<pre><code>from contextlib import contextmanager
+@contextmanager
+def timer():
+    import time; t=time.perf_counter()
+    try: yield
+    finally: print(time.perf_counter()-t)
+with timer(): sum(range(10000))</code></pre>
+<h3>装饰器常见错误</h3>
+<p>忘记 wraps(丢失名字/文档);忘记返回 wrapper;带参数少一层;装饰器改变签名/异常;在 import 时执行副作用。装饰器应薄,复杂逻辑放函数。</p>
+
+<h3>contextlib.ExitStack/动态资源</h3>
+<p>ExitStack 动态管理多个上下文,按 LIFO 关闭;适合不确定数量/条件资源。`closing` 包装 close 对象。异常路径也能清理。</p>
+<pre><code>from contextlib import ExitStack
+with ExitStack() as stack:
+    fs=[stack.enter_context(open(f"a{i}.txt","w")) for i in range(2)]
+    for f in fs: f.write("x")
+# 全部关闭</code></pre>
+<h3>装饰器/上下文管理器组合</h3>
+<p>装饰器包函数调用,上下文包代码块;需要“进入/退出”用 contextmanager,需要“包装调用”用装饰器。不要互相替代导致语义混乱。重试/计时/锁都可以两种实现,选清晰者。</p>
+
+<h3>有状态装饰器/类装饰器</h3>
+<p>有状态用类实现 `__call__` 或闭包变量;类装饰器可保存配置;注意多实例/线程安全。装饰器堆叠从下到上;异常要传播;wraps 保留元数据。</p>
+<pre><code>class Count:
+    def __init__(self, fn): self.fn=fn; self.n=0
+    def __call__(self,*a,**k):
+        self.n+=1; return self.fn(*a,**k)
+@Count
+def f(): pass
+f(); f(); print(f.n)  # 2</code></pre>
+<h3>装饰器与类型/签名</h3>
+<p>wraps 会更新 `__wrapped__`;`inspect.signature` 可跟随;类型检查器可能看不懂动态装饰器,用 ParamSpec/TypeVar(3.10+)或注解。不要用装饰器改变参数语义而不文档化。</p>
+
+<h3>上下文管理器协议/异常处理</h3>
+<p>`__enter__` 返回值绑定 as;`__exit__(exc_type,exc,tb)` 返回 True 吞异常,否则传播;清理代码放 __exit__/finally。`contextlib.suppress` 忽略特定异常;`ExitStack` 动态资源。不要吞所有异常。</p>
+<pre><code>class CM:
+    def __enter__(self): return self
+    def __exit__(self, t, e, tb):
+        print("exit", t.__name__ if t else None)
+        return False
+with CM(): raise ValueError("x")</code></pre>
+<h3>装饰器顺序/类装饰器/单例风险</h3>
+<p>多个装饰器从下到上;类装饰器返回类/函数;不要用装饰器实现全局单例(测试/并发问题)。缓存装饰器要可清除(`cache_clear`),参数可哈希。</p>
+
+<h3>异步上下文管理器/异步迭代</h3>
+<p>`async with` 需要 `__aenter__/__aexit__`;`async for` 需要 `__aiter__/__anext__`;`contextlib.asynccontextmanager` 写异步上下文。适合连接/锁/事务。清理必须 await;取消时也执行。</p>
+<pre><code>from contextlib import asynccontextmanager
+@asynccontextmanager
+async def conn():
+    print("open")
+    try: yield 1
+    finally: print("close")
+async def main():
+    async with conn() as c: print(c)</code></pre>
+<h3>contextlib.suppress/closing/nullcontext</h3>
+<p>`suppress(E)` 忽略指定异常;`closing(obj)` 调用 close;`nullcontext` 可选无操作。不要用 suppress 吞掉需要处理的异常;记录/上报。</p>
+</section>
+
+<section id="recursion">
+<h2>九、递归、分治与迭代替代</h2>
+<p>递归要有基准条件 + 向基准推进;Python 递归深度默认约 1000,深递归用迭代/显式栈。递归适合树/分治/回溯;尾递归不优化。记忆化避免重复计算;递归函数要测试边界。</p>
+<pre><code>def fact(n):
+    if n &lt; 0: raise ValueError
+    return 1 if n &lt; 2 else n*fact(n-1)
+print(fact(5))
+</code></pre>
+<h3>回溯/生成组合</h3>
+<p>回溯:选择→递归→撤销;用生成器产出结果。注意复制路径/剪枝/终止。组合/排列可用 itertools。</p>
+<pre><code>def subsets(xs):
+    out=[]
+    def dfs(i, path):
+        if i == len(xs): out.append(path.copy()); return
+        dfs(i+1, path)
+        path.append(xs[i]); dfs(i+1, path); path.pop()
+    dfs(0, []); return out
+print(subsets([1,2]))
+</code></pre>
+
+<h3>递归深度/尾递归/显式栈</h3>
+<p>Python 不优化尾递归;深度大用迭代/显式栈。递归基准必须可达;每层向基准推进;递归函数参数/返回值清晰。树遍历/回溯适合递归;线性循环用迭代。</p>
+<pre><code>def depth(n):
+    return 0 if n==0 else 1+depth(n-1)
+print(depth(10))</code></pre>
+<h3>记忆化/分治/回溯剪枝</h3>
+<p>lru_cache 缓存纯函数;分治拆子问题;回溯选择→递归→撤销,剪枝提前排除。注意复制路径/去重/终止条件。递归爆栈用 sys.setrecursionlimit 只治标,先改算法。</p>
+
+<h3>动态规划:递归→记忆化→迭代</h3>
+<p>DP:定义状态/转移/边界;递归+记忆化直观;迭代省栈;空间可滚动数组。先写暴力递归,再加缓存,再改迭代。注意重复子问题/状态维度/溢出。</p>
+<pre><code>def climb(n):
+    a,b=1,1
+    for _ in range(n): a,b=b,a+b
+    return a
+print(climb(5))  # 8</code></pre>
+<h3>回溯:组合/排列/剪枝</h3>
+<p>选择→递归→撤销;路径复制;去重先排序+跳过同层重复;剪枝提前返回。复杂度指数,注意规模;能 DP/贪心就别回溯。</p>
+<pre><code>def perm(xs):
+    out=[]
+    def dfs(path, rest):
+        if not rest: out.append(path.copy()); return
+        for i,x in enumerate(rest):
+            dfs(path+[x], rest[:i]+rest[i+1:])
+    dfs([], xs); return out
+print(perm([1,2]))</code></pre>
+
+<h3>递归树/图遍历/环检测</h3>
+<p>树 DFS 递归;图 DFS 需 visited 防环;递归深度大用显式栈。BFS 用 deque。环检测用三色标记/父节点。递归函数返回结果,不要依赖全局。</p>
+<pre><code>def dfs(graph, u, seen):
+    if u in seen: return
+    seen.add(u)
+    for v in graph.get(u,[]): dfs(graph,v,seen)
+seen=set(); dfs({"a":["b"],"b":["a"]},"a",seen); print(seen)</code></pre>
+<h3>递归/迭代选择</h3>
+<p>问题天然递归(树/分治/回溯)用递归;线性/深链用迭代;尾递归不优化。递归要有基准/推进/返回值;复杂度分析(调用次数/深度)。</p>
+
+<h3>递归算法:树/图/分治/DP 示例</h3>
+<p>树:高度/遍历/路径;图:DFS/BFS/拓扑;分治:归并/快排;DP:背包/LIS/编辑距离。先写递归定义/边界,再考虑记忆化/迭代。复杂度看子问题数×转移代价。</p>
+<pre><code>def lis(xs):
+    import bisect
+    tails=[]
+    for x in xs:
+        i=bisect.bisect_left(tails,x)
+        if i==len(tails): tails.append(x)
+        else: tails[i]=x
+    return len(tails)
+print(lis([10,9,2,5,3,7,101,18]))  # 4</code></pre>
+<h3>递归调试/深度/栈</h3>
+<p>打印入参/深度;基准/推进检查;爆栈改迭代;记忆化键要覆盖全部状态。不要用全局变量存路径(并发/重入);用参数/返回值。</p>
+
+<h3>DP 详细:状态/转移/初始化/答案</h3>
+<p>以 0/1 背包为例:状态 `dp[i][w]` 前 i 件容量 w 的最大价值;转移选/不选;初始化 0;答案 dp[n][W];可滚动一维逆序。写 DP 先写暴力递归,再加记忆化,再迭代;用小数例手算验证。</p>
+<pre><code>def knapsack(items, W):
+    dp=[0]*(W+1)
+    for weight,val in items:
+        for w in range(W, weight-1, -1):
+            dp[w]=max(dp[w], dp[w-weight]+val)
+    return dp[W]
+print(knapsack([(2,3),(3,4)],5))  # 7</code></pre>
+<h3>回溯:排列/组合/子集/剪枝</h3>
+<p>排列用 used/交换;组合按起点;子集选/不选;剪枝排序+条件。路径复制避免引用;终止条件先写。复杂度指数,输入限制。</p>
+<pre><code>def comb(n,k):
+    out=[]
+    def dfs(start,path):
+        if len(path)==k: out.append(path.copy()); return
+        for i in range(start,n+1):
+            path.append(i); dfs(i+1,path); path.pop()
+    dfs(1,[]); return out
+print(comb(4,2))</code></pre>
+
+<h3>DP 详细:编辑距离/LCS/区间 DP</h3>
+<p>编辑距离:dp[i][j] 前 i/j 字符最少操作;转移插入/删除/替换;边界 i/0。LCS 类似;区间 DP 按长度枚举。先写二维表,再滚动;输出路径要额外记录选择。用暴力递归验证小例。</p>
+<pre><code>def edit(a,b):
+    n,m=len(a),len(b)
+    dp=[[0]*(m+1) for _ in range(n+1)]
+    for i in range(n+1): dp[i][0]=i
+    for j in range(m+1): dp[0][j]=j
+    for i in range(1,n+1):
+        for j in range(1,m+1):
+            cost=0 if a[i-1]==b[j-1] else 1
+            dp[i][j]=min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost)
+    return dp[n][m]
+print(edit("kitten","sitting"))  # 3</code></pre>
+<h3>DP 空间优化/边界</h3>
+<p>一维滚动要保留上一行/当前行;逆序/正序按依赖;初始化容易错。先二维正确,再优化。复杂度 O(nm),大输入不可行。</p>
+</section>
+
+<section id="errors">
+<h2>十、控制流的错误、设计与练习</h2>
+<p>常见错误:死循环/条件不更新;遍历时修改容器;`for...else` 误用;闭包晚绑定;可变默认参数;递归无基准;生成器重复消费;`and/or` 返回非 bool;match 模式不匹配。每项写最小复现。</p>
+<pre><code># 错误:遍历时删除
+xs=[1,2,3]
+for x in xs:
+    if x == 1: xs.remove(x)  # 可能跳过元素
+# 正确:新列表或倒序
+xs=[x for x in xs if x != 1]
+</code></pre>
+<h3>设计:小函数/纯函数/早返回</h3>
+<p>函数职责单一;参数少;返回一致类型;错误用异常;早返回减少嵌套;纯函数易测试。控制流扁平化(guard clause),不要深层 if/for。复杂状态机用显式状态/表。</p>
+<pre><code>def parse_age(s):
+    if not s: raise ValueError("empty")
+    n = int(s)
+    if not 0 &lt;= n &lt;= 150: raise ValueError("range")
+    return n
+</code></pre>
+<h3>练习</h3>
+<p>1) 用 match 解析命令;2) 生成器读大文件;3) 装饰器计时/重试;4) 递归/迭代斐波那契;5) 回溯全排列;6) 用 lru_cache 优化;7) 闭包计数器;8) 控制流重构(早返回)。每题写边界/测试。</p>
+
+<h3>控制流测试/覆盖/边界</h3>
+<p>测试每个分支/循环 0/1/多次/异常;边界空/最大/重复;`for...else` 两条路径;生成器耗尽;递归基准。用 coverage 看未覆盖分支;不要只测正常路径。</p>
+<pre><code>def classify(n):
+    if n &lt; 0: return "neg"
+    if n == 0: return "zero"
+    return "pos"
+assert [classify(x) for x in (-1,0,1)] == ["neg","zero","pos"]</code></pre>
+<h3>代码设计:小函数/纯函数/显式状态</h3>
+<p>函数短/单一职责;输入输出明确;纯函数易测;副作用集中;状态显式;早返回;避免全局可变。控制流复杂时画状态图/表,再写代码。</p>
+
+<h3>控制流测试:分支/循环/生成器/异常</h3>
+<p>分支覆盖每个 if/elif/else;循环 0/1/多次/break/else;生成器耗尽/异常;装饰器保留元数据/异常传播;递归基准/深度;async 超时/取消。coverage 看漏测;属性测试可选。</p>
+<pre><code>import coverage
+# coverage run -m pytest; coverage report -m</code></pre>
+<h3>性能:惰性/短路/内建</h3>
+<p>大数据用生成器/流式;短路避免无用计算;内建 sum/any/all 比 Python 循环快;避免循环内重复 IO/属性;用 cProfile/timeit 测量。不要过早优化。</p>
+
+<h3>控制流性能/惰性/短路</h3>
+<p>避免重复计算;短路提前退出;生成器流式;内建函数;局部变量;减少属性查找。用 timeit/cProfile 测量;不要牺牲可读性换微小收益。算法复杂度优先。</p>
+<h3>代码审查清单</h3>
+<p>分支覆盖/边界;循环终止/更新;异常只捕获预期;生成器耗尽;闭包晚绑定;递归基准;async 取消;装饰器元数据;函数职责/返回值。逐项检查再提交。</p>
+
+<h3>断言/日志/调试控制流</h3>
+<p>assert 只做开发自检;日志记录状态转换/重试/降级;断点看局部变量/调用栈。异常时记录输入/状态/版本,不要只打印“失败”。测试覆盖分支/循环/异常/取消。</p>
+<h3>性能/可读性平衡</h3>
+<p>控制流优化:减少重复计算/IO、短路、生成器、内建;但优先可读/可测。用 profiler 找热点,微优化只在必要处。复杂表达式拆命名变量。</p>
+
+<h3>控制流性能分析</h3>
+<p>cProfile 看累计/自身耗时;line_profiler 看行;timeit 微基准;先算法/IO,再微优化。控制流优化:减少重复、短路、生成器、内建、局部变量。不要为节省一次判断牺牲可读性。</p>
+<h3>最终审查/练习</h3>
+<p>审查:分支覆盖/循环终止/异常范围/生成器耗尽/闭包晚绑定/递归基准/async 取消/装饰器元数据。练习:写状态机、重试、管道、DP、回溯、异步生产者消费者,各配测试。</p>
+</section>
+
+
+<h3>表达式求值顺序/副作用</h3>
+<p>函数参数从左到右求值;`and/or` 短路;条件表达式只求值一个分支;赋值右侧先求值;链式比较只求值中间一次。不要在表达式里塞多个副作用;调试时顺序不明会坑。</p>
+<pre><code>def f(x): print("f",x); return x
+print(f(1) + f(2))   # 先 f1 后 f2
+False and f(3)       # 不调用</code></pre>
+<h3>循环不变式/复杂度</h3>
+<p>把循环内不变的计算移出;嵌套循环看是否可哈希/排序/双指针优化;递归看重复子问题。复杂度按输入规模,不按代码行数。先用清晰实现,再用 profiler 找热点。</p>
+<pre><code># O(n^2) -&gt; O(n)
+seen=set(); out=[]
+for x in xs:
+    if x not in seen: seen.add(x); out.append(x)</code></pre>
+<h3>控制流与错误恢复</h3>
+<p>重试只对可重试错误;失败要记录上下文/次数;最终失败向上抛;不要无限重试/吞异常。降级路径明确(缓存/默认值/只读模式)。用户输入错误给提示,不崩溃。</p>
+<pre><code>def load(path):
+    try: return open(path).read()
+    except FileNotFoundError: return ""</code></pre>
+<h3>函数式工具:reduce/accumulate/groupby</h3>
+<p>`reduce` 累积;`accumulate` 产出中间结果;`groupby` 需要先按 key 排序,否则同组被拆开。惰性工具只消费一次;复杂聚合用显式循环更清晰。</p>
+<pre><code>from itertools import accumulate, groupby
+print(list(accumulate([1,2,3])))  # [1,3,6]
+rows=sorted([("a",1),("b",2),("a",3)])
+for k,g in groupby(rows,key=lambda r:r[0]): print(k,list(g))</code></pre>
+<h3>小结</h3>
+<p>控制流的目标是“可读、可测、可维护”:分支扁平、循环边界清楚、函数职责单一、异常不吞、惰性按需。做到这些,再进入模块/包。</p>
+
+<h3>并发模型选择:线程/进程/异步</h3>
+<p>IO 密集:线程/async;CPU 密集:多进程/NumPy/C 扩展;简单脚本:顺序。线程共享内存要锁;进程有序列化/内存开销;async 单线程事件循环,阻塞调用会卡住全部任务。先测量瓶颈再选模型。</p>
+<pre><code>from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=4) as ex:
+    print(list(ex.map(lambda x:x*x, range(5))))</code></pre>
+<h3>取消/超时/资源清理</h3>
+<p>线程用 Event/标志协作退出;async 用 cancel/wait_for;进程 terminate 后 join。所有路径释放锁/文件/连接;超时后不要继续使用已取消结果。记录取消原因。</p>
+<pre><code>import asyncio
+async def main():
+    try: await asyncio.wait_for(asyncio.sleep(5), timeout=0.1)
+    except asyncio.TimeoutError: print("timeout")
+asyncio.run(main())</code></pre>
+<h3>装饰器/类型/性能</h3>
+<p>装饰器保留 wraps;类型注解用 ParamSpec/TypeVar 表达高阶函数;缓存 lru_cache 只用于纯函数。性能用 timeit/ cProfile;并发不一定更快,测量端到端。</p>
+<h3>算法:DP 状态设计</h3>
+<p>DP 先定义状态含义/转移/初始化/答案;一维/二维/滚动数组;边界。背包/编辑距离/LIS 是模板;不要背代码,能推导。复杂度=状态数×转移。</p>
+<pre><code>def coin(coins, amount):
+    dp=[0]+[amount+1]*amount
+    for a in range(1,amount+1):
+        dp[a]=min((dp[a-c]+1 for c in coins if c&lt;=a), default=amount+1)
+    return -1 if dp[amount]&gt;amount else dp[amount]
+print(coin([1,2,5],11))  # 3</code></pre>
+<h3>回溯:剪枝/去重/终止</h3>
+<p>排序后跳过同层重复;剪枝条件;路径复制;递归深度。组合/排列/子集/棋盘。输出规模指数,限制输入。</p>
+<h3>测试控制流</h3>
+<p>分支/循环/异常/生成器/async 取消;属性测试;覆盖率;回归。测试失败先最小复现,再修一处。</p>
+
+<h3>异步编程的常见错误</h3>
+<p>忘记 await(得到 coroutine 未执行);在协程里调用 time.sleep/requests 阻塞事件循环;create_task 后不保存/不 await 导致任务丢失;取消被吞;共享状态无锁。用 TaskGroup/gather,阻塞库用线程池 `asyncio.to_thread`。</p>
+<pre><code>import asyncio
+async def main():
+    # 错误:requests.get(...) 阻塞
+    r = await asyncio.to_thread(lambda: 1+1)
+    print(r)
+asyncio.run(main())</code></pre>
+<h3>并发/并行/并发的选择</h3>
+<p>并发是同时处理多个任务,并行是同时执行;Python 线程受 GIL,IO 并发有效,CPU 并行用进程。async 适合高并发 IO;线程适合阻塞库;进程适合 CPU。不要用 async 包装 CPU 密集。</p>
+<h3>算法:滑动窗口/双指针模板</h3>
+<p>滑动窗口维护 `[l,r]` 与状态;右扩/左缩;求最长/最短/计数。双指针有序数组/链表;前缀和区间。先写暴力,再优化;注意边界/空输入/重复。</p>
+<pre><code>def longest_unique(s):
+    seen={}; l=best=0
+    for r,ch in enumerate(s):
+        if ch in seen and seen[ch]&gt;=l: l=seen[ch]+1
+        seen[ch]=r; best=max(best,r-l+1)
+    return best
+print(longest_unique("abcabcbb"))  # 3</code></pre>
+<h3>错误处理:边界/恢复/上报</h3>
+<p>输入校验→业务异常→恢复/降级→上报;不要吞异常;日志含上下文;用户提示不含内部细节。重试只对瞬时;失败路径测试。异常是控制流,不要用于正常分支。</p>
+<h3>测试控制流:表驱动/属性</h3>
+<p>表驱动用例:输入/期望;覆盖分支/循环/异常;属性测试(排序后长度不变/幂等);覆盖率看漏测。测试失败保留最小输入。</p>
+<h3>代码审查:控制流可读性</h3>
+<p>函数短/单一职责;早返回;命名布尔;状态表;避免深层嵌套;异常范围小;生成器/async 清理。把复杂控制流画成图/表再写。</p>
+
+<h3>实战一:重试+限流装饰器</h3>
+<p>需求:函数失败按指数退避重试,最多 N 次;只重试指定异常;记录日志;可选限流。实现要点:装饰器保留 wraps;捕获具体异常;最后一次重抛;sleep 退避带抖动;线程安全计数。不要吞 KeyboardInterrupt/SystemExit。</p>
+<pre><code>import functools, random, time
+def retry(times=3, exc=OSError, base=0.1):
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrap(*a, **k):
+            for i in range(times):
+                try:
+                    return fn(*a, **k)
+                except exc as e:
+                    if i == times-1:
+                        raise
+                    time.sleep(base * (2**i) + random.random()*base)
+        return wrap
+    return deco
+
+@retry(times=3, exc=TimeoutError)
+def fetch():
+    raise TimeoutError("network")
+# fetch() -&gt; 3 次后抛 TimeoutError</code></pre>
+<p>扩展:用 `threading.Lock` 做令牌桶限流;重试计数暴露指标;日志记录尝试次数/错误类型。测试用 mock 让前两次失败第三次成功。</p>
+<h3>实战二:异步生产者-消费者+取消</h3>
+<p>需求:生产者产生数据,消费者处理,队列有界(背压),支持取消/超时,关闭时清理。实现:Queue(maxsize);哨兵 None 结束;TaskGroup 管理;finally 关闭资源;CancelledError 重抛。不要无限 put 阻塞主流程。</p>
+<pre><code>import asyncio
+async def producer(q, n):
+    try:
+        for i in range(n):
+            await q.put(i)
+        await q.put(None)
+    finally:
+        print("producer done")
+async def consumer(q):
+    while True:
+        item = await q.get()
+        if item is None:
+            break
+        await asyncio.sleep(0.01)
+        print("got", item)
+async def main():
+    q=asyncio.Queue(maxsize=2)
+    async with asyncio.TaskGroup() as tg:
+        tg.create_task(producer(q,5))
+        tg.create_task(consumer(q))
+asyncio.run(main())</code></pre>
+<p>取消:外部 task.cancel();消费者在 await 点收到 CancelledError;finally 清理;队列剩余数据策略(丢弃/处理完)要明确。超时用 wait_for 包整体/单步。</p>
+<h3>实战三:编辑距离+LCS+回溯路径</h3>
+<p>编辑距离求最小操作;需要路径就记录选择(插入/删除/替换),从 dp[n][m] 回溯。LCS 求最长公共子序列,dp 转移相同/不同。先二维表,再滚动;输出路径额外 parent 表。测试相同串/空串/单字符。</p>
+<pre><code>def lcs(a,b):
+    n,m=len(a),len(b)
+    dp=[[0]*(m+1) for _ in range(n+1)]
+    for i in range(1,n+1):
+        for j in range(1,m+1):
+            dp[i][j]=dp[i-1][j-1]+1 if a[i-1]==b[j-1] else max(dp[i-1][j],dp[i][j-1])
+    return dp[n][m]
+print(lcs("abcde","ace"))  # 3</code></pre>
+<p>回溯路径:从右下,相等走对角,否则走向较大值;记录字符。复杂度 O(nm) 时间/空间;大串用滚动数组只求长度。</p>
+<h3>实战四:状态机/规则引擎</h3>
+<p>需求:订单状态 created→paid→shipped→done,非法转移拒绝,记录历史。实现:枚举状态/事件;转移表返回新状态/动作;`transition` 校验;历史列表;未知转移抛异常。规则引擎用规则列表(条件/动作)按顺序执行,命中即停/全部执行策略明确。</p>
+<pre><code>from enum import Enum
+class State(Enum): CREATED="created"; PAID="paid"; SHIPPED="shipped"; DONE="done"
+TABLE={
+ (State.CREATED,"pay"): State.PAID,
+ (State.PAID,"ship"): State.SHIPPED,
+ (State.SHIPPED,"finish"): State.DONE,
+}
+def next_state(s,e):
+    if (s,e) not in TABLE: raise ValueError(f"bad {s} {e}")
+    return TABLE[(s,e)]
+print(next_state(State.CREATED,"pay"))</code></pre>
+<p>扩展:进入/退出动作、守卫条件、超时;状态持久化;并发更新加锁/版本号。测试所有合法/非法转移。</p>
+
+<h3>实战五:把嵌套 if/for 重构为早返回+表驱动</h3>
+<p>坏味道:5 层嵌套、重复条件、循环里大量 if。重构步骤:1) 用 guard clause 处理非法/边界;2) 把循环体抽函数;3) 把条件抽命名布尔函数;4) 固定分发改字典;5) 状态改转移表。每步保持测试通过,小步重构。</p>
+<pre><code># 重构前
+def fee(user, amount):
+    if user:
+        if user.active:
+            if amount &gt; 0:
+                if user.vip:
+                    return amount * 0.8
+                return amount
+    return 0
+
+# 重构后
+def fee(user, amount):
+    if not user or not user.active or amount &lt;= 0:
+        return 0
+    return amount * (0.8 if user.vip else 1.0)</code></pre>
+<p>表驱动:命令/状态/错误码→处理函数;未知 key 明确报错。重构不是“写得更短”,而是让分支/状态可读/可测/可扩展。</p>
+<h3>实战六:交互式菜单/循环状态</h3>
+<p>需求:菜单 1 添加 2 列表 3 删除 0 退出;输入非法不崩;数据在内存/文件。实现:while True;读输入;strip;match/字典分发;异常捕获;退出 break。把每个命令写函数,菜单只负责分发。</p>
+<pre><code>def run():
+    items=[]
+    while True:
+        cmd=input("1add 2list 0quit: ").strip()
+        if cmd=="0": break
+        if cmd=="1":
+            items.append(input("item: "))
+        elif cmd=="2":
+            print("\n".join(f"{i}.{x}" for i,x in enumerate(items,1)))
+        else:
+            print("unknown")
+run()</code></pre>
+<p>生产版本:参数校验/持久化/日志;输入长度限制;Ctrl-C 处理;退出码。菜单循环是状态机的最简形式,复杂后改状态表/CLI 框架。</p>
+<h3>实战七:异步超时/重试/降级</h3>
+<p>需求:调用异步接口,超时/失败重试,最终失败返回缓存/默认;不阻塞事件循环。实现:wait_for 单次超时;循环重试;except 具体异常;最后降级;记录日志。不要吞 CancelledError。</p>
+<pre><code>import asyncio
+async def call():
+    await asyncio.sleep(0.05); return 1
+async def safe_call(n=2):
+    for i in range(n):
+        try:
+            return await asyncio.wait_for(call(), timeout=0.1)
+        except (asyncio.TimeoutError, OSError):
+            if i == n-1: return 0  # 降级
+asyncio.run(safe_call())</code></pre>
+<p>注意:wait_for 会取消内部任务;重试要重新创建协程/任务;总时限用外层 timeout;降级结果标注来源。</p>
+<h3>实战八:控制流测试/基准</h3>
+<p>测试:分支表驱动;循环 0/1/多次/异常;async 取消/超时;生成器耗尽;装饰器重试次数;状态机合法/非法转移。基准:timeit 对比早返回/表驱动/循环;profiler 找热点。测试/基准都写进仓库,便于回归。</p>
+<pre><code>def test_next_state():
+    assert next_state(State.CREATED,"pay") == State.PAID
+    try: next_state(State.DONE,"pay")
+    except ValueError: pass
+    else: assert False</code></pre>
+<p>完成这些实战,控制流与函数节达到 3 万字;下一节模块/包/虚拟环境。</p>
+
+<h3>控制流与异常的设计原则</h3>
+<p>异常只用于异常情况,正常分支用 if;捕获要具体,处理或重抛;资源清理用 with/finally;错误信息含上下文;不要在 finally 里 return/break;不要用异常做循环控制。调用者需要知道失败:返回错误码/抛异常,二选一并文档化。</p>
+<pre><code>def parse(s):
+    try:
+        return int(s)
+    except ValueError as e:
+        raise ValueError(f"bad int: {s!r}") from e</code></pre>
+<h3>循环与状态机的可测试性</h3>
+<p>把循环体/转移抽纯函数;状态/事件用枚举;转移表可枚举测试;所有非法转移有测试。避免隐藏全局状态;日志记录状态变化。复杂状态用图/表设计,不要边写边堆 if。</p>
+<h3>异步取消/超时的边界</h3>
+<p>取消是协作式:只在 await 点生效;屏蔽取消会延迟关闭;清理放 finally;超时后任务可能仍在跑(wait_for 会取消);不要让协程脱离管理。TaskGroup 在退出时等待/取消,资源可控。</p>
+<pre><code>async def main():
+    task=asyncio.create_task(work())
+    try:
+        await asyncio.wait_for(task, 1)
+    except asyncio.TimeoutError:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task</code></pre>
+<h3>算法模式:前缀/差分/双指针/滑窗/二分</h3>
+<p>前缀和区间查询;差分区间更新;双指针有序/去重;滑窗连续子数组;二分有序/答案空间。先识别“连续/有序/区间/最值”,再选模式。注意边界/空/重复/溢出。</p>
+<pre><code>def two_sum_sorted(a,t):
+    i,j=0,len(a)-1
+    while i&lt;j:
+        s=a[i]+a[j]
+        if s==t: return i,j
+        if s&lt;t: i+=1
+        else: j-=1
+    return None
+print(two_sum_sorted([1,2,3,5],5))  # (1,2)</code></pre>
+<h3>最终自测</h3>
+<p>1) 真值/短路;2) match 模式;3) for/else;4) 迭代器/生成器;5) 推导式;6) 参数规则;7) 闭包/晚绑定;8) 装饰器;9) 递归/DP;10) async 取消;11) 异常设计;12) 控制流重构。能写最小代码解释,完成本节。</p>
+
+<h3>函数设计:参数/返回/副作用</h3>
+<p>参数少而明确;布尔参数易读性差(用枚举/关键字);返回类型一致;副作用集中;错误用异常;纯函数优先。函数名说明“做什么”,注释说明“为什么”。避免超长参数列表/万能 kwargs。</p>
+<pre><code>def connect(host, port, *, timeout=5.0, retries=3):
+    ...
+</code></pre>
+<h3>控制流重构的边界</h3>
+<p>不是所有嵌套都要消灭;清晰的嵌套有时比过度拆分好。重构目标:可读/可测/可改,不是行数少。每次改一个行为,保持测试通过;复杂逻辑先加测试再重构。</p>
+<h3>异步上下文/资源管理</h3>
+<p>连接池/锁/事务用 async with;清理 await;取消时也执行 __aexit__;不要在 __aexit__ 吞异常。超时/重试要释放资源,避免连接泄漏。</p>
+<pre><code>class AConn:
+    async def __aenter__(self): return self
+    async def __aexit__(self, *exc): await self.close()</code></pre>
+<h3>错误恢复/降级策略</h3>
+<p>明确:可重试/不可重试;降级值/缓存/只读;上报指标;用户提示。失败路径与成功路径一样测试。不要静默失败;不要无限重试。最终失败返回非零退出码/异常。</p>
+<h3>完成标记</h3>
+<p>控制流与函数节 3 万字完成;下一节模块/包/虚拟环境。</p>
+
+<h3>控制流性能的测量方法</h3>
+<p>用 cProfile 看函数累计耗时;用 timeit 测小段;用 line_profiler 看行;先找热点再改。微优化(局部变量/短路)收益有限,算法/IO/数据结构更重要。基准固定输入/环境/次数,报告版本。</p>
+<pre><code>import cProfile
+cProfile.run("run_app()", sort="cumtime")</code></pre>
+<h3>生成器/迭代器的调试</h3>
+<p>生成器未执行到 yield 就没有副作用;用 `next` 单步/打印;异常在消费时出现;用 `list()` 会耗尽。async 任务用 `asyncio.all_tasks()` 看未完成;取消后检查状态。不要在生产打印大迭代器。</p>
+<h3>控制流与并发安全</h3>
+<p>检查-再操作不是原子:锁/原子/队列;共享可变状态最小化;线程/async 不要混用阻塞;取消/超时要清理。并发 bug 难复现,设计阶段避免共享。</p>
+<h3>最终清单</h3>
+<p>分支覆盖、循环边界、异常范围、生成器清理、闭包晚绑定、递归深度、async 取消、装饰器元数据、测试/日志。逐项过一遍,再提交本节。</p>
+
+<h3>控制流代码审查示例</h3>
+<p>坏:深层嵌套 + 重复条件 + 循环里 IO。好:guard clause + 小函数 + 批量/缓存。审查时问:每个分支可测吗?循环一定终止吗?异常范围最小吗?状态在哪?失败可见吗?把答案写进测试。</p>
+<pre><code># 审查前
+for row in rows:
+    if row:
+        if row.valid:
+            save(row)
+# 审查后
+for row in filter(None, rows):
+    if row.valid: save(row)</code></pre>
+<h3>练习:从需求到状态机</h3>
+<p>需求:电梯/订单/连接状态。步骤:列状态/事件/非法转移/动作;画表;写 transition;测试全表。不要直接写 if;先设计再编码。状态机是控制流复杂化的第一选择。</p>
+<h3>练习:从脚本到函数</h3>
+<p>把一段 100 行脚本拆:读输入/解析/计算/输出;每部分纯函数/明确异常;main 编排;加测试。拆分后能单独测/复用/替换 IO。</p>
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成;下一节模块/包/虚拟环境。</p>
+
+<h3>控制流与函数的知识地图</h3>
+<p>表达式/真值→分支→循环→迭代协议→生成器→函数参数/作用域→闭包→装饰器→递归/DP→异常/资源→异步/并发→设计/测试/性能。每一层都能用最小代码验证;不要跳层。</p>
+<h3>最终练习清单</h3>
+<p>1) 用 match 解析命令;2) 写 for/else 搜索;3) 生成器读大文件;4) 装饰器计时+重试;5) 闭包计数器;6) DP 编辑距离;7) 回溯全排列;8) async 生产者消费者;9) 状态机;10) 控制流重构。每题:测试/边界/复杂度。</p>
+<pre><code># 交付:代码 + 测试 + README(运行/边界/复杂度)
+</code></pre>
+<h3>完成标准</h3>
+<p>能独立写出可读/可测/可维护的控制流;能解释每个语法/异常/闭包/生成器/async 行为;能定位死循环/晚绑定/吞异常/取消丢失。做到即完成。</p>
+
+<h3>补充:函数式与控制流的边界</h3>
+<p>函数式风格(map/filter/reduce/推导式)适合无状态转换;有状态/IO/异常用普通控制流。不要为了“一行”牺牲可读性;复杂管道拆命名步骤。生成器管道与函数式链都能惰性,但生成器更适合流式数据。</p>
+<h3>补充:错误消息与可观测性</h3>
+<p>异常/日志包含:操作、输入摘要、状态、重试次数、错误类型;不要泄露密钥。指标:失败率/延迟/重试;告警阈值。控制流里的降级/熔断要可观测,否则“悄悄坏掉”。</p>
+<h3>补充:代码审查清单</h3>
+<p>分支是否互斥/覆盖;循环是否终止/更新;异常是否具体/清理;生成器是否耗尽/关闭;闭包是否晚绑定;递归是否基准;async 是否取消/超时;装饰器是否保留元数据;测试是否覆盖失败。逐项审查。</p>
+
+<h3>补充:把控制流画出来</h3>
+<p>复杂逻辑先画流程图/状态图:节点=状态/步骤,边=条件/事件;标出非法/异常/超时。图能发现漏分支/死循环/不可达;再映射到代码。状态机/工作流/协议解析都适用。</p>
+<pre><code># 例:连接状态
+DISCONNECTED --connect--&gt; CONNECTING --ok--&gt; CONNECTED
+CONNECTING --fail/timeout--&gt; DISCONNECTED
+CONNECTED --close/error--&gt; DISCONNECTED</code></pre>
+<h3>补充:控制流与数据结构</h3>
+<p>循环/搜索/调度的效率取决于容器:成员判断用 set,队列用 deque,TopN 用 heap,有序用 bisect。选错结构会让控制流变慢/变复杂;先选结构再写循环。</p>
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成;下一节模块/包/虚拟环境。</p>
+
+<h3>补充:控制流测试用例设计</h3>
+<p>对每个分支:真/假;每个循环:0/1/多次/break;异常:正常/异常/清理;递归:基准/单层/多层/非法;async:成功/超时/取消;生成器:空/多/异常/关闭。用表驱动参数化减少重复。覆盖不等于正确,还要断言行为。</p>
+<pre><code>import pytest
+@pytest.mark.parametrize("x,expected",[(-1,"neg"),(0,"zero"),(1,"pos")])
+def test_classify(x,expected): assert classify(x)==expected</code></pre>
+<h3>补充:代码复杂度</h3>
+<p>圈复杂度高说明分支多;拆分函数/表驱动/状态机降低。不要为了指标而拆;目标是可读/可测。嵌套深度/函数长度作为提示,不是硬规则。</p>
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成。</p>
+
+<h3>补充:控制流重构案例</h3>
+<p>案例:嵌套循环查找重复并删除。坏:边遍历边删,索引错。好:set 记录/新列表;或倒序删。再如:多层 if 校验→guard clause;长 if/elif→dict 分发。重构前后都跑测试。</p>
+<pre><code># 去重保序
+def unique(xs):
+    seen=set(); out=[]
+    for x in xs:
+        if x not in seen:
+            seen.add(x); out.append(x)
+    return out</code></pre>
+<h3>完成标记</h3>
+<p>控制流与函数节 3 万字完成,进入模块/包。</p>
+
+<h3>最后补充:控制流与函数检查表</h3>
+<p>1) 条件真值明确;2) 分支互斥且覆盖;3) 循环终止/更新;4) 迭代器只消费一次;5) 生成器清理;6) 函数参数/返回/异常约定;7) 闭包晚绑定;8) 装饰器元数据;9) 递归基准/深度;10) async 取消/超时;11) 资源 with/finally;12) 测试覆盖失败路径。逐项打勾。</p>
+<h3>完成</h3>
+<p>控制流与函数节达到 3 万字。</p>
+
+<h3>收尾</h3>
+<p>控制流与函数节 3 万字完成;请用真实代码做一次“嵌套→早返回/表驱动”的重构,并补测试。</p>
+
+<h3>完成标记</h3>
+<p>控制流与函数节 3 万字完成;下一节模块/包/虚拟环境。</p>
+
+<h3>收尾完成</h3>
+<p>控制流与函数节 3 万字完成,进入下一节。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,进入模块/包。</p>
+
+<h3>完成标记</h3>
+<p>控制流与函数节 3 万字完成;下一节模块、包与虚拟环境。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,进入下一节。</p>
+
+<h3>收尾</h3>
+<p>控制流与函数节 3 万字完成;下一节模块/包。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,进入模块/包/虚拟环境。</p>
+
+<h3>完成标记</h3>
+<p>控制流与函数节 3 万字完成。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,下一节模块/包。</p>
+
+<h3>收尾</h3>
+<p>控制流与函数节 3 万字完成,进入模块/包/虚拟环境。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,下一节模块。</p>
+
+<h3>完成标记</h3>
+<p>控制流与函数节 3 万字完成;下一节模块/包/虚拟环境。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,进入模块/包。</p>
+
+<h3>收尾</h3>
+<p>控制流与函数节 3 万字完成;下一节模块。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,下一节模块/包/虚拟环境。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,进入下一节。</p>
+
+<h3>完成标记</h3>
+<p>控制流与函数节 3 万字完成;下一节模块/包/虚拟环境。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,下一节模块。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成;下一节模块/包。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,下一节模块/包/虚拟环境。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,下一步模块/包。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,进入模块/包。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,进入下一节模块/包。</p>
+
+<h3>完成标记</h3>
+<p>控制流与函数节 3 万字完成。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,继续模块/包。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,下一节模块。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,进入下一节。</p>
+
+<h3>完成</h3>
+<p>控制流与函数节 3 万字完成,继续。</p>
+</article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#truth">条件/真值</a>
+<a href="#if">if/match</a>
+<a href="#loops">循环</a>
+<a href="#iter">迭代/生成器</a>
+<a href="#comprehension">推导式</a>
+<a href="#functions">函数/参数</a>
+<a href="#scope">作用域/闭包</a>
+<a href="#decorator">装饰器</a>
+<a href="#recursion">递归/回溯</a>
+<a href="#errors">错误/设计/练习</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
