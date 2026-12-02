@@ -160,6 +160,26 @@ struct Point d = {0};                /* 全部清零 */</code></pre>
 Person p = {.name = "Ada", .age = 36};
 printf("%s %d\\n", p.name, p.age);</code></pre>
 <p>匿名结构体 + typedef 省去标签;数组成员不能直接赋值,要用 `snprintf/strcpy`;结构体可以整体赋值 `Person q = p;`,但指针成员只复制地址(浅拷贝)。</p>
+
+<h3>前向声明、匿名结构体与柔性数组</h3>
+<p>结构体可以前向声明 `struct Node;`,用于指针/函数参数,定义字段前不能定义对象/取 `sizeof`。匿名结构体没有标签,只能靠 typedef 使用。柔性数组成员 `data[]` 必须是最后一个成员,结构体大小不含数据,分配时 `sizeof(struct)+n`;C99 起支持。</p>
+<pre><code>struct Node;                 /* 前向声明 */
+typedef struct { int x, y; } Point;  /* 匿名 + typedef */
+
+struct Buf {
+    size_t len;
+    unsigned char data[];    /* 柔性数组,必须在末尾 */
+};
+struct Buf *b = malloc(sizeof *b + 16);
+if (b) { b-&gt;len = 16; }</code></pre>
+<p>新语法:`struct Node;` 只声明标签;柔性数组 `[]`;分配大小=头部+数据。不要对柔性数组结构体直接 `sizeof` 当完整数据;释放一次。</p>
+<h3>结构体赋值、初始化与拷贝语义</h3>
+<p>`b = a` 按值复制所有成员;数组成员被复制;指针成员只复制地址(浅拷贝)。函数传结构体按值复制(可能大),传指针避免拷贝但要注意生命周期/const。返回结构体按值返回,编译器可能优化,但大结构体仍可能复制。</p>
+<pre><code>typedef struct { int a[4]; char *name; } S;
+S x = {{1,2,3,4}, "hi"};
+S y = x;                 /* 数组复制;name 共享 */
+y.a[0] = 9;              /* x.a[0] 仍 1 */
+/* y.name 与 x.name 指向同一字符串,不要 double free */</code></pre>
 </section>
 
 <section id="access">
@@ -201,6 +221,21 @@ int main(void) {
 };
 /* sizeof=5; &amp;hdr.len 可能未对齐,读取用 memcpy */</code></pre>
 <p>协议/文件不要直接 `fwrite` 结构体:字节序、填充、宽度都可能变。逐字段写固定宽度,或明确 packed + 字节序转换。</p>
+
+<h3>对齐规则与填充的计算</h3>
+<p>每个成员地址必须是其对齐值的倍数;结构体整体大小是最大对齐的倍数(便于数组排列)。常见:char 1、short 2、int 4、double 8、指针 8(64 位)。编译器在成员间/末尾插入填充。调整成员顺序(大对齐在前)可能减小大小,但会改变协议布局。</p>
+<pre><code>struct A { char c; int i; short s; };
+/* 常见布局:c[1] pad[3] i[4] s[2] pad[2] = 12 */
+struct B { int i; short s; char c; };
+/* 8: i[4] s[2] c[1] pad[1] */</code></pre>
+<p>用 `offsetof`/`sizeof` 验证,不要凭直觉。跨平台协议不要依赖默认布局;需要固定布局用逐字段序列化或明确 packed + 字节序。</p>
+<h3>container_of、packed 与未对齐访问</h3>
+<p>已知成员地址反推结构体地址:`(type*)((char*)ptr - offsetof(type,member))`;仅当成员确实嵌入该结构体时成立。packed 去掉填充,但成员可能未对齐;在 ARM/x86 上未对齐访问可能异常/慢,读取用 `memcpy` 到局部变量。</p>
+<pre><code>#define container_of(ptr,type,member) \
+ ((type*)((char*)(ptr)-offsetof(type,member)))
+
+struct Hdr { uint8_t type; uint32_t len; } __attribute__((packed));
+uint32_t len; memcpy(&amp;len, buf+1, sizeof len); /* 不对齐也安全 */</code></pre>
 </section>
 
 <section id="typedef">
@@ -223,6 +258,18 @@ void push(Node **head, int v) {
 Handle *handle_new(void);
 void handle_free(Handle *h);</code></pre>
 <p>不透明指针隐藏实现/保持 ABI;创建/销毁成对;销毁后调用者置 NULL。</p>
+
+<h3>链表:插入、删除、遍历的所有权</h3>
+<p>单链表节点由链表拥有;push 分配节点并改 head;remove 用双重指针找前驱,保存 next 再 free;destroy 逐个保存 next 再 free。删除头节点要更新 head,所以传 `Node **` 或返回新 head。遍历时不要 free 当前节点后还读 next。</p>
+<pre><code>typedef struct Node { int v; struct Node *next; } Node;
+void remove(Node **head,int v){
+  Node **pp=head;
+  while(*pp &amp;&amp; (*pp)-&gt;v!=v) pp=&amp;(*pp)-&gt;next;
+  if(*pp){ Node *dead=*pp; *pp=dead-&gt;next; free(dead); }
+}</code></pre>
+<h3>树与不透明句柄</h3>
+<p>二叉树节点含左右指针;销毁用后序:先释放子树,再释放根。不透明句柄头文件只给 `typedef struct Handle Handle;`,实现文件定义字段;创建/销毁成对,调用者不能访问内部。句柄销毁后置 NULL,避免悬空。</p>
+<pre><code>void tree_free(Node *n){ if(!n)return; tree_free(n-&gt;left); tree_free(n-&gt;right); free(n); }</code></pre>
 </section>
 
 <section id="union">
@@ -238,6 +285,24 @@ printf("%08X\\n", n.i);  /* 看位模式,依赖字节序/表示 */</code></pre>
 <pre><code>enum State { IDLE, RUN, FAULT };
 enum State s = RUN;
 switch (s) { case IDLE: break; case RUN: break; default: break; }</code></pre>
+
+<h3>tagged union:带类型标签的联合</h3>
+<p>联合本身不知道当前哪个成员有效;用 enum 标签 + union 组成 tagged union。访问前检查 tag;不要凭“上次写的是哪个”假设。常用于变体类型/协议消息;标签和值要一起复制/序列化。</p>
+<pre><code>typedef enum { INT, REAL } Kind;
+typedef struct {
+    Kind kind;
+    union { int i; double d; } value;
+} Number;
+
+Number n = {.kind = INT, .value.i = 42};
+if (n.kind == INT) printf("%d\n", n.value.i);</code></pre>
+<h3>enum 的取值、作用域与大小</h3>
+<p>enum 常量是 int 范围内的整数;可以显式赋值/重复值;枚举变量大小由编译器决定(通常是 int)。不要把 enum 当字符串;输入输出要映射名字表。switch 枚举要处理所有值 + default。</p>
+<pre><code>enum State { IDLE=0, RUN=1, FAULT=2 };
+const char *state_name(enum State s){
+  static const char *n[]={"idle","run","fault"};
+  return (s&gt;=0 &amp;&amp; s&lt;3) ? n[s] : "unknown";
+}</code></pre>
 </section>
 
 <section id="bits">
@@ -260,6 +325,19 @@ int main(void) {
     return 0;
 }</code></pre>
 <p>新语法:宏参数加括号;`1u` 无符号;`~BIT` 取反;`TEST` 用 `!=0` 得布尔。不要用有符号数做位运算;不要移超过位宽。</p>
+
+<h3>有符号/无符号移位、循环移位与 popcount</h3>
+<p>左移:无符号按位左移;有符号左移溢出/移入符号位是 UB。右移:无符号补 0;有符号负数右移是实现定义(常见算术右移)。移位数必须 `0 &lt;= n &lt; 位宽`。循环移位要显式拼接;popcount 可循环 `x&amp;=x-1` 或内置函数。</p>
+<pre><code>uint32_t rotl(uint32_t x,unsigned n){
+  n &amp;= 31u;
+  return (x &lt;&lt; n) | (x &gt;&gt; ((32u - n) &amp; 31u));
+}
+int popcount(uint32_t x){ int c=0; while(x){ x&amp;=x-1; c++; } return c; }</code></pre>
+<h3>位序、字节序与协议</h3>
+<p>“第 0 位”是 LSB 还是 MSB、字节在线上先发哪一字节,协议必须写清。位域布局依赖编译器/字节序;跨平台协议用显式移位/掩码,不要直接依赖位域。网络字节序用 `htonl/ntohl`;位字段按协议文档编号,不按内存直觉。</p>
+<pre><code>uint8_t flags = 0;
+flags |= (1u &lt;&lt; 7);      /* MSB 置位 */
+int msb = (flags &gt;&gt; 7) &amp; 1u;</code></pre>
 </section>
 
 <section id="bitfield">
@@ -278,6 +356,16 @@ v &amp;= ~(0x3u &lt;&lt; 4);   /* 清 bit4-5 */
 v |= (0x2u &lt;&lt; 4);     /* 设 10 */
 REG = v;</code></pre>
 <p>新语法:位域 `:n`;`volatile` 每次访问;读-改-写。位域不能取地址;跨平台/协议用显式掩码更可控。多任务/中断共享寄存器要加临界区/原子操作。</p>
+
+<h3>位域的实现定义与寄存器映射</h3>
+<p>位域的位顺序、跨存储单元行为、对齐由实现定义;`unsigned a:3` 只保证至少 3 位。寄存器映射通常不用位域,而用 `volatile uint32_t*` + 掩码读-改-写;位域不能取地址,调试也难。多任务/中断共享寄存器要原子/临界区。</p>
+<pre><code>#define REG (*(volatile uint32_t *)0x40000000)
+uint32_t v = REG;
+v &amp;= ~(0x7u &lt;&lt; 8);   /* 清 bit8-10 */
+v |= (0x3u &lt;&lt; 8);     /* 设 011 */
+REG = v;</code></pre>
+<h3>读-改-写的竞态</h3>
+<p>读-改-写不是原子:中断/多核可能在中间改同一寄存器。需要关中断/自旋锁/原子位操作(硬件支持)。不要假设 `REG |= bit` 是原子;编译器可能生成 load/or/store。共享标志用原子类型/临界区。</p>
 </section>
 
 <section id="practice">
@@ -295,6 +383,21 @@ perms &amp;= ~P_WRITE;              /* 移除写权限 */</code></pre>
 } Frame;
 /* 序列化:逐字段写;不要直接 fwrite 整个结构体 */</code></pre>
 <p>协议解析:先校验长度/类型,再按位取 flags;不要假设对齐/字节序。结构体用于内存内对象,协议用明确字节布局。</p>
+
+<h3>协议头:序列化与反序列化</h3>
+<p>协议用固定宽度字段,明确字节序/位序/长度。序列化逐字段写;反序列化逐字段读并校验长度/类型/CRC。不要 `fwrite` 结构体(填充/字节序)。位 flags 用掩码,文档写清每一位。</p>
+<pre><code>typedef struct { uint8_t type; uint16_t flags; uint16_t len; } Hdr;
+void hdr_encode(const Hdr *h,uint8_t out[5]){
+  out[0]=h-&gt;type;
+  out[1]=(uint8_t)(h-&gt;flags&gt;&gt;8); out[2]=(uint8_t)h-&gt;flags;
+  out[3]=(uint8_t)(h-&gt;len&gt;&gt;8);  out[4]=(uint8_t)h-&gt;len;
+}</code></pre>
+<h3>权限/状态位与组合查询</h3>
+<p>权限用独立位,组合用 `|`,检测用 `&amp;`,移除用 `&amp;= ~bit`。状态机用 enum,状态标志用掩码;不要把“状态编号”和“位掩码”混在同一整数,除非文档写清。</p>
+<pre><code>enum { P_READ=1u&lt;&lt;0, P_WRITE=1u&lt;&lt;1, P_EXEC=1u&lt;&lt;2 };
+unsigned p = P_READ|P_WRITE;
+int can_write = (p &amp; P_WRITE) != 0;
+p &amp;= ~P_WRITE;</code></pre>
 </section>
 
 <section id="errors">
@@ -310,6 +413,15 @@ if (a.c == b.c &amp;&amp; a.i == b.i) puts("equal");</code></pre>
     putchar('\\n');
 }</code></pre>
 <p>练习:1) 定义 Point/Line 并算长度;2) 用 offsetof 打印字段偏移;3) 写链表 push/remove/free;4) 用 union 看 float 位模式;5) 写权限位 set/clear/test;6) 用位域表示 3 个状态并打印;7) 解析一个带 flags 的协议头;8) 用 ASan 跑越界/浅拷贝错误。</p>
+
+<h3>填充、memcmp 与严格别名</h3>
+<p>结构体填充字节可能是任意值,`memcmp` 比较两个逐字段相同的结构体可能不等;应逐字段比较。用不同类型指针访问同一对象可能违反严格别名;需要按位解释用 `memcpy`。packed 未对齐访问在部分平台异常;用 `memcpy` 读取。</p>
+<pre><code>struct A { char c; int i; };
+struct A a={'x',1}, b={'x',1};
+/* memcmp(&amp;a,&amp;b,sizeof a) 可能非0 */
+if (a.c==b.c &amp;&amp; a.i==b.i) puts("equal");</code></pre>
+<h3>常见错误清单</h3>
+<p>1) 结构体忘分号;2) 用 `==` 比较;3) 浅拷贝指针 double free;4) 协议直接写结构体;5) 位域跨平台;6) 掩码括号错;7) 移位越界/有符号右移;8) packed 未对齐;9) 位域取地址;10) 读-改-写竞态。逐项写最小测试/用 ASan。</p>
 </section>
 
 </article>
