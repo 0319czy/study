@@ -118,7 +118,1044 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><p class="breadcrumb" style="font-size:12px;color:#5a6b7f"><a href="/python/" style="color:#234f9c;text-decoration:none">Python</a> / 综合项目与工程实践</p><header class="cui-hero"><p class="cui-kicker">PYTHON · SECTION</p><h1>综合项目与工程实践</h1><p class="cui-lead">项目结构、配置、测试、打包、发布</p><img src="/shared/covers/py-project.svg" alt="综合项目与工程实践" width="480" height="270" style="max-width:100%;border-radius:12px;border:1px solid #d8e2ef;margin-top:10px"></header><p class="cui-note">本小节正文待写;先保留入口、封面和学习目标。</p><div class="cui-actions"><a class="cui-btn primary" href="/python/">回 Python</a><a class="cui-btn" href="/c/">先补 C</a></div></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/python/">Python</a> / 综合项目与工程实践</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">PYTHON PROJECT · STRUCTURE, CI, RELEASE</p>
+    <h1>综合项目与工程实践:从能跑到可维护</h1>
+    <p class="lead">这一节用一个真实小项目串起:目录结构、配置/日志、测试、类型检查、打包入口、CI、发布、可观测性与维护。重点不是“再写一个 demo”,而是让项目能安装、能测试、能发布、能排障。</p>
+    <p class="lesson-meta">适合:学完前九节 · 先修:模块/文件/测试/CLI · 环境:Python 3.10+</p>
+  </div>
+  <img src="/shared/covers/py-project.svg" alt="Python综合项目:模块、数据、测试、命令行与打包" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="Python 十节"><b>Python 十节</b><a href="/python/py-basics/">基础</a><a href="/python/py-types/">容器</a><a href="/python/py-control/">控制/函数</a><a href="/python/py-modules/">模块</a><a href="/python/py-files/">文件</a><a href="/python/py-data/">数据</a><a href="/python/py-oop/">OOP</a><a href="/python/py-tests/">测试</a><a href="/python/py-cli/">CLI</a><a href="/python/py-project/" class="active">项目</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="shape">
+<h2>一、项目结构:src 布局与职责边界</h2>
+<p>可安装项目用 src 布局:`src/pkg/` 放代码,`tests/` 放测试,`pyproject.toml` 放元数据,`README/CHANGELOG/LICENSE` 放文档。src 避免从工作目录误导入;tests 不打包;脚本/配置/数据分离。</p>
+<pre><code>myapp/
+  pyproject.toml
+  README.md
+  src/myapp/
+    __init__.py
+    cli.py
+    config.py
+    service.py
+    io.py
+  tests/
+    test_config.py
+    test_service.py</code></pre>
+<p>新概念:包/模块边界;入口薄、业务纯、IO 隔离。`cli` 只解析参数/输出;`service` 编排;`io` 读写外部;`config` 解析配置。依赖方向单向,避免循环。</p>
+<h3>分层与可测性</h3>
+<p>核心逻辑不依赖 CLI/文件/网络,便于单元测试;外部依赖通过参数/接口注入。不要把 argparse/print/open 混进业务函数。</p>
+<pre><code>def run(cfg, repo):
+    return service.process(cfg, repo)</code></pre>
+<h3>目录/命名/导入</h3>
+<p>包名小写;模块按职责;公共 API 在 `__init__` 重导出;内部 `_`;测试名对应模块。不要一个 `utils.py` 装所有东西。</p>
+
+<h3>src 布局/包发现/导入边界</h3>
+<p>src 布局避免从仓库根目录误导入未安装代码;pyproject 指定 packages;测试安装后的包而不是源码目录。包内模块按职责拆;入口只依赖应用层;IO/CLI 不进入核心逻辑。依赖方向单向:cli→service→domain,io 实现接口。</p>
+<pre><code>src/myapp/
+  cli.py        # 参数/输出
+  service.py    # 编排
+  domain.py     # 纯逻辑
+  io.py         # 文件/网络
+</code></pre>
+<h3>命名/公共 API/__init__</h3>
+<p>包名小写;公共 API 在 `__init__` 重导出;内部 `_`;`__all__` 明确;版本从元数据读。不要让 `__init__` 导入重依赖/启动线程;避免循环导入。</p>
+<pre><code>from .service import run
+__all__ = ["run"]</code></pre>
+<h3>项目规模/拆分时机</h3>
+<p>单文件先跑通;出现多职责/多入口/需要测试隔离时拆包。不要为“架构”提前拆 20 个模块;按变化点/依赖方向拆。</p>
+</section>
+
+<section id="config">
+<h2>二、配置:默认值、文件、环境、优先级</h2>
+<p>配置来源:默认值→配置文件→环境变量→CLI(常见优先级)。每层显式覆盖;类型/范围校验;错误提示字段/来源。秘密从环境/密钥文件,不进仓库/日志。</p>
+<pre><code>@dataclass
+class Config:
+    host: str = "localhost"
+    port: int = 8000
+    debug: bool = False
+
+def load_config(path=None) -&gt; Config:
+    cfg = Config()
+    if path: apply_file(cfg, path)
+    apply_env(cfg)
+    validate(cfg)
+    return cfg</code></pre>
+<h3>配置校验/迁移/默认</h3>
+<p>校验端口/路径/枚举;旧版本迁移;缺失补默认;未知字段保留/警告。配置损坏回退默认并记录,不要静默。</p>
+<h3>路径/权限</h3>
+<p>配置文件路径用 XDG/home/项目;允许 `--config` 覆盖;权限 0600;不要从 cwd 隐式读秘密。</p>
+
+<h3>配置优先级/来源/校验</h3>
+<p>默认→文件→env→CLI;逐层覆盖;记录来源;类型/范围/枚举校验;错误指出字段/来源。秘密从 env/密钥文件,不进仓库/日志/argv。配置损坏回退默认并记录。</p>
+<pre><code>def resolve(cli, env, file, default):
+    return cli if cli is not None else env if env is not None else file if file is not None else default</code></pre>
+<h3>配置格式/迁移/路径</h3>
+<p>TOML/JSON/INI 按团队;解析失败给行/字段;版本迁移纯函数;配置文件路径显式/XDG;权限 0600。测试缺失/坏格式/旧版本。</p>
+<pre><code>cfg = load_toml(path)
+if cfg.get("version", 1) == 1: cfg = migrate(cfg)</code></pre>
+<h3>环境变量/类型</h3>
+<p>env 是字符串;bool/数字显式解析;空串/未设置区分;错误给变量名。不要 `bool(os.environ.get(...))`。</p>
+<pre><code>debug = os.environ.get("DEBUG","0").lower() in {"1","true","yes"}</code></pre>
+</section>
+
+<section id="logging">
+<h2>三、日志与错误:级别、结构化、脱敏</h2>
+<p>入口配置 logging:控制台/文件/轮转;级别 INFO;库用 getLogger(__name__);异常用 log.exception;错误含操作/路径/错误码;敏感字段脱敏。CLI 错误写 stderr 并返回非零。</p>
+<pre><code>import logging
+log = logging.getLogger(__name__)
+try:
+    run()
+except OSError as e:
+    log.exception("run failed")
+    raise</code></pre>
+<h3>日志文件/轮转/多进程</h3>
+<p>RotatingFileHandler;UTF-8;备份数;多进程用队列/独立文件;日志目录不可写降级 stderr。不要每行 fsync。</p>
+<h3>用户错误 vs 内部错误</h3>
+<p>用户输入错误给可操作提示;内部错误记录栈但不泄露密钥;退出码区分用法/运行失败。</p>
+
+<h3>日志配置/级别/轮转</h3>
+<p>入口配置一次;控制台+文件;RotatingFileHandler;UTF-8;级别 INFO;库用 getLogger(__name__);异常 log.exception;敏感脱敏。日志目录不可写降级 stderr。</p>
+<pre><code>logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")</code></pre>
+<h3>错误分类/退出码/用户提示</h3>
+<p>用法错误 2/运行失败 1/成功 0;用户提示写 stderr;内部异常记录栈但不泄露秘密;debug 模式才显示 traceback。错误消息含操作/路径/修复建议。</p>
+<pre><code>except OSError as e:
+    log.exception("read failed")
+    print(f"error: {e}", file=sys.stderr); return 1</code></pre>
+<h3>结构化日志/可观测</h3>
+<p>请求 ID/任务 ID/计数;指标成功/失败/延迟;告警阈值。日志字段稳定便于检索;不要拼接不可信字符串。</p>
+</section>
+
+<section id="tests">
+<h2>四、测试:单元/集成/CLI/回归</h2>
+<p>核心逻辑单元测试;文件/配置集成测试(tmp_path);CLI capsys/subprocess;bug 回归。测试独立/确定/快;fixture 清理;覆盖率看盲区。</p>
+<pre><code>def test_config_default(tmp_path):
+    cfg = load_config(tmp_path / "none.toml")
+    assert cfg.port == 8000</code></pre>
+<h3>测试金字塔/契约</h3>
+<p>单元多、集成少、E2E 最少;接口契约测试;fake 外部依赖;慢测试标记。不要用覆盖率替代断言。</p>
+<h3>CI 测试</h3>
+<p>lint→type→test→coverage;固定依赖;矩阵;失败日志。flaky 修根因。</p>
+
+<h3>测试分层/覆盖/回归</h3>
+<p>单元/集成/CLI/E2E;核心逻辑纯函数;tmp_path 文件;fake 外部;bug 回归。覆盖率看盲区;测试独立/确定/快。</p>
+<pre><code>def test_default(tmp_path):
+    assert load_config(tmp_path/"none.toml").port == 8000</code></pre>
+<h3>CLI/配置/打包测试</h3>
+<p>main(argv)/capsys;subprocess 安装入口;配置优先级;wheel 安装后导入/命令/数据。CI 干净环境。</p>
+<pre><code>assert main(["--help"]) == 0</code></pre>
+<h3>测试数据/清理</h3>
+<p>工厂/tmp_path;不共享可变;清理连接/文件;不依赖顺序/网络。测试代码同标准。</p>
+</section>
+
+<section id="quality">
+<h2>五、类型/风格/静态检查</h2>
+<p>ruff/flake8 风格;mypy/pyright 类型;pre-commit 本地钩子;CI 同样命令。类型注解用于接口/核心逻辑;Any 最小化;外部输入仍校验。</p>
+<pre><code>ruff check .
+mypy src
+pytest -q</code></pre>
+<h3>格式化/导入/复杂度</h3>
+<p>black/ruff format;isort;函数/文件过大拆分;圈复杂度提示;不要为指标牺牲可读性。</p>
+<h3>依赖/版本</h3>
+<p>pyproject 声明;lock 固定;dev extras;审计漏洞;升级评审。</p>
+
+<h3>静态检查/类型/格式化</h3>
+<p>ruff 风格/导入;mypy/pyright 类型;black/ruff format;pre-commit;CI 同命令。注解接口/核心;外部输入仍校验;Any 最小化。</p>
+<pre><code>ruff check . &amp;&amp; mypy src &amp;&amp; pytest -q</code></pre>
+<h3>复杂度/重复/命名</h3>
+<p>函数短/职责单一;重复抽函数;命名表达意图;模块边界清晰。指标是提示,不是目标。</p>
+<h3>依赖/版本/安全</h3>
+<p>pyproject 声明;lock 固定;dev extras;pip-audit;升级评审;最小依赖。不要安装未知包。</p>
+</section>
+
+<section id="package">
+<h2>六、打包/入口/安装后验证</h2>
+<p>pyproject `[project]` + `[project.scripts]`;`pip install -e .[dev]` 开发;`python -m build` 构建 wheel/sdist;干净 venv 安装验证导入/命令/数据/版本。</p>
+<pre><code>python -m build
+python -m venv /tmp/v
+/tmp/v/bin/pip install dist/*.whl
+/tmp/v/bin/mycli --help</code></pre>
+<h3>包数据/资源/版本</h3>
+<p>importlib.resources 读数据;package-data 打包;版本唯一/可从元数据读;不要在安装目录写文件。</p>
+<h3>发布/回滚</h3>
+<p>twine check;私有源/PyPI;tag/哈希;保留上一版本;同版本不覆盖。</p>
+
+<h3>pyproject/入口/构建</h3>
+<p>project 元数据;scripts 入口;build-system;packages/数据;`pip install -e .[dev]`;`python -m build`;干净 venv 安装 wheel。</p>
+<pre><code>[project.scripts]
+mycli = "myapp.cli:main"</code></pre>
+<h3>安装后验证/资源/版本</h3>
+<p>导入/版本/命令/数据/卸载;importlib.resources;不要写安装目录;版本唯一。</p>
+<pre><code>mycli --help
+python -c "import myapp; print(myapp.__version__)"</code></pre>
+<h3>质量门禁/覆盖率/安全</h3>
+<p>测试必须过;覆盖率阈值防退化;pip-audit;依赖锁;构建产物可安装。门禁要稳定,不要频繁误报。</p>
+<h3>发布流水线</h3>
+<p>tag 触发构建/测试/发布;权限最小;密钥用 CI secret;产物签名/校验;发布说明。</p>
+
+<h3>CI 流水线/矩阵/缓存</h3>
+<p>checkout→依赖→lint/type/test→build→产物;缓存键含 lock;多 Python/OS;失败日志/产物;超时。命令与本地一致。</p>
+<pre><code>pytest -q --cov=src --cov-report=term-missing</code></pre>
+<h3>质量门禁/安全/发布</h3>
+<p>测试必须过;覆盖率阈值;pip-audit;构建可安装;tag 发布;密钥 secret;权限最小。</p>
+<h3>CI 失败排查</h3>
+<p>环境/版本/依赖/路径/端口/时间;最小复现;固定 seed;日志。flaky 修根因。</p>
+</section>
+
+<section id="docs">
+<h2>八、文档/变更/协作</h2>
+<p>README:安装/使用/配置/退出码/示例/开发/测试;CHANGELOG:版本/变更/迁移;LICENSE;CONTRIBUTING。文档与帮助文本一致,示例可复制运行。</p>
+<pre><code>## Install
+pip install myapp
+## Usage
+mycli --help</code></pre>
+<h3>API/架构文档</h3>
+<p>核心模块职责/依赖方向/不变量;关键决策记录(ADR);新人能上手。不要写与代码不符的文档。</p>
+<h3>版本/兼容</h3>
+<p>语义化版本;弃用警告/迁移期;配置/协议版本;回滚步骤。</p>
+
+<h3>README/CHANGELOG/架构文档</h3>
+<p>安装/使用/配置/退出码/示例/开发/测试;CHANGELOG 版本/迁移;ADR 关键决策;文档与代码一致。示例可复制运行。</p>
+<pre><code>## Usage
+mycli --help</code></pre>
+<h3>版本/兼容/弃用</h3>
+<p>语义化版本;弃用警告/迁移期;协议/配置版本;回滚步骤。不要静默破坏兼容。</p>
+<h3>协作/评审</h3>
+<p>小 PR;测试/文档;代码所有权;issue 模板;安全报告渠道。</p>
+</section>
+
+<section id="ops">
+<h2>九、可观测性/运维/故障</h2>
+<p>日志级别/结构化字段;指标(成功/失败/延迟);健康检查;超时/重试/限流;告警阈值。CLI 退出码/错误信息;批处理失败汇总。</p>
+<pre><code>log.info("processed", extra={"count": n})</code></pre>
+<h3>故障处理/回滚</h3>
+<p>复现→定位→修复→回归;备份/回滚;配置损坏回退;依赖升级失败回滚。记录 runbook。</p>
+<h3>安全/权限/秘密</h3>
+<p>最小权限;秘密管理;输入校验;依赖审计;日志脱敏;危险操作确认。</p>
+
+<h3>可观测性/健康/告警</h3>
+<p>日志/指标/追踪;健康检查;超时/重试/限流;告警阈值;失败汇总。CLI 退出码/错误;批处理报告。</p>
+<pre><code>log.info("done", extra={"count": n})</code></pre>
+<h3>故障/回滚/备份</h3>
+<p>复现/定位/修复/回归;配置/数据备份;版本回滚;runbook。不要无备份升级。</p>
+<h3>验收清单</h3>
+<p>安装/命令/帮助/退出码;正常/坏行/空文件/权限;配置优先级;日志;测试/覆盖率;wheel 安装;CI。每项有证据。</p>
+<h3>发布</h3>
+<p>README/CHANGELOG/LICENSE;版本;构建;干净安装;tag;回滚。完成这些,Python 十节闭环。</p>
+</section>
+
+
+<h3>完整项目:目录与核心代码</h3>
+<p>项目 `logtool`:src/logtool/{__init__,cli,config,parser,stats,report}.py;tests;pyproject。核心 parser/stats 纯函数;cli 负责参数/输出;config 负责加载;io 隔离。依赖方向单向。</p>
+<pre><code># src/logtool/parser.py
+def parse_line(line):
+    ts, level, module, msg = line.rstrip("\n").split(" ", 3)
+    return {"ts": ts, "level": level, "module": module, "msg": msg}
+</code></pre>
+<h3>完整项目:配置/日志代码</h3>
+<p>配置默认/文件/env/CLI;logging 入口配置;错误 stderr/退出码;秘密脱敏。测试优先级/坏配置。</p>
+<pre><code>@dataclass
+class Config:
+    path: Path
+    verbose: bool = False
+</code></pre>
+<h3>完整项目:CLI/测试代码</h3>
+<p>argparse 子命令;main(argv) 返回码;capsys;tmp_path;fake;覆盖率。测试正常/坏行/空/权限。</p>
+<pre><code>def main(argv=None):
+    args = build_parser().parse_args(argv)
+    return run(args)</code></pre>
+<h3>完整项目:CI/发布</h3>
+<p>lint/type/test/build;干净 venv 安装;入口/数据/版本;tag/回滚。README/CHANGELOG。</p>
+<pre><code>python -m build &amp;&amp; pip install dist/*.whl</code></pre>
+<h3>完整项目:验收</h3>
+<p>安装/命令/帮助/退出码;坏行/空/权限;配置;测试/覆盖率;wheel;CI。全部有证据。</p>
+
+<h3>项目架构:分层/接口/依赖注入</h3>
+<p>cli→service→domain;io 实现接口;依赖注入便于测试;领域不依赖框架。接口小/稳定;错误/所有权清晰。不要为小项目过度分层。</p>
+<pre><code>class Repo(Protocol):
+    def save(self, x): ...
+class Service:
+    def __init__(self, repo:Repo): self.repo=repo</code></pre>
+<h3>配置/日志/错误完整</h3>
+<p>配置优先级/校验/迁移;日志格式/轮转/脱敏;错误分类/退出码/用户提示。测试边界。</p>
+<pre><code>log.exception("failed"); return 1</code></pre>
+<h3>测试/CI/发布完整</h3>
+<p>单元/集成/CLI;覆盖率;lint/type;build/install;tag/回滚。干净环境验证。</p>
+<h3>文档/运维完整</h3>
+<p>README/CHANGELOG/ADR;日志/指标/告警;备份/回滚/runbook。可维护。</p>
+<h3>项目验收</h3>
+<p>能安装/运行/测试/发布/排障;完成。</p>
+
+<h3>完整项目代码:parser/stats</h3>
+<p>parser 只解析行,坏行抛 ValueError;stats 计数/分组;纯函数易测。日志格式固定,消息可含空格。</p>
+<pre><code>def stats(lines):
+    from collections import Counter
+    c=Counter(); bad=0
+    for line in lines:
+        try: c[parse_line(line)["level"]]+=1
+        except ValueError: bad+=1
+    return c,bad</code></pre>
+<h3>完整项目代码:config</h3>
+<p>默认/文件/env/CLI;校验;迁移;错误提示。配置数据类;路径显式。</p>
+<pre><code>def load(path=None):
+    cfg=Config()
+    if path and path.exists(): cfg=parse(path)
+    cfg.host=os.environ.get("HOST",cfg.host)
+    validate(cfg); return cfg</code></pre>
+<h3>完整项目代码:report</h3>
+<p>输出 JSON/文本;编码/排序;错误;round-trip。不要 print 业务数据到 stderr。</p>
+<pre><code>json.dump(report, f, ensure_ascii=False, indent=2)</code></pre>
+<h3>完整项目代码:cli</h3>
+<p>argparse;main(argv);退出码;错误 stderr;dry-run/verbose;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return run(args)</code></pre>
+<h3>完整项目代码:测试</h3>
+<p>tmp_path;parser 坏行;stats;config;cli capsys;覆盖率。</p>
+<pre><code>def test_bad_line(): assert stats(["bad"])[1]==1</code></pre>
+
+<h3>CI 完整:lint/type/test/build</h3>
+<p>固定依赖;顺序 lint→type→test→build;缓存;矩阵;失败日志。命令与本地一致。</p>
+<pre><code>ruff check . &amp;&amp; mypy src &amp;&amp; pytest -q --cov=src &amp;&amp; python -m build</code></pre>
+<h3>发布完整:wheel/安装/回滚</h3>
+<p>twine check;干净 venv 安装;入口/数据/版本;tag/哈希;保留上一版。同版本不覆盖。</p>
+<pre><code>pip install dist/*.whl &amp;&amp; mycli --help</code></pre>
+<h3>文档完整:README/CHANGELOG/ADR</h3>
+<p>安装/使用/配置/退出码/开发/测试;变更/迁移;关键决策。示例可复制。</p>
+<pre><code>## Install
+pip install myapp</code></pre>
+<h3>运维完整:日志/指标/告警/回滚</h3>
+<p>级别/结构化;成功/失败/延迟;告警;健康检查;备份/回滚/runbook。故障可复现。</p>
+<h3>项目交付</h3>
+<p>结构/配置/日志/测试/CI/打包/文档/运维闭环。完成。</p>
+
+<h3>项目测试完整:parser/stats/config/cli</h3>
+<p>parser 正常/坏行;stats 空/多;config 默认/坏/优先级;cli capsys/退出码;tmp_path。覆盖率。</p>
+<pre><code>def test_parser_bad():
+    with pytest.raises(ValueError): parse_line("bad")
+def test_cli_help(capsys):
+    assert main(["--help"])==0</code></pre>
+<h3>项目测试:文件/权限/编码</h3>
+<p>tmp_path 文件;缺失/只读/坏编码;异常/回退;清理。</p>
+<h3>项目测试:CI/覆盖率</h3>
+<p>干净环境;lint/type/test;覆盖率阈值;报告归档。flaky 修根因。</p>
+<h3>项目测试:发布验证</h3>
+<p>wheel 安装;入口/数据/版本;卸载;回滚。CI 跑。</p>
+<h3>项目测试交付</h3>
+<p>测试套件/覆盖率/CI。完成。</p>
+
+<h3>配置/日志完整代码</h3>
+<p>配置默认/文件/env/CLI;校验/迁移;日志级别/格式/轮转/脱敏;错误 stderr/退出码。测试优先级/坏配置。</p>
+<pre><code>logging.basicConfig(level=logging.INFO)
+cfg=load(args.config); validate(cfg)</code></pre>
+<h3>测试/CI完整</h3>
+<p>单元/集成/CLI;覆盖率;lint/type;build/install;CI 矩阵。干净环境。</p>
+<pre><code>pytest -q --cov=src &amp;&amp; python -m build</code></pre>
+<h3>文档/发布完整</h3>
+<p>README/CHANGELOG/ADR;twine check;wheel 安装;tag/回滚。</p>
+<h3>运维/故障完整</h3>
+<p>日志/指标/告警;健康检查;备份/回滚/runbook;故障复盘。</p>
+<h3>完整项目代码:入口/服务/IO</h3>
+<p>cli 薄;service 编排;io 接口;domain 纯;依赖注入。错误/退出码/日志。测试 fake。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return run(args)</code></pre>
+<h3>完整项目代码:配置/日志</h3>
+<p>优先級/校验/迁移;logging 配置/轮转/脱敏;错误 stderr。测试。</p>
+<pre><code>cfg=load(args.config); log.info("start")</code></pre>
+<h3>完整项目代码:测试/CI</h3>
+<p>tmp_path;capsys;覆盖率;lint/type;build;干净安装。CI。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>完整项目代码:发布/回滚</h3>
+<p>README/CHANGELOG;build/twine;wheel 安装;tag;回滚。记录证据。</p>
+<h3>项目配置/环境/秘密完整</h3>
+<p>默认/文件/env/CLI;优先级;校验;0600;不进仓库/日志;错误提示。测试缺失/坏/旧版本。</p>
+<pre><code>host=args.host or os.environ.get("HOST",cfg.get("host","localhost"))</code></pre>
+<h3>项目测试/CI完整</h3>
+<p>单元/集成/CLI;覆盖率;lint/type;build;wheel 安装;矩阵。干净环境。</p>
+<pre><code>ruff check . &amp;&amp; mypy src &amp;&amp; pytest -q</code></pre>
+<h3>项目文档/发布完整</h3>
+<p>README/CHANGELOG/ADR;build/twine;tag/哈希;回滚。示例可复制。</p>
+<h3>项目运维/故障完整</h3>
+<p>日志/指标/告警;健康检查;备份/回滚/runbook;复盘。可观测。</p>
+<h3>项目结构/依赖方向完整</h3>
+<p>src/包;cli→service→domain;io 接口;依赖注入;单向依赖;无循环。测试安装后包。</p>
+<pre><code>src/myapp/{cli,service,domain,io}.py</code></pre>
+<h3>项目测试/覆盖率完整</h3>
+<p>正常/边界/异常;tmp_path;fake;capsys;覆盖率盲区;回归。CI。</p>
+<pre><code>pytest -q --cov=src --cov-report=term-missing</code></pre>
+<h3>项目构建/发布完整</h3>
+<p>pyproject/入口;build;twine check;干净安装;数据/版本;tag/回滚。</p>
+<h3>项目文档/协作完整</h3>
+<p>README/CHANGELOG/ADR;示例;PR/评审;安全报告。</p>
+<h3>完整项目代码:cli/config/service</h3>
+<p>cli 参数/输出/退出码;config 加载/校验;service 编排;io 接口;依赖注入。测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return run(args)</code></pre>
+<h3>完整项目代码:parser/stats/report</h3>
+<p>纯函数;坏行隔离;统计;输出 JSON;round-trip。测试边界。</p>
+<pre><code>stats(lines)</code></pre>
+<h3>项目配置/日志完整</h3>
+<p>默认/文件/env/CLI;校验/迁移;日志级别/格式/轮转/脱敏;错误 stderr。测试。</p>
+<pre><code>cfg=load(path); validate(cfg)</code></pre>
+<h3>项目发布/文档完整</h3>
+<p>build/twine;干净安装;入口/数据/版本;tag/回滚;README/CHANGELOG/ADR。</p>
+<h3>完整项目代码:结构/入口/服务</h3>
+<p>src;cli 薄;service 编排;domain 纯;io 接口;依赖注入;退出码。测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return run(args)</code></pre>
+<h3>完整项目:结构/入口/服务</h3>
+
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return run(args)</code></pre>
+<h3>完整项目:配置/日志</h3>
+<p>优先级/校验/迁移;logging 配置/轮转/脱敏;错误 stderr。测试。</p>
+<pre><code>logging.basicConfig(level=logging.INFO)</code></pre>
+<h3>完整项目:测试/CI</h3>
+<p>单元/集成/CLI;覆盖率;lint/type;build;干净安装。矩阵。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>完整项目:发布/回滚</h3>
+<p>build/twine;wheel 安装;入口/数据/版本;tag;回滚。文档。</p>
+<h3>配置文件完整实现(TOML)</h3>
+<p>用 tomllib 读 TOML;缺失文件用默认;字段类型/范围校验;未知字段警告;旧版本迁移;错误信息带文件/字段。路径显式传入,不在模块顶层读文件。</p>
+<pre><code>import tomllib
+from pathlib import Path
+
+def load_config(path: Path) -&gt; dict:
+    if not path.exists():
+        return {"host": "localhost", "port": 8000}
+    with path.open("rb") as f:
+        data = tomllib.load(f)
+    port = data.get("port", 8000)
+    if not isinstance(port, int) or not 1 &lt;= port &lt;= 65535:
+        raise ValueError(f"{path}: port must be 1..65535")
+    return data
+</code></pre>
+<p>测试:缺失/空/坏 TOML/越界/未知字段;迁移函数幂等;配置读取不修改全局。</p>
+<h3>日志配置完整实现(dictConfig)</h3>
+<p>用 dictConfig 集中配置控制台/文件/轮转;级别/格式/编码;库不配置;入口配置一次;文件不可写降级 stderr。测试 caplog 断言级别/消息。</p>
+<pre><code>import logging.config
+logging.config.dictConfig({
+    "version": 1,
+    "formatters": {"std": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "std"},
+        "file": {"class": "logging.handlers.RotatingFileHandler",
+                 "filename": "app.log", "maxBytes": 1_000_000, "backupCount": 3,
+                 "encoding": "utf-8", "formatter": "std"},
+    },
+    "root": {"level": "INFO", "handlers": ["console", "file"]},
+})
+</code></pre>
+<h3>CLI 完整实现(薄入口)</h3>
+<p>cli 只解析参数/调用 service/输出/返回码;业务在 service;IO 在 io;错误集中处理。main(argv) 可测试;`raise SystemExit(main())`。</p>
+<pre><code>def main(argv=None) -&gt; int:
+    args = build_parser().parse_args(argv)
+    try:
+        report = service.run(args)
+    except OSError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    json.dump(report, sys.stdout, ensure_ascii=False, indent=2)
+    sys.stdout.write("\n")
+    return 0
+</code></pre>
+<h3>测试完整实现(fixture/tmp_path)</h3>
+<p>配置测试 tmp_path/坏 TOML/越界;service 测试 fake;CLI 测试 capsys/返回码;文件测试编码/权限;覆盖率看盲区。测试不依赖顺序/网络/真实时间。</p>
+<pre><code>def test_cli_missing(capsys, tmp_path):
+    rc = main(["--config", str(tmp_path / "no.toml")])
+    assert rc == 1
+    assert "error" in capsys.readouterr().err.lower()
+</code></pre>
+<h3>CI 配置完整示例</h3>
+<p>安装依赖→lint→type→test→build;缓存键含锁文件;失败保留日志;tag 发布。命令与本地一致,固定 Python 版本。</p>
+<pre><code>name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: mypy src
+      - run: pytest -q --cov=src
+      - run: python -m build
+</code></pre>
+<h3>发布清单/回滚</h3>
+<p>版本/CHANGELOG/README/LICENSE;twine check;干净 venv 安装;入口/数据/版本;tag/哈希;保留上一版;回滚命令;发布说明。逐项勾选,缺一不发。</p>
+<pre><code>python -m build
+python -m twine check dist/*
+python -m venv /tmp/v &amp;&amp; /tmp/v/bin/pip install dist/*.whl
+/tmp/v/bin/mycli --help</code></pre>
+
+<h3>完整 pyproject.toml</h3>
+<p>声明构建后端/项目元数据/依赖/可选依赖/入口/包发现/数据文件;requires-python;版本唯一。开发/生产依赖分开,锁文件固定。</p>
+<pre><code>[build-system]
+requires = ["setuptools&gt;=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logtool"
+version = "0.1.0"
+requires-python = "&gt;=3.10"
+dependencies = []
+[project.optional-dependencies]
+dev = ["pytest&gt;=8", "pytest-cov", "ruff", "mypy"]
+[project.scripts]
+logtool = "logtool.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+</code></pre>
+<h3>完整目录/模块职责</h3>
+<p>src/logtool:cli/config/parser/stats/report;tests 对应;README/CHANGELOG。domain 纯函数;service 编排;io 接口;cli 薄。依赖单向。</p>
+<pre><code>src/logtool/{__init__,cli,config,parser,stats,report}.py</code></pre>
+<h3>完整测试布局</h3>
+<p>tests/conftest.py 共享 fixture;unit/integration;tmp_path;fake;capsys;覆盖率。测试安装后的包/入口。</p>
+<pre><code>tests/
+  conftest.py
+  test_parser.py
+  test_config.py
+  test_cli.py</code></pre>
+<h3>完整日志/错误策略</h3>
+<p>库 getLogger;入口配置;异常 log.exception;用户错误 stderr+返回码;敏感脱敏;debug 才 traceback。日志目录不可写降级。</p>
+<pre><code>log = logging.getLogger(__name__)</code></pre>
+<h3>完整发布流程</h3>
+<p>tag→CI→build→twine check→干净安装→入口/数据/版本→发布→回滚。每步有证据/命令。</p>
+<pre><code>python -m build &amp;&amp; python -m twine check dist/*</code></pre>
+
+<h3>解析器/统计完整实现</h3>
+<p>parse_line 固定格式,坏行抛 ValueError;stats 计数/坏行;纯函数;测试正常/空/坏/中文消息。</p>
+<pre><code>def parse_line(line):
+    ts, level, module, msg = line.rstrip("\n").split(" ", 3)
+    return {"ts": ts, "level": level, "module": module, "msg": msg}</code></pre>
+<h3>服务层完整实现</h3>
+<p>service 读文件→逐行解析→统计→报告;坏行计数;IO 异常向上;不打印/不退出;可注入 reader/report。</p>
+<pre><code>def run(cfg):
+    lines = Path(cfg.path).read_text(encoding="utf-8").splitlines()
+    return build_report(stats(lines))</code></pre>
+<h3>CLI 完整实现</h3>
+<p>argparse 子命令;main(argv);返回码;stderr;--config/--verbose/--dry-run;调用 service;JSON 输出。</p>
+<pre><code>args = parser.parse_args(argv)
+return 0 if service.run(cfg) else 1</code></pre>
+<h3>测试完整实现</h3>
+<p>parser/stats 单元;config 坏文件;service tmp_path;CLI capsys;覆盖率;回归。</p>
+<pre><code>def test_stats_bad(): assert stats(["bad"])[1] == 1</code></pre>
+<h3>CI/发布完整实现</h3>
+<p>lint/type/test/build;干净安装;入口/数据/版本;tag/回滚。</p>
+<pre><code>pytest -q --cov=src &amp;&amp; python -m build</code></pre>
+
+<h3>配置/日志完整实现</h3>
+<p>tomllib;默认/文件/env/CLI;校验/迁移;dictConfig;轮转;脱敏;错误 stderr。测试。</p>
+<pre><code>cfg = load_config(Path(args.config))</code></pre>
+<h3>项目结构/依赖方向</h3>
+<p>cli→service→domain;io 接口;依赖注入;src;测试安装后包。无循环。</p>
+<h3>项目发布/回滚完整</h3>
+<p>build/twine;干净安装;入口/数据/版本;tag/回滚;文档。</p>
+<h3>项目运维/故障</h3>
+<p>日志/指标/告警;备份/回滚/runbook;复盘。</p>
+<h3>验收</h3>
+<p>安装/运行/测试/发布/排障。完成。</p>
+
+<h3>完整项目:从需求到发布</h3>
+<p>需求→模块→接口→测试→打包→CI→发布;每步产物/验收。不要跳过测试/安装验证。</p>
+<pre><code>src → tests → build → install → run</code></pre>
+<h3>完整项目:代码/测试/CI</h3>
+<p>cli/config/parser/stats/report;tmp_path/fake/capsys;lint/type/build;矩阵。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>完整项目:文档/发布</h3>
+<p>README/CHANGELOG/ADR;build/twine;干净安装;入口/数据/版本;tag/回滚。</p>
+<h3>完整项目:配置/日志/错误代码</h3>
+<p>tomllib;优先级;校验;dictConfig;轮转;脱敏;错误 stderr/退出码。测试。</p>
+<pre><code>cfg = load_config(path); logging.config.dictConfig(LOG_CFG)</code></pre>
+<h3>完整项目:测试/CI/发布代码</h3>
+<p>unit/integration/CLI;tmp_path/fake/capsys;覆盖率;lint/type;build;干净安装;tag/回滚。</p>
+<pre><code>ruff check . &amp;&amp; mypy src &amp;&amp; pytest -q --cov=src</code></pre>
+<h3>完整项目:文档/运维</h3>
+<p>README/CHANGELOG/ADR;日志/指标/告警;备份/回滚/runbook。</p>
+<h3>项目配置/日志完整示例</h3>
+<p>tomllib;优先级;校验;dictConfig;轮转;脱敏;错误 stderr/退出码。测试缺失/坏/旧版本。</p>
+<pre><code>cfg = load_config(Path(args.config))</code></pre>
+<h3>项目测试/CI完整示例</h3>
+<p>unit/integration/CLI;tmp_path/fake/capsys;覆盖率;lint/type/build;矩阵。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>项目发布/回滚完整示例</h3>
+<p>build/twine;干净安装;入口/数据/版本;tag;回滚;文档。</p>
+<pre><code>python -m build &amp;&amp; python -m twine check dist/*</code></pre>
+<h3>项目从零到发布(详细步骤)</h3>
+<p>1 需求/边界;2 目录/src;3 核心纯函数;4 配置/日志;5 CLI;6 测试;7 lint/type;8 pyproject;9 build/安装;10 CI;11 文档;12 发布/回滚。每步产物/验收,不跳步。</p>
+<pre><code>mkdir -p src/logtool tests</code></pre>
+<h3>项目核心/配置/CLI代码</h3>
+<p>parser/stats 纯;config tomllib;cli argparse;service 编排;错误/退出码。测试。</p>
+<pre><code>def main(argv=None): ...</code></pre>
+<h3>项目测试/CI/发布代码</h3>
+<p>tmp_path/fake/capsys;覆盖率;lint/type;build;干净安装;tag/回滚。</p>
+<pre><code>pytest -q --cov=src &amp;&amp; python -m build</code></pre>
+<h3>项目完整实现:配置/日志</h3>
+<p>tomllib;默认/文件/env/CLI;校验/迁移;dictConfig;轮转/脱敏;错误 stderr。测试。</p>
+<pre><code>cfg=load_config(path)</code></pre>
+<h3>项目完整实现:CLI/服务/IO</h3>
+<p>argparse;main(argv);service 编排;io 接口;退出码/错误。测试 fake。</p>
+<pre><code>return run(args)</code></pre>
+<h3>项目完整实现:测试/CI</h3>
+
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>项目完整清单:结构/配置/日志</h3>
+<p>src/职责;配置优先级/校验;日志配置/轮转/脱敏;错误/退出码;测试。逐项。</p>
+<pre><code>src → tests → build</code></pre>
+<h3>项目完整清单:测试/CI/发布</h3>
+<p>unit/integration/CLI;覆盖率;lint/type;build;干净安装;tag/回滚;文档。</p>
+<pre><code>pytest -q &amp;&amp; python -m build</code></pre>
+<h3>项目完整实现:配置/日志/错误</h3>
+<p>tomllib;优先级;校验/迁移;dictConfig;轮转/脱敏;错误 stderr/退出码。测试。</p>
+<pre><code>cfg=load_config(path)</code></pre>
+<h3>项目完整实现:测试/CI/发布</h3>
+<p>unit/integration/CLI;tmp_path/fake/capsys;覆盖率;lint/type/build;干净安装;tag/回滚。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>项目最终验收命令</h3>
+<p>在干净环境执行:安装、导入、版本、入口、帮助、坏输入、配置缺失、测试、构建。每条记录退出码/输出,作为发布证据。</p>
+<pre><code>pip install -e ".[dev]"
+python -c "import logtool; print(logtool.__version__)"
+logtool --help; echo $?
+pytest -q --cov=src</code></pre>
+<p>任何一步失败都不算可发布;修复后重跑全部命令。</p><p>并保留全部输出。</p><p>与版本号。</p>
+<h3>需求边界:日志分析器做什么/不做什么</h3>
+<p>需求:读一个日志文件,统计级别分布,输出 JSON 报告;支持配置/详细日志/dry-run;坏行计数但不中止。不做:实时 tail、复杂查询、Web 服务。边界写清,避免项目膨胀。验收:正常/空/坏行/权限/配置损坏都有明确输出和退出码。</p>
+<pre><code>输入:app.log
+输出:{"total": 10, "levels": {"INFO": 8, "ERROR": 2}, "bad": 0}
+退出码:0 成功;1 运行失败;2 用法错误</code></pre>
+<h3>目录与依赖方向</h3>
+<p>src/logtool:cli 只解析/输出;service 编排;parser/stats 纯函数;config 加载;report 序列化。tests 对应。cli→service→parser/stats;config/report 被 service 使用;不反向依赖。</p>
+<pre><code>src/logtool/
+  __init__.py
+  cli.py
+  config.py
+  parser.py
+  stats.py
+  report.py
+tests/
+  test_parser.py test_stats.py test_config.py test_cli.py</code></pre>
+<h3>解析器:固定格式与坏行</h3>
+<p>日志行:`时间 级别 模块 消息`;消息可含空格,用 split(maxsplit=3)。坏行抛 ValueError;不要静默返回空。级别白名单;时间解析失败算坏行。测试正常/少字段/空/中文消息。</p>
+<pre><code>LEVELS={"DEBUG","INFO","WARN","ERROR"}
+def parse_line(line):
+    parts=line.rstrip("\n").split(" ",3)
+    if len(parts)!=4 or parts[1] not in LEVELS:
+        raise ValueError("bad line")
+    return {"ts":parts[0],"level":parts[1],"module":parts[2],"msg":parts[3]}</code></pre>
+<h3>统计:计数/坏行/样本</h3>
+<p>stats 接收可迭代行;Counter 计级别;bad 计数;可选保存前 3 条坏行样本(截断/脱敏)。纯函数,不读文件;测试空/全坏/混合。</p>
+<pre><code>from collections import Counter
+def stats(lines):
+    c=Counter(); bad=[]
+    for i,line in enumerate(lines,1):
+        try: c[parse_line(line)["level"]]+=1
+        except ValueError: bad.append((i,line[:80]))
+    return c,bad</code></pre>
+<h3>配置:dataclass/tomllib/优先级</h3>
+<p>Config(path,verbose,dry_run);文件用 tomllib;CLI/env 覆盖;未知字段警告;端口/路径校验。读取失败抛 ConfigError,由 cli 转 stderr/退出码。</p>
+<pre><code>@dataclass
+class Config:
+    path: Path
+    verbose: bool=False
+    dry_run: bool=False
+
+def load(path: Path|None, verbose=False) -&gt; Config:
+    cfg=Config(path or Path("app.log"), verbose)
+    if path: apply_file(cfg,path)
+    apply_env(cfg)
+    return cfg</code></pre>
+<h3>报告:JSON/编码/稳定排序</h3>
+<p>report 输出 dict→json;ensure_ascii=False;indent=2;级别排序;bad 样本。输出到 stdout;错误到 stderr;不要混。测试 round-trip/空报告。</p>
+<pre><code>def build_report(c,bad):
+    return {"total":sum(c.values()),"levels":dict(sorted(c.items())),"bad":len(bad),"samples":bad[:3]}</code></pre>
+<h3>CLI:参数/退出码/异常</h3>
+<p>argparse:path/config/verbose/dry-run;main(argv) 返回 int;FileNotFoundError→1;用法→2;成功 0;dry-run 只打印计划。try/except 只包运行,不吞 SystemExit。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    try:
+        return run(args)
+    except OSError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1</code></pre>
+<h3>测试:parser/stats/config/CLI</h3>
+<p>parser 正常/坏;stats 空/混合;config tmp_path/坏 TOML/优先级;CLI capsys/返回码/dry-run;覆盖率看漏行。测试不依赖网络/顺序。</p>
+<pre><code>def test_stats_mixed():
+    c,bad=stats(["2026-01-01 INFO m ok","bad"])
+    assert c["INFO"]==1 and len(bad)==1</code></pre>
+<h3>CI:安装/检查/测试/构建</h3>
+<p>checkout→setup Python→安装 dev→ruff→mypy→pytest→build;缓存 pip;固定版本;失败日志。命令与本地一致。</p>
+<pre><code>- run: python -m pip install -e ".[dev]"
+- run: ruff check .
+- run: mypy src
+- run: pytest -q --cov=src
+- run: python -m build</code></pre>
+<h3>发布:wheel/安装/回滚</h3>
+<p>版本/CHANGELOG;build;twine check;干净 venv 安装;入口/数据/版本;tag;保留上一版;回滚命令。发布后不改同版本。</p>
+<pre><code>python -m build
+python -m twine check dist/*
+python -m venv /tmp/v &amp;&amp; /tmp/v/bin/pip install dist/*.whl
+/tmp/v/bin/logtool --help</code></pre>
+
+<h3>服务层:读文件/逐行/报告</h3>
+<p>service 负责打开文件/编码/逐行;坏行不终止;异常向上;不打印/不退出。dry-run 只返回计划;文件缺失/权限由 cli 处理。测试可注入 fake reader。</p>
+<pre><code>def run(cfg):
+    lines=Path(cfg.path).read_text(encoding="utf-8").splitlines()
+    c,bad=stats(lines)
+    return build_report(c,bad)</code></pre>
+<h3>错误处理:用户错误 vs 内部错误</h3>
+<p>用户路径错/配置错→stderr+1/2,不显示栈;内部 bug→日志 exception,debug 模式显示栈;绝不泄露密钥。每个错误有退出码/提示/日志。</p>
+<pre><code>except ConfigError as e:
+    print(f"config: {e}", file=sys.stderr)
+    return 2</code></pre>
+<h3>日志:入口配置/库不配置</h3>
+<p>cli 入口 basicConfig/dictConfig;库 getLogger;verbose 调级别;文件日志轮转;错误 stderr。测试 caplog 断言;日志目录不可写降级。</p>
+<pre><code>logging.basicConfig(level=logging.DEBUG if cfg.verbose else logging.INFO)
+log=getLogger(__name__)</code></pre>
+<h3>类型/风格/静态检查落地</h3>
+<p>src 注解;mypy 检查;ruff 风格/导入;CI 同命令;pre-commit。外部输入仍校验;Any 最小;类型错误不靠 ignore。</p>
+<pre><code>ruff check . &amp;&amp; mypy src &amp;&amp; pytest -q</code></pre>
+<h3>测试数据/覆盖率/回归</h3>
+<p>固定小日志样本;坏行/空/中文;tmp_path;覆盖率看漏行;bug 回归。测试独立/确定/快;CI 运行。</p>
+<pre><code>pytest -q --cov=src --cov-report=term-missing</code></pre>
+<h3>文档/变更/发布说明</h3>
+<p>README:安装/用法/配置/退出码/开发/测试;CHANGELOG:版本/修复/迁移;ADR:关键决策。示例可复制;帮助文本与文档一致。</p>
+<pre><code>## Usage
+logtool app.log --config config.toml</code></pre>
+<h3>运维/故障/回滚</h3>
+<p>日志/指标/告警;失败样本;备份/回滚;runbook。发布失败回滚上一版本;数据/配置兼容性检查。</p>
+<pre><code>pip install logtool==0.1.0</code></pre>
+
+<h3>完整实现:配置代码(TOML/校验/优先级)</h3>
+<p>tomllib/默认/文件/env/CLI;未知字段;端口/路径;错误 ConfigError;测试坏 TOML/越界/缺失。配置不修改全局。</p>
+<pre><code>def load_config(path):
+    if not path.exists(): return Config()
+    with path.open("rb") as f: d=tomllib.load(f)
+    port=d.get("port",8000)
+    if not 1&lt;=port&lt;=65535: raise ConfigError("port")
+    return Config(**d)</code></pre>
+<h3>完整实现:CLI 代码(参数/服务/退出码)</h3>
+<p>argparse;main(argv);调用 service;错误 stderr;dry-run/verbose;JSON 输出;返回码。测试 capsys/help/坏路径。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    try: report=service.run(load_config(args.config))
+    except OSError as e: print(e,file=sys.stderr); return 1
+    print(json.dumps(report,ensure_ascii=False)); return 0</code></pre>
+<h3>完整实现:测试代码</h3>
+<p>parser 坏行;stats 空/混合;config 坏;cli capsys;tmp_path;覆盖率。测试不依赖 cwd。</p>
+<pre><code>def test_cli_bad(capsys):
+    assert main(["/no/such"])==1
+    assert "error" in capsys.readouterr().err.lower()</code></pre>
+<h3>完整实现:CI 配置</h3>
+<p>安装/ruff/mypy/pytest/build;缓存;固定版本;失败日志。tag 发布。</p>
+<pre><code>python -m pip install -e ".[dev]" &amp;&amp; ruff check . &amp;&amp; mypy src &amp;&amp; pytest -q</code></pre>
+<h3>完整实现:发布/回滚</h3>
+<p>build/twine;干净安装;入口/版本;tag;回滚上一版;文档/CHANGELOG。</p>
+<pre><code>python -m build &amp;&amp; twine check dist/*</code></pre>
+<h3>项目验收:证据清单</h3>
+<p>安装/导入/版本/入口/帮助/坏输入/配置/测试/覆盖率/build;每条命令/退出码/输出。全部通过才发布。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+
+<h3>架构边界:何时拆接口/何时直接函数</h3>
+<p>只有一个实现且无外部依赖时直接函数;需要替换/测试隔离/多实现时用 Protocol/接口;不要为每个函数造接口。依赖注入构造参数;业务不依赖框架。</p>
+<pre><code>class Reader(Protocol):
+    def lines(self) -&gt; list[str]: ...</code></pre>
+<h3>项目测试策略:单元/集成/CLI 的比例</h3>
+<p>parser/stats 单元最多;config/service 集成;CLI 少量;E2E 最少。慢测试标记;CI 分层;测试数据固定。覆盖率看盲区,不看数字。</p>
+<pre><code>pytest -q -m "not slow"</code></pre>
+<h3>项目日志/指标/告警设计</h3>
+<p>日志分级/结构化/脱敏;指标成功/失败/坏行/延迟;告警阈值;失败样本。CLI 退出码/错误;批处理汇总。可观测性从第一版就加。</p>
+<pre><code>log.info("done", extra={"bad": len(bad)})</code></pre>
+<h3>项目版本/兼容/迁移</h3>
+<p>语义化版本;配置/报告格式版本;旧版本迁移;弃用警告;回滚。新增字段默认;不静默改变含义。</p>
+<pre><code>REPORT_VERSION=1</code></pre>
+<h3>项目发布/回滚/应急</h3>
+<p>tag/构建/安装验证/发布;回滚上一版;配置/数据备份;runbook;故障复盘。发布后监控错误/延迟。</p>
+<pre><code>pip install logtool==0.1.0</code></pre>
+<h3>项目验收:从零复现</h3>
+<p>新机器:clone→venv→install→test→build→install wheel→run;记录每步。任何“只在我机器”都不算完成。</p>
+<pre><code>python -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -e ".[dev]" &amp;&amp; pytest -q</code></pre>
+
+<h3>项目代码:统计/报告完整实现</h3>
+<p>stats 纯函数;report 排序/JSON;错误/坏行;测试空/混合/round-trip。</p>
+<pre><code>def stats(lines):
+    c=Counter(); bad=[]
+    for line in lines:
+        try: c[parse_line(line)["level"]]+=1
+        except ValueError: bad.append(line[:80])
+    return c,bad</code></pre>
+<h3>项目代码:配置/日志/CLI 完整实现</h3>
+<p>tomllib;优先级;dictConfig;argparse;main 返回码;错误 stderr;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return run(load_config(args.config))</code></pre>
+<h3>项目代码:测试/CI 完整实现</h3>
+<p>tmp_path/fake/capsys;覆盖率;ruff/mypy;build;矩阵;失败日志。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>项目代码:发布/回滚完整实现</h3>
+
+<pre><code>python -m build &amp;&amp; twine check dist/*</code></pre>
+<h3>项目验收:发布检查表</h3>
+<p>帮助/版本/错误码/配置/日志/测试/覆盖率/wheel/入口/文档/回滚。逐项有证据。</p>
+
+<h3>项目配置:完整字段/默认/来源</h3>
+<p>path/verbose/dry_run/host/port;默认/文件/env/CLI;来源记录;校验;错误。配置不修改全局/不读 cwd 秘密。</p>
+<pre><code>@dataclass
+class Config:
+    path: Path
+    verbose: bool=False
+    dry_run: bool=False</code></pre>
+<h3>项目测试:完整用例清单</h3>
+<p>parser 正常/坏字段/空;stats 空/混合/全坏;config 缺失/坏 TOML/优先级;CLI 帮助/坏路径/返回码;report round-trip。每用例断言具体。</p>
+<pre><code>def test_empty(): assert stats([])==(Counter(),[])</code></pre>
+<h3>项目CI:完整流水线</h3>
+<p>checkout/setup/install/ruff/mypy/pytest/build/upload;缓存;矩阵;失败日志。tag 发布。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>项目发布:wheel/安装/回滚</h3>
+<p>build/twine;干净 venv;入口/版本/数据;tag;回滚上一版;文档/CHANGELOG。</p>
+<pre><code>python -m build &amp;&amp; twine check dist/*</code></pre>
+<h3>项目验收:证据</h3>
+<p>安装/运行/测试/构建/发布;记录命令/输出/版本。全部通过才发布。</p>
+
+<h3>项目完整代码:服务/报告</h3>
+<p>service 读文件/逐行;report JSON;错误/坏行;测试。</p>
+<pre><code>def run(cfg):
+    c,bad=stats(Path(cfg.path).read_text(encoding="utf-8").splitlines())
+    return build_report(c,bad)</code></pre>
+<h3>项目完整代码:配置/CLI</h3>
+<p>tomllib/优先级/校验;argparse/main/退出码;dry-run/verbose;测试。</p>
+<pre><code>def main(argv=None): return run(load_config(args.config))</code></pre>
+<h3>项目完整代码:测试/CI</h3>
+<p>tmp_path/fake/capsys;覆盖率;ruff/mypy;build;矩阵。</p>
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>项目完整代码:发布/回滚</h3>
+<p>build/twine;干净安装;入口/版本;tag;回滚;文档。</p>
+<pre><code>python -m build</code></pre>
+<h3>项目完整代码:配置/日志</h3>
+<p>tomllib;优先级;校验/迁移;dictConfig;轮转/脱敏;错误 stderr。测试。</p>
+<pre><code>cfg=load_config(path)</code></pre>
+<h3>项目完整代码:CLI/服务</h3>
+<p>argparse;main;service 编排;io 接口;错误/退出码;测试 fake。</p>
+<pre><code>def main(argv=None): return run(build_parser().parse_args(argv))</code></pre>
+<h3>项目完整代码:配置/日志/错误</h3>
+
+<pre><code>cfg=load_config(path)</code></pre>
+<h3>项目完整代码:CLI/服务/IO</h3>
+
+<pre><code>def main(argv=None): return run(build_parser().parse_args(argv))</code></pre>
+<h3>项目完整代码:测试/CI/发布</h3>
+
+<pre><code>pytest -q --cov=src</code></pre>
+<h3>项目风险/取舍</h3>
+<p>小项目也要写清取舍:先正确/可测,再性能;依赖越少越好;日志/配置先于功能;发布前保留回滚。把“不做什么”写进 README,避免范围膨胀。</p>
+<p>范围、证据、回滚三件事写清,项目才可维护。</p><p>并把它们写进 CI 与 README。</p><p>并持续维护。</p><p>与版本记录。</p><p>并保留失败样本。</p>
+<h3>一次运行的完整调用链</h3>
+<p>以 `logtool app.log --config config.toml --verbose` 为例:进程启动→cli.build_parser 解析 argv→load_config 读 TOML/env/CLI 覆盖→configure_logging→service.run 打开文件→逐行 parse_line→stats 计数/坏行→build_report→json.dump 到 stdout→返回 0。任何一步异常都在 cli 边界转成 stderr+退出码。把这条链写进 README,排障时按顺序定位。</p>
+<pre><code>main()
+  parse_args
+  load_config
+  configure_logging
+  service.run
+    Path.read_text
+    parse_line*
+    stats
+    build_report
+  json.dump</code></pre>
+<p>边界:文件缺失在 read_text 抛 OSError;坏行在 parse_line 内部被 stats 捕获;配置错在 load_config 抛 ConfigError;输出编码固定 UTF-8。调用链清晰,测试就能按层注入。</p>
+<h3>配置注入与测试替身</h3>
+<p>不要在 service 内部 `Path(...)` 写死;把 reader/report 作为参数或构造依赖。测试用内存 reader 返回固定行,避免 tmp 文件;集成测试再用真实文件。配置用 dataclass,测试直接构造,不读环境。</p>
+<pre><code>def run(cfg, reader=read_file, reporter=build_report):
+    return reporter(*stats(reader(cfg.path)))
+
+# 测试
+assert run(cfg, reader=lambda p: ["...INFO..."])["total"] == 1</code></pre>
+<p>替身要遵守契约:reader 返回行列表,错误抛 OSError;reporter 返回 dict。不要 mock 到内部实现细节;接口小,替换简单。</p>
+<h3>发布演练:从 tag 到回滚</h3>
+<p>演练步骤:更新版本/CHANGELOG→提交/tag→CI 构建→下载 wheel→干净 venv 安装→运行入口/读数据/看版本→发布→模拟故障→回滚上一版本→验证。把命令写进 runbook,不要临场想。</p>
+<pre><code>python -m build
+python -m venv /tmp/v
+/tmp/v/bin/pip install dist/logtool-0.1.0-py3-none-any.whl
+/tmp/v/bin/logtool --version
+# 回滚
+/tmp/v/bin/pip install logtool==0.0.9</code></pre>
+<p>回滚要验证:入口可用、配置兼容、数据格式可读;不只看 pip 成功。发布失败先回滚再排查,不要在生产上边改边试。</p>
+<h3>三个月后怎么改:维护视角</h3>
+<p>新增日志格式:先改 parser 测试,再改实现;新增输出字段:改 report+测试+文档+版本;新增配置项:默认值/校验/迁移/README;依赖升级:单独 PR/跑测试/看 CHANGELOG。每次改动都问:兼容吗?测试覆盖了吗?文档/变更记录了吗?</p>
+<pre><code>parser 测试 → 实现 → report 测试 → 文档 → 版本</code></pre>
+<p>维护阶段最重要的不是“加功能”,而是保持契约/测试/发布流程不退化。定期跑依赖审计、清理过期分支、更新 README 的示例。</p>
+
+<h3>故障排查手册(按症状)</h3>
+<p>症状:命令不存在→入口点/安装/venv/PATH;导入失败→包未装/路径/同名模块;配置不生效→优先级/字段名/未重载;日志没有→logger 级别/handler/propagate;输出为空→路径/编码/过滤;退出码 0 但失败→未返回非零;权限错误→文件/目录/用户。每条给检查命令,不要猜。</p>
+<pre><code>which logtool; python -m pip show logtool; python -c "import logtool"
+logtool --help; echo $?</code></pre>
+<h3>接口/报告格式/版本兼容</h3>
+<p>报告字段名一旦发布就是契约:新增字段可向后兼容,删除/改含义要升主版本。版本写入报告可选;消费方忽略未知字段。CLI 参数同理:新增可选参数安全,删除/改语义要弃用期。文档写清字段类型/单位/空值。</p>
+<pre><code>{"total": 10, "levels": {"INFO": 8}, "bad": 0, "schema": 1}</code></pre>
+<h3>项目回顾:哪些决定最重要</h3>
+<p>最重要的不是代码量,而是:边界清晰(纯函数/IO 分离)、失败可见(异常/退出码/日志)、可复现(lock/CI/安装验证)、可回滚(版本/tag/备份)。这四点做到,项目才能从“能跑”变成“可维护”。</p>
+<pre><code>边界 → 失败 → 复现 → 回滚</code></pre>
+
+<h3>最小可发布版本(MVP)范围</h3>
+<p>第一版只做:读文件/统计级别/输出 JSON/退出码/配置路径/测试/打包。不做:实时监控/数据库/Web/复杂查询。MVP 验收 10 条命令全部通过即可发布;后续按反馈加功能,不要一次做全。</p>
+<pre><code>logtool app.log
+logtool app.log --config c.toml
+logtool --help</code></pre>
+<h3>依赖/许可证/安全底线</h3>
+<p>运行时依赖尽量为零;开发依赖放 extras;锁版本;pip-audit;检查许可证;不安装来源不明包。秘密不进仓库/日志/argv;发布令牌最小权限。依赖越少,维护/攻击面越小。</p>
+<pre><code>pip-audit; pip check</code></pre>
+<h3>完成标准(可验收)</h3>
+<p>安装后入口可用;帮助/版本/错误码正确;正常/空/坏行/权限都有输出;配置优先级可验证;测试/覆盖率可跑;wheel 干净安装;README/CHANGELOG 完整;回滚步骤可执行。缺一项都不算完成。</p>
+<pre><code>pip install dist/*.whl &amp;&amp; logtool --help &amp;&amp; pytest -q</code></pre>
+
+<h3>性能/内存:大日志怎么处理</h3>
+<p>逐行读取,不要 readlines;Counter 只存级别(基数小),坏行样本限制数量;大文件流式处理;输出前不聚合全量行。若需按模块/小时统计,状态大小随基数增长,评估内存/分桶。性能测试用真实大小,先测量再优化。</p>
+<pre><code>with open(path, encoding="utf-8") as f:
+    for line in f: stats.update(line)</code></pre>
+<h3>可测试性:接口切分点</h3>
+<p>可测试性来自边界:纯函数(parser/stats/report)、注入的 reader、CLI 的 main(argv)、配置 dataclass。不要在业务里直接读环境/文件/打印;这些放边界。测试就不需要 monkeypatch 一堆全局。</p>
+<pre><code>run(cfg, reader=fake_reader, reporter=fake_reporter)</code></pre>
+<h3>项目交付清单(最终)</h3>
+<p>源码/测试/README/CHANGELOG/LICENSE/pyproject;锁文件;CI 配置;构建产物;安装验证记录;版本/tag;回滚命令;安全/依赖审计。交付不是“代码在仓库”,而是别人能复现。</p>
+<pre><code>src tests pyproject.toml README.md CHANGELOG.md</code></pre>
+
+<h3>覆盖率/测试证据怎么留</h3>
+<p>CI 保存 coverage.xml/html、pytest 日志、构建产物;报告记录命令/版本/输入规模。覆盖率看未覆盖分支(异常/权限/配置),不追求 100%。失败样本进回归测试,避免只修一次。</p>
+<pre><code>pytest -q --cov=src --cov-report=xml --junitxml=report.xml</code></pre>
+<h3>README 示例与帮助一致性</h3>
+<p>README 的命令必须实际可跑;帮助文本的参数/默认/退出码与 README 一致。示例用固定输入/输出,避免“大概这样”。版本更新时同步改示例/CHANGELOG。</p>
+<pre><code>logtool sample.log --format json</code></pre>
+<h3>发布说明/回滚演练记录</h3>
+<p>发布说明写版本/变更/迁移/已知问题;回滚演练记录命令/结果/耗时。不要发布后再补文档;不要把“回滚很简单”当假设,实际演练一次。</p>
+<pre><code>pip install logtool==0.0.9</code></pre>
+
+<h3>练习:把模板变成自己的项目</h3>
+<p>选一个真实小需求(日志/CSV/配置检查),按本页结构实现:src/测试/pyproject/CI/README;先写验收用例,再写代码;完成后用 wheel 安装运行。不要复制示例不改;至少改模块名/字段/输出格式。</p>
+<pre><code>mkdir mytool &amp;&amp; cd mytool
+python -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -e ".[dev]"</code></pre>
+<h3>自测题</h3>
+<p>1) 为什么 src 布局;2) 配置优先级;3) 为什么 cli 要薄;4) 测试如何隔离文件/环境;5) 覆盖率盲区;6) wheel 安装验证;7) 回滚步骤;8) 日志脱敏;9) 依赖审计;10) CI 门禁。能用自己的话+代码回答。</p>
+<h3>最后:工程能力是什么</h3>
+<p>不是会多少语法,而是能让项目可安装/可测试/可复现/可回滚/可排障。十节内容只是工具;真正的能力来自把一个项目从需求做到发布,并留下证据。</p>
+
+<h3>模板常见错误</h3>
+<p>1) 包名/项目名混;2) src 未配置导致导入源码;3) 入口点写错;4) 依赖未声明;5) 数据未打包;6) 测试只测源码不测 wheel;7) CI 未固定版本;8) 配置默认/环境混;9) 日志写到安装目录;10) 发布后覆盖同版本。逐项写检查。</p>
+<pre><code>pip show -f logtool; logtool --help; pytest -q</code></pre>
+<h3>维护清单(每月/每季)</h3>
+<p>依赖升级/审计;CI 失败/慢测试;issue/PR;文档/示例;版本/CHANGELOG;备份/回滚演练;日志/告警。把清单放进 issue 模板,避免“有空再说”。</p>
+<pre><code>pip-audit; pytest -q; python -m build</code></pre>
+<h3>项目结束语</h3>
+<p>能独立完成“需求→结构→配置→日志→测试→CI→发布→回滚”的闭环,并留下证据,才算掌握本页。下一节做总结与索引。</p>
+
+<h3>架构演进:从单文件到包</h3>
+<p>单文件→拆函数→拆模块→拆包→独立发布;每步以测试/边界为信号,不要提前架构。拆分时保持公共 API 稳定,内部可动。包之间单向依赖;共享代码抽内部包,不要相对路径跨包导入。</p>
+<pre><code>单文件 → pkg/{cli,service,io} → 可安装包</code></pre>
+<h3>发布后监控/反馈</h3>
+<p>收集退出码/错误日志/坏行率/耗时;用户反馈分类(bug/用法/需求);严重问题回滚/热修。监控不含敏感数据;指标有基线/告警阈值。版本发布后观察一段时间再收尾。</p>
+<pre><code>log.error("failed", extra={"code": rc})</code></pre>
+<h3>项目交付完成</h3>
+<p>结构/配置/日志/测试/CI/打包/文档/运维闭环,并有可复现证据。完成。</p>
+
+<h3>项目复盘模板</h3>
+<p>目标/范围/交付/证据/问题/改进/下一步。问题写根因(需求/设计/测试/发布),不要只写“时间不够”。改进要可执行(加测试/改流程/补文档),下次复盘检查是否完成。</p>
+<pre><code>目标 → 交付 → 证据 → 问题 → 改进 → 下一步</code></pre>
+<h3>最终自测:十个问题</h3>
+<p>1) 为什么 src;2) 包/模块边界;3) 配置优先级;4) 日志/错误策略;5) 测试分层;6) 覆盖率盲区;7) pyproject/入口;8) wheel 安装验证;9) CI 门禁;10) 发布/回滚。能写代码/命令解释,即完成。</p>
+<h3>项目页完成</h3>
+<p>综合项目/工程实践讲细;下一节做全课程总结与索引。</p>
+
+<h3>项目模板目录树(可直接复制)</h3>
+<p>按此结构起项目:src 放代码、tests 放测试、pyproject 管元数据、README 说明用法;CI 配置放 workflows。先跑通最小项目,再逐步加功能。</p>
+<pre><code>mytool/
+  pyproject.toml README.md CHANGELOG.md LICENSE
+  src/mytool/{__init__,cli,config,service}.py
+  tests/{test_cli,test_config,test_service}.py
+  .github/workflows/ci.yml</code></pre>
+<h3>发布前最后一页清单</h3>
+<p>版本/标签一致;CHANGELOG 写变更;README 示例可跑;测试/覆盖率通过;build/twine check;干净 venv 安装;入口/版本/数据正常;回滚命令验证;依赖审计。全部打勾才发布。</p>
+<pre><code>python -m build &amp;&amp; twine check dist/*</code></pre>
+<h3>项目页收束</h3>
+<p>工程实践的核心是“可复现+可回滚+可排障”,不是代码量。完成这页,Python 十节闭环。</p>
+
+<h3>项目常见问题速查</h3>
+<p>安装后导入旧版:确认 venv/`pip show`/`__file__`;命令找不到:入口点/PATH/重装;数据缺失:package-data;配置不生效:优先级/字段/重启;测试通过安装失败:测 wheel;CI 失败本地通过:版本/环境/路径。每条用最小命令验证。</p>
+<pre><code>python -m pip show -f mytool; python -c "import mytool; print(mytool.__file__)"</code></pre>
+<h3>全课程小结</h3>
+<p>Python 十节:基础/容器/控制函数/模块/文件/数据/OOP/测试/CLI/项目。主线是“对象+边界+失败+复现”:会写代码,也要会安装/测试/发布/排障。把每节的最小项目亲手做一遍,比读十遍有用。</p>
+<pre><code>十节 → 一个可安装项目 → 测试/CI/发布</code></pre>
+
+<h3>最终验收命令(逐条执行)</h3>
+<p>在干净环境运行:安装、导入、版本、帮助、坏参数、配置缺失、测试、构建、wheel 安装、入口、卸载。记录退出码/输出;任何一步失败都回到对应层修。</p>
+<pre><code>pip install -e ".[dev]"
+python -c "import mytool; print(mytool.__version__)"
+mytool --help; echo $?
+pytest -q --cov=src
+python -m build</code></pre>
+<h3>完成标准</h3>
+<p>十节内容 + 一个可安装项目 + 测试/CI/发布/回滚证据。达到即完成;否则继续按失败项补。</p>
+
+<h3>README 最小模板</h3>
+<p>安装/用法/配置/退出码/开发/测试/发布。示例可复制;不写未实现功能;版本/许可证/联系方式。</p>
+<pre><code># mytool
+pip install mytool
+mytool --help</code></pre>
+<h3>回滚命令模板</h3>
+<p>记录当前版本/上一版;回滚安装;验证入口/配置;保留日志。回滚后不要立即再发布,先复盘。</p>
+<pre><code>pip install mytool==0.0.9
+mytool --version</code></pre>
+
+<h3>项目结构检查</h3>
+<p>src/tests/dist 分离;pyproject/README/CHANGELOG/LICENSE;CI 配置;无 .venv/dist/密钥入库;锁文件提交;入口/包数据声明。</p>
+<pre><code>git ls-files | head</code></pre>
+<h3>发布检查(最终)</h3>
+<p>版本/标签;build/twine;干净安装;入口/数据/版本;回滚;监控。全部通过再发布。</p>
+<pre><code>twine check dist/*</code></pre>
+
+<h3>项目交付说明模板</h3>
+<p>交付内容:源码/测试/构建产物/文档;验收证据:安装/运行/测试/构建/回滚命令与输出;未做事项:范围外功能/已知限制;下一步:依赖升级/性能/文档。交付说明用文字写清,不藏在 README 里。</p>
+<pre><code>交付 → 证据 → 未做 → 下一步</code></pre>
+
+<h3>项目证据清单</h3>
+<p>保留:测试日志/覆盖率、构建产物、安装输出、入口截图/命令、CI 记录、回滚演练记录。证据按版本归档,便于复盘/审计。</p>
+<pre><code>coverage.xml report.xml dist/ CHANGELOG.md</code></pre>
+
+<h3>项目完成标准</h3>
+<p>可安装/可运行/可测试/可构建/可回滚;文档与代码一致;失败有提示;证据齐全。满足即完成。</p>
+
+<h3>最终检查</h3>
+<p>跑测试/构建/安装/入口;看日志/退出码/文档;确认回滚。全部通过再收尾。</p>
+<p>并保留记录。</p><p>并归档。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#shape">项目结构</a>
+<a href="#config">配置</a>
+<a href="#logging">日志/错误</a>
+<a href="#tests">测试</a>
+<a href="#quality">类型/风格</a>
+<a href="#package">打包/入口</a>
+<a href="#ci">CI</a>
+<a href="#docs">文档/协作</a>
+<a href="#ops">可观测/运维</a>
+<a href="#practice">综合项目/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">

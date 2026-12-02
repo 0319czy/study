@@ -1945,6 +1945,26 @@
       "next": null,
       "type": "lesson",
       "order": 98
+    },
+    {
+      "lessonId": "python.project",
+      "tutorialId": "python",
+      "chapter": "综合项目与工程实践",
+      "title": "综合项目与工程实践",
+      "outcome": "src布局/配置/日志/测试/CI/打包/发布/运维",
+      "category": "Python",
+      "canonical": "/python/py-project/",
+      "aliases": [],
+      "coverId": "cover:py-project",
+      "coverPath": "/shared/covers/py-project.svg",
+      "coverAlt": "Python项目",
+      "sourceRef": "/python/py-project/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 99
     }
   ]
 }
