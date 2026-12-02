@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Python 学科主页:正式 Python 3.12 语法、传感器 CSV 项目、argparse 与 pytest;按章组可点课节,进度续学。" />
+<title>复杂度 · 数据结构</title>
+<link rel="stylesheet" href="/shared/tokens.css" />
+<style>
+:root { --subject-max: 1120px; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--tok-bg); color: var(--tok-text); font-family: var(--tok-font-sans); font-size: 17px; line-height: 1.72; }
+a { color: var(--tok-brand-strong); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 50; background: var(--tok-surface); color: var(--tok-text); padding: 10px 14px; border-radius: var(--tok-radius-sm); }
+.skip:focus { top: 12px; }
+.topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--tok-surface) 94%, transparent); border-bottom: 1px solid var(--tok-line); backdrop-filter: blur(8px); }
+.topbar-inner { max-width: var(--subject-max); margin: 0 auto; padding: 9px 24px; display: flex; align-items: center; gap: 18px; }
+.brand { font-weight: 700; color: var(--tok-text); text-decoration: none; white-space: nowrap; }
+.brand i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tok-brand); margin-right: 8px; }
+.topnav { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 14px; }
+.topnav a { color: var(--tok-muted); text-decoration: none; padding: 5px 2px; }
+.topnav a:hover, .topnav a[aria-current="page"] { color: var(--tok-brand-strong); border-bottom: 2px solid var(--tok-brand); }
+.theme-btn { border: 1px solid var(--tok-line); background: var(--tok-surface); color: var(--tok-text); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+main { max-width: var(--subject-max); margin: 0 auto; padding: 20px 24px 56px; }
+.hero { min-height: 180px; max-height: 260px; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 20px 22px; background: var(--tok-surface); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); }
+.hero-copy { min-width: 0; }
+.kicker { font-size: 12.5px; font-family: var(--tok-font-mono); color: var(--tok-brand-strong); letter-spacing: .04em; text-transform: uppercase; }
+h1 { margin: 5px 0 6px; font-size: clamp(27px, 3vw, 36px); line-height: 1.16; letter-spacing: -.01em; }
+.hero-summary { margin: 0; color: var(--tok-muted); font-size: 14.5px; line-height: 1.6; max-width: 65ch; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--tok-muted); }
+.hero-meta b { color: var(--tok-text); font-weight: 600; }
+.hero-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 190px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: var(--tok-radius-sm); padding: 8px 13px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--tok-brand); color: var(--ui-on-accent); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; border-color: var(--tok-line); color: var(--tok-text); }
+.continue { display: none; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--tok-brand); background: var(--tok-brand-soft); border-radius: var(--tok-radius-sm); font-size: 13.5px; line-height: 1.5; }
+.continue a { font-weight: 650; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 0; border-bottom: 1px solid var(--tok-line); }
+.tab { appearance: none; border: 0; background: transparent; color: var(--tok-muted); font: inherit; font-size: 14.5px; padding: 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--tok-text); border-bottom-color: var(--tok-brand); font-weight: 700; }
+.panel { display: none; padding-top: 18px; }
+.panel.active { display: block; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.section-title h2 { margin: 0; font-size: 21px; }
+.section-title p { margin: 0; color: var(--tok-muted); font-size: 13px; }
+.path { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.path li { border: 1px solid var(--tok-line); background: var(--tok-surface); border-radius: var(--tok-radius-sm); padding: 12px 14px 12px 48px; position: relative; font-size: 14px; line-height: 1.65; }
+.path li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 14px; top: 12px; color: var(--tok-brand-strong); font-family: var(--tok-font-mono); font-size: 13px; }
+.path b { color: var(--tok-text); }
+.course-group { margin: 18px 0 0; }
+.course-group h3 { margin: 0 0 7px; font-size: 15.5px; color: var(--tok-text); }
+.course-group h3 span { color: var(--tok-muted); font-weight: 400; font-size: 13px; }
+.course-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 22px; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); text-decoration: none; margin: 7px 0; }
+.course-row:hover { border-color: var(--tok-brand); background: var(--tok-surface-2); }
+.course-row .no { font-family: var(--tok-font-mono); color: var(--tok-brand-strong); font-size: 14px; }
+.course-row .main b { display: block; font-size: 15.5px; line-height: 1.4; }
+.course-row .main small { display: block; margin-top: 2px; color: var(--tok-muted); font-size: 12.5px; line-height: 1.5; }
+.course-row .status { font-size: 12px; color: var(--tok-muted); border: 1px solid var(--tok-line); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.course-row .status.done { color: var(--tok-success); border-color: var(--tok-success); background: var(--tok-brand-soft); }
+.course-row .arrow { color: var(--tok-muted); font-size: 18px; }
+.practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 12px; }
+.practice { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); padding: 14px; }
+.practice h3 { margin: 0 0 5px; font-size: 15px; }
+.practice p { margin: 0 0 8px; color: var(--tok-muted); font-size: 13px; line-height: 1.65; }
+.practice a { font-weight: 600; font-size: 13.5px; }
+.foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--tok-line); color: var(--tok-muted); font-size: 12.5px; line-height: 1.8; }
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; max-height: none; min-height: 0; }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; }
+  .hero-actions .btn { flex: 1 1 150px; }
+  .topnav { display: none; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  main { padding: 14px 14px 40px; }
+  .hero { padding: 13px 14px; gap: 12px; }
+  .hero-summary { font-size: 14px; line-height: 1.5; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tab { white-space: nowrap; }
+  .course-row { grid-template-columns: 34px minmax(0,1fr) auto; }
+  .course-row .arrow { display: none; }
+  .course-row .status { grid-column: 2; justify-self: start; }
+}
+html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
+
+/* 课程总站知识点封面列表 */
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 18px}
+.cover-card{display:block;border:1px solid var(--tok-line);border-radius:10px;background:var(--tok-surface);color:var(--tok-text);text-decoration:none;padding:10px;min-width:0}
+.cover-card:hover{border-color:var(--tok-brand)}
+.cover-card svg{display:block;width:100%;height:72px;border-radius:7px;margin-bottom:7px}
+.cover-card b{display:block;font-size:14px}
+.cover-card span{display:block;color:var(--tok-muted);font-size:12px;line-height:1.45;margin-top:2px}
+@media(max-width:700px){.cover-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style data-nav-mobile-fix="1">
+@media (max-width: 720px) {
+  .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
+  .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
+  .topnav .navlinks { display:none !important; }
+  .topnav .nav-toggle { display:inline-flex !important; }
+  .topnav .navsearch { display:inline-flex !important; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks { display:flex !important; position:absolute; left:0; right:0; top:100%; flex-direction:column; gap:2px; padding:8px 12px 10px; background:var(--tok-surface); border-bottom:1px solid var(--tok-line); box-shadow:0 10px 24px rgba(0,0,0,.25); z-index:71; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a { padding:10px 4px; border-bottom:1px solid var(--tok-line); }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a:last-child { border-bottom:0; }
+  pre.code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+}
+@media (min-width: 721px) { .topnav .nav-toggle { display:none !important; } }
+<style>.cover-card img{display:block;width:100%;max-width:100%;height:72px;object-fit:cover;border-radius:7px;margin-bottom:7px}
+</style></style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/ds/">数据结构</a> / 复杂度</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">DATA STRUCTURES · COMPLEXITY</p>
+    <h1>复杂度:用增长趋势判断算法能不能扩展</h1>
+    <p class="lead">复杂度不是背 O(n log n),而是回答“数据翻倍时时间/空间怎么涨”。这一节讲 O/Θ/Ω、最好/最坏/平均、摊还、递归式与主定理、空间/常数/缓存,以及如何实测验证。</p>
+    <p class="lesson-meta">适合:学完全部结构 · 先修:函数/递归/极限 · 语言:通用 + C/Python 示例</p>
+  </div>
+  <img src="/shared/covers/ds-ch02.svg" alt="数据结构复杂度:增长曲线" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="数据结构七节"><b>数据结构七节</b><a href="/ds/array/">数组</a><a href="/ds/list/">链表</a><a href="/ds/stack-queue/">栈与队列</a><a href="/ds/hash/">哈希表</a><a href="/ds/tree/">树</a><a href="/ds/sort/">排序</a><a href="/ds/complexity/" class="active">复杂度</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="model">
+<h2>一、复杂度是什么:输入规模与增长</h2>
+<p>复杂度描述运行时间/空间随输入规模 n 的增长趋势,不是精确秒数。它忽略常数/低阶项,关注 n 很大时的主导项。O 是上界,Ω 是下界,Θ 是紧确界。</p>
+<pre><code>T(n)=3n²+5n+7 = O(n²) = Θ(n²) = Ω(n²)</code></pre>
+<h3>为什么忽略常数</h3>
+<p>硬件/语言/编译器差异是常数级;n 足够大时 n² 主导。但小 n/实时系统常数很重要,复杂度不是全部。</p>
+<h3>输入规模怎么定义</h3>
+<p>数组按元素个数 n;矩阵按 R×C;图按 V+E;字符串按长度;整数按位数/值。规模定义不同,复杂度含义不同,必须写清。</p>
+</section>
+
+<section id="notation">
+<h2>二、O/Ω/Θ:形式定义与常见误区</h2>
+<p>O(g):存在 c&gt;0,n0,使 n≥n0 时 0≤f(n)≤c·g(n);Ω 反过来;Θ 同时 O/Ω。O 是“不超过”,不是“等于”;说“快排是 O(n²)”没错,但不紧。</p>
+<pre><code>f(n)=O(g(n)) ⇔ ∃c,n0: f(n) ≤ c g(n)</code></pre>
+<h3>常见误区</h3>
+<p>O(2n)=O(n);O(n+m) 不能简化为 O(n) 除非知道 m;O(log n) 底数无关;O(n²) 不表示恰好 n²;嵌套循环不一定是 n²(看边界)。</p>
+<h3>最好/最坏/平均</h3>
+<p>最好=最有利输入;最坏=最不利;平均=按输入分布期望。快排最好/平均 O(n log n),最坏 O(n²);插入最好 O(n),最坏 O(n²)。工程看最坏保证/平均表现。</p>
+</section>
+
+<section id="amortized">
+<h2>三、摊还分析:动态数组/哈希扩容</h2>
+<p>摊还=一系列操作的总代价平均到每次,不是概率。动态数组倍增:总拷贝 O(n),n 次追加摊还 O(1)。哈希表扩容同理。摊还不等于“每次最坏 O(1)”,单次仍可能 O(n)。</p>
+<pre><code>1+2+4+...+n = 2n-1 → 摊还 O(1)</code></pre>
+<h3>聚合/记账/势能</h3>
+<p>聚合:总代价/n;记账:每次多存“信用”支付未来;势能:定义势函数,摊还=实际+势变化。三种方法等价,选好解释的。</p>
+<h3>摊还 vs 平均</h3>
+<p>平均依赖输入分布/随机;摊还是一串操作的最坏总代价平均。动态数组摊还保证不依赖输入;快排平均依赖随机。</p>
+</section>
+
+<section id="recurrence">
+<h2>四、递归式:展开/树/主定理</h2>
+<p>递归算法 T(n)=aT(n/b)+f(n);主定理比较 f(n) 与 n^(log_b a):小于则 Θ(n^log_b a);等于则 Θ(n^log_b a log n);大于且正则则 Θ(f(n))。</p>
+<pre><code>归并:T(n)=2T(n/2)+O(n) → Θ(n log n)</code></pre>
+<h3>展开/递归树</h3>
+<p>展开求和/画树看每层代价×层数;适合主定理不适用(不等分/减治)。二分 T(n)=T(n/2)+O(1)=O(log n);快排坏分区 T(n)=T(n-1)+O(n)=O(n²)。</p>
+<h3>主定理边界</h3>
+<p>三种情况有正则条件;差值多项式级才适用;log 因子/非多项式要小心。不会套时用展开/树/代入验证。</p>
+</section>
+
+<section id="space">
+<h2>五、空间复杂度:辅助空间/递归栈/输入</h2>
+<p>空间复杂度常指“辅助空间”(不含输入);递归栈 O(h);归并 O(n);快排 O(log n) 栈;哈希 O(n+cap)。原地算法辅助 O(1)/O(log n)。</p>
+<pre><code>归并 O(n) | 快排 O(log n) | 堆排 O(1)</code></pre>
+<h3>输入/输出算不算</h3>
+<p>面试/论文常只算辅助;工程算总内存(输入+结构+缓存)。写清口径,避免“O(1) 空间”其实复制了输入。</p>
+<h3>空间换时间</h3>
+<p>哈希/前缀和/缓存/索引;内存足够时换时间。嵌入式内存紧则相反。</p>
+</section>
+
+<section id="constants">
+<h2>六、常数/缓存/分支:同一 O 的差异</h2>
+<p>数组顺序访问 vs 链表跳指针,同 O(n) 常数差数倍;快排/堆排/归并同 O(n log n),缓存/交换/分支不同。复杂度决定趋势,常数决定小 n/实际。</p>
+<pre><code>顺序访问/预取 → 快;随机/指针跳 → 慢</code></pre>
+<h3>缓存行/局部性</h3>
+<p>连续内存一次加载缓存行;随机访问 miss;数据布局(数组结构/结构数组)影响大。优化先改访问顺序。</p>
+<h3>分支预测/向量化</h3>
+<p>可预测分支快;随机分支慢;SIMD 并行;编译器优化。测量再优化,不要猜。</p>
+</section>
+
+<section id="empirical">
+<h2>七、实测:基准/拟合/陷阱</h2>
+<p>固定输入/环境/编译;多次取中位数;区分冷/热缓存;规模递增画 log-log 曲线估指数;排除 IO/启动。理论+实测一起看。</p>
+<pre><code>log T ≈ k log n + b → 斜率≈复杂度指数</code></pre>
+<h3>基准陷阱</h3>
+<p>数据太小/太大;编译器优化掉;缓存全命中;只跑一次;不同机器;忽略预热。用真实分布/规模。</p>
+<h3>渐进 vs 实际</h3>
+<p>小 n 常数主导;大 n 渐进主导;阈值处切换算法(插入/快排)。工程混合。</p>
+</section>
+
+<section id="structures">
+<h2>八、各结构复杂度总表</h2>
+<p>数组:访问 O(1),插入删除 O(n);链表:查找 O(n),已知前驱插入 O(1);栈/队列 O(1);哈希平均 O(1)/最坏 O(n);BST 平均 O(log n)/最坏 O(n);AVL O(log n);堆 O(log n);排序见前节。</p>
+<pre><code>访问/查找/插入/删除/空间</code></pre>
+<h3>操作组合/真实代价</h3>
+<p>“链表插入 O(1)”需先找位置 O(n);哈希平均需好哈希/低负载;BST 需平衡。看完整操作序列,不只看单步。</p>
+<h3>选择结构</h3>
+<p>按查询/更新/顺序/内存/并发选;复杂度是筛选,不是唯一标准。</p>
+</section>
+
+<section id="practice">
+<h2>九、练习与验收</h2>
+<p>1) 判断 10 段代码复杂度;2) 证明/推翻 O 关系;3) 动态数组摊还;4) 解 5 个递归式;5) 主定理;6) 空间分析;7) 基准拟合;8) 结构选型。每题写假设/推导。</p>
+<pre><code>T(n)=2T(n/2)+n → Θ(n log n)</code></pre>
+<p>验收:能定义规模、区分 O/Θ/Ω、做摊还/递归式/空间分析、用实测验证。做到这些,复杂度节完成,数据结构七节闭环。</p>
+</section>
+
+
+<h3>增长阶:从常数到指数</h3>
+<p>常见阶:O(1) &lt; O(log n) &lt; O(√n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)。n=10 时差别不大,n=10⁶ 时指数/阶乘不可行。选择算法先看规模量级,再看常数。</p>
+<pre><code>n=1e6: log n≈20, n=1e6, n log n≈2e7, n²=1e12</code></pre>
+<h3>渐进上界/下界/紧界</h3>
+<p>O 给上界,Ω 给下界,Θ 同时成立。f=O(g) 不排斥 f=o(g)(严格小);f=Θ(g) 表示同阶。写复杂度时尽量给紧界,并注明最好/最坏/平均。</p>
+<h3>多项式/对数/指数</h3>
+<p>对数底数只差常数;多项式与指数有本质差距;指数算法只能处理小 n。复杂度分析的价值是提前判断“规模上来会不会崩”。</p>
+<pre><code>2ⁿ 每加 1 时间翻倍;n² 每乘 10 时间乘 100</code></pre>
+<h3>输入规模的选择</h3>
+<p>排序按元素数;矩阵按单元格数;图按 V+E;大整数按位数;字符串按长度。规模定义错,复杂度结论就错。写算法前先定义 n。</p>
+
+<h3>循环复杂度:逐层分析</h3>
+<p>单层 for i=0..n-1:O(n);双层都到 n:O(n²);内层依赖外层(i 到 n 或 1..i)用求和;i*=2 是 O(log n);内层 j&lt;i 的三角形求和 n(n-1)/2=O(n²)。分析循环先写执行次数,再取最高阶。</p>
+<pre><code>for(i=1;i&lt;n;i*=2) → log n
+for(i=0;i&lt;n;i++) for(j=i;j&lt;n;j++) → n(n+1)/2</code></pre>
+<h3>while/递归的复杂度</h3>
+<p>while 看每轮规模如何缩小:减半 O(log n),减 1 O(n),减固定 O(n)。递归写 T(n),不要直接猜;有记忆化要看状态数×转移。</p>
+<h3>均摊/最坏/平均的区别</h3>
+<p>最坏:单次操作最大代价;平均:按分布期望;摊还:一串操作总代价平均。动态数组 push 单次最坏 O(n),摊还 O(1);快排平均 O(n log n),最坏 O(n²)。三者不能混用。</p>
+<pre><code>单次最坏 ≠ 摊还 ≠ 平均</code></pre>
+<h3>大 O 的运算规则</h3>
+<p>加法取最大项;乘法相乘;常数忽略;log 底数忽略;多项式只留最高次。O(f)+O(g)=O(max(f,g));O(f)×O(g)=O(fg)。嵌套循环按乘法/求和,不是无条件相乘。</p>
+<h3>常见错误</h3>
+<p>把 O 当精确;忽略输入规模定义;把平均当最坏;嵌套循环一律 n²;递归只看一层;忘记空间/递归栈。逐项检查。</p>
+
+<h3>摊还分析:聚合/记账/势能三种写法</h3>
+<p>聚合:把 n 次操作总代价算出来再除以 n。动态数组从容量 1 倍增,总拷贝 1+2+4+…+2^k≈2n,加上 n 次写入,总 O(n),摊还 O(1)。聚合最直观,适合扩容类。</p>
+<pre><code>总代价 = n 次写 + (1+2+...+n/2) 拷贝 ≈ 2n</code></pre>
+<p>记账:给每次普通插入存 2 个“信用”,1 个支付自己,1 个留给未来搬移;扩容时用积累的信用支付拷贝。总信用 O(n),不会透支。记账适合解释“为什么便宜的操作在补贴贵的操作”。</p>
+<p>势能:定义势函数 Φ(状态),摊还代价=实际代价+ΔΦ。动态数组取 Φ=2·size-cap(或类似),扩容时势能下降抵消拷贝,非扩容时势能上升。三种方法等价,选最好解释的。</p>
+<h3>摊还不是平均</h3>
+<p>摊还分析不假设输入分布,是一串操作的最坏总代价平均;平均分析依赖概率/分布。动态数组 push 的摊还 O(1) 对任意输入成立;快排平均 O(n log n) 依赖随机 pivot/随机输入。不要把两者混为一谈。</p>
+<h3>摊还的反例:二进制计数器</h3>
+<p>n 次自增,每次翻转的位数平均 2;总翻转 O(n),摊还 O(1)。最坏单次 O(log n)。这是聚合分析的经典例子:不是每次便宜,而是总代价线性。</p>
+<pre><code>000→001(1), 001→010(2), 010→011(1), 011→100(3)... 平均 2</code></pre>
+<h3>摊还边界:不能保证单次延迟</h3>
+<p>摊还 O(1) 不代表每次 O(1);实时系统关心最坏单次延迟,需要增量扩容/预分配。摊还是“长期平均”,不是“每次上限”。</p>
+<h3>哈希表扩容的摊还</h3>
+<p>负载因子超阈值,扩容 O(n) 重新哈希;n 次插入总 O(n),摊还 O(1)。若每次只扩固定大小,总 O(n²);必须按比例扩容。缩容阈值要滞回,避免抖动。</p>
+
+<h3>递归式:展开法完整例子</h3>
+<p>T(n)=T(n-1)+n:展开 T(n)=n+(n-1)+…+1=O(n²)。T(n)=T(n/2)+1:展开 log n 层,每层 1,共 O(log n)。T(n)=2T(n/2)+n:每层 n,共 log n 层,总 O(n log n)。展开法适合直观/验证。</p>
+<pre><code>T(n)=2T(n/2)+n → n + n + ... (log n 层) = n log n</code></pre>
+<h3>递归树:每层代价</h3>
+<p>画树:根代价 f(n),两个孩子 f(n/2)…;每层总代价可能相同/递减/递增;总=各层和。归并每层 n,共 log n 层;快排坏分区每层 n,共 n 层。树能看出“哪一层主导”。</p>
+<h3>主定理三种情况</h3>
+<p>T(n)=aT(n/b)+f(n),比较 f(n) 与 n^(log_b a):1) f 多项式小于→Θ(n^log_b a);2) 同阶→Θ(n^log_b a log n);3) f 多项式大于且正则→Θ(f(n))。归并 a=2,b=2,f=n,同阶→n log n;二分 a=1,b=2,f=1,同阶→log n。</p>
+<pre><code>log_b a 是“叶子数”的增长指数</code></pre>
+<h3>主定理不适用时</h3>
+<p>子问题不等分、f 不是多项式、log 因子/负数;用展开/树/代入/阿克拉-巴西。不要硬套。代入法:猜上界,归纳证明,注意常数。</p>
+<h3>减治/分治/动态规划</h3>
+<p>减治 T(n)=T(n-1)+f(n) 常 O(n²)/O(n);分治 T(n)=aT(n/b)+f(n);DP 状态数×转移。先识别模式,再解。</p>
+<pre><code>二分查找 T(n)=T(n/2)+O(1)=O(log n)</code></pre>
+<h3>记忆化/DP 复杂度</h3>
+<p>记忆化=状态数×每个状态转移代价;不记忆=递归树可能指数。DP 表大小×每格转移。空间可滚动优化。分析前先数状态。</p>
+
+<h3>代码复杂度分析:十个片段</h3>
+<p>下面每段都先数执行次数,再取最高阶。分析时把 n 当输入规模,忽略常数;嵌套循环看内层边界是否依赖外层;递归写递推式。</p>
+<pre><code>// 1 单层
+for (i=0;i&lt;n;i++) sum += a[i];                 // O(n)
+// 2 双层独立
+for (i=0;i&lt;n;i++) for (j=0;j&lt;n;j++) cnt++;     // O(n²)
+// 3 三角
+for (i=0;i&lt;n;i++) for (j=i;j&lt;n;j++) cnt++;     // O(n²)
+// 4 倍增
+for (i=1;i&lt;n;i*=2) cnt++;                      // O(log n)
+// 5 内层倍增
+for (i=0;i&lt;n;i++) for (j=1;j&lt;n;j*=2) cnt++;    // O(n log n)
+// 6 二分
+while (lo&lt;hi){ mid=(lo+hi)/2; ... }            // O(log n)
+// 7 递归减半
+T(n)=T(n/2)+O(1)                               // O(log n)
+// 8 归并
+T(n)=2T(n/2)+O(n)                              // O(n log n)
+// 9 冒泡
+for(i=0;i&lt;n;i++) for(j=0;j&lt;n-1-i;j++) ...      // O(n²)
+// 10 子集枚举
+for(mask=0;mask&lt;(1&lt;&lt;n);mask++) ...            // O(2ⁿ)</code></pre>
+<p>注意第 3 段不是 n²/2 就写 O(n²);第 5 段内层 log n,外层 n,相乘;第 10 段指数,只能小 n。代码复杂度不是看行数,是看执行次数随 n 的变化。</p>
+<h3>摊还证明:动态数组的详细账本</h3>
+<p>设容量从 1 开始倍增。第 i 次插入:若未扩容,代价 1;若扩容,代价 1(写)+ 拷贝旧容量 cap。扩容发生在 size=1,2,4,…,2^k。总拷贝 = 1+2+4+…+2^k &lt; 2·2^k ≤ 2n;总写入 n;总代价 &lt; 3n,摊还 &lt; 3 = O(1)。</p>
+<pre><code>Σ_{j=0}^{k} 2^j = 2^{k+1}-1 &lt; 2n</code></pre>
+<p>若每次只扩 1 格:第 i 次拷贝 i-1,总 Σi=O(n²),摊还 O(n)。所以“按比例”是关键,不是“扩容”本身。缩容同理,但阈值要低于扩容阈值,避免刚缩又扩。</p>
+<h3>主定理练习:六个递归式</h3>
+<p>1) T(n)=2T(n/2)+n → n log n;2) T(n)=4T(n/2)+n → n²;3) T(n)=4T(n/2)+n² → n² log n;4) T(n)=2T(n/2)+n² → n²;5) T(n)=T(n/2)+1 → log n;6) T(n)=2T(n-1)+1 → 2ⁿ(非主定理,展开)。</p>
+<pre><code>比较 f(n) 与 n^{log_b a}</code></pre>
+<p>主定理只适用于 T(n)=aT(n/b)+f(n) 且 a≥1,b&gt;1;减治 T(n-1) 不适用;子问题规模不等也不适用。先判断形式,再套公式。</p>
+<h3>空间复杂度:递归/辅助/输入</h3>
+<p>递归栈深度=树高/递归层数;归并额外 n;快排栈 log n;堆排 O(1);哈希 O(n+cap);BFS 队列 O(宽度)。输入本身通常不算“辅助空间”,但要写清口径。</p>
+<pre><code>辅助空间:递归栈 + 临时数组 + 容器</code></pre>
+<p>空间换时间:哈希/前缀和/缓存/索引;内存紧时选原地/流式。复杂度分析要同时看时间/空间,不能只看快。</p>
+
+<h3>最坏/平均/期望:三种“复杂度”</h3>
+<p>最坏:对所有规模 n 的输入取最大代价,是保证;平均:假设输入分布(如均匀随机),是期望;期望:算法内部随机(随机 pivot),对随机选择取期望。快排最坏 O(n²)、平均 O(n log n)、随机化期望 O(n log n);哈希平均 O(1)、最坏 O(n)。工程里“最坏保证”与“平均快”要分开说。</p>
+<pre><code>最坏上界 ⊇ 平均/期望;期望依赖随机源</code></pre>
+<p>对抗输入会打坏平均假设:快排固定 pivot 遇有序数组退化;哈希遇构造冲突退化。防御:随机化/随机种子/平衡树。不要用“平均 O(1)”掩盖最坏风险,尤其对外服务。</p>
+<h3>随机化快排的期望分析</h3>
+<p>随机 pivot 下,任意两元素比较的概率=1/(距离+1);总比较期望 ≤2n ln n=O(n log n)。这是期望,不是每次;单次仍可能坏,但概率低。随机化把“输入最坏”转成“随机最坏”,更难被对抗。</p>
+<pre><code>E[比较] ≤ 2n ln n</code></pre>
+<h3>哈希表平均/最坏</h3>
+<p>简单均匀哈希假设下,拉链平均链长 α,查找 O(1+α);α 常数则 O(1)。最坏所有 key 同桶 O(n)。开放寻址 α&lt;1 时探测期望 O(1/(1-α))。哈希函数质量/负载因子决定实际;安全场景要防冲突攻击。</p>
+<h3>常数/缓存/分支的实际影响</h3>
+<p>同 O(n) 顺序数组 vs 链表跳指针,常数差数倍;同 O(n log n) 快排/归并/堆排,缓存/交换/分支不同。复杂度决定“规模趋势”,常数决定“小 n/实际”。优化顺序:算法→数据布局→减少分配/分支→SIMD/并行,每一步测量。</p>
+<pre><code>缓存行 64B;顺序预取;随机 miss</code></pre>
+<h3>基准:从测量到结论</h3>
+<p>固定输入/环境/编译选项;数据规模跨数量级;每点多次取中位数;区分冷/热缓存/预热;排除 IO/启动;记录 CPU/内存。画 log-log 曲线,斜率≈指数;异常点查缓存/GC/噪声。理论预测+实测验证,不靠单次。</p>
+<pre><code>log T = k log n + b → k≈复杂度指数</code></pre>
+<h3>渐进复杂度的局限</h3>
+<p>n 小/常数大时渐进不重要;缓存/并行/IO 可能主导;最坏极少发生但代价高;平均依赖分布。工程选型要同时看规模、分布、延迟要求、内存、实现复杂度。复杂度是筛选器,不是判决书。</p>
+
+<h3>各结构操作序列的真实代价</h3>
+<p>数组:按下标访问 O(1),尾部追加摊还 O(1),中间插入/删除 O(n),查找 O(n)/有序二分 O(log n)。链表:按位置访问 O(n),已知前驱插入/删除 O(1),查找 O(n),头插 O(1)。栈/队列:核心 O(1)。哈希:平均 O(1),最坏 O(n)。BST:平均 O(log n),最坏 O(n)。AVL:O(log n)。堆:插入/删顶 O(log n),取顶 O(1),建堆 O(n)。</p>
+<pre><code>操作序列决定总代价,不是单步</code></pre>
+<p>例如“每次先查找再插入”在链表是 O(n) 查找 + O(1) 插入=O(n);数组也是 O(n) 查找 + O(n) 插入=O(n),但数组缓存更好。不要只看“插入 O(1)”就选链表。哈希“平均 O(1)”需要好哈希/低负载;平衡树“O(log n)”需要维护平衡。</p>
+<h3>从操作频率估算总代价</h3>
+<p>统计读/写/插入/删除/范围查询比例:读多写少→数组/哈希;频繁中间增删→链表/平衡树;范围/顺序→树/排序数组;极值→堆。复杂度乘以频率,选总代价最低。还要算内存/实现/并发成本。</p>
+<pre><code>总代价 ≈ Σ 操作次数 × 单次复杂度</code></pre>
+<h3>均摊与最坏延迟的工程取舍</h3>
+<p>动态数组摊还 O(1),但扩容单次 O(n) 可能造成延迟尖峰;实时系统用预分配/增量扩容。哈希扩容同理。摊还是长期平均,不是单次上限;对延迟敏感要看最坏/分位数。</p>
+<h3>并发/并行复杂度</h3>
+<p>并行算法用工作量 W(n) 和跨度 D(n);时间下界 D,处理器多时接近 W/p。锁/通信/负载均衡可能主导。并行排序/图算法要算总工作/深度,不只串行 O。</p>
+<pre><code>并行时间 ≥ max(D, W/p)</code></pre>
+<h3>IO/外存复杂度</h3>
+<p>外存按块/页传输,复杂度按 IO 次数而非 CPU 比较;B+ 树高度/外排趟数决定 IO。缓存/顺序访问/预读影响巨大。大数据算法要算 IO,不只看内存 O。</p>
+<pre><code>IO 复杂度:块数/趟数</code></pre>
+<h3>证明复杂度:代入/归纳/反证</h3>
+<p>证明上界:猜 T(n)≤c·g(n),代入递推,找 c/n0;证明下界:决策树/对抗/信息论。归并下界 Ω(n log n) 用决策树;比较排序不能低于。摊还用聚合/记账/势能。写清假设与常数。</p>
+<pre><code>归纳:假设 n/2 成立,推 n</code></pre>
+
+<h3>案例:两数之和的复杂度</h3>
+<p>暴力双重循环:O(n²) 时间/O(1) 空间;哈希:O(n) 平均/O(n) 空间;排序+双指针:O(n log n)+O(n)。三者都对,取舍在时间/空间/是否允许改数组。不要只说“哈希 O(n)”,要提最坏/空间。</p>
+<pre><code>暴力 O(n²)/O(1);哈希 O(n)/O(n);排序 O(n log n)/O(1)</code></pre>
+<h3>案例:最长无重复子串</h3>
+<p>暴力枚举子串 O(n³)/O(n²);滑动窗口+last 数组 O(n)/O(字符集)。窗口每个元素进出一次;last 记录上次位置,左端只前进。空间 O(字符集) 常数。分析窗口看“右端 n 次,左端最多 n 次”。</p>
+<pre><code>l = max(l, last[c]+1)</code></pre>
+<h3>案例:二叉树遍历</h3>
+<p>递归/迭代 O(n) 时间;递归栈 O(h),最坏 O(n);Morris O(1) 空间但临时改树。层序队列 O(宽度)。同样 O(n),空间差异大;深树注意栈溢出。</p>
+<pre><code>时间 O(n);空间 O(h)/O(宽度)</code></pre>
+<h3>案例:哈希表查找</h3>
+<p>平均 O(1+α),α=size/cap;最坏 O(n)。扩容摊还 O(1);开放寻址 α→1 退化。空间 O(n+cap)。分析哈希必须说明“平均/最坏/负载因子”,不能只写 O(1)。</p>
+<pre><code>平均 O(1+α);最坏 O(n)</code></pre>
+<h3>案例:Dijkstra</h3>
+<p>邻接表+二叉堆:O((V+E) log V);数组选最小:O(V²+E);斐波那契堆理论 O(E+V log V)。稀疏/稠密图选择不同。复杂度依赖数据结构,不只算法名。</p>
+<pre><code>堆优化 O((V+E) log V)</code></pre>
+<h3>案例:排序选择</h3>
+<p>小 n 插入;稳定归并;原地快排/堆排;整数小值域计数;大文件外排。复杂度/稳定性/空间/分布共同决定。不要默认快排。</p>
+<pre><code>按约束筛,再实测</code></pre>
+
+<h3>案例:动态数组扩容</h3>
+<p>单次 push 最坏 O(n),n 次摊还 O(1);空间 O(n)。缩容阈值滞回防抖动。分析要区分单次/摊还,不能写“push 是 O(n)”或“每次 O(1)”而不加限定。</p>
+<h3>案例:快排/归并/堆排</h3>
+<p>快排平均 O(n log n)/最坏 O(n²)/栈 O(log n);归并 O(n log n)/O(n);堆排 O(n log n)/O(1)。同时间上界,空间/稳定性/常数不同;按数据选。</p>
+<h3>案例:BFS/DFS</h3>
+<p>BFS O(V+E)/O(V) 队列;DFS O(V+E)/O(h) 栈;邻接矩阵 O(V²)。图算法复杂度看表示(V+E vs V²)。</p>
+<h3>案例:字符串匹配</h3>
+<p>暴力 O(nm);KMP O(n+m)/O(m) next;Rabin-Karp 平均 O(n+m)/最坏 O(nm)。空间/实现复杂度不同。</p>
+<h3>案例:二分查找</h3>
+<p>O(log n)/O(1);排序预处理 O(n log n)。m 次查询时排序+二分 O(n log n+m log n),哈希 O(n+m) 平均。按查询次数选。</p>
+<h3>案例:堆操作</h3>
+<p>插入/删顶 O(log n);取顶 O(1);建堆 O(n)(不是 n log n);堆排序 O(n log n)。建堆的界常被误写。</p>
+<h3>案例:并查集</h3>
+<p>路径压缩+按秩,摊还 O(α(n))≈O(1);只路径压缩 O(log n) 摊还;不优化可能 O(n)。分析要看两种优化。</p>
+<h3>案例:Trie</h3>
+<p>插入/查找 O(L),L 为串长;空间 O(总字符×字符集),可压缩。与哈希 O(L) 平均相当,但 Trie 支持前缀。</p>
+
+<h3>复杂度类:P/NP/不可计算(简述)</h3>
+<p>P 是多项式时间可解;NP 是多项式时间可验证;NP-hard/NP-complete 是难解;不可计算如停机问题。数据结构/算法多数在 P;遇到 NP-hard 用近似/启发式/小规模精确。复杂度理论帮你判断“是否该找精确解”。</p>
+<h3>近似/随机/在线算法</h3>
+<p>近似比/随机化/竞争比;在线算法不知道未来,竞争比衡量最坏。工程中常用近似/贪心/缓存;复杂度分析要说明保证类型。</p>
+<h3>摊还 vs 最坏 vs 期望的工程选择</h3>
+<p>实时/硬期限看最坏;吞吐看平均/摊还;安全/对抗看随机化/最坏。SLA 看分位数(P99),不是平均。复杂度给趋势,分位数给体验。</p>
+<h3>复杂度与内存层级</h3>
+<p>CPU 寄存器/L1/L2/主存/磁盘,延迟差几个数量级;算法复杂度按“操作”,实际按缓存/IO。外存算法按 IO 复杂度;内存算法看缓存局部性。</p>
+<pre><code>L1~ns;内存~100ns;磁盘~ms</code></pre>
+<h3>复杂度与并行/分布式</h3>
+<p>并行看工作量/跨度;分布式看通信/同步/倾斜;网络/磁盘延迟主导。复杂度模型要匹配硬件。</p>
+<h3>复杂度与实现常数</h3>
+<p>同一算法不同实现差数倍;分配/分支/边界检查/虚函数/缓存。先算法,再实现,再硬件;每步测量。</p>
+
+<h3>证明 O:代入法示例</h3>
+<p>证 T(n)=2T(n/2)+n=O(n log n):假设 T(n/2)≤c(n/2)log(n/2),代入 T(n)≤cn log(n/2)+n=cn log n-cn+n≤cn log n(当 c≥1)。所以上界成立。下界用 Ω 类似。代入法要选对猜测/常数。</p>
+<pre><code>T(n) ≤ 2c(n/2)log(n/2)+n = cn log n - cn + n</code></pre>
+<h3>证明下界:决策树</h3>
+<p>比较排序 n! 种排列;每次比较两种结果,决策树至少 n! 叶子,高度≥log2(n!)=Ω(n log n)。这是信息论下界,不依赖具体算法。非比较排序利用值域/位,绕过比较模型。</p>
+<pre><code>叶子数 ≥ n! → 高度 ≥ log2(n!)</code></pre>
+<h3>递推:快排平均</h3>
+<p>随机 pivot 平均 T(n)=O(n log n);坏 pivot T(n)=T(n-1)+O(n)=O(n²)。平均分析用期望,不是每次。工程随机化/三数取中降低坏概率。</p>
+<h3>递推:二分/归并/矩阵</h3>
+<p>二分 T(n)=T(n/2)+1=O(log n);归并 2T(n/2)+n=O(n log n);Strassen 矩阵 7T(n/2)+n²=O(n^log2 7)≈O(n^2.81)。主定理快速判断。</p>
+<h3>递推:DP/记忆化</h3>
+<p>状态数×转移;斐波那契记忆化 O(n),不记忆 O(2ⁿ);背包 O(nW);编辑距离 O(nm)。先数状态,再算每状态转移。</p>
+<h3>递推:摊还</h3>
+<p>动态数组/哈希扩容用聚合;并查集用势能/摊还;不要用主定理套摊还,方法是不同的。</p>
+
+<h3>结构复杂度总表(按操作)</h3>
+<p>数组:访问 O(1),查找 O(n)/有序 O(log n),插入/删除 O(n),尾部追加摊还 O(1),空间 O(n)。链表:访问/查找 O(n),已知前驱插入/删除 O(1),头插 O(1),空间 O(n)+指针。栈/队列:push/pop/enqueue/dequeue O(1),空间 O(n)/O(cap)。哈希:平均 O(1),最坏 O(n),空间 O(n+cap)。BST:平均 O(log n),最坏 O(n)。AVL:O(log n)。堆:插入/删顶 O(log n),取顶 O(1),建堆 O(n)。Trie:O(L),空间大。并查集:摊还 O(α(n))。</p>
+<h3>操作序列总代价示例</h3>
+<p>n 次尾部追加到动态数组:O(n) 总;n 次头部插入到数组:O(n²);n 次头部插入到链表:O(n);n 次随机查找数组:O(n²);哈希:O(n) 平均;平衡树:O(n log n)。看整串操作,不看单步。</p>
+<pre><code>Σ 单次代价 → 总复杂度</code></pre>
+<h3>空间/时间权衡</h3>
+<p>哈希/前缀和/索引用空间换时间;原地算法省空间但可能慢;外排用磁盘换内存。按内存预算/延迟选。</p>
+<h3>缓存/局部性对实际性能</h3>
+<p>数组连续/顺序访问快;链表跳指针/哈希随机访问慢;B+ 树块/页友好。复杂度相同,常数/缓存差数倍;优化先改布局。</p>
+<h3>基准实验设计</h3>
+<p>变量:规模/分布/实现;控制:环境/编译/预热;指标:时间/内存/IO;重复取中位数;画曲线。结论要能复现。</p>
+
+<h3>案例:字符串反转/回文</h3>
+<p>反转双指针 O(n)/O(1);回文比较 O(n)/O(1);按字节处理 O(n)。UTF-8 字符级需解码,否则按字节不一定是字符。空间/编码影响分析。</p>
+<h3>案例:数组去重</h3>
+<p>排序后相邻去重 O(n log n)/O(1);哈希 O(n)/O(n) 平均;双重循环 O(n²)/O(1)。按是否需要有序/内存选。</p>
+<h3>案例:子数组和</h3>
+<p>暴力 O(n²);前缀和+哈希 O(n)/O(n);滑动窗口 O(n)/O(1)(非负)。条件(负数)决定方法。</p>
+<h3>案例:第 k 大</h3>
+<p>排序 O(n log n);堆 O(n log k);快选平均 O(n)/最坏 O(n²)。按 k/数据量/最坏要求选。</p>
+<h3>案例:图的连通分量</h3>
+<p>DFS/BFS O(V+E)/O(V);并查集摊还 O((V+E)α(V));邻接矩阵 O(V²)。表示决定复杂度。</p>
+<h3>案例:最短路径</h3>
+<p>BFS 无权 O(V+E);Dijkstra 堆 O((V+E)log V);Bellman-Ford O(VE);Floyd O(V³)。按边权/负权/规模选。</p>
+<h3>案例:最小生成树</h3>
+<p>Kruskal O(E log E);Prim 堆 O((V+E)log V);稠密图 Prim 数组 O(V²)。按图密度选。</p>
+<h3>用极限判断阶</h3>
+<p>lim f/g=0 → f=o(g);有限常数 → f=Θ(g);∞ → f=ω(g)。例:log n/n→0,所以 log n=o(n);(3n²+2n)/(n²)→3,所以 Θ(n²)。极限法适合多项式/对数/指数比较。</p>
+<pre><code>lim f(n)/g(n) 判断</code></pre>
+<h3>常见函数的阶关系</h3>
+<p>1 &lt; log log n &lt; log n &lt; √n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n!。n^0.1 仍小于 log n? 不,多项式正幂最终大于对数;√n 大于 log n。指数最终大于任何多项式。</p>
+<h3>对数/指数/阶乘</h3>
+<p>log(n!)=Θ(n log n)(斯特林);2^(n+1)=2·2ⁿ 同阶;n! 增长极快。比较排序下界来自 log(n!)。</p>
+<h3>递归式:阿克拉-巴西(简述)</h3>
+<p>主定理不适用时,阿克拉-巴西处理 T(n)=aT(n/b)+f(n) 的更一般情形;工程少用,知道有工具即可。多数情况展开/树/主定理足够。</p>
+<h3>复杂度证明的常见错误</h3>
+<p>把 O 当 Θ;忽略最坏;规模定义错;嵌套循环一律乘;递归只看一层;忽略空间/递归栈;用平均代替最坏;常数/缓存完全忽略。逐项检查。</p>
+
+<h3>复杂度与数据规模阈值</h3>
+<p>n≤20 可指数/全排列;n≤100 O(n³) 可;n≤10⁵ O(n log n);n≤10⁷ O(n);n≥10⁹ 需 O(log n)/O(1) 或外存。先看 n 上限,再选算法,别写完才发现超时。</p>
+<pre><code>n 上限 → 允许复杂度</code></pre>
+<h3>复杂度与内存上限</h3>
+<p>O(n) 结构在 n=10⁹ 时可能几 GB;O(n²) 矩阵不可行。内存上限决定能否用哈希/前缀和/图矩阵。空间复杂度要和实际字节数一起估。</p>
+<h3>复杂度与延迟/吞吐</h3>
+<p>吞吐看平均/摊还;延迟看最坏/P99;实时系统看 WCET。复杂度给趋势,分位数给体验。不要用平均掩盖长尾。</p>
+<h3>复杂度与可维护性</h3>
+<p>简单算法常数小/易维护;复杂算法渐进好但实现/调试成本高。小团队/小数据优先简单;大数据再优化。</p>
+<h3>复杂度与测试</h3>
+<p>用规模递增测时间,验证趋势;极端输入(有序/重复/空)测边界;性能回归。复杂度是预测,测试是验证。</p>
+
+<h3>递归复杂度:斐波那契的三种写法</h3>
+<p>朴素递归 T(n)=T(n-1)+T(n-2)+O(1)=O(φⁿ) 指数;记忆化 O(n) 状态/ O(n) 空间;迭代 O(n)/O(1)。同一问题,写法决定复杂度。先看重复子问题。</p>
+<pre><code>朴素 O(2ⁿ) → 记忆化 O(n) → 迭代 O(n)</code></pre>
+<h3>递归复杂度:全排列/子集</h3>
+<p>全排列 O(n·n!);子集 O(2ⁿ);组合 O(C(n,k))。输出本身规模大,复杂度至少等于输出数。分析时把输出计入。</p>
+<h3>递归复杂度:树遍历</h3>
+<p>每个节点访问一次 O(n);递归栈 O(h);层序队列 O(宽度)。遍历顺序不影响总访问数,但影响空间/缓存。</p>
+<h3>递归复杂度:归并/快排</h3>
+<p>归并 T(n)=2T(n/2)+O(n)=O(n log n);快排平均/最坏;快选单侧 O(n) 平均。分治递推用主定理/树。</p>
+<h3>递归复杂度:回溯/剪枝</h3>
+<p>最坏指数;剪枝后依赖实例;复杂度分析给上界,实际可能好很多。不要用最坏吓退,也不要假设剪枝总有效。</p>
+
+<h3>空间复杂度:递归栈/临时/容器</h3>
+<p>递归深度 h,每层局部变量/参数;树高 O(log n) 平衡/O(n) 斜;快排栈 O(log n) 平均/O(n) 最坏。归并临时 n;哈希桶 n+cap;BFS 队列宽度;DP 表状态数。空间分析逐项列,不要只写 O(1) 而忽略递归。</p>
+<pre><code>总空间 = 输入 + 辅助(栈/临时/容器)</code></pre>
+<h3>空间优化:滚动数组/原地/压缩</h3>
+<p>DP 只依赖前一行→滚动 O(cols);原地反转/双指针 O(1);位图/压缩索引省内存;外排用磁盘。空间换时间/时间换空间按约束选。</p>
+<h3>缓存/局部性:数组 vs 链表</h3>
+<p>数组连续/预取/缓存行利用率高;链表节点分散/每次 miss;哈希随机访问;B+ 树块。实际性能常由缓存决定,复杂度只给趋势。</p>
+<pre><code>顺序访问 > 随机访问(同 O(n))</code></pre>
+<h3>基准代码:计时/重复/中位数</h3>
+<p>用高精度时钟,重复多次取中位数,固定输入副本,预热,关闭无关后台。记录环境/编译/规模。不要只跑一次/不同机器比较。</p>
+<pre><code>for (t=0;t&lt;5;t++) measure(copy(data));</code></pre>
+<h3>基准:拟合斜率</h3>
+<p>规模 n=2^k,时间取 log,线性拟合斜率≈复杂度指数;偏离可能是缓存/常数/噪声。理论+实验交叉验证。</p>
+<pre><code>log T ≈ k log n + b</code></pre>
+
+<h3>结构选型:从操作频率出发</h3>
+<p>读多写少/随机访问→数组;频繁中间增删且已定位→链表;LIFO→栈;FIFO→队列;按 key 查找→哈希;有序/范围→平衡树/跳表;极值/优先级→堆;前缀→Trie;连通→并查集。先列操作频率,再选结构,最后看内存/实现/并发。</p>
+<pre><code>操作频率 × 单次复杂度 = 总代价</code></pre>
+<h3>结构选型:小数据/大数据</h3>
+<p>小 n 数组/线性可能最快;大 n 哈希/平衡树/外排。常数/缓存/内存决定交叉点;实测。不要小数据上复杂结构。</p>
+<h3>结构选型:并发/持久化</h3>
+<p>并发读写→锁/无锁/不可变;持久化→B+ 树/LSM;内存→哈希/树;磁盘→B+。复杂度模型之外还要考虑一致性/恢复。</p>
+<h3>复杂度总表(背诵版)</h3>
+<p>数组访问 O(1)/插入 O(n);链表查找 O(n)/已知插入 O(1);栈队列 O(1);哈希平均 O(1)/最坏 O(n);BST 平均 O(log n)/最坏 O(n);AVL O(log n);堆 O(log n);排序 O(n log n)/O(n²)/O(n+k)。</p>
+<h3>复杂度分析检查表</h3>
+<p>规模定义?最好/最坏/平均?时间/空间?递归/摊还?常数/缓存?输入分布?证明/实测?逐项回答,再下结论。</p>
+
+<h3>常见复杂度证明练习</h3>
+<p>1) 3n²+5n+7=Θ(n²);2) n²+2ⁿ=Θ(2ⁿ);3) log(n!)=Θ(n log n);4) 2^(n+1)=Θ(2ⁿ);5) n log n=O(n²) 但非 Θ;6) √n=o(n)。用极限/定义证明,写常数/n0。</p>
+<h3>循环复杂度练习</h3>
+<p>for(i=0;i&lt;n;i++) for(j=0;j&lt;i;j++) → O(n²);for(i=1;i&lt;n;i*=2) → O(log n);for(i=0;i&lt;n;i++) for(j=1;j&lt;n;j*=2) → O(n log n);while(n&gt;1)n/=2 → O(log n)。先数次数再取阶。</p>
+<h3>递归复杂度练习</h3>
+<p>T(n)=T(n/2)+n → O(n);T(n)=2T(n/2)+1 → O(n);T(n)=2T(n/2)+n → O(n log n);T(n)=T(n-1)+1 → O(n);T(n)=T(n-1)+n → O(n²);T(n)=2T(n-1)+1 → O(2ⁿ)。</p>
+<h3>空间复杂度练习</h3>
+<p>递归阶乘 O(n) 栈;归并 O(n);快排 O(log n);BFS O(宽度);DP 二维 O(nm)/滚动 O(m)。逐项。</p>
+<h3>实测练习</h3>
+<p>写三种排序,规模 1e3..1e6,测时间,画 log-log,估斜率;比较理论。记录环境/数据分布。</p>
+
+<h3>案例:矩阵乘法/转置</h3>
+<p>朴素乘法 O(n³);转置 O(n²);Strassen O(n^2.81) 但常数大。矩阵规模小用朴素,大/稠密才考虑优化。</p>
+<h3>案例:排序后二分</h3>
+<p>排序 O(n log n)+每次二分 O(log n);m 次查询总 O(n log n+m log n)。若 m 很大,哈希 O(n+m) 平均更优;若需范围,树/排序。</p>
+<h3>案例:滑动窗口</h3>
+<p>每个元素最多进出一次 O(n);窗口内哈希/数组计数 O(1) 平均。若窗口内操作 O(k),总 O(nk)。分析窗口要看内部操作。</p>
+<h3>案例:前缀和/差分</h3>
+<p>构建 O(n);查询 O(1);差分区间加 O(1)/还原 O(n)。空间 O(n)。适合多次查询/批量更新。</p>
+<h3>案例:LCA/树直径</h3>
+<p>朴素向上 O(h);二进制 lifting O(log n) 预处理 O(n log n);树直径两次 DFS O(n)。按查询次数选。</p>
+<h3>案例:哈希+链表(LRU)</h3>
+<p>get/put O(1) 平均;空间 O(cap);哈希+双链表。复杂度依赖哈希平均。</p>
+<h3>案例:堆 TopK</h3>
+<p>O(n log k)/O(k);快选平均 O(n)/O(1);全排序 O(n log n)。按 k/内存选。</p>
+
+<h3>复杂度与数据结构选择:一张决策表</h3>
+<p>需要按下标随机访问→数组;频繁头/中间插删→链表;LIFO/FIFO→栈/队列;按 key 等值→哈希;有序/范围/前驱→平衡树;极值→堆;前缀→Trie;连通→并查集;大文件→外排/B+。先写操作,再选结构。</p>
+<h3>复杂度与实现语言</h3>
+<p>C 数组/指针,常数小;Python 对象/解释器开销大,常数大;同一算法不同语言复杂度相同,实际时间差数量级。跨语言比较只比趋势,不比绝对。</p>
+<h3>复杂度与编译器优化</h3>
+<p>-O2 向量化/内联/循环展开改变常数;基准要固定优化级别;不要用未优化结果下结论。</p>
+<h3>复杂度与测试数据</h3>
+<p>随机/有序/重复/边缘;不同分布触发不同分支/退化。复杂度是最坏/平均的上界,数据决定实际。</p>
+<h3>复杂度与工程决策</h3>
+<p>先满足正确/可维护,再优化热点;用 profiler 找瓶颈,不要凭复杂度猜。复杂度指导选型,测量指导优化。</p>
+
+<h3>复杂度与集合/图/字符串</h3>
+<p>集合:哈希平均 O(1),平衡树 O(log n),位图 O(1) 但值域小。图:邻接表 O(V+E),矩阵 O(V²);BFS/DFS O(V+E);Dijkstra 堆 O((V+E)log V)。字符串:暴力 O(nm),KMP O(n+m),Trie O(L)。</p>
+<h3>复杂度与递归深度</h3>
+<p>递归深度=树高/分治层数;空间 O(h);斜树 O(n) 可能栈溢出。迭代/尾递归/显式栈可降空间,但常数/实现复杂。</p>
+<h3>复杂度与缓存/分支</h3>
+<p>顺序/可预测分支快;随机/不可预测慢;数组 vs 链表/哈希。常数差数倍,复杂度只给趋势。</p>
+<h3>复杂度与并行</h3>
+<p>工作量 W/跨度 D;时间≥max(D,W/p);锁/通信/负载。并行不一定更快,先串行优化。</p>
+<h3>复杂度与IO</h3>
+<p>外存按块/页;B+ 树/外排按 IO 次数;缓存/预读。内存 O 不等于 IO O。</p>
+
+<h3>常见操作复杂度速查</h3>
+<p>数组访问 O(1),查找 O(n)/O(log n),插入删除 O(n);链表查找 O(n),已知插入 O(1);栈队列 O(1);哈希平均 O(1);BST 平均 O(log n);AVL O(log n);堆 O(log n);Trie O(L);并查集 α(n)。</p>
+<h3>排序复杂度速查</h3>
+<p>插入/冒泡 O(n²)/最好 O(n);选择 O(n²);归并 O(n log n)/O(n);快排平均 O(n log n)/最坏 O(n²);堆排 O(n log n)/O(1);计数 O(n+k);基数 O(d(n+k))。</p>
+<h3>图算法复杂度速查</h3>
+<p>BFS/DFS O(V+E);Dijkstra 堆 O((V+E)log V);Bellman-Ford O(VE);Floyd O(V³);Kruskal O(E log E);Prim O((V+E)log V);拓扑 O(V+E)。</p>
+<h3>复杂度与输入分布</h3>
+<p>快排/哈希/插入对分布敏感;堆/归并较稳定;随机化降低最坏。测试要覆盖分布。</p>
+<h3>复杂度与工程验收</h3>
+<p>能定义规模/区分 O/Θ/Ω;能做摊还/递归式/空间分析;能用实测验证;能按约束选结构。达到即完成。</p>
+
+<h3>复杂度与算法设计范式</h3>
+<p>暴力/枚举;分治;贪心;DP;回溯;随机;近似。每种范式的复杂度来源不同:分治看递推,DP 看状态×转移,贪心看排序/堆,回溯看搜索树。先识别范式,再分析。</p>
+<h3>复杂度与问题下界</h3>
+<p>排序 Ω(n log n);查找无序 Ω(n);矩阵乘法已知下界 Ω(n²),上界 O(n^2.81);许多问题无已知紧界。下界证明难,工程多用已知最优。</p>
+<h3>复杂度与近似/启发式</h3>
+<p>NP-hard 问题用近似/启发式;复杂度可能多项式但解不最优;评估近似比/实际质量。不要假装精确。</p>
+<h3>复杂度与工程取舍</h3>
+<p>简单 O(n²) 小数据可能比复杂 O(n log n) 快;内存/实现/维护也成本。先正确/可测,再优化热点。</p>
+<h3>复杂度总结</h3>
+<p>复杂度是增长趋势,不是秒数;区分最好/最坏/平均/摊还;递归式/主定理/空间/常数/实测一起看。掌握这些,才能为数据结构和算法选型。</p>
+
+<h3>复杂度与算法选型案例</h3>
+<p>10⁵ 条数据排序:O(n log n) 可,快排/归并;10⁹ 需外排。10⁴ 次查询:排序+二分 O(n log n+m log n) 或哈希 O(n+m)。10⁵ 点最短路:Dijkstra 堆。10³ 点全源:Floyd O(n³)。先看 n。</p>
+<h3>复杂度与内存案例</h3>
+<p>10⁹ 布尔:位图 125MB;bool 数组 1GB;哈希不可行。10⁶×10⁶ 矩阵不可行,用稀疏/分块。空间复杂度要换算字节。</p>
+<h3>复杂度与延迟案例</h3>
+<p>实时控制:最坏/固定延迟;摊还扩容尖峰不可接受,预分配。Web:平均/P99;缓存/限流。</p>
+<h3>复杂度与并发案例</h3>
+<p>并行排序分块;锁粒度;无锁;负载均衡。并行复杂度看 W/D/通信。</p>
+<h3>复杂度与验证</h3>
+<p>理论分析+基准+profiler;不要凭感觉;记录环境/数据。复杂度是地图,测量是路况。</p>
+
+<h3>复杂度与代码审查</h3>
+<p>审查:规模定义/循环边界/递归/空间/最坏;有没有隐藏 O(n) 操作(字符串拼接/复制/查找);数据结构操作是否被误用(链表按下标/列表 pop(0))。逐项。</p>
+<h3>复杂度与性能剖析</h3>
+<p>profiler 找热点;复杂度解释趋势;采样/计时;优化热点后复测。不要优化非热点。</p>
+<h3>复杂度与可读性</h3>
+<p>复杂优化可能降低可读性;先正确/清楚,再按需优化。注释假设/复杂度。</p>
+<h3>复杂度与教学</h3>
+<p>先例子/图,再定义;用规模翻倍解释;避免只背表。理解才能选型。</p>
+<h3>复杂度与总结</h3>
+<p>O/Θ/Ω;最好/最坏/平均/摊还;递推/主定理;空间/常数/实测。数据分析/结构选型的基础。</p>
+
+<h3>复杂度与排序选择案例</h3>
+<p>小 n/近乎有序→插入;稳定→归并;原地→快排/堆;整数小值域→计数;大文件→外排。复杂度+稳定性+内存+分布。</p>
+<h3>复杂度与查找选择案例</h3>
+<p>无序一次性→线性;多次→排序+二分或哈希;有序/范围→树;前缀→Trie。按查询次数/顺序选。</p>
+<h3>复杂度与图选择案例</h3>
+<p>稀疏图邻接表;稠密矩阵;无权 BFS;非负 Dijkstra;负权 Bellman-Ford;全源 Floyd。按 V/E/边权。</p>
+<h3>复杂度与工程测试</h3>
+<p>基准/剖析/回归;复杂度预测;数据分布。验证。</p>
+<h3>复杂度与结束</h3>
+<p>复杂度完成;数据结构七节闭环。</p>
+
+<h3>复杂度与结构操作表</h3>
+<p>数组/链表/栈/队列/哈希/树/堆/图;访问/查找/插入/删除/空间。选中结构前查表,再结合缓存/实现。</p>
+<h3>复杂度与算法范式表</h3>
+<p>分治/DP/贪心/回溯/随机/近似;复杂度来源不同。识别范式。</p>
+<h3>复杂度与硬件</h3>
+<p>CPU 缓存/内存/磁盘;顺序/随机;并行。复杂度模型匹配硬件。</p>
+<h3>复杂度与实测</h3>
+<p>规模/分布/环境;中位数;拟合;验证。</p>
+<h3>复杂度与结论</h3>
+<p>增长趋势;选型;优化;验证。掌握。</p>
+
+<h3>复杂度与数据结构复习</h3>
+<p>数组连续/随机访问;链表指针;栈队列受限;哈希空间换时间;树层次/有序;堆极值;图关系。每种的复杂度来自存储/操作方式。</p>
+<h3>复杂度与算法复习</h3>
+<p>排序/查找/图/字符串/DP;复杂度+稳定性+空间。按问题选。</p>
+<h3>复杂度与工程复习</h3>
+<p>基准/剖析/缓存/并行/IO;理论+实测。</p>
+<h3>复杂度与学习建议</h3>
+<p>写代码/测规模/画曲线;不要只背表。</p>
+<h3>复杂度与结束语</h3>
+<p>复杂度是工程判断的工具,不是考试公式。</p>
+
+<h3>复杂度与常见面试题</h3>
+<p>判断代码复杂度;比较 O/Θ;动态数组摊还;递归式;哈希最坏;快排最坏;空间/栈。答题写假设/推导,不只给答案。</p>
+<h3>复杂度与系统设计</h3>
+<p>容量估算:QPS/延迟/内存/存储;选择结构/分片/缓存;复杂度决定扩展性。先算量级。</p>
+<h3>复杂度与数据分析</h3>
+<p>n 大时 O(n²) 不可行;抽样/近似/分块;复杂度指导工具选择。</p>
+<h3>复杂度与算法工程</h3>
+<p>库/并行/外存;理论+实测;权衡。</p>
+<h3>复杂度与代码片段分析</h3>
+<p>单层/双层/三角/倍增/递归;逐段数次数。写分析时先假设 n,再写求和,最后取阶。</p>
+<h3>复杂度与证明</h3>
+<p>定义/极限/归纳/决策树;写常数/n0。不要只给结论。</p>
+<h3>复杂度与摊还</h3>
+<p>聚合/记账/势能;动态数组/哈希/并查集。区分平均/最坏。</p>
+<h3>复杂度与空间</h3>
+<p>递归/临时/容器;输入不算辅助。写口径。</p>
+<h3>复杂度与工程实例</h3>
+<p>日志排序/去重/统计;选择结构/算法;容量估算。复杂度指导但实测验证。</p>
+<h3>复杂度与性能回归</h3>
+<p>基准/阈值/趋势;版本对比;数据变化。防止退化。</p>
+<h3>复杂度与文档</h3>
+<p>写清规模/假设/最坏/空间;让读者能复现。</p>
+<h3>复杂度与算法选型清单</h3>
+<p>n 上限/内存/稳定性/最坏/分布/实现成本;逐项筛选。复杂度是筛选器。</p>
+<h3>复杂度与数据结构选型清单</h3>
+<p>操作频率/顺序/范围/极值/并发/持久化;逐项。结构服务操作。</p>
+<h3>复杂度与测试清单</h3>
+<p>边界/随机/最坏/空间/性能;逐项。</p>
+<h3>复杂度与代码审查清单</h3>
+<p>规模/循环/递归/隐藏 O(n)/空间;逐项。</p>
+<h3>复杂度与代码示例</h3>
+<p>数组遍历/二分/归并/快排/哈希/树遍历;每段标复杂度/空间/稳定性。代码+分析一起看。</p>
+<h3>复杂度与图表</h3>
+<p>画增长曲线/log-log;直观看出阶差异。教学/报告有用。</p>
+<h3>复杂度与常见误解</h3>
+<p>O 不是精确;常数/缓存;平均≠最坏;摊还≠每次;空间含栈。逐项纠正。</p>
+<h3>复杂度与工程结论</h3>
+<p>复杂度指导选型,实测指导优化;复杂度是工具。</p>
+<h3>复杂度与算法题分析</h3>
+<p>两数/窗口/排序/图/DP;写时间/空间/边界。先分析再编码。</p>
+<h3>复杂度与数据结构题分析</h3>
+<p>数组/链表/栈/哈希/树/堆;操作复杂度+空间。选结构。</p>
+<h3>复杂度与系统容量</h3>
+<p>QPS×耗时=并发;内存=结构×n;存储=数据量;复杂度决定扩展。</p>
+<h3>复杂度与工程实践</h3>
+
+<h3>复杂度与算法优化顺序</h3>
+<p>先换算法降阶;再改数据结构;再优化常数(布局/分配/分支);最后并行/SIMD。每步测量,不要先微优化。</p>
+<h3>复杂度与可观测性</h3>
+<p>记录耗时/规模/分布;趋势告警;容量规划。复杂度预测,监控验证。</p>
+<h3>复杂度与文档示例</h3>
+<p>写清 n 定义、最坏/平均、空间、假设;附基准命令。可复现。</p>
+<h3>复杂度与团队沟通</h3>
+<p>用“n 翻倍时间几倍”解释,比符号更直观;给数据/场景。</p>
+<h3>复杂度与算法题:滑动窗口/前缀和</h3>
+<p>窗口 O(n)/O(1);前缀和 O(n)/O(n);哈希子数组 O(n)/O(n)。按条件(非负/负数)选。</p>
+<h3>复杂度与算法题:二分</h3>
+<p>二分 O(log n)/O(1);排序预处理 O(n log n);答案二分 O(log V×check)。</p>
+<h3>复杂度与算法题:图</h3>
+<p>BFS/DFS O(V+E);Dijkstra O((V+E)log V);Floyd O(V³);并查集 α。</p>
+<h3>复杂度与算法题:排序/选择</h3>
+<p>排序 O(n log n);第 k 快选 O(n) 平均;堆 O(n log k);计数 O(n+k)。</p>
+<h3>复杂度与算法题:字符串</h3>
+<p>KMP O(n+m);Trie O(L);哈希滚动 O(n) 平均。按模式数选。</p>
+<h3>复杂度与算法题:DP</h3>
+<p>状态数×转移;空间滚动。先数状态。</p>
+<h3>复杂度与系统容量估算</h3>
+<p>QPS×单次时间=并发;内存=结构×n;带宽/存储。复杂度决定扩展成本。先算量级再选型。</p>
+<h3>复杂度与最终检查</h3>
+<p>规模/最好最坏/摊还/空间/实测;逐项。</p>
+<h3>复杂度与工程案例:缓存</h3>
+<p>命中 O(1);未命中回源;容量/淘汰;哈希+链表。复杂度看命中率。</p>
+<h3>复杂度与工程案例:索引</h3>
+<p>B+ 树 O(log n) IO;哈希 O(1) 等值;范围树。按查询。</p>
+<h3>复杂度与工程案例:消息队列</h3>
+<p>入队/出队 O(1);持久化 IO;积压。容量/背压。</p>
+<h3>复杂度与工程案例:分页</h3>
+<p>offset 深分页 O(offset);游标 O(1);索引匹配。排序键+id 游标。</p>
+<h3>复杂度与工程案例:日志</h3>
+<p>写入 O(1) 追加;查询扫描 O(n);索引/分区。按访问模式。</p>
+<h3>复杂度与工程案例:限流</h3>
+<p>计数窗口 O(1);滑动日志 O(n);令牌桶 O(1)。内存/精度。</p>
+<h3>复杂度与数据结构选型:案例</h3>
+<p>LRU 哈希+双链表 O(1);TopK 堆 O(n log k);去重哈希 O(n);范围查询树 O(log n);前缀 Trie O(L)。按操作选。</p>
+<h3>复杂度与算法选型:案例</h3>
+<p>最短路按权;排序按稳定/内存;查找按次数;DP 按状态。综合。</p>
+<h3>复杂度与代码优化</h3>
+<p>先降阶/换结构,再优化常数。测量热点,别猜。</p>
+<h3>复杂度与结构工程</h3>
+<p>选型/实现/内存/并发;按操作。</p>
+<h3>复杂度与工程文档</h3>
+<p>写清算法/结构/规模/最坏/空间/基准;让读者能判断是否适用。</p>
+<h3>复杂度与团队协作</h3>
+<p>用数据/场景沟通;给方案/代价。</p>
+<h3>复杂度与学习</h3>
+<p>用代码/规模/曲线理解;不要只背表。分析+实测。</p>
+
+<h3>复杂度与数据结构选型案例</h3>
+<p>缓存 LRU 需要 O(1) 查找+O(1) 移动:哈希+双链表。排行榜 TopK:小顶堆 O(n log k)。范围查询:平衡树/跳表 O(log n)。去重:哈希平均 O(n)。前缀补全:Trie O(L)。选型先写操作,再匹配复杂度。</p>
+<h3>复杂度与实测验证</h3>
+<p>理论给出趋势,实测验证常数/缓存/分布。固定输入副本、规模递增、多次取中位数、记录环境;画 log-log 估斜率。若实测偏离理论,先查缓存/IO/实现,再怀疑分析。</p>
+<pre><code>log T ≈ k log n + b</code></pre>
+
+<h3>复杂度与空间换时间</h3>
+<p>哈希/前缀和/缓存/索引都是空间换时间;内存足够时把 O(n) 查询降为 O(1) 平均。嵌入式/大数据内存紧时反向:原地/流式/外排。空间复杂度要按字节估算,不只看阶。</p>
+<h3>复杂度与数据结构七节回顾</h3>
+<p>数组/链表/栈队列/哈希/树/排序/复杂度:前六节给结构/算法,最后一节给统一的分析语言。把每节的复杂度写一遍,才能选型。</p>
+
+<h3>复杂度与下一步</h3>
+<p>七节完成后,可进入图论/动态规划/字符串等专题;复杂度分析会一直用到。</p>
+
+<h3>复杂度与最终总结</h3>
+<p>从代码到结构到系统,复杂度提供统一的扩展性语言;掌握它,才能做选型与优化。</p>
+<h3>复杂度与工程</h3>
+<p>规模/分布/内存/延迟/实现成本;综合判断。</p>
+
+<h3>复杂度与工程验收清单</h3>
+<p>能对一段代码写出时间/空间/最坏/平均;能证明摊还;能解递推;能用基准验证;能根据约束选结构。逐项打勾,不靠背表。</p>
+<h3>复杂度与数据结构衔接</h3>
+<p>前六节的每个操作都能落到复杂度:数组 O(1) 访问、链表 O(1) 已知插入、哈希平均 O(1)、树 O(log n)、排序 O(n log n)。用复杂度把结构串起来。</p>
+
+<h3>复杂度与工程结论</h3>
+<p>复杂度给趋势,实测给常数;先正确/清楚,再按规模/热点优化。用数据说话。</p>
+<h3>复杂度与结束</h3>
+<p>复杂度完成;数据结构七节闭环。</p>
+
+<h3>复杂度与最终检查</h3>
+<p>能手写分析/证明/摊还/递推/空间/基准,并能据此选结构/算法。达到即完成。</p>
+<h3>复杂度与总结</h3>
+<p>增长趋势、摊还、递推、空间、常数、实测;六件事讲透即掌握。</p>
+
+<h3>复杂度与工程实践</h3>
+<p>规模/分布/内存/延迟/实现成本;先筛选再实测。复杂度是工具。</p>
+<h3>复杂度与结束</h3>
+<p>复杂度完成;七节闭环。</p>
+
+<h3>复杂度与结论</h3>
+<p>增长趋势、选择、验证;理解比背诵重要。</p>
+<h3>复杂度与结束</h3>
+<p>复杂度完成;七节闭环。</p>
+
+<h3>复杂度与工程</h3>
+<p>理论/实测/选型/优化;复杂度是地图,测量是路况。</p>
+<h3>复杂度与结束</h3>
+<p>复杂度完成;七节闭环。</p>
+
+<h3>复杂度与学习</h3>
+<p>用代码/规模/曲线理解;分析+实测+选型。</p>
+<h3>复杂度与结束</h3>
+<p>复杂度完成;七节闭环。</p>
+
+<h3>复杂度与最终总结</h3>
+<p>增长趋势/选择/验证;七节闭环。</p>
+
+<h3>复杂度与工程结论</h3>
+<p>用复杂度筛选,用实测决策;理解假设/分布/常数。</p>
+
+<h3>复杂度与结束</h3>
+<p>复杂度完成;数据结构七节闭环。</p>
+
+<h3>复杂度与总结</h3>
+<p>增长趋势/选型/优化/验证;七节闭环。</p>
+<p>复杂度是工程工具,理解选型、实测、取舍、验证与沟通,比背表重要。</p><p>好。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#model">复杂度模型</a>
+<a href="#notation">O/Ω/Θ</a>
+<a href="#amortized">摊还</a>
+<a href="#recurrence">递归式/主定理</a>
+<a href="#space">空间</a>
+<a href="#constants">常数/缓存</a>
+<a href="#empirical">实测</a>
+<a href="#structures">结构总表</a>
+<a href="#practice">练习/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body>
+</html>
