@@ -1905,6 +1905,26 @@
       "next": null,
       "type": "lesson",
       "order": 96
+    },
+    {
+      "lessonId": "python.tests",
+      "tutorialId": "python",
+      "chapter": "测试与调试",
+      "title": "测试与调试",
+      "outcome": "pytest/fixture/mock/覆盖率/pdb/profiler/CI",
+      "category": "Python",
+      "canonical": "/python/py-tests/",
+      "aliases": [],
+      "coverId": "cover:py-tests",
+      "coverPath": "/shared/covers/py-tests.svg",
+      "coverAlt": "Python测试",
+      "sourceRef": "/python/py-tests/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 97
     }
   ]
 }
