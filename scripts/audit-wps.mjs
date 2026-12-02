@@ -16,14 +16,14 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const EXPECTED_CARDS = 24;
+const EXPECTED_CARDS = 30;
 const EXPECT_THEME_TOGGLE = false; /* 2026-12-02 UI 决策:去掉浅/深切换,固定单主题 */
 const EXTRA_MODULE = '/terminal/';
 const TERMS = ['for', 'if', 'const int *', '二叉树', '逻辑门', 'PowerShell', '设备树'];
 const EXPECTED_CARD_ROUTES = [
   '/embedded/', '/terminal/', '/c/', '/python/', '/electrotech/', '/digital/', '/analog/', '/ds/',
   '/mcu/', '/rtos/', '/linux-user/', '/linux-build/', '/linux/', '/network/', '/pcb/', '/control/',
-  '/motion-control/', '/robot-sensors/', '/ros/', '/cv/', '/ml/', '/deep-learning/', '/edge-ai/', '/embodied-ai/',
+  '/motion-control/', '/robot-sensors/', '/ros/', '/cv/', '/ml/', '/deep-learning/', '/edge-ai/', '/embodied-ai/', '/signals-systems/', '/power-electronics/', '/motor-drive/', '/rf-high-frequency/', '/emc-risk/', '/emc-test-cases/',
 ];
 const CHROME_CANDIDATES = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable',
   '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);

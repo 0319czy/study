@@ -4,7 +4,7 @@
  *
  * 数据契约(version 2):
  *   - 18 张主题卡,分「工程基础 / 嵌入式工程 / 方向专题」三阶段
- *   - 24 个学科模块(23 个既有子站 + 新增终端命令行),每个模块只属于一张卡
+ *   - 30 个学科模块(23 个既有子站 + 新增终端命令行),每个模块只属于一张卡
  *   - 4 个可多选筛选标签:硬件 / 嵌入式底层 / 嵌入式软件 / 具身智能
  *
  * 生成落点(每页用 CATALOG 标记包裹,重复运行幂等):
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPECTED_CARDS = 18;
-const EXPECTED_MODULES = 24;
+const EXPECTED_MODULES = 30;
 
 const catalog = JSON.parse(await readFile(join(ROOT, 'shared/site-catalog.json'), 'utf8'));
 const phases = catalog.phases || [];
@@ -207,7 +207,7 @@ function renderRoute() {
 // ---------------------------------------------------------------- knowledge 页
 function renderKnowledge() {
   const out = [];
-  out.push('      <p class="lead">知识库按 18 张主题卡组织,共 24 个学科模块。进入模块可直接看该站课程目录、实验与术语;模块内的搜索与深链仍由各子站负责。</p>');
+  out.push('      <p class="lead">知识库按 18 张主题卡组织,共 30 个学科模块。进入模块可直接看该站课程目录、实验与术语;模块内的搜索与深链仍由各子站负责。</p>');
   out.push('      <p class="muted" style="margin-top:6px">下面每个模块都能直接打开;卡后的标签用于工作台筛选。</p>');
   for (const phase of phases) {
     const list = sortedCards(phase.id);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://1kni4r.top/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://1kni4r.top/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://1kni4r.top/analog/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/announcements/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/archive/</loc><lastmod>2026-12-01</lastmod></url>
@@ -24,7 +24,7 @@
   <url><loc>https://1kni4r.top/ds/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/edge-ai/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/electronics/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://1kni4r.top/electrotech/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://1kni4r.top/electrotech/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://1kni4r.top/embedded/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/embedded/electronics/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/embedded/embodied-ai/</loc><lastmod>2026-12-01</lastmod></url>
@@ -32,6 +32,8 @@
   <url><loc>https://1kni4r.top/embedded/knowledge-graph/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/embedded/software/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/embodied-ai/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://1kni4r.top/emc-risk/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://1kni4r.top/emc-test-cases/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://1kni4r.top/foundations/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/foundations/analog/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/foundations/c-advanced/</loc><lastmod>2026-12-01</lastmod></url>
@@ -50,14 +52,18 @@
   <url><loc>https://1kni4r.top/mcu/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/ml/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/motion-control/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://1kni4r.top/motor-drive/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://1kni4r.top/network/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/pcb/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/pending/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://1kni4r.top/power-electronics/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://1kni4r.top/python/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://1kni4r.top/rf-high-frequency/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://1kni4r.top/robot-sensors/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/ros/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/rtos/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/search/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://1kni4r.top/signals-systems/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://1kni4r.top/start/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/terminal/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://1kni4r.top/terminal/cmd/</loc><lastmod>2026-12-01</lastmod></url>

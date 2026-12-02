@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="信号与系统:时域波形、频谱与系统框图">
+  <defs><linearGradient id="ssbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F6F3FF"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#ssbg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g stroke="#C9D8E8" stroke-width="1"><path d="M40 90h180M40 150h180M40 210h180M40 40v180M220 40v180"/></g>
+  <path d="M40 120 C65 60,90 60,115 120 S165 180,190 120 S205 90,220 120" fill="none" stroke="#234F9C" stroke-width="2.4"/>
+  <path d="M40 160 C70 120,100 120,130 160 S190 200,220 160" fill="none" stroke="#0F766E" stroke-width="2"/>
+  <g fill="none" stroke="#B45309" stroke-width="2"><path d="M280 96h44M280 120h44M280 144h44M280 168h44M280 192h44"/><path d="M280 96v96"/></g>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="356" y="84" width="44" height="44" rx="5"/><rect x="356" y="150" width="44" height="44" rx="5"/><path d="M378 84V64M378 194v18M400 106h26v66h-26"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="46" y="34">x(t)</text><text x="286" y="86">|X(f)|</text><text x="362" y="76">H(s)</text><text x="362" y="142">y(t)</text></g>
+  <g fill="#B45309"><circle cx="110" cy="242" r="5"/><circle cx="220" cy="242" r="5"/><circle cx="330" cy="242" r="5"/></g>
+</svg>

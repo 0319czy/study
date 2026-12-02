@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="电机与驱动技术:电机、逆变器、编码器与闭环">
+  <defs><linearGradient id="mdbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EEF8FF"/><stop offset="1" stop-color="#FFF7ED"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#mdbg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <circle cx="142" cy="136" r="48" fill="none" stroke="#234F9C" stroke-width="3"/><circle cx="142" cy="136" r="10" fill="#234F9C"/><g stroke="#234F9C" stroke-width="3"><path d="M142 88v28M142 156v28M94 136h28M162 136h28M108 102l20 20M176 170l-20-20M176 102l-20 20M108 170l20-20"/></g>
+  <g fill="none" stroke="#B45309" stroke-width="2"><rect x="218" y="92" width="76" height="88" rx="6"/><path d="M236 92V70M256 92V70M276 92V70M236 180v20M256 180v20M276 180v20"/><path d="M294 118h28v36h-28"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><rect x="356" y="82" width="54" height="34" rx="5"/><rect x="356" y="150" width="54" height="34" rx="5"/><path d="M383 82V62M383 184v18M410 99h20v68h-20"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="116" y="208">MOTOR</text><text x="228" y="84">INVERTER</text><text x="364" y="74">PWM</text><text x="364" y="142">ENC</text></g>
+  <g fill="none" stroke="#B8C9DD" stroke-width="1.2" stroke-dasharray="3 4"><path d="M54 220h372"/></g>
+</svg>

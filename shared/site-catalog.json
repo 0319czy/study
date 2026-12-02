@@ -112,21 +112,21 @@
     },
     {
       "slug": "electrotech",
-      "name": "电工电子",
+      "name": "电路分析基础",
       "href": "/electrotech/",
       "phase": "foundations",
       "tags": [
         "硬件"
       ],
-      "summary": "直流/交流电路、KCL/KVL、功率因数、变压器与电机、安全用电。",
+      "summary": "电阻/电容/电感、KCL/KVL、节点/回路、暂态/稳态、交流与功率;为模电、电力电子与电机打底。",
       "audience": "想补电工与电路底子的人",
       "prerequisites": "初中电学、三角函数",
       "firstTask": {
-        "label": "带载分压:空载与带载差多少",
-        "href": "/electrotech/loaded-divider/",
-        "note": "核对 3.837V / 0.914V 并解释负载效应"
+        "label": "先看电路分析基础",
+        "href": "/electrotech/",
+        "note": "内容规划中"
       },
-      "cover": "module-electronics"
+      "cover": "circuit-analysis"
     },
     {
       "slug": "digital",
@@ -487,6 +487,114 @@
         "note": "标出传感器、估计、决策和执行器"
       },
       "cover": "module-embodied-ai"
+    },
+    {
+      "slug": "signals-systems",
+      "name": "信号与系统",
+      "href": "/signals-systems/",
+      "phase": "foundations",
+      "tags": [
+        "硬件"
+      ],
+      "summary": "连续/离散信号、时域/频域、卷积、傅里叶/拉普拉斯/Z 变换、系统响应与稳定性。",
+      "audience": "想补信号与系统的人",
+      "prerequisites": "微积分、复变基础",
+      "firstTask": {
+        "label": "先看课程入口",
+        "href": "/signals-systems/",
+        "note": "内容规划中"
+      },
+      "cover": "signals-systems"
+    },
+    {
+      "slug": "power-electronics",
+      "name": "电力电子技术",
+      "href": "/power-electronics/",
+      "phase": "foundations",
+      "tags": [
+        "硬件"
+      ],
+      "summary": "二极管/晶闸管/MOSFET/IGBT、整流/逆变/斩波、PWM、软开关、损耗与热。",
+      "audience": "电气/电源/电机方向",
+      "prerequisites": "电路分析、模拟电子",
+      "firstTask": {
+        "label": "先看课程入口",
+        "href": "/power-electronics/",
+        "note": "内容规划中"
+      },
+      "cover": "power-electronics"
+    },
+    {
+      "slug": "motor-drive",
+      "name": "电机与驱动技术",
+      "href": "/motor-drive/",
+      "phase": "foundations",
+      "tags": [
+        "硬件"
+      ],
+      "summary": "直流/步进/无刷/感应电机、驱动拓扑、电流环/速度环/位置环、编码器与保护。",
+      "audience": "运动控制/机器人方向",
+      "prerequisites": "电路、控制基础",
+      "firstTask": {
+        "label": "先看课程入口",
+        "href": "/motor-drive/",
+        "note": "内容规划中"
+      },
+      "cover": "motor-drive"
+    },
+    {
+      "slug": "rf-high-frequency",
+      "name": "高频电子线路",
+      "href": "/rf-high-frequency/",
+      "phase": "foundations",
+      "tags": [
+        "硬件"
+      ],
+      "summary": "传输线、匹配、S 参数、谐振/滤波、低噪放/功放、混频、天线与测量。",
+      "audience": "射频/通信/硬件方向",
+      "prerequisites": "信号与系统、模拟电子",
+      "firstTask": {
+        "label": "先看课程入口",
+        "href": "/rf-high-frequency/",
+        "note": "内容规划中"
+      },
+      "cover": "rf-high-frequency"
+    },
+    {
+      "slug": "emc-risk",
+      "name": "EMC设计分析方法与风险评估技术",
+      "href": "/emc-risk/",
+      "phase": "foundations",
+      "tags": [
+        "硬件"
+      ],
+      "summary": "干扰源/耦合路径/敏感设备、EMC 设计规则、风险矩阵、FMEA、整改优先级。",
+      "audience": "硬件/系统/认证方向",
+      "prerequisites": "电路、PCB 基础",
+      "firstTask": {
+        "label": "先看课程入口",
+        "href": "/emc-risk/",
+        "note": "内容规划中"
+      },
+      "cover": "emc-risk"
+    },
+    {
+      "slug": "emc-test-cases",
+      "name": "EMC电磁兼容设计与测试案例分析",
+      "href": "/emc-test-cases/",
+      "phase": "foundations",
+      "tags": [
+        "硬件"
+      ],
+      "summary": "辐射/传导发射、ESD/浪涌/抗扰、暗室/天线/频谱、典型失败案例与整改。",
+      "audience": "EMC/测试/认证方向",
+      "prerequisites": "EMC 基础、PCB",
+      "firstTask": {
+        "label": "先看课程入口",
+        "href": "/emc-test-cases/",
+        "note": "内容规划中"
+      },
+      "cover": "emc-test-cases"
     }
   ],
   "cards": [
@@ -544,7 +652,7 @@
       "id": "electronics",
       "order": 4,
       "phase": "foundations",
-      "name": "电子电路",
+      "name": "电路与电子",
       "href": "/electronics/",
       "summary": "电工电子、数字电路、模拟电子:先看懂电路与门,再看波形与器件。",
       "tags": [
@@ -555,7 +663,13 @@
       "modules": [
         "electrotech",
         "digital",
-        "analog"
+        "analog",
+        "signals-systems",
+        "power-electronics",
+        "motor-drive",
+        "rf-high-frequency",
+        "emc-risk",
+        "emc-test-cases"
       ],
       "note": "顺序:电工电子 → 数字电路 → 模拟电子;数字电路是 MCU 的直接先修。"
     },
