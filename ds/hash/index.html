@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Python 学科主页:正式 Python 3.12 语法、传感器 CSV 项目、argparse 与 pytest;按章组可点课节,进度续学。" />
+<title>哈希表 · 数据结构</title>
+<link rel="stylesheet" href="/shared/tokens.css" />
+<style>
+:root { --subject-max: 1120px; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--tok-bg); color: var(--tok-text); font-family: var(--tok-font-sans); font-size: 17px; line-height: 1.72; }
+a { color: var(--tok-brand-strong); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 50; background: var(--tok-surface); color: var(--tok-text); padding: 10px 14px; border-radius: var(--tok-radius-sm); }
+.skip:focus { top: 12px; }
+.topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--tok-surface) 94%, transparent); border-bottom: 1px solid var(--tok-line); backdrop-filter: blur(8px); }
+.topbar-inner { max-width: var(--subject-max); margin: 0 auto; padding: 9px 24px; display: flex; align-items: center; gap: 18px; }
+.brand { font-weight: 700; color: var(--tok-text); text-decoration: none; white-space: nowrap; }
+.brand i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tok-brand); margin-right: 8px; }
+.topnav { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 14px; }
+.topnav a { color: var(--tok-muted); text-decoration: none; padding: 5px 2px; }
+.topnav a:hover, .topnav a[aria-current="page"] { color: var(--tok-brand-strong); border-bottom: 2px solid var(--tok-brand); }
+.theme-btn { border: 1px solid var(--tok-line); background: var(--tok-surface); color: var(--tok-text); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+main { max-width: var(--subject-max); margin: 0 auto; padding: 20px 24px 56px; }
+.hero { min-height: 180px; max-height: 260px; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 20px 22px; background: var(--tok-surface); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); }
+.hero-copy { min-width: 0; }
+.kicker { font-size: 12.5px; font-family: var(--tok-font-mono); color: var(--tok-brand-strong); letter-spacing: .04em; text-transform: uppercase; }
+h1 { margin: 5px 0 6px; font-size: clamp(27px, 3vw, 36px); line-height: 1.16; letter-spacing: -.01em; }
+.hero-summary { margin: 0; color: var(--tok-muted); font-size: 14.5px; line-height: 1.6; max-width: 65ch; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--tok-muted); }
+.hero-meta b { color: var(--tok-text); font-weight: 600; }
+.hero-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 190px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: var(--tok-radius-sm); padding: 8px 13px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--tok-brand); color: var(--ui-on-accent); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; border-color: var(--tok-line); color: var(--tok-text); }
+.continue { display: none; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--tok-brand); background: var(--tok-brand-soft); border-radius: var(--tok-radius-sm); font-size: 13.5px; line-height: 1.5; }
+.continue a { font-weight: 650; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 0; border-bottom: 1px solid var(--tok-line); }
+.tab { appearance: none; border: 0; background: transparent; color: var(--tok-muted); font: inherit; font-size: 14.5px; padding: 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--tok-text); border-bottom-color: var(--tok-brand); font-weight: 700; }
+.panel { display: none; padding-top: 18px; }
+.panel.active { display: block; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.section-title h2 { margin: 0; font-size: 21px; }
+.section-title p { margin: 0; color: var(--tok-muted); font-size: 13px; }
+.path { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.path li { border: 1px solid var(--tok-line); background: var(--tok-surface); border-radius: var(--tok-radius-sm); padding: 12px 14px 12px 48px; position: relative; font-size: 14px; line-height: 1.65; }
+.path li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 14px; top: 12px; color: var(--tok-brand-strong); font-family: var(--tok-font-mono); font-size: 13px; }
+.path b { color: var(--tok-text); }
+.course-group { margin: 18px 0 0; }
+.course-group h3 { margin: 0 0 7px; font-size: 15.5px; color: var(--tok-text); }
+.course-group h3 span { color: var(--tok-muted); font-weight: 400; font-size: 13px; }
+.course-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 22px; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); text-decoration: none; margin: 7px 0; }
+.course-row:hover { border-color: var(--tok-brand); background: var(--tok-surface-2); }
+.course-row .no { font-family: var(--tok-font-mono); color: var(--tok-brand-strong); font-size: 14px; }
+.course-row .main b { display: block; font-size: 15.5px; line-height: 1.4; }
+.course-row .main small { display: block; margin-top: 2px; color: var(--tok-muted); font-size: 12.5px; line-height: 1.5; }
+.course-row .status { font-size: 12px; color: var(--tok-muted); border: 1px solid var(--tok-line); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.course-row .status.done { color: var(--tok-success); border-color: var(--tok-success); background: var(--tok-brand-soft); }
+.course-row .arrow { color: var(--tok-muted); font-size: 18px; }
+.practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 12px; }
+.practice { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); padding: 14px; }
+.practice h3 { margin: 0 0 5px; font-size: 15px; }
+.practice p { margin: 0 0 8px; color: var(--tok-muted); font-size: 13px; line-height: 1.65; }
+.practice a { font-weight: 600; font-size: 13.5px; }
+.foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--tok-line); color: var(--tok-muted); font-size: 12.5px; line-height: 1.8; }
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; max-height: none; min-height: 0; }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; }
+  .hero-actions .btn { flex: 1 1 150px; }
+  .topnav { display: none; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  main { padding: 14px 14px 40px; }
+  .hero { padding: 13px 14px; gap: 12px; }
+  .hero-summary { font-size: 14px; line-height: 1.5; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tab { white-space: nowrap; }
+  .course-row { grid-template-columns: 34px minmax(0,1fr) auto; }
+  .course-row .arrow { display: none; }
+  .course-row .status { grid-column: 2; justify-self: start; }
+}
+html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
+
+/* 课程总站知识点封面列表 */
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 18px}
+.cover-card{display:block;border:1px solid var(--tok-line);border-radius:10px;background:var(--tok-surface);color:var(--tok-text);text-decoration:none;padding:10px;min-width:0}
+.cover-card:hover{border-color:var(--tok-brand)}
+.cover-card svg{display:block;width:100%;height:72px;border-radius:7px;margin-bottom:7px}
+.cover-card b{display:block;font-size:14px}
+.cover-card span{display:block;color:var(--tok-muted);font-size:12px;line-height:1.45;margin-top:2px}
+@media(max-width:700px){.cover-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style data-nav-mobile-fix="1">
+@media (max-width: 720px) {
+  .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
+  .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
+  .topnav .navlinks { display:none !important; }
+  .topnav .nav-toggle { display:inline-flex !important; }
+  .topnav .navsearch { display:inline-flex !important; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks { display:flex !important; position:absolute; left:0; right:0; top:100%; flex-direction:column; gap:2px; padding:8px 12px 10px; background:var(--tok-surface); border-bottom:1px solid var(--tok-line); box-shadow:0 10px 24px rgba(0,0,0,.25); z-index:71; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a { padding:10px 4px; border-bottom:1px solid var(--tok-line); }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a:last-child { border-bottom:0; }
+  pre.code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+}
+@media (min-width: 721px) { .topnav .nav-toggle { display:none !important; } }
+<style>.cover-card img{display:block;width:100%;max-width:100%;height:72px;object-fit:cover;border-radius:7px;margin-bottom:7px}
+</style></style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/ds/">数据结构</a> / 哈希表</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">DATA STRUCTURES · HASH TABLE</p>
+    <h1>哈希表:用空间换接近 O(1) 的定位</h1>
+    <p class="lead">哈希表把 key 经哈希函数映射到桶下标,平均 O(1) 查找/插入/删除。这一节讲哈希函数、负载因子、拉链/开放寻址、线性/二次探测、墓碑、扩容、字符串哈希、去重/计数/缓存与工程边界。</p>
+    <p class="lesson-meta">适合:学完数组/链表 · 先修:指针/结构体/复杂度 · 语言:C11 + Python</p>
+  </div>
+  <img src="/shared/covers/ds-hash.svg" alt="数据结构哈希表:桶与冲突" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="数据结构七节"><b>数据结构七节</b><a href="/ds/array/">数组</a><a href="/ds/list/">链表</a><a href="/ds/stack-queue/">栈与队列</a><a href="/ds/hash/" class="active">哈希表</a><span>树</span><span>排序</span><span>复杂度</span></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="model">
+<h2>一、哈希表模型:key→桶→值</h2>
+<p>哈希表由桶数组和哈希函数组成:`h=hash(key)%capacity`,把 key 放到 h 号桶。理想情况不同 key 落到不同桶,查找 O(1);实际会有冲突(不同 key 同桶),需要冲突处理。哈希表不保证顺序。</p>
+<pre><code>typedef struct Entry { char *key; int val; struct Entry *next; } Entry;
+Entry **buckets; size_t cap, size;</code></pre>
+<h3>哈希函数的要求</h3>
+<p>确定性:同一 key 每次同值;均匀:尽量打散;高效:O(len(key));雪崩: small change → different hash。不要用“key 的地址”/随机数(不可复现)。</p>
+<h3>负载因子/冲突</h3>
+<p>负载因子 α=size/cap。α 越大冲突越多,平均查找变长;通常 α≤0.75 就扩容。拉链法 α 可略高;开放寻址 α 必须 &lt;1(留空位)。</p>
+<pre><code>α = n / m; 扩容阈值常见 0.75</code></pre>
+</section>
+
+<section id="hashfn">
+<h2>二、哈希函数:整数/字符串/复合 key</h2>
+<p>整数可直接混合:`h = (uint32_t)x * 2654435761u`(乘法哈希)再取高位;或 `x % cap`(cap 取质数)。字符串常用 FNV-1a/djb2:`h = h*31 + c`;要处理符号/溢出(无符号)。</p>
+<pre><code>uint32_t fnv1a(const char *s) {
+    uint32_t h = 2166136261u;
+    while (*s) { h ^= (unsigned char)*s++; h *= 16777619u; }
+    return h;
+}</code></pre>
+<h3>取模/掩码/质数</h3>
+<p>`h % cap` 分布依赖 cap;cap 取质数可减少规律冲突。cap 取 2 的幂可用 `h &amp; (cap-1)`,但低位必须混合好(否则只用到低位)。不要用未混合的 `x &amp; mask` 处理规律 key。</p>
+<h3>复合 key/结构体</h3>
+<p>多字段 key 要组合:逐个字段哈希再混合(如 `h = h*31 + field_hash`);字符串按字节;浮点用位表示/规范化 -0.0/NaN。相等与哈希必须一致:相等 key 必须同哈希。</p>
+<pre><code>h = h*31 + hash_int(a); h = h*31 + hash_str(b);</code></pre>
+</section>
+
+<section id="chaining">
+<h2>三、拉链法:桶数组+链表</h2>
+<p>每个桶存一条链表;冲突时头插/尾插。查找:算桶,遍历链表比较 key;插入:查重后插入;删除:链表删除。实现简单、α 可高;链表长时退化 O(n)。</p>
+<pre><code>size_t i = hash(key) % cap;
+for (Entry *e=buckets[i]; e; e=e-&gt;next)
+    if (strcmp(e-&gt;key,key)==0) return e;</code></pre>
+<h3>头插/尾插/顺序</h3>
+<p>头插 O(1),但同桶顺序反转;尾插保持插入顺序但 O(桶长)。需要稳定顺序用尾插/额外链表。删除要维护前驱/桶头。</p>
+<h3>拉链法的扩容</h3>
+<p>size/cap &gt; 阈值时 cap 翻倍/取下一个质数,重新分配桶,遍历旧节点重新挂到新桶(节点可复用)。扩容 O(n);摊还 O(1)。扩容失败保留旧表。</p>
+<pre><code>for each old bucket: while (e) { next=e-&gt;next; i=hash(e-&gt;key)%newcap; e-&gt;next=newb[i]; newb[i]=e; e=next; }</code></pre>
+</section>
+
+<section id="open">
+<h2>四、开放寻址:线性/二次/双哈希</h2>
+<p>所有元素都放桶数组;冲突时按探测序列找下一个空位。查找沿同一序列直到找到/空位;删除不能直接置空(会截断探测链),要墓碑(deleted)标记。</p>
+<pre><code>i = h &amp; mask;
+while (used[i]) { if (equal(keys[i],key)) return i; i=(i+1)&amp;mask; }</code></pre>
+<h3>线性探测/聚集</h3>
+<p>线性探测 `i=(i+1)%cap` 缓存好,但易一次聚集(连续占用块变长);二次探测 `i=(h+c1*t+c2*t²)%cap` 减少聚集,但可能探不完;双哈希 `i=(h1+t*h2)%cap` 步长依赖 key,分布更好。</p>
+<pre><code>i = (h1 + t * h2) % cap;</code></pre>
+<h3>墓碑/删除/查找终止</h3>
+<p>删除标记 tombstone;查找遇到 empty 才停,遇到 tombstone 继续;插入可复用 tombstone。墓碑过多会拖慢查找,需定期 rehash/清理。α 要留空位,否则探测死循环。</p>
+<pre><code>EMPTY / USED / DELETED</code></pre>
+</section>
+
+<section id="resize">
+<h2>五、扩容/缩容/负载因子</h2>
+<p>扩容:申请新桶,重新哈希所有 key(不能直接拷贝,因为 cap 变了)。阈值 α&gt;0.75 扩容;α&lt;0.1 可缩容,但避免抖动(留缓冲)。扩容 O(n),摊还 O(1)。</p>
+<pre><code>if (size + 1 &gt; cap * 3 / 4) resize(cap * 2);</code></pre>
+<h3>容量选择:质数/2 的幂</h3>
+<p>质数 cap + 取模分布稳;2 的幂 + 混合哈希 + 掩码快。不要用“坏哈希 + 2 的幂”,只用低位会冲突。扩容到下一个质数需质数表/检测。</p>
+<h3>扩容失败/原地 rehash</h3>
+<p>失败保留旧表并返回错误;不要部分迁移。原地 rehash 复杂(需标记),一般新表。并发扩容要锁/分段锁。</p>
+</section>
+
+<section id="string">
+<h2>六、字符串哈希/去重/计数</h2>
+<p>字符串 key 要复制/拥有内存;查找用 strcmp;哈希用 FNV/djb2。去重:哈希集合;计数:哈希 map;缓存:key→value。注意 key 生命周期/释放。</p>
+<pre><code>Entry *e = map_get(m, "abc");
+if (!e) map_put(m, strdup("abc"), 1);</code></pre>
+<h3>哈希冲突攻击/随机化</h3>
+<p>攻击者构造同桶 key 使 O(n);用随机种子/加密哈希/SipHash 防御。普通业务可接受;暴露接口要防。不要用弱哈希保护安全。</p>
+<h3>一致性哈希(分布式)</h3>
+<p>节点增减时用环+虚拟节点减少迁移;与哈希表冲突处理不同,解决“key 分配到节点”。缓存/分片常用。</p>
+</section>
+
+<section id="apps">
+<h2>七、应用:两数之和/子数组和/图/缓存</h2>
+<p>两数之和:遍历查 target-x;子数组和=k:前缀和+哈希计数;图邻接:节点→邻居;LRU:哈希+双链表;词频/去重/交并差。哈希把“查找”从 O(n) 降到平均 O(1)。</p>
+<pre><code>for i: if (map_contains(target-a[i])) return; map_put(a[i]);</code></pre>
+<h3>哈希 vs 排序/数组</h3>
+<p>需顺序/范围/第 k:排序/树;需快速按 key:哈希;小数据/缓存敏感:数组线性可能更快。哈希常数/最坏 O(n) 要算。</p>
+<h3>布隆过滤器/位图</h3>
+<p>布隆用多个哈希位判断“可能存在/一定不存在”,有假阳性无假阴性;省空间,适合缓存穿透/去重预判。位图适合小整数集合。</p>
+</section>
+
+<section id="impl">
+<h2>八、C 实现:拉链法完整骨架</h2>
+<p>结构:桶数组+size+cap;init/free/get/put/remove;字符串 key 复制;扩容 rehash;错误码。先实现固定 cap,再加扩容/删除。</p>
+<pre><code>typedef struct Map { Entry **b; size_t cap, size; } Map;
+int map_put(Map *m, const char *k, int v) {
+    size_t i = fnv1a(k) % m-&gt;cap;
+    for (Entry *e=m-&gt;b[i]; e; e=e-&gt;next)
+        if (!strcmp(e-&gt;key,k)) { e-&gt;val=v; return 0; }
+    Entry *e = malloc(sizeof *e); if (!e) return -1;
+    e-&gt;key = strdup(k); if (!e-&gt;key) { free(e); return -1; }
+    e-&gt;val=v; e-&gt;next=m-&gt;b[i]; m-&gt;b[i]=e; m-&gt;size++;
+    return 0;
+}</code></pre>
+<h3>开放寻址完整骨架</h3>
+<p>数组存 key/val/state;find 返回槽或空;put 找空/墓碑;delete 置墓碑;扩容 rehash 只搬 USED。字符串 key 同样复制。</p>
+<h3>内存/错误/测试</h3>
+<p>每个 key/entry 释放;扩容失败回滚;删除后 size--;测试冲突/扩容/删除/墓碑/空 key。ASan。</p>
+</section>
+
+<section id="complexity">
+<h2>九、复杂度/边界/工程取舍</h2>
+<p>平均 O(1),最坏 O(n)(全冲突);空间 O(n+cap)。拉链实现简单/α 高;开放寻址缓存好/无指针,但删除复杂/α 必须低。选择看语言/负载/删除频率。</p>
+<pre><code>平均 O(1) | 最坏 O(n) | 空间 O(n)</code></pre>
+<h3>边界</h3>
+<p>空表/单元素/重复 key/删除不存在/扩容临界/墓碑满/哈希 0/cap=0。测试逐项。</p>
+<h3>工程</h3>
+<p>随机哈希种子;限制 key 长度;避免哈希DoS;线程安全;迭代器失效;序列化顺序不保证。文档写清。</p>
+</section>
+
+<section id="practice">
+<h2>十、练习与验收</h2>
+<p>1) FNV 哈希;2) 拉链 map;3) 开放寻址+墓碑;4) 扩容;5) 两数之和;6) 子数组和=k;7) 词频;8) LRU;9) 布隆过滤器;10) 冲突测试。每题测冲突/扩容/删除。</p>
+<pre><code>Map m; map_init(&amp;m, 8); map_put(&amp;m,"a",1); map_free(&amp;m);</code></pre>
+<p>验收:能写哈希函数/拉链/开放寻址/扩容/删除;能解释 α/冲突/最坏;能选对应用。做到这些,哈希表节完成。</p>
+</section>
+
+
+<h3>哈希函数:整数混合/字符串/大小写</h3>
+<p>整数哈希先做位混合再取模:乘奇数+异或移位;避免直接用 `x%cap` 对规律 key。字符串逐字节 `h=h*31+c` 或 FNV;大小写敏感由业务决定,不敏感要先规范化。哈希函数要快、确定、均匀。</p>
+<pre><code>uint32_t mix(uint32_t x){ x^=x&gt;&gt;16; x*=0x7feb352du; x^=x&gt;&gt;15; return x; }
+uint32_t h = mix((uint32_t)key) % cap;</code></pre>
+<h3>质数扩容表</h3>
+<p>容量取质数可减少规律冲突;预置质数表,扩容取下一个质数。2 的幂+掩码更快,但必须混合高位/低位;不要把未混合的指针/地址当哈希。</p>
+<pre><code>static const size_t primes[] = {31,61,127,257,521,1031,2053,4099};</code></pre>
+<h3>拉链法完整:查找/删除/扩容</h3>
+<p>查找算桶遍历;删除维护 prev/桶头;扩容新建桶数组,复用节点重挂;失败回滚。size 只在新增/删除时改。key 复制用 strdup,释放时 free key/entry。</p>
+<pre><code>Entry **nb = calloc(ncap, sizeof *nb);
+for (i=0;i&lt;cap;i++) for (Entry *e=b[i]; e; ) { Entry *nx=e-&gt;next; size_t j=hash(e-&gt;key)%ncap; e-&gt;next=nb[j]; nb[j]=e; e=nx; }</code></pre>
+<h3>开放寻址:查找/插入/删除</h3>
+<p>状态数组 EMPTY/USED/DELETED;find 从 h 探测,遇 EMPTY 停,遇 USED 比较,DELETED 继续;insert 找第一个 EMPTY/DELETED;delete 置 DELETED。墓碑多时 rehash。</p>
+<pre><code>for (size_t t=0;t&lt;cap;t++){ i=(h+t)%cap; if(state[i]==EMPTY) return -1; if(state[i]==USED&amp;&amp;eq) return i; }</code></pre>
+<h3>负载因子与探测长度</h3>
+<p>开放寻址 α→1 时探测长度爆炸;保持 α≤0.7。拉链 α 可到 1 但链表变长。扩容阈值/缩容阈值要留滞回,避免抖动。</p>
+<pre><code>α = n/cap; 0.7 扩容,0.1 缩容</code></pre>
+
+<h3>拉链法完整实现:init/free/get/put/remove</h3>
+<p>init 分配桶数组并清零;free 遍历桶释放 entry/key;get 算桶遍历;put 查重/插入,超阈值扩容;remove 维护 prev。返回值区分成功/不存在/内存错。</p>
+<pre><code>int map_get(Map *m, const char *k, int *out) {
+    size_t i = fnv1a(k) % m-&gt;cap;
+    for (Entry *e=m-&gt;b[i]; e; e=e-&gt;next)
+        if (!strcmp(e-&gt;key,k)) { *out=e-&gt;val; return 0; }
+    return -1;
+}
+int map_remove(Map *m, const char *k) {
+    size_t i=fnv1a(k)%m-&gt;cap; Entry **pp=&amp;m-&gt;b[i];
+    while (*pp) {
+        if (!strcmp((*pp)-&gt;key,k)) { Entry *d=*pp; *pp=d-&gt;next; free(d-&gt;key); free(d); m-&gt;size--; return 0; }
+        pp=&amp;(*pp)-&gt;next;
+    }
+    return -1;
+}</code></pre>
+<h3>扩容/缩容完整</h3>
+<p>扩容前先分配新桶;失败返回错误,旧表不动。遍历旧桶重挂;释放旧桶数组(entry 复用)。缩容同理但阈值更低;不要每次删除都缩。</p>
+<pre><code>if (m-&gt;size+1 &gt; m-&gt;cap*3/4 &amp;&amp; map_resize(m, next_prime(m-&gt;cap*2))) return -1;</code></pre>
+<h3>开放寻址完整实现要点</h3>
+<p>key 数组+val+state;find 返回下标或 -1;insert 找空/墓碑;delete 置墓碑;rehash 只搬 USED。字符串 key 复制,删除时 free。α 超阈值扩容。</p>
+<pre><code>size_t probe(size_t h, size_t t){ return (h + t) &amp; (cap-1); }</code></pre>
+<h3>字符串 key 的所有权</h3>
+<p>put 复制 key(调用方字符串可能临时);get 不复制;remove 释放;迭代器返回内部指针要说明有效期。不要存栈上字符串地址。</p>
+<pre><code>e-&gt;key = strdup(k);</code></pre>
+<h3>整数 key/值类型泛化</h3>
+<p>通用 map 用 void* key/value + 函数指针 hash/eq/free;C 无模板,宏/生成代码可减少重复。先写字符串→int,再泛化。</p>
+
+<h3>线性探测的聚集与性能</h3>
+<p>线性探测一次聚集:占用块连成片,插入/查找探测变长;α 接近 1 时性能崩塌。二次探测/双哈希减少聚集。开放寻址的缓存好(连续探测),但删除需墓碑。</p>
+<pre><code>i = (h + t*t) % cap;      // 二次
+i = (h + t*h2) % cap;     // 双哈希</code></pre>
+<h3>墓碑与 rehash</h3>
+<p>删除置 DELETED;查找遇 EMPTY 停、遇 DELETED 继续;插入可复用 DELETED。墓碑比例高时查找变慢,定期 rehash(只搬 USED)清理。不要在查找循环里把 DELETED 当空。</p>
+<pre><code>if (state[i]==EMPTY) return -1;
+if (state[i]==USED &amp;&amp; eq) return i;</code></pre>
+<h3>负载因子/扩容阈值</h3>
+<p>拉链 α 可 1~2;开放寻址 α≤0.7;超阈值扩容到 2 倍/下一个质数。缩容阈值更低(0.1)防抖动。α=size/cap,size 是有效元素,墓碑不算。</p>
+<pre><code>if (size*10 &gt; cap*7) resize();</code></pre>
+<h3>哈希攻击/随机种子</h3>
+<p>攻击者用已知哈希构造同桶 key,退化为 O(n);防御:随机种子(SipHash)/加密哈希/限制 key 数。普通哈希不用于安全认证。</p>
+<pre><code>h ^= seed; h *= 0x9e3779b1u;</code></pre>
+<h3>哈希与缓存/局部性</h3>
+<p>开放寻址连续探测缓存好;拉链跳指针/节点分散。小表/读多开放寻址快;删除多/α 高拉链简单。基准按负载测。</p>
+
+<h3>应用:两数之和(哈希)</h3>
+<p>遍历数组,先查 target-x 是否在 map,再存 x→下标;O(n)。注意重复值/自身;返回下标。无序数组也可,不需要排序。</p>
+<pre><code>for (i=0;i&lt;n;i++) { int j; if (map_get(&amp;m, target-a[i], &amp;j)) return (int[]){j,i}; map_put(&amp;m, a[i], i); }</code></pre>
+<h3>应用:子数组和=k(前缀和+哈希)</h3>
+<p>前缀和 sum;查 sum-k 出现次数;把 sum 计数加一。负数也适用;初始 map[0]=1。O(n)。与滑动窗口区别:窗口要求非负/单调。</p>
+<pre><code>count += map_get(prefix - k); map_put(prefix, map_get(prefix)+1);</code></pre>
+<h3>应用:词频/去重/交并差</h3>
+<p>词频:map word→count;去重:set;交集:遍历小集合查大集合;并集:插入;差集:查另一集合不存在。注意大小写/标点/编码。</p>
+<pre><code>if (!set_contains(&amp;b, word)) result.push(word);</code></pre>
+<h3>应用:LRU(哈希+双链表)</h3>
+<p>map key→节点;节点在双链表头最新/尾最旧;get 命中移动;put 更新/插入,超容量删尾并删 map。O(1)。map 存节点指针,删除同步。</p>
+<pre><code>move_to_front(n); if (size&gt;cap) { Node *t=tail.prev; unlink(t); map_remove(t-&gt;key); free(t); }</code></pre>
+<h3>应用:图/并查集/缓存</h3>
+<p>邻接表 map 节点→邻居;并查集父数组(哈希版);缓存 key→value+TTL。哈希表是“按 key 快速定位”的通用底座。</p>
+
+<h3>布隆过滤器:原理/误判/删除</h3>
+<p>位数组+k 个哈希;插入置 k 位;查询任一位 0 则一定不存在,全 1 可能误判。不能删除(会把共享位清掉);计数布隆可删但占空间。适合缓存穿透/去重预判。</p>
+<pre><code>for (i=0;i&lt;k;i++) bits[hash_i(key)%m] = 1;</code></pre>
+<h3>一致性哈希/分片</h3>
+<p>节点映射到环,key 顺时针找节点;虚拟节点改善均衡;增删节点只迁移相邻段。与哈希表冲突处理不同,解决分布式 key→节点。</p>
+<pre><code>node = ring.upper_bound(hash(key))</code></pre>
+<h3>哈希表测试:冲突/扩容/删除</h3>
+<p>构造冲突(小 cap/坏哈希)测链表/探测;扩容前后 get 全部;删除后再 get;墓碑/清空;空 key/重复 key;ASan 查泄漏/double free。</p>
+<pre><code>for (i=0;i&lt;10000;i++) { put; assert(get); }</code></pre>
+<h3>哈希表复杂度:平均/最坏/摊还</h3>
+<p>平均查找/插入/删除 O(1);最坏 O(n);扩容 O(n) 但摊还 O(1);空间 O(n+cap)。α 影响常数;开放寻址 α→1 退化。哈希函数质量决定实际性能。</p>
+<pre><code>平均 O(1) | 最坏 O(n) | 空间 O(n)</code></pre>
+<h3>哈希表与语言实现</h3>
+<p>Python dict:开放寻址+紧凑数组,保持插入顺序;Java HashMap:拉链+树化;C++ unordered_map:拉链。不同实现的删除/迭代/内存不同;不要把“哈希表”当完全相同的黑盒。</p>
+
+<h3>开放寻址完整结构/查找</h3>
+<p>数组 keys/vals/state;cap 为 2 的幂;hash 混合;find 从 h 线性探测到 EMPTY;比较 USED 且 key 相等。lookup 返回槽位,-1 不存在。删除置 DELETED。</p>
+<pre><code>typedef struct { char **keys; int *vals; unsigned char *state; size_t cap, size; } OMap;</code></pre>
+<h3>开放寻址插入/扩容</h3>
+<p>insert 找第一个 EMPTY/DELETED;若已存在更新;size 超 0.7cap 先扩容。扩容新建数组,逐个搬 USED;墓碑不搬。失败回滚。所有下标取模/掩码。</p>
+<pre><code>if (size+1 &gt; cap*7/10) rehash(cap*2);</code></pre>
+<h3>字符串键/哈希种子</h3>
+<p>put 复制 key;get 不复制;free 释放。哈希种子每次进程随机,防构造冲突;种子不影响相等性。哈希函数质量用分布测试。</p>
+<pre><code>h = fnv1a(k) ^ seed;</code></pre>
+<h3>哈希表接口/错误码</h3>
+<p>init/destroy/get/put/remove/size/iterate;返回 OK/NOT_FOUND/NOMEM/INVAL;迭代顺序不保证;迭代时不要修改表(除非文档允许)。</p>
+<pre><code>int map_put(Map*, const char *k, int v);</code></pre>
+<h3>哈希表与集合/映射</h3>
+<p>集合只存 key;映射存 key→value;两者底层相同。需要计数用映射;需要存在性用集合。布隆是概率集合。</p>
+
+<h3>冲突概率/生日悖论</h3>
+<p>n 个 key 放进 m 桶,期望冲突约 n²/(2m);即使 n≈√m 也可能冲突。不是“哈希不冲突”,而是“冲突可控”。容量要按元素数/负载因子留余量。</p>
+<pre><code>P(no collision) ≈ exp(-n²/(2m))</code></pre>
+<h3>哈希函数质量测试</h3>
+<p>固定 cap,插入大量规律 key(连续/步长/字符串),统计桶长分布/最大桶/平均探测;坏哈希会集中。用卡方/直方图看均匀性;实际数据也要测。</p>
+<pre><code>max_bucket / avg_bucket</code></pre>
+<h3>拉链法 vs 开放寻址</h3>
+<p>拉链:实现简单/删除简单/α 高/指针开销/缓存差;开放:无指针/缓存好/α 低/删除墓碑/探测。语言库多混合(拉链+树化)。按删除频率/负载选。</p>
+<h3>C 实现的错误处理</h3>
+<p>malloc/strdup 失败回滚;扩容失败保留旧表;remove 不存在返回 NOT_FOUND;free 幂等;key 长度限制;哈希 0 合法。测试 OOM 路径(可选故障注入)。</p>
+<h3>哈希表的序列化/持久化</h3>
+<p>哈希顺序不保证;序列化按 key 排序/迭代;读回重建;哈希种子不持久化。版本/兼容字段。不要直接 dump 桶数组。</p>
+
+<h3>哈希表与字符串:编码/大小写/空串</h3>
+<p>key 按字节哈希;UTF-8 中文多字节,不要按字符数;大小写不敏感先转小写;空串合法;长度上限防 DoS。比较用 memcmp/strcmp,长度不同先比长度。</p>
+<pre><code>h = fnv1a(s); if (len != e-&gt;len) continue;</code></pre>
+<h3>哈希表与滑动窗口</h3>
+<p>窗口内字符计数用数组/哈希;判断“最多 k 种/无重复”;收缩时减计数/删键。哈希适合字符集大;数组适合 256 字符集。</p>
+<pre><code>count[c]++; while (kinds &gt; k) { if (--count[s[l++]] == 0) kinds--; }</code></pre>
+<h3>哈希表与图/并查集</h3>
+<p>邻接表:节点 key→邻居数组;并查集哈希版:父 map,路径压缩;图去重:边集合。哈希让“按节点名定位”O(1)。</p>
+<pre><code>parent[find(x)] = find(y);</code></pre>
+<h3>哈希表的内存/性能</h3>
+<p>每个 entry/key 额外内存;开放寻址更紧凑;扩容翻倍;负载因子高冲突多。内存敏感用开放寻址/紧凑数组;删除多用拉链。</p>
+<pre><code>内存 ≈ cap*指针 + n*entry</code></pre>
+<h3>哈希表常见错误</h3>
+<p>哈希/相等不一致;扩容忘了 rehash;删除置 EMPTY 截断探测;墓碑不清理;key 悬空;重复 key 未查;cap=0;取模负数;迭代时修改。逐项测试。</p>
+
+<h3>哈希表完整 C 骨架:Map</h3>
+<p>结构/初始化/销毁/扩容/get/put/remove;字符串 key 复制;所有失败回滚。先写固定 cap,再加扩容;测试驱动。</p>
+<pre><code>typedef struct Entry { char *key; int val; struct Entry *next; } Entry;
+typedef struct { Entry **b; size_t cap, size; } Map;
+int map_init(Map *m, size_t cap);
+void map_free(Map *m);
+int map_put(Map *m, const char *k, int v);
+int map_get(Map *m, const char *k, int *out);
+int map_remove(Map *m, const char *k);</code></pre>
+<h3>扩容函数</h3>
+<p>新桶 calloc;遍历旧桶重挂;失败 free 新桶返回 -1;成功后 free 旧桶数组。节点/key 复用,不复制。cap 取质数/倍增。</p>
+<pre><code>Entry **nb=calloc(nc,sizeof *nb); if(!nb) return -1;</code></pre>
+<h3>哈希表测试用例</h3>
+<p>空表 get;put/get;重复 put 更新;remove;remove 不存在;扩容后全 get;冲突链;空 key;长 key;ASan。每项断言返回值/值。</p>
+<pre><code>assert(map_get(&amp;m,"a",&amp;v)==0 &amp;&amp; v==1);</code></pre>
+<h3>哈希表复杂度/边界</h3>
+<p>平均 O(1);最坏 O(n);扩容摊还 O(1);空间 O(n+cap)。边界 cap=0/1、α 临界、墓碑满、key 重复、删除后插入。逐项。</p>
+<h3>哈希表与缓存/数据库索引</h3>
+<p>内存缓存 key→对象;数据库哈希索引适合等值查询,不适合范围;范围查询用 B+ 树。选索引看查询模式。</p>
+
+<h3>哈希函数:FNV/djb2/Murmur 取舍</h3>
+<p>FNV-1a 简单/分布尚可;djb2 字符串常用;Murmur/xxHash 更快更均匀但代码多。嵌入式可用 FNV;通用库用成熟哈希。不要自己发明弱哈希。</p>
+<pre><code>h = 5381; while (*s) h = h*33 ^ (unsigned char)*s++;</code></pre>
+<h3>开放寻址:探测序列必须覆盖全表</h3>
+<p>线性探测步长 1 覆盖全表;二次/双哈希要求 cap 质数/步长与 cap 互质,否则探不到空位。选错参数会“表没满却插不进/查不到”。</p>
+<pre><code>step 与 cap 互质</code></pre>
+<h3>哈希表扩容:重哈希 vs 增量</h3>
+<p>一次性 rehash 停顿 O(n);大表可用增量 rehash(逐步搬)避免卡顿,但实现复杂/查询要查新旧表。普通场景一次性即可。</p>
+<pre><code>rehash(): for old buckets → new</code></pre>
+<h3>哈希表与并发</h3>
+<p>全局锁简单但扩展差;分段锁/每桶锁;读多写少用读写锁;无锁哈希表复杂(内存回收/ABA)。先正确再并发。</p>
+<pre><code>pthread_rwlock_t lock;</code></pre>
+<h3>哈希表的内存布局</h3>
+<p>拉链:桶数组+节点/key;开放:key/val/state 数组。开放更紧凑/缓存好;拉链指针多/删除简单。按内存/性能选。</p>
+
+<h3>哈希表应用:子数组和/前缀计数</h3>
+<p>前缀和 sum;map 存 sum→次数;每步加 map[sum-k];再 map[sum]++。初始 map[0]=1。O(n),支持负数。不要用滑动窗口处理负数。</p>
+<pre><code>ans += get(sum-k); put(sum, get(sum)+1);</code></pre>
+<h3>哈希表应用:字符串异位词/分组</h3>
+<p>排序后的字符串作 key,分组;或字符计数编码作 key。O(n·k log k)/O(n·k)。key 要稳定/无歧义。</p>
+<pre><code>key = sorted(word); groups[key].push(word);</code></pre>
+<h3>哈希表应用:最长连续序列</h3>
+<p>set 存所有数;只从“没有前驱”的数开始向上数,避免重复;O(n)。需要快速存在性查询。</p>
+<pre><code>if (!set_contains(x-1)) { len=1; while(set_contains(x+len)) len++; }</code></pre>
+<h3>哈希表与排序的取舍</h3>
+<p>去重/计数/等值查找→哈希;排序/范围/第 k→排序/树;小数据→线性扫描。哈希不保证顺序,输出有序要额外排序。</p>
+<h3>哈希表测试:冲突/扩容/删除</h3>
+<p>小 cap 强制冲突;扩容后全量 get;删除后 get/再插入;墓碑;空/重复 key;ASan。用随机 key/固定种子。</p>
+<pre><code>for (i=0;i&lt;10000;i++) { put(k_i,i); } for (...) assert(get==i);</code></pre>
+
+<h3>开放寻址完整:查找/插入/删除</h3>
+<p>find 从 h 探测到 EMPTY;insert 找 EMPTY/DELETED 并更新重复;delete 置 DELETED。key 复制/释放;扩容只搬 USED。注意探测循环上限 cap。</p>
+<pre><code>size_t i=h&amp;(cap-1); for(t=0;t&lt;cap;t++){ i=(h+t)&amp;(cap-1); ... }</code></pre>
+<h3>哈希表容量:质数/2 的幂选择</h3>
+<p>质数+取模分布稳;2 的幂+混合哈希快。不要用未混合的 2 的幂掩码。扩容到 2 倍附近质数,减少规律冲突。</p>
+<pre><code>next_prime(cap*2)</code></pre>
+<h3>哈希表与布隆过滤器</h3>
+<p>布隆用位数组+多哈希,判断“可能存在”;不支持删除/取值。缓存穿透预判/爬虫去重。误判率随位数/哈希数变化。</p>
+<pre><code>bits[hash1] | bits[hash2] | ...</code></pre>
+<h3>哈希表与一致性哈希</h3>
+<p>环+虚拟节点;节点增减只迁移一段;解决分布式缓存/分片。与冲突处理正交。</p>
+<pre><code>hash(key)→环→下一个节点</code></pre>
+<h3>哈希表复杂度与实测</h3>
+<p>平均 O(1);最坏 O(n);α/哈希质量决定常数。基准测 get/put/remove/内存;不同实现差异大。不要只信 Big-O。</p>
+
+<h3>哈希表完整实现:初始化/销毁</h3>
+<p>init 分配桶数组并置 NULL;cap 取质数;size=0。destroy 遍历桶释放 key/entry,再 free 桶数组并清零。不要释放未初始化/已销毁的表。</p>
+<pre><code>Map m; if (map_init(&amp;m, 31)) return -1; ... map_free(&amp;m);</code></pre>
+<h3>哈希表完整实现:put/get/remove</h3>
+<p>put 先查重,未找到则分配 entry/key,插入桶头,size++,必要时扩容。get 返回 0/-1。remove 维护链表前驱,释放 key/entry,size--。所有分配失败回滚。</p>
+<pre><code>e-&gt;next = m-&gt;b[i]; m-&gt;b[i] = e;</code></pre>
+<h3>哈希表完整实现:扩容</h3>
+<p>新桶 calloc;遍历旧桶,重新计算下标并头插;成功后替换;释放旧桶数组(不释放节点)。失败释放新桶,保留旧表。</p>
+<pre><code>for (i) for (e=b[i]; e; ) { nx=e-&gt;next; j=hash(e-&gt;key)%nc; e-&gt;next=nb[j]; nb[j]=e; e=nx; }</code></pre>
+<h3>哈希表完整实现:测试</h3>
+<p>空表;插入/读取;更新;删除;删除不存在;扩容;冲突;空 key;长 key;随机对拍;ASan。测试覆盖每条错误路径。</p>
+<pre><code>assert(map_get(&amp;m,"missing",&amp;v)==-1);</code></pre>
+<h3>哈希表接口/文档</h3>
+<p>init/destroy/get/put/remove/size;错误码;key 复制/有效期;迭代顺序不保证;线程安全说明。接口稳定,内部可换开放/拉链。</p>
+<pre><code>int map_put(Map*, const char*, int);</code></pre>
+
+<h3>哈希表与集合运算</h3>
+<p>交集:遍历小集合,查大集合;并集:插入；差集:查另一集合不存在。用哈希 O(n+m);排序法 O(n log n) 但省内存/有序。按数据规模选。</p>
+<pre><code>for (x in A) if (contains(B,x)) out.push(x);</code></pre>
+<h3>哈希表与缓存淘汰</h3>
+<p>LRU=哈希+双链表;LFU=哈希+频次堆/桶;TTL=哈希+过期时间/定时清理。缓存要容量/过期/一致性策略;哈希只解决定位。</p>
+<pre><code>get→move front; put→evict tail</code></pre>
+<h3>哈希表与数据库</h3>
+<p>哈希索引只支持等值查询;范围/排序用 B+ 树。内存哈希表适合点查缓存;持久化哈希索引需处理碰撞/扩容/崩溃恢复。</p>
+<pre><code>WHERE id = ? → hash; WHERE id &gt; ? → tree</code></pre>
+<h3>哈希表与安全</h3>
+<p>哈希 DoS:构造冲突;用随机种子/SipHash/限流。密码存储用慢哈希(bcrypt/argon2),不是普通哈希表哈希。不要把哈希当加密。</p>
+<pre><code>password_hash ≠ hash_table_hash</code></pre>
+<h3>哈希表学习路线</h3>
+<p>哈希函数→拉链→开放寻址→扩容→删除/墓碑→应用。每步写代码/测试;理解 α/冲突/最坏。</p>
+
+<h3>哈希表边界/异常</h3>
+<p>空表;重复 key;删除不存在;扩容临界;cap=0;哈希 0;长 key;非 ASCII;迭代时修改;内存失败。每项断言行为,不依赖未定义。</p>
+<h3>哈希表与内存泄漏</h3>
+<p>key/entry 都要释放;remove 释放;destroy 全释放;扩容不复制 key。ASan/LSan 测试;长运行服务重点。</p>
+<h3>哈希表与迭代顺序</h3>
+<p>不保证顺序;需要有序输出排序 key;迭代时增删可能失效(除非实现支持)。文档写清,不要依赖“看起来有序”。</p>
+<h3>哈希表与序列化</h3>
+<p>序列化 key/value 列表,不 dump 桶;读回重建;版本/兼容;顺序稳定便于 diff。</p>
+<h3>哈希表复杂度总结</h3>
+<p>平均 O(1);最坏 O(n);扩容摊还 O(1);空间 O(n+cap)。α/哈希质量/冲突处理决定实际性能。</p>
+
+<h3>哈希函数:整数/浮点/结构体</h3>
+<p>整数用混合/乘法;浮点用位模式/规范化;结构体逐字段组合;字符串按字节。相等必须同哈希;浮点 NaN/-0.0 要明确。不要用内存地址。</p>
+<pre><code>h = h*31 + mix(field_i);</code></pre>
+<h3>哈希表:拉链法代码走读</h3>
+<p>桶数组存链表头;put 查重后头插;get 遍历;remove 用二级指针;扩容重挂。注意 key 复制/free/错误回滚。</p>
+<pre><code>Entry **pp=&amp;b[i]; while(*pp){...; pp=&amp;(*pp)-&gt;next;}</code></pre>
+<h3>哈希表:开放寻址代码走读</h3>
+<p>状态数组;find 探测;insert 复用墓碑;delete 置墓碑;rehash 清墓碑。探测步长与 cap 互质。α 保持低。</p>
+<pre><code>state[i]=DELETED;</code></pre>
+<h3>哈希表测试:随机对拍</h3>
+<p>参考模型用语言内置 dict;随机 put/get/remove;每次比较存在性/值/大小;固定种子;ASan。覆盖冲突/扩容/删除。</p>
+<pre><code>assert(map_get(k)==model.get(k))</code></pre>
+<h3>哈希表与工程选择</h3>
+<p>删除多/负载高→拉链;内存紧/读多→开放;并发→分段锁;安全→随机哈希;范围查询→树。没有通用最优。</p>
+
+<h3>哈希表容量规划</h3>
+<p>按预期元素数/负载因子算 cap:cap≈n/α;预留扩容余量;内存=cap×桶大小+n×entry。监控 α/最大桶/冲突率;过大扩容/过小冲突。</p>
+<pre><code>cap ≥ n / 0.7</code></pre>
+<h3>哈希表与故障注入</h3>
+<p>模拟 malloc 失败/扩容失败/key 复制失败,断言旧表不变/无泄漏。错误路径也要测试,不只 happy path。</p>
+<h3>哈希表与日志/可观测</h3>
+<p>记录 size/cap/α/最大桶/冲突次数;慢查询;扩容次数。指标帮助发现坏哈希/容量不足。</p>
+<h3>哈希表与代码规范</h3>
+<p>哈希/相等函数成对;key 所有权;错误码;不透明结构;测试;文档。规范减少“看起来能用”的 bug。</p>
+<h3>哈希表应用清单</h3>
+<p>两数之和;子数组和;词频;去重;交集;LRU;缓存;图邻接;并查集;布隆;一致性哈希。每个写清 key/value/冲突。</p>
+
+<h3>哈希表与 LRU 代码</h3>
+<p>哈希 map key→node;node 在双链表;get 命中移到头;put 更新/插入;超容量删尾并 map_remove。所有 O(1)。测试容量 0/1/重复 key。</p>
+<pre><code>map_put(m, key, node); dlist_push_front(l, node);</code></pre>
+<h3>哈希表与集合去重</h3>
+<p>set 只存 key;插入前查;重复跳过;输出顺序不保证;需要稳定顺序用“集合+数组”。去重后统计/排序。</p>
+<h3>哈希表与字符串匹配</h3>
+<p>滚动哈希(Rabin-Karp)可 O(n+m) 平均;冲突需二次验证;不要只靠哈希判等。适合多模式/长文本。</p>
+<pre><code>h = (h*base + c) % mod;</code></pre>
+<h3>哈希表与内存池</h3>
+<p>entry 池减少 malloc;扩容复用节点;池耗尽返回错误。高频 put/remove 场景减少分配。</p>
+<h3>哈希表与测试驱动</h3>
+<p>先写 get/put/remove 测试,再实现;冲突/扩容/删除逐步加;随机对拍。测试是哈希表正确性的核心。</p>
+
+<h3>哈希表与冲突链长度</h3>
+<p>拉链桶长分布近似泊松;α=1 时平均链长约 1;最大链长随 n 增长。监控最大桶;过长可树化(Java)或扩容。不要只看平均。</p>
+<h3>哈希表与开放寻址删除</h3>
+<p>直接置 EMPTY 会截断同簇探测链;必须 DELETED。墓碑过多时查找变慢;定期 rehash。删除频繁用拉链更简单。</p>
+<h3>哈希表与扩容停顿</h3>
+<p>大表一次性 rehash 可能毫秒级停顿;实时系统用增量/分片/预分配。普通 Web 可接受。测量再优化。</p>
+<h3>哈希表与缓存一致性</h3>
+<p>缓存 key→value 要注意失效/更新/并发;哈希表只存,策略在外层。TTL/版本号/主动删除。</p>
+<h3>哈希表与数据类型</h3>
+<p>key 必须可哈希/可比较;可变对象作 key 危险(修改后哈希变)。字符串复制;结构体按值/稳定字段。</p>
+
+<h3>哈希表与字符串键</h3>
+<p>复制 key/长度;比较先长度后 memcmp;空串合法;UTF-8 按字节;不区分大小写先规范化。key 释放与 entry 同步。</p>
+<h3>哈希表与整型键</h3>
+<p>整数可开放寻址(值存数组);范围小用直接寻址;大范围用哈希;负值转无符号。避免保留值冲突。</p>
+<h3>哈希表与图算法</h3>
+<p>节点名→下标映射;邻接表;visited 集合;并查集父 map。哈希让字符串节点 O(1) 定位。</p>
+<h3>哈希表与动态规划</h3>
+<p>状态压缩:map 状态→值;只存可达状态;注意哈希冲突/顺序;滚动数组/数组更快时优先数组。</p>
+<h3>哈希表与工程测试</h3>
+<p>单测:put/get/remove/扩容/冲突;集成:缓存/索引;故障:OOM;性能:α/延迟。测试覆盖边界。</p>
+
+<h3>哈希表与缓存穿透</h3>
+<p>查不存在 key 每次打后端;缓存空值/布隆过滤器/限流。空值缓存要设短 TTL;布隆只能挡“一定不存在”。</p>
+<h3>哈希表与热点 key</h3>
+<p>热点 key 打满单桶/单节点;分片/复制/本地缓存。哈希表本身不解决热点,只解决定位。</p>
+<h3>哈希表与一致性</h3>
+<p>多副本更新顺序/版本;哈希只存最新值;分布式一致性靠协议。不要混为一谈。</p>
+<h3>哈希表与内存对齐</h3>
+<p>entry 结构对齐影响内存;开放寻址数组紧凑;拉链指针多。按内存预算选结构。</p>
+<h3>哈希表与故障恢复</h3>
+<p>持久化 key/value 列表;重启重建;校验;版本;不依赖哈希顺序。缓存可丢,索引要可恢复。</p>
+
+<h3>哈希表与语言库</h3>
+<p>Python dict:开放寻址/紧凑/保序;Java HashMap:拉链+树化;C++ unordered_map:拉链。迭代/删除/内存不同;读文档。</p>
+<h3>哈希表与 LRU 测试</h3>
+<p>容量 0/1;get 未命中;put 更新;淘汰最旧;重复 key;大量操作。断言顺序/值/大小。</p>
+<h3>哈希表与布隆参数</h3>
+<p>位数 m、哈希数 k、元素 n;误判率≈(1-e^(-kn/m))^k。按目标误判选 m/k;不能删。</p>
+<pre><code>m = -n ln p / (ln2)^2</code></pre>
+<h3>哈希表与工程边界</h3>
+<p>cap=0/1;哈希 0;空 key;重复;删除不存在;扩容失败;迭代修改;并发。逐项测试/文档。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表=哈希函数+冲突处理+扩容;平均 O(1),最坏 O(n);空间换时间。掌握实现/负载/删除,再学树。</p>
+
+<h3>哈希表与代码实现检查</h3>
+<p>哈希/相等成对;扩容 rehash;删除墓碑/前驱;key 所有权;错误回滚;测试冲突/扩容。逐项。</p>
+<h3>哈希表与性能调优</h3>
+<p>调 cap/α/哈希函数;减少分配(池);开放寻址缓存;分段锁并发。先测再调。</p>
+<h3>哈希表与数据规模</h3>
+<p>小数据数组线性可能更快;大数据哈希;超大内存分片/持久化。按规模选。</p>
+<h3>哈希表与算法题</h3>
+<p>两数/子数组/异位词/连续序列/LRU/去重。先想“是否需要按 key 快速查”。</p>
+<h3>哈希表与学习</h3>
+<p>写一个可用 map 比背定义重要;理解冲突/扩容/删除,其他结构更容易。</p>
+
+<h3>哈希表与开放寻址缓存</h3>
+<p>开放寻址探测连续内存,缓存命中高;拉链节点分散。读多写少/小表开放快;删除多/α 高拉链简单。</p>
+<h3>哈希表与负载因子实测</h3>
+<p>不同 α 下 get/put 延迟/探测次数;α=0.5/0.7/0.9 对比;选阈值。理论+实测。</p>
+<h3>哈希表与一致性哈希虚拟节点</h3>
+<p>每个物理节点多个虚拟节点,均衡分布;增删只迁移相邻;副本。缓存/分片常用。</p>
+<h3>哈希表与内存回收</h3>
+<p>删除立即 free vs 延迟回收;并发读要安全回收(RCU/epoch)。普通单线程立即释放。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表是工程最常用结构之一;实现/负载/冲突/扩容/删除是核心。下一节树。</p>
+
+<h3>哈希表与冲突测试构造</h3>
+<p>用坏哈希/小 cap 强制同桶;验证链/探测;删除后顺序;扩容后恢复。冲突测试是哈希表测试重点。</p>
+<h3>哈希表与内存泄漏测试</h3>
+<p>ASan/LSan;每次 put/remove;destroy;扩容失败;key 复制失败。泄漏在长服务累积。</p>
+<h3>哈希表与序列化顺序</h3>
+<p>哈希顺序不稳定;序列化排序;diff 稳定;读回重建。不要依赖桶顺序。</p>
+<h3>哈希表与工程案例</h3>
+<p>配置 map;词频;缓存;索引;去重;路由表。选 key/值/生命周期;监控 α。</p>
+<h3>哈希表与最终验收</h3>
+<p>能写拉链/开放/扩容/删除;能解释 α/冲突/最坏;能选应用。满足即完成。</p>
+
+<h3>哈希表与容量上限</h3>
+<p>cap 过大浪费内存/缓存;过小冲突;按 n/α 选;扩容上限防溢出;内存不足返回错误。</p>
+<h3>哈希表与 key 设计</h3>
+<p>key 稳定/唯一/可比较;复合 key 用结构/字符串;避免可变对象;长 key 先哈希/摘要。</p>
+<h3>哈希表与值语义</h3>
+<p>存值/指针/所有权;删除是否释放值;浅拷贝/深拷贝;文档写清。缓存存指针要管生命周期。</p>
+<h3>哈希表与调试</h3>
+<p>打印 size/cap/α/桶长;冲突 key;探测序列;断言不变量。小表手算。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表用空间换定位;实现不复杂但细节多。写一个能用的 map,再学树。</p>
+
+<h3>哈希表与删除标记回收</h3>
+<p>墓碑可复用;过多时 rehash;统计墓碑数;插入优先墓碑。不要无限增长。</p>
+<h3>哈希表与扩容触发</h3>
+<p>按 size/cap;扩容前检查内存;失败保留;扩容后 α 降低;缩容阈值防抖。</p>
+<h3>哈希表与并发读写</h3>
+<p>读写锁/分段锁;迭代器快照;无锁复杂。先正确。</p>
+<h3>哈希表与工程测试</h3>
+<p>单测/随机对拍/ASan/性能;错误路径;冲突/扩容/删除。测试是核心。</p>
+<h3>哈希表与真实数据分布</h3>
+<p>正常/倾斜/对抗 key;测桶长/冲突;随机种子;实际数据验证。不要只用连续整数测。</p>
+<h3>哈希表与内存预算</h3>
+<p>估算桶+entry+key;预留峰值;监控 RSS;超限淘汰。哈希表不是免费。</p>
+<h3>哈希表与可测试性</h3>
+<p>小 cap 可注入冲突;哈希函数可注入;随机种子固定;测试确定性。</p>
+<h3>哈希表与代码示例</h3>
+<p>先写固定 cap 的 put/get,再 removed/扩容;每步测试。代码短但边界多。</p>
+<h3>哈希表与最终检查</h3>
+<p>实现/测试/复杂度/应用/错误路径都覆盖。达到即完成。</p>
+
+<h3>哈希表与内存池实现</h3>
+<p>entry 池预分配;free list 复用;避免碎片;池耗尽返回错误。删除放回池,key 仍要释放/复用。</p>
+<h3>哈希表与批量操作</h3>
+<p>批量 put 可先扩容再插,减少 rehash;批量 get 局部性;批量删除后清理墓碑。按场景优化。</p>
+<h3>哈希表与数据校验</h3>
+<p>序列化带校验和;读回校验;版本;损坏回退。缓存可重建,索引要可靠。</p>
+<h3>哈希表与总结</h3>
+<p>哈希函数/冲突/负载/扩容/删除;工程细节决定可用性。下一节树。</p>
+
+<h3>哈希表与哈希索引</h3>
+<p>数据库哈希索引等值查询;范围不行;内存索引;持久化。选索引看查询。</p>
+<h3>哈希表与缓存设计</h3>
+<p>容量/淘汰/TTL/穿透/雪崩;哈希存;策略外。缓存一致性。</p>
+<h3>哈希表与测试数据</h3>
+<p>冲突/扩容/删除/空/重复/长 key;随机对拍;固定种子。</p>
+<h3>哈希表与工程落地</h3>
+<p>接口/错误/所有权/线程/监控/测试;文档。可用比聪明重要。</p>
+<h3>哈希表与时间/空间权衡</h3>
+<p>哈希用空间换时间;内存紧用开放/压缩;时间紧用大表/缓存。按约束选。</p>
+<h3>哈希表与代码审查</h3>
+<p>哈希/相等;扩容;删除;key 所有权;错误;测试。审查清单。</p>
+<h3>哈希表与性能基准</h3>
+<p>get/put/remove/内存;α;实现;数据分布。记录环境。</p>
+<h3>哈希表与算法应用</h3>
+<p>两数/子数组/词频/去重/LRU/图。先判断 key 查找。</p>
+<h3>哈希表与最终总结</h3>
+<p>哈希表是“按 key 定位”的基础;实现/边界/复杂度都掌握。下一节树。</p>
+
+<h3>哈希表与开放寻址查找终止</h3>
+<p>遇 EMPTY 停;DELETED 继续;探测 cap 次防死循环。key 为空/墓碑状态分开。</p>
+<h3>哈希表与拉链删除</h3>
+<p>二级指针/前驱;释放 key/entry;size--;桶头更新。空桶/尾节点。</p>
+<h3>哈希表与扩容重哈希</h3>
+<p>不能复制下标;每个 key 重新 hash;节点复用;失败回滚。</p>
+<h3>哈希表与测试覆盖</h3>
+<p>冲突/扩容/删除/空/重复/长 key;随机;ASan。</p>
+<h3>哈希表与结语</h3>
+<p>哈希表完成;下一节树。</p>
+
+<h3>哈希表与字符串键所有权</h3>
+<p>put 复制;remove 释放;get 只读;迭代返回内部指针有效期。不要存栈地址。</p>
+<h3>哈希表与内存错误</h3>
+<p>malloc/strdup 失败回滚;扩容失败保留;double free;悬空 key。ASan。</p>
+<h3>哈希表与性能常数</h3>
+<p>哈希计算/key 比较/缓存/分配;优化热点;不要过早。</p>
+<h3>哈希表与工程实践</h3>
+<p>小 cap 测试冲突;随机对拍;监控 α;文档。可用优先。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表完成;下一节树。</p>
+
+<h3>哈希表与扩容失败回滚</h3>
+<p>先分配新桶;失败返回 -1;旧表不动;成功后替换。节点不复制;旧桶数组释放。</p>
+<h3>哈希表与删除后插入</h3>
+<p>开放寻址:插入可复用 DELETED;拉链:直接头插。删除后 size/α 更新;必要时缩容。</p>
+<h3>哈希表与测试断言</h3>
+<p>返回值/值/大小/α/桶长;不变量;随机对拍。断言比打印可靠。</p>
+<h3>哈希表与工程边界</h3>
+<p>cap=0/1;空 key;重复;删除不存在;扩容;并发。文档/测试。</p>
+<h3>哈希表与开放寻址扩容</h3>
+<p>新表 cap;遍历旧表 USED 重新插入;墓碑丢弃;释放旧数组;失败回滚。α 降低。</p>
+<h3>哈希表与拉链扩容</h3>
+<p>新桶;遍历旧节点重挂;节点/key 复用;旧桶数组释放。O(n)。</p>
+<h3>哈希表与测试矩阵</h3>
+<p>空/单/重复/删除/扩容/冲突/墓碑/长 key/随机。每项断言。</p>
+<h3>哈希表与工程总结</h3>
+<p>实现/边界/性能/应用;写一个可用 map。下一节树。</p>
+
+<h3>哈希表与冲突链性能</h3>
+<p>链长/查找时间;α;扩容;树化。监控。</p>
+<h3>哈希表与开放探测性能</h3>
+<p>探测次数/缓存/α;线性/二次/双哈希。实测。</p>
+<h3>哈希表与内存占用</h3>
+<p>桶/entry/key;开放紧凑;拉链指针。预算。</p>
+<h3>哈希表与工程测试</h3>
+<p>冲突/扩容/删除/随机/ASan;错误路径。</p>
+<h3>哈希表与布隆误判</h3>
+<p>误判率/位数/哈希数;不支持删除;适合预判。参数计算。</p>
+<h3>哈希表与一致性哈希环</h3>
+<p>节点/虚拟节点/迁移;分布式缓存。与冲突处理无关。</p>
+<h3>哈希表与工程边界</h3>
+<p>空/满/重复/删除/扩容/并发;测试。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表完成;下一节树。</p>
+
+<h3>哈希表与扩容策略</h3>
+<p>阈值/倍数/质数;摊还;失败回滚。监控 α。</p>
+<h3>哈希表与删除策略</h3>
+<p>拉链前驱;开放墓碑;定期 rehash。删除频繁选拉链。</p>
+<h3>哈希表与测试</h3>
+<p>冲突/扩容/删除/空/重复/随机;ASan;错误路径。</p>
+<h3>哈希表与冲突处理</h3>
+<p>拉链/开放;聚集/墓碑;α;性能。选择看删除/内存。</p>
+<h3>哈希表与代码实现</h3>
+<p>init/put/get/remove/扩容;错误;测试。先固定 cap。</p>
+<h3>哈希表与工程应用</h3>
+<p>去重/计数/缓存/索引;按 key 定位;范围用树。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表完成;下一节树。</p>
+
+<h3>哈希表与冲突测试</h3>
+<p>小 cap/坏哈希;链/探测;删除;扩容。测试重点。</p>
+<h3>哈希表与性能</h3>
+<p>α/哈希/缓存/分配;基准;调优。</p>
+<h3>哈希表与边界</h3>
+<p>空/重复/删除/扩容/并发;文档。</p>
+<h3>哈希表与冲突链</h3>
+<p>链长/查找;扩容;树化;监控。</p>
+<h3>哈希表与开放探测</h3>
+<p>线性/二次/双哈希;墓碑;α。</p>
+<h3>哈希表与实现</h3>
+<p>put/get/remove/扩容;错误;测试。</p>
+<h3>哈希表与内存布局</h3>
+<p>桶/节点/key;开放紧凑/拉链指针;缓存。</p>
+<h3>哈希表与算法应用</h3>
+<p>两数/子数组/词频/去重/LRU/图;按 key。</p>
+<h3>哈希表与工程边界</h3>
+<p>扩容/删除/并发/错误;测试。可用优先。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表完成;下一节树。</p>
+
+<h3>哈希表与冲突/扩容</h3>
+<p>冲突处理/负载/重哈希;摊还;失败回滚。</p>
+<h3>哈希表与删除</h3>
+<p>拉链前驱/开放墓碑;rehash;测试。</p>
+<h3>哈希表与性能</h3>
+<p>α/哈希/缓存;基准;选择。</p>
+<h3>哈希表与冲突链/探测</h3>
+<p>链/开放;缓存/删除;选择。</p>
+<h3>哈希表与工程实现</h3>
+<p>接口/错误/所有权;测试。</p>
+<h3>哈希表与复杂度</h3>
+<p>平均 O(1)/最坏 O(n)/空间;α。</p>
+<h3>哈希表与冲突处理选择</h3>
+<p>拉链删除简单/α 高;开放缓存好/α 低;按场景。</p>
+<h3>哈希表与扩容细节</h3>
+<p>新桶/重哈希/失败回滚;摊还。</p>
+<h3>哈希表与删除细节</h3>
+<p>墓碑/前驱;清理;测试。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表完成;下一节树。</p>
+
+<h3>哈希表与负载因子</h3>
+<p>α=size/cap;阈值/扩容/缩容;性能。</p>
+<h3>哈希表与哈希函数</h3>
+<p>均匀/确定/快;混合;防攻击。</p>
+<h3>哈希表与工程测试</h3>
+<p>冲突/扩容/删除/随机;ASan。</p>
+<h3>哈希表与冲突链</h3>
+<p>链长/查找/扩容;树化;监控。</p>
+<h3>哈希表与开放寻址</h3>
+<p>探测/墓碑/α;缓存。</p>
+<h3>哈希表与实现</h3>
+<p>接口/错误/测试;可用。</p>
+<h3>哈希表与冲突选择</h3>
+<p>拉链/开放;删除/缓存/α;选择。</p>
+<h3>哈希表与扩容删除</h3>
+<p>重哈希/墓碑/回滚;测试。</p>
+<h3>哈希表与工程</h3>
+<p>接口/错误/所有权/并发;文档。</p>
+<h3>哈希表与总结</h3>
+<p>哈希表完成;下一节树。</p>
+
+<h3>哈希表与性能</h3>
+<p>α/哈希/缓存/分配;基准;调优。</p>
+<h3>哈希表与测试</h3>
+<p>冲突/扩容/删除/空/重复;随机;ASan。</p>
+<h3>哈希表与边界</h3>
+<p>cap/空 key/删除不存在/并发;文档。</p>
+<h3>哈希表与冲突处理总结</h3>
+<p>拉链/开放/探测/墓碑/负载;删除与缓存决定选择。</p>
+<h3>哈希表与扩容总结</h3>
+<p>阈值/重哈希/回滚/摊还;容量规划。</p>
+<h3>哈希表与工程总结</h3>
+<p>哈希函数/所有权/错误/测试;可用优先。</p>
+<h3>哈希表与代码实现总结</h3>
+<p>init/put/get/remove/扩容/销毁;错误码/所有权/测试。先固定 cap,再逐步加。</p>
+<h3>哈希表与复杂度总结</h3>
+<p>平均 O(1)/最坏 O(n)/空间 O(n+cap);α 与哈希质量决定常数。</p>
+<h3>哈希表与测试总结</h3>
+<p>冲突/扩容/删除/空/重复/长 key/随机;ASan;错误路径。测试覆盖比代码量重要。</p>
+<h3>哈希表与工程边界总结</h3>
+<p>容量/负载/删除/并发/序列化;文档写清。哈希表只解决定位,不解决顺序/范围。</p>
+<h3>哈希表与冲突处理</h3>
+<p>拉链/开放;删除/缓存/α;选择。</p>
+<h3>哈希表与扩容</h3>
+<p>阈值/重哈希/回滚;摊还。</p>
+<h3>哈希表与实现细节</h3>
+<p>哈希/相等/扩容/删除;错误/测试。</p>
+<h3>哈希表与工程细节</h3>
+<p>容量/负载/并发/序列化;文档。</p>
+<h3>哈希表与冲突</h3>
+<p>拉链/开放;负载;删除;缓存。</p>
+<h3>哈希表与扩容</h3>
+<p>阈值/重哈希/失败回滚;摊还 O(1)。</p>
+<h3>哈希表与代码</h3>
+<p>put/get/remove/扩容;错误;测试。</p>
+
+<h3>哈希表工程验收</h3>
+<p>能写拉链/开放寻址并处理扩容/删除;能解释 α/冲突/最坏;能针对去重/计数/缓存选型。用随机对拍和 ASan 验证,不只看示例。</p>
+<h3>哈希表与树的衔接</h3>
+<p>哈希无序、只支持等值;需要范围/顺序/第 k 时用树。下一节从二叉树开始,先修递归与指针。</p>
+
+<h3>哈希表复习</h3>
+<p>哈希函数负责打散,冲突处理负责兜底,负载因子负责性能,扩容负责长期摊还。四者缺一不可。</p>
+
+<h3>哈希表与工程选择</h3>
+<p>删除多/负载高用拉链;内存紧/读多用开放寻址;并发用锁/分段;安全用随机哈希;范围查询用树。没有通用最优,按约束选。</p>
+
+<h3>哈希表最终检查</h3>
+<p>实现/扩容/删除/冲突/复杂度/应用都能独立完成,并写出测试,才算掌握。</p>
+<p>哈希表是工程里最常用的结构之一,值得亲手实现一遍。</p><p>哈希表这一节就到这里,下一节树从二叉树遍历开始,继续讲递归、指针、平衡、堆与工程实现。</p><p>下一节树继续,先看遍历、递归与指针。</p><p>下一节见。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#model">哈希模型</a>
+<a href="#hashfn">哈希函数</a>
+<a href="#chaining">拉链法</a>
+<a href="#open">开放寻址</a>
+<a href="#resize">扩容</a>
+<a href="#string">字符串/去重</a>
+<a href="#apps">应用</a>
+<a href="#impl">C 实现</a>
+<a href="#complexity">复杂度</a>
+<a href="#practice">练习/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body>
+</html>
