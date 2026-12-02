@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Python 学科主页:正式 Python 3.12 语法、传感器 CSV 项目、argparse 与 pytest;按章组可点课节,进度续学。" />
+<title>排序 · 数据结构</title>
+<link rel="stylesheet" href="/shared/tokens.css" />
+<style>
+:root { --subject-max: 1120px; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--tok-bg); color: var(--tok-text); font-family: var(--tok-font-sans); font-size: 17px; line-height: 1.72; }
+a { color: var(--tok-brand-strong); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 50; background: var(--tok-surface); color: var(--tok-text); padding: 10px 14px; border-radius: var(--tok-radius-sm); }
+.skip:focus { top: 12px; }
+.topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--tok-surface) 94%, transparent); border-bottom: 1px solid var(--tok-line); backdrop-filter: blur(8px); }
+.topbar-inner { max-width: var(--subject-max); margin: 0 auto; padding: 9px 24px; display: flex; align-items: center; gap: 18px; }
+.brand { font-weight: 700; color: var(--tok-text); text-decoration: none; white-space: nowrap; }
+.brand i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tok-brand); margin-right: 8px; }
+.topnav { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; font-size: 14px; }
+.topnav a { color: var(--tok-muted); text-decoration: none; padding: 5px 2px; }
+.topnav a:hover, .topnav a[aria-current="page"] { color: var(--tok-brand-strong); border-bottom: 2px solid var(--tok-brand); }
+.theme-btn { border: 1px solid var(--tok-line); background: var(--tok-surface); color: var(--tok-text); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+main { max-width: var(--subject-max); margin: 0 auto; padding: 20px 24px 56px; }
+.hero { min-height: 180px; max-height: 260px; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 20px 22px; background: var(--tok-surface); border: 1px solid var(--tok-line); border-radius: var(--tok-radius); box-shadow: var(--tok-shadow); }
+.hero-copy { min-width: 0; }
+.kicker { font-size: 12.5px; font-family: var(--tok-font-mono); color: var(--tok-brand-strong); letter-spacing: .04em; text-transform: uppercase; }
+h1 { margin: 5px 0 6px; font-size: clamp(27px, 3vw, 36px); line-height: 1.16; letter-spacing: -.01em; }
+.hero-summary { margin: 0; color: var(--tok-muted); font-size: 14.5px; line-height: 1.6; max-width: 65ch; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--tok-muted); }
+.hero-meta b { color: var(--tok-text); font-weight: 600; }
+.hero-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 190px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: var(--tok-radius-sm); padding: 8px 13px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.btn-primary { background: var(--tok-brand); color: var(--ui-on-accent); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; border-color: var(--tok-line); color: var(--tok-text); }
+.continue { display: none; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--tok-brand); background: var(--tok-brand-soft); border-radius: var(--tok-radius-sm); font-size: 13.5px; line-height: 1.5; }
+.continue a { font-weight: 650; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 0; border-bottom: 1px solid var(--tok-line); }
+.tab { appearance: none; border: 0; background: transparent; color: var(--tok-muted); font: inherit; font-size: 14.5px; padding: 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--tok-text); border-bottom-color: var(--tok-brand); font-weight: 700; }
+.panel { display: none; padding-top: 18px; }
+.panel.active { display: block; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.section-title h2 { margin: 0; font-size: 21px; }
+.section-title p { margin: 0; color: var(--tok-muted); font-size: 13px; }
+.path { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.path li { border: 1px solid var(--tok-line); background: var(--tok-surface); border-radius: var(--tok-radius-sm); padding: 12px 14px 12px 48px; position: relative; font-size: 14px; line-height: 1.65; }
+.path li::before { counter-increment: p; content: counter(p, decimal-leading-zero); position: absolute; left: 14px; top: 12px; color: var(--tok-brand-strong); font-family: var(--tok-font-mono); font-size: 13px; }
+.path b { color: var(--tok-text); }
+.course-group { margin: 18px 0 0; }
+.course-group h3 { margin: 0 0 7px; font-size: 15.5px; color: var(--tok-text); }
+.course-group h3 span { color: var(--tok-muted); font-weight: 400; font-size: 13px; }
+.course-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto 22px; align-items: center; gap: 10px; min-height: 58px; padding: 10px 12px; border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); color: var(--tok-text); text-decoration: none; margin: 7px 0; }
+.course-row:hover { border-color: var(--tok-brand); background: var(--tok-surface-2); }
+.course-row .no { font-family: var(--tok-font-mono); color: var(--tok-brand-strong); font-size: 14px; }
+.course-row .main b { display: block; font-size: 15.5px; line-height: 1.4; }
+.course-row .main small { display: block; margin-top: 2px; color: var(--tok-muted); font-size: 12.5px; line-height: 1.5; }
+.course-row .status { font-size: 12px; color: var(--tok-muted); border: 1px solid var(--tok-line); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.course-row .status.done { color: var(--tok-success); border-color: var(--tok-success); background: var(--tok-brand-soft); }
+.course-row .arrow { color: var(--tok-muted); font-size: 18px; }
+.practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 12px; }
+.practice { border: 1px solid var(--tok-line); border-radius: var(--tok-radius-sm); background: var(--tok-surface); padding: 14px; }
+.practice h3 { margin: 0 0 5px; font-size: 15px; }
+.practice p { margin: 0 0 8px; color: var(--tok-muted); font-size: 13px; line-height: 1.65; }
+.practice a { font-weight: 600; font-size: 13.5px; }
+.foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--tok-line); color: var(--tok-muted); font-size: 12.5px; line-height: 1.8; }
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; max-height: none; min-height: 0; }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; }
+  .hero-actions .btn { flex: 1 1 150px; }
+  .topnav { display: none; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  main { padding: 14px 14px 40px; }
+  .hero { padding: 13px 14px; gap: 12px; }
+  .hero-summary { font-size: 14px; line-height: 1.5; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tab { white-space: nowrap; }
+  .course-row { grid-template-columns: 34px minmax(0,1fr) auto; }
+  .course-row .arrow { display: none; }
+  .course-row .status { grid-column: 2; justify-self: start; }
+}
+html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
+
+/* 课程总站知识点封面列表 */
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 18px}
+.cover-card{display:block;border:1px solid var(--tok-line);border-radius:10px;background:var(--tok-surface);color:var(--tok-text);text-decoration:none;padding:10px;min-width:0}
+.cover-card:hover{border-color:var(--tok-brand)}
+.cover-card svg{display:block;width:100%;height:72px;border-radius:7px;margin-bottom:7px}
+.cover-card b{display:block;font-size:14px}
+.cover-card span{display:block;color:var(--tok-muted);font-size:12px;line-height:1.45;margin-top:2px}
+@media(max-width:700px){.cover-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style data-nav-mobile-fix="1">
+@media (max-width: 720px) {
+  .topnav { display:flex !important; align-items:center; gap:8px; margin:0 !important; padding:8px 12px; position:sticky; top:0; z-index:70; background:var(--tok-bg); border-bottom:1px solid var(--tok-line); flex-wrap:nowrap; }
+  .topnav .brand { display:inline-flex !important; margin-right:auto; font-size:13px; }
+  .topnav .navlinks { display:none !important; }
+  .topnav .nav-toggle { display:inline-flex !important; }
+  .topnav .navsearch { display:inline-flex !important; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks { display:flex !important; position:absolute; left:0; right:0; top:100%; flex-direction:column; gap:2px; padding:8px 12px 10px; background:var(--tok-surface); border-bottom:1px solid var(--tok-line); box-shadow:0 10px 24px rgba(0,0,0,.25); z-index:71; }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a { padding:10px 4px; border-bottom:1px solid var(--tok-line); }
+  .topnav:has(.nav-toggle[aria-expanded="true"]) .navlinks a:last-child { border-bottom:0; }
+  pre.code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+}
+@media (min-width: 721px) { .topnav .nav-toggle { display:none !important; } }
+<style>.cover-card img{display:block;width:100%;max-width:100%;height:72px;object-fit:cover;border-radius:7px;margin-bottom:7px}
+</style></style>
+<link rel="stylesheet" href="/shared/platform-light.css" data-platform-theme="1" />
+<script data-theme-init="1">try{var t=localStorage.getItem("1kni4r-theme-v1");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+<link rel="stylesheet" href="/shared/course-ui.css?v=20261202a" data-course-ui="1">
+<link rel="stylesheet" href="/shared/course-article.css" data-course-article="1">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/ds/">数据结构</a> / 排序</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">DATA STRUCTURES · SORTING</p>
+    <h1>排序:比较、稳定性与不同数据规模的选择</h1>
+    <p class="lead">排序不是背十个算法,而是理解比较模型、稳定性、原地性、下界与数据分布。这一节讲冒泡/插入/选择、归并、快排/三路/快选、堆排、计数/基数/桶、外部排序与工程比较器。</p>
+    <p class="lesson-meta">适合:学完数组/树 · 先修:递归/指针/复杂度 · 语言:C11 + Python</p>
+  </div>
+  <img src="/shared/covers/ds-sort.svg" alt="数据结构排序:比较与分治" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="数据结构七节"><b>数据结构七节</b><a href="/ds/array/">数组</a><a href="/ds/list/">链表</a><a href="/ds/stack-queue/">栈与队列</a><a href="/ds/hash/">哈希表</a><a href="/ds/tree/">树</a><a href="/ds/sort/" class="active">排序</a><span>复杂度</span></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="model">
+<h2>一、排序模型:全序、稳定性、原地</h2>
+<p>排序把元素按比较函数排成非降/非升序。要求比较满足全序(自反/反对称/传递)。稳定性:相等元素保持原相对顺序;原地:额外空间 O(1)/O(log n);比较排序只通过比较决定顺序。</p>
+<pre><code>int cmp(const void *a, const void *b); // &lt;0, 0, &gt;0</code></pre>
+<h3>比较下界</h3>
+<p>比较排序的决策树有 n! 个叶子,高度至少 log2(n!)≈n log n;所以比较排序最坏 Ω(n log n)。计数/基数排序利用值域/位,不受此下界限制,但要求额外条件。</p>
+<h3>稳定性/原地的重要性</h3>
+<p>多关键字排序(先按分数再按姓名)依赖稳定;原地省内存但可能不稳定。工程选择要写清这两点,不能只说“快”。</p>
+</section>
+
+<section id="simple">
+<h2>二、冒泡/插入/选择:O(n²) 的三兄弟</h2>
+<p>冒泡:相邻逆序交换,每轮把最大冒到末尾;可提前退出。插入:维护前缀有序,把当前插入合适位置;近乎有序时接近 O(n)。选择:每轮选最小放前面;交换少但总比较 O(n²)。</p>
+<pre><code>for (int i=1;i&lt;n;i++) { int x=a[i], j=i-1; while(j&gt;=0 &amp;&amp; a[j]&gt;x){a[j+1]=a[j];j--;} a[j+1]=x; }</code></pre>
+<h3>不变量/移动次数</h3>
+<p>插入排序前缀 [0,i) 始终有序;冒泡后缀已就位;选择前缀已最小。插入移动多/比较少,选择比较多/交换少;冒泡最慢,主要用于教学。</p>
+<h3>二分插入/希尔</h3>
+<p>二分插入用二分找位置,比较 O(n log n) 但移动仍 O(n²);希尔排序按增量分组插入,平均优于 O(n²),增量序列影响性能。</p>
+</section>
+
+<section id="merge">
+<h2>三、归并排序:分治/稳定/O(n) 空间</h2>
+<p>归并:递归排左右,再合并两个有序段;稳定,时间 O(n log n),空间 O(n)。合并时相等取左,保持稳定。适合链表/外排序/需要稳定。</p>
+<pre><code>while (i&lt;=mid &amp;&amp; j&lt;=hi) tmp[k++] = a[i]&lt;=a[j] ? a[i++] : a[j++];
+while (i&lt;=mid) tmp[k++]=a[i++];
+while (j&lt;=hi) tmp[k++]=a[j++];
+memcpy(a+lo,tmp+lo,(hi-lo+1)*sizeof *a);</code></pre>
+<h3>递归/迭代/链表</h3>
+<p>自顶向下递归;自底向上按宽度 1,2,4… 合并,省递归。链表归并只改 next,空间 O(log n)/O(1)(迭代);数组归并需临时数组。</p>
+<h3>逆序对/稳定性</h3>
+<p>归并时右段元素先出,说明它比左段剩余都小,可计数逆序对。稳定合并是“先取左”的副产品;相等时取右会破坏稳定。</p>
+</section>
+
+<section id="quick">
+<h2>四、快速排序:分区/随机/三路</h2>
+<p>快排选 pivot,分区成“小于/等于/大于”,递归两侧;平均 O(n log n),最坏 O(n²)(已排序+固定 pivot),原地但不稳定。随机 pivot/三数取中降低退化。</p>
+<pre><code>int p = partition(a, lo, hi);
+quick(a, lo, p-1); quick(a, p+1, hi);</code></pre>
+<h3>Lomuto/Hoare/三路</h3>
+<p>Lomuto 单指针分区简单但交换多;Hoare 双指针交换少;三路分区把等于 pivot 的一段固定,适合大量重复元素。分区边界必须保证不重叠/不死循环。</p>
+<pre><code>while (a[++i] &lt; p); while (a[--j] &gt; p); if (i&gt;=j) break; swap(&amp;a[i],&amp;a[j]);</code></pre>
+<h3>快选/第 k 小</h3>
+<p>只递归包含 k 的一侧,平均 O(n) 找第 k 小;最坏 O(n²)。工程可用随机 pivot/中位数的中位数。适合 TopK/中位数。</p>
+</section>
+
+<section id="heap">
+<h2>五、堆排序:原地 O(n log n)</h2>
+<p>建大顶堆 O(n);反复交换堆顶/末尾并下沉,得升序;O(n log n)/O(1),不稳定。最坏也 O(n log n),适合内存紧/最坏保证;缓存不如快排。</p>
+<pre><code>for (int end=n-1; end&gt;0; end--) { swap(&amp;a[0],&amp;a[end]); sift_down(a,end,0); }</code></pre>
+<h3>建堆/下沉</h3>
+<p>从 n/2-1 向前下沉;每次选较大孩子,越界停。堆排序的比较/交换次数比快排多,但无最坏退化。</p>
+<h3>优先队列</h3>
+<p>堆不只排序:动态取极值/任务调度/最短路。排序只是“反复取堆顶”的副产品。</p>
+</section>
+
+<section id="linear">
+<h2>六、计数/基数/桶:非比较排序</h2>
+<p>计数排序统计值频,再前缀和定位;O(n+k),要求值域小/整数。基数排序按位稳定排序(通常计数),O(d(n+k));桶排序按区间分桶再桶内排序,平均 O(n),依赖分布。</p>
+<pre><code>for (i=0;i&lt;n;i++) cnt[a[i]-min]++;
+for (i=1;i&lt;=k;i++) cnt[i]+=cnt[i-1];
+for (i=n-1;i&gt;=0;i--) out[--cnt[a[i]-min]]=a[i];</code></pre>
+<h3>稳定性/负数/浮点</h3>
+<p>计数排序倒序放置保持稳定;负数先偏移;浮点需映射/桶。基数排序每一轮必须稳定,否则结果错。值域大时计数数组爆内存。</p>
+<h3>选择依据</h3>
+<p>整数小范围→计数;定长整数/字符串→基数;均匀浮点→桶;一般比较→快排/归并/Timsort。先看数据,再选算法。</p>
+</section>
+
+<section id="external">
+<h2>七、外部排序:数据大于内存</h2>
+<p>外排:分块读入内存排序写临时文件,再多路归并;k 路归并用堆选最小;IO 次数/缓冲区决定性能。适合大文件/数据库。</p>
+<pre><code>run: sort chunk → temp; merge k runs with min-heap</code></pre>
+<h3>多路归并/缓冲区</h3>
+<p>k 越大归并趟数越少,但打开文件/内存多;缓冲区按页对齐。置换选择可生成长度&gt;内存的 run。外排瓶颈是磁盘,不是比较。</p>
+<h3>稳定性/去重</h3>
+<p>多路归并相等时按 run 顺序取,保持稳定;去重可在归并时跳过相等。外排也可用于 TopK/去重。</p>
+</section>
+
+<section id="engineering">
+<h2>八、工程排序:比较器/键/语言库</h2>
+<p>C qsort 不保证稳定,比较函数返回 int 且防溢出;需要稳定用归并/先加下标。Python sorted 稳定(Timsort),key 函数避免重复计算;Java 对象排序稳定/基本类型双轴快排。</p>
+<pre><code>qsort(a, n, sizeof *a, cmp);
+sorted(xs, key=lambda x: (x.grade, x.name))</code></pre>
+<h3>多关键字/方向</h3>
+<p>多关键字用元组/组合比较;升降序通过对调用方取反/反向键;不要改比较器全局状态。浮点 NaN 要定义顺序。</p>
+<h3>库函数/稳定性/性能</h3>
+<p>库排序经过优化/防御,优先用;自己写只在教学/特殊需求。比较器必须严格弱序,否则 UB/崩溃。测量真实数据。</p>
+</section>
+
+<section id="testing">
+<h2>九、测试/基准/选择</h2>
+<p>测试:空/单/已排序/逆序/全相同/重复/负数/大值;断言有序/稳定/原地;随机对拍库排序。基准:固定数据/规模/编译优化,多次取中位数;区分随机/近乎有序/重复。</p>
+<pre><code>assert(is_sorted(a,n)); assert(stable_equal(a,n));</code></pre>
+<h3>复杂度/常数/缓存</h3>
+<p>快排平均快但最坏;归并稳定但空间;堆排最坏保证但缓存差;计数/基数线性但条件多。按规模/分布/稳定性选。</p>
+<h3>常见错误</h3>
+<p>分区边界死循环;比较器不满足全序;归并临时数组越界;计数排序负数/稳定性;快排递归深度;堆下沉孩子越界。逐项测。</p>
+</section>
+
+<section id="practice">
+<h2>十、练习与验收</h2>
+<p>1) 插入/冒泡/选择;2) 归并(递归+迭代);3) 快排(Lomuto/Hoare/三路);4) 快选;5) 堆排;6) 计数/基数;7) 逆序对;8) 外排;9) 多关键字;10) 对拍。每题测边界/稳定性。</p>
+<pre><code>sort_test(insertion_sort); sort_test(merge_sort); sort_test(quick_sort);</code></pre>
+<p>验收:能解释下界/稳定性/原地;能手写快排/归并/堆排;能按数据选算法;能写正确比较器。做到这些,排序节完成。</p>
+</section>
+
+
+<h3>插入排序完整实现与不变量</h3>
+<p>外层 i 从 1 开始,当前值 x 暂存;内层把大于 x 的元素右移;最后写入 x。前缀 [0,i) 始终有序。稳定:只移动严格大于 x 的元素,相等不交换。最好 O(n)(已有序),最坏/平均 O(n²)。</p>
+<pre><code>void insertion(int *a, int n) {
+    for (int i = 1; i &lt; n; i++) {
+        int x = a[i], j = i - 1;
+        while (j &gt;= 0 &amp;&amp; a[j] &gt; x) { a[j+1] = a[j]; j--; }
+        a[j+1] = x;
+    }
+}</code></pre>
+<h3>选择/冒泡完整实现</h3>
+<p>选择:i 从 0 到 n-2,找 [i,n) 最小下标,交换到 i;不稳定(远距离交换)。冒泡:相邻逆序交换,每轮最大到末尾;可加 swapped 提前退出;稳定。</p>
+<pre><code>for (int i=0;i&lt;n-1;i++){ int m=i; for(int j=i+1;j&lt;n;j++) if(a[j]&lt;a[m])m=j; swap(&amp;a[i],&amp;a[m]); }</code></pre>
+<h3>归并排序完整实现</h3>
+<p>递归到单元素;合并用临时数组;相等取左保持稳定;最后拷贝回原数组。空间 O(n);时间 O(n log n)。边界 lo&lt;hi。临时数组可全局/一次性分配,避免递归内反复 malloc。</p>
+<pre><code>void merge_sort(int *a,int lo,int hi,int *tmp){
+    if(lo&gt;=hi)return; int mid=(lo+hi)/2;
+    merge_sort(a,lo,mid,tmp); merge_sort(a,mid+1,hi,tmp);
+    int i=lo,j=mid+1,k=lo;
+    while(i&lt;=mid&amp;&amp;j&lt;=hi) tmp[k++]=a[i]&lt;=a[j]?a[i++]:a[j++];
+    while(i&lt;=mid)tmp[k++]=a[i++]; while(j&lt;=hi)tmp[k++]=a[j++];
+    for(i=lo;i&lt;=hi;i++)a[i]=tmp[i];
+}</code></pre>
+<h3>快排 Lomuto 分区</h3>
+<p>pivot 取末尾;指针 i 维护“小于区”边界;遍历 j,小于 pivot 则交换到 i++;最后 pivot 放 i。递归 [lo,i-1]/[i+1,hi]。简单但重复元素多时退化。</p>
+<pre><code>int partition(int *a,int lo,int hi){
+    int p=a[hi], i=lo;
+    for(int j=lo;j&lt;hi;j++) if(a[j]&lt;p) swap(&amp;a[i++],&amp;a[j]);
+    swap(&amp;a[i],&amp;a[hi]); return i;
+}</code></pre>
+<h3>快排 Hoare/三路</h3>
+<p>Hoare 双指针从两端向中间,交换逆序;返回 j,递归 [lo,j]/[j+1,hi],避免 pivot 定位。三路把 &lt;= &gt; 分成三段,重复多时 O(n)。随机 pivot 防有序退化。</p>
+<pre><code>while (a[++i] &lt; p) {} while (a[--j] &gt; p) {} if (i&gt;=j) break; swap(&amp;a[i],&amp;a[j]);</code></pre>
+
+<h3>堆排序完整实现</h3>
+<p>sift_down 从 i 开始,选较大孩子;建堆从 n/2-1 向前;排序交换 a[0]/a[end],缩小堆再下沉。O(n log n)/O(1),不稳定。孩子下标越界检查。</p>
+<pre><code>void heap_sort(int *a,int n){
+    for(int i=n/2-1;i&gt;=0;i--) sift_down(a,n,i);
+    for(int end=n-1;end&gt;0;end--){ swap(&amp;a[0],&amp;a[end]); sift_down(a,end,0); }
+}</code></pre>
+<h3>计数排序完整实现</h3>
+<p>找 min/max;计数数组大小 k=max-min+1;统计;前缀和得结束位置;倒序放结果保持稳定;拷贝回。O(n+k),k 大时内存爆。空数组/单元素特判。</p>
+<pre><code>for(i=n-1;i&gt;=0;i--) out[--cnt[a[i]-mn]]=a[i];</code></pre>
+<h3>基数排序(LSD)</h3>
+<p>按个位/十位/百位…稳定计数排序;d 轮,k 进制;O(d(n+k))。负数先偏移/分开处理;字符串定长逐字符。每轮必须稳定,否则高位排序破坏低位。</p>
+<pre><code>for (exp=1; max/exp&gt;0; exp*=10) counting_by_digit(a,n,exp);</code></pre>
+<h3>桶排序</h3>
+<p>值域映射到 m 桶;桶内插入/排序;按桶顺序拼接。均匀分布平均 O(n),最坏全落一桶 O(n²)。浮点/范围已知时好用。</p>
+<h3>外部排序完整流程</h3>
+<p>读块→内存排序→写 run;k 路归并:堆存每个 run 当前最小,弹出写输出,推进该 run;缓冲区/页对齐。IO 是瓶颈;run 数/归并趟数权衡。</p>
+<pre><code>heap push (value, run_id); pop min → output → read next from run</code></pre>
+<h3>工程比较器</h3>
+<p>qsort 比较器返回负数/0/正数,不要 `a-b` 溢出;多关键字逐字段;稳定排序先加原始下标;Python key 返回元组;比较器必须严格弱序,否则 UB。</p>
+<pre><code>return (a-&gt;grade &gt; b-&gt;grade) - (a-&gt;grade &lt; b-&gt;grade);</code></pre>
+
+<h3>稳定性证明/反例</h3>
+<p>插入/归并/冒泡/计数稳定;选择/快排/堆排不稳定。反例:选择排序交换可能跨过相等元素;快排远距离交换;堆排建堆/交换打乱。需要稳定时选归并/Timsort/加下标。</p>
+<pre><code>稳定:相等元素相对顺序不变</code></pre>
+<h3>原地性与空间</h3>
+<p>冒泡/插入/选择/快排/堆排原地(快排递归栈 O(log n));归并 O(n);计数 O(n+k);基数 O(n+k);外排依赖磁盘。原地不一定快,空间换时间常见。</p>
+<h3>比较次数/移动次数</h3>
+<p>插入:比较 O(n²),移动 O(n²),近乎有序 O(n);选择:比较固定 O(n²),交换 O(n);归并:比较 O(n log n),移动 O(n log n);快排:平均 O(n log n),最坏 O(n²)。工程看常数/缓存。</p>
+<h3>排序下界/决策树</h3>
+<p>n 个元素有 n! 种排列,每次比较二选一,决策树高度≥log2(n!)=Ω(n log n)。所以比较排序不可能平均/最坏低于此;非比较排序利用额外信息绕过。</p>
+<pre><code>log2(n!) ≈ n log2 n - 1.44n</code></pre>
+
+<h3>快排分区:边界/死循环/重复</h3>
+<p>Hoare 分区返回 j,递归 [lo,j]/[j+1,hi];Lomuto 返回 pivot 最终下标,递归 [lo,p-1]/[p+1,hi]。指针先移动再比较要防越界;全相同元素用三路/随机 pivot。分区错误会死循环/丢元素。</p>
+<pre><code>do { i++; } while (a[i] &lt; p); do { j--; } while (a[j] &gt; p);</code></pre>
+<h3>快排优化:随机/三数取中/插排小数组</h3>
+<p>随机 pivot 防有序退化;三数取中降低坏情况;小数组(&lt;16)用插入排序减少递归/常数;尾递归优化/先递归小侧限制栈深。工程库多用混合(introsort)。</p>
+<pre><code>if (hi - lo &lt; 16) { insertion(a+lo, hi-lo+1); return; }</code></pre>
+<h3>Introsort/Timsort</h3>
+<p>Introsort:快排+堆排兜底(递归过深转堆排),保证 O(n log n);Timsort:归并+插入,利用已有 run,稳定,Python/Java 对象排序。工程优先库。</p>
+<h3>三路快排/荷兰国旗</h3>
+<p>维护 &lt;、=、&gt; 三区;当前 &lt; pivot 交换到左区;= 前进;&gt; 交换到右区不前进。重复多时 O(n)。适合大量相等 key。</p>
+<pre><code>while (i &lt; gt) { if (a[i] &lt; p) swap(&amp;a[lt++],&amp;a[i++]); else if (a[i] &gt; p) swap(&amp;a[i],&amp;a[--gt]); else i++; }</code></pre>
+<h3>归并优化:小数组插排/已有序跳过</h3>
+<p>小数组用插入排序;合并前若 a[mid]≤a[mid+1] 已有序可跳过;临时数组复用。稳定不变。自底向上适合链表/无递归。</p>
+<pre><code>if (a[mid] &lt;= a[mid+1]) return;</code></pre>
+
+<h3>链表排序/归并</h3>
+<p>链表归并:快慢找中点,断开,递归排序,合并改 next;O(n log n)/O(log n) 栈。插入排序在链表上 O(n²) 但无需移动;快排不适合链表(随机访问差)。</p>
+<pre><code>Node *mid(Node*h){ Node*s=h,*f=h-&gt;next; while(f&amp;&amp;f-&gt;next){s=s-&gt;next;f=f-&gt;next-&gt;next;} return s; }</code></pre>
+<h3>字符串排序/基数</h3>
+<p>字符串比较 strcmp;基数排序逐字符从低位(末尾)到高位,需填充/长度处理;Trie 可做字典序。比较排序 O(n log n * L);基数 O(L(n+k))。</p>
+<h3>按结构排序/多键</h3>
+<p>结构体排序用比较器逐字段;稳定排序多键从次要键到主要键依次排;或组合键。避免比较器里做重计算,预计算 key(Schwartzian transform)。</p>
+<pre><code>key = (grade, name); sorted(users, key=lambda u: key(u))</code></pre>
+<h3>选择问题/中位数</h3>
+<p>第 k 小:排序 O(n log n)/快选平均 O(n)/堆 O(n log k)。中位数:快选/双堆。TopK 流式:小顶堆 K。按数据量/是否流式选。</p>
+<h3>排序与去重/分组</h3>
+<p>排序后相等相邻,去重/分组 O(n);哈希去重平均 O(n) 但无序。需要有序输出用排序,需要保留首次顺序用哈希+数组。</p>
+
+<h3>外部排序:k 路归并/堆</h3>
+<p>每个 run 一个读缓冲;堆存 (当前值,run_id);弹出最小写输出,再从该 run 读下一个入堆。k 大减少趟数但内存/文件句柄多;缓冲区按块。IO 次数≈2N×趟数/块大小。</p>
+<pre><code>push(run[0]); while(heap){ (v,id)=pop; out(v); if(next(id)) push(next); }</code></pre>
+<h3>置换选择/长 run</h3>
+<p>用内存堆+输入流生成“平均 2×内存”的 run:堆填满,输出最小,读入新元素;若新元素小于刚输出则暂存到下一 run。减少 run 数/归并趟数。</p>
+<h3>并行/分布式排序</h3>
+<p>并行快排/归并;分布式按范围分区/采样;MapReduce 排序;网络/倾斜是瓶颈。先单机优化,再分布式。</p>
+<h3>排序基准方法</h3>
+<p>固定数据/规模/编译选项;随机/有序/逆序/重复/几乎有序;多次取中位数;排除 IO;记录缓存/内存。比较算法要同语言/编译器。</p>
+<pre><code>for (t=0;t&lt;5;t++) time_sort(data_copy);</code></pre>
+<h3>排序正确性测试</h3>
+<p>断言非降/稳定/元素多重集不变;空/单/重复;随机对拍库;ASan;比较器严格弱序。稳定性用带 id 的相等 key 检查。</p>
+<pre><code>assert(is_sorted); assert(same_multiset);</code></pre>
+
+<h3>排序算法选择表</h3>
+<p>小 n/近乎有序→插入;需要稳定→归并/Timsort;内存紧/最坏保证→堆排;平均最快→快排/内省;整数小值域→计数;定长整数/字符串→基数;大文件→外排。先看数据/约束。</p>
+<pre><code>n&lt;16 插入 | 稳定 归并 | 原地 快排/堆 | 线性 计数/基数</code></pre>
+<h3>C qsort/比较器陷阱</h3>
+<p>qsort 不稳定;比较器返回 int 溢出;不能修改元素;全局状态线程不安全。需要稳定/上下文用 qsort_r/自己归并。比较器必须严格弱序。</p>
+<pre><code>return (a &gt; b) - (a &lt; b);</code></pre>
+<h3>Python/Java 排序</h3>
+<p>Python sorted 稳定 Timsort,key 只算一次;Java 对象 Timsort/基本类型双轴快排(不稳定)。跨语言比较注意稳定性/基本类型。</p>
+<h3>排序与二分/去重</h3>
+<p>排序后二分 O(log n)、去重/分组 O(n);排序是很多算法的预处理。先问“是否值得排序”。</p>
+
+<h3>排序不变量与循环证明</h3>
+<p>插入:[0,i) 有序;冒泡:[i,n) 已就位;选择:[0,i) 最小 i 个;归并:左右段有序再合并;快排:分区后 pivot 就位。写循环时明确不变量,边界自然清楚。</p>
+<h3>选择排序的不稳定性</h3>
+<p>选择把最小元素与 i 交换,可能把相等元素跨过;例 [2a,2b,1]→[1,2b,2a]。需要稳定时改插入/归并/加下标。</p>
+<h3>快选完整实现</h3>
+<p>分区返回 p;k==p 返回;p&lt;k 只右;否则只左。平均 O(n),最坏 O(n²);随机 pivot 降低。用于第 k 小/中位数/TopK。</p>
+<pre><code>int quickselect(int*a,int lo,int hi,int k){
+  int p=partition(a,lo,hi);
+  if(p==k)return a[p]; return k&lt;p?quickselect(a,lo,p-1,k):quickselect(a,p+1,hi,k);
+}</code></pre>
+<h3>计数排序稳定性</h3>
+<p>倒序遍历原数组,放到 `--cnt[value]` 的位置;先出现元素后写,保持相对顺序。正序放会反转。前缀和是“结束位置”。</p>
+<h3>基数排序稳定性</h3>
+<p>每一轮按当前位稳定排序;高位轮不会打乱已排好的低位。若某轮不稳定,低位顺序丢失。LSD 从最低位开始。</p>
+
+<h3>归并求逆序对</h3>
+<p>合并时右段元素 a[j] 小于左段 a[i],则 a[j] 与左段剩余 (mid-i+1) 个元素都构成逆序;累加。O(n log n)。比暴力 O(n²) 快,且稳定排序副产品。</p>
+<pre><code>if (a[j] &lt; a[i]) { inv += mid - i + 1; tmp[k++] = a[j++]; }</code></pre>
+<h3>排序后区间/合并</h3>
+<p>区间合并先按左端排序;会议室/插入区间;排序后扫描。多关键字排序决定扫描顺序。</p>
+<h3>排序与贪心</h3>
+<p>很多贪心先排序(活动选择/最小生成树/任务截止);排序把“全局比较”变成“顺序扫描”。证明贪心仍要交换论证。</p>
+<h3>排序与二分答案</h3>
+<p>排序后二分/双指针;三数之和/最接近;有序才能剪枝。排序成本 O(n log n) 常被后续 O(n) 摊薄。</p>
+<h3>排序与哈希</h3>
+<p>哈希去重 O(n) 但无序;排序去重 O(n log n) 但有序/可范围。按后续需求选。</p>
+
+<h3>排序测试框架</h3>
+<p>统一接口 `void sort(int*,int)`;对每个算法跑同一组用例:空/单/两/已排序/逆序/全相同/重复/负数/随机;断言有序+多重集不变;稳定算法另测 id 顺序。随机对拍库排序。</p>
+<pre><code>for each case: copy; sort; assert_sorted; assert_permutation;</code></pre>
+<h3>边界:空/单/重复/大值</h3>
+<p>空 n=0 直接返回;n=1 返回;重复元素不能死循环(快排三路);大值/负数计数排序要偏移;比较器溢出用三态比较。每项都写测试。</p>
+<h3>快排递归深度</h3>
+<p>最坏 O(n) 栈深;随机/三数取中/先递归小侧限制;超过阈值转堆排。生产库用 introsort。递归深度也是空间复杂度。</p>
+<h3>归并临时空间</h3>
+<p>递归内 malloc 每层会慢/碎片;一次分配 n 大小 tmp 传入;迭代归并复用。空间 O(n)。链表归并无需 tmp。</p>
+<h3>排序稳定性测试</h3>
+<p>元素带 id,相等 key 排序后 id 递增;稳定通过,不稳定失败。计数/基数每轮都要测稳定。</p>
+<pre><code>assert(ids_increasing_for_equal_keys);</code></pre>
+
+<h3>排序与数据分布</h3>
+<p>近乎有序→插入/归并/Timsort;逆序→插入最坏,选择固定;大量重复→三路快排/计数;随机→快排;整数小范围→计数。先看分布,不要默认快排。</p>
+<h3>排序与缓存/分支预测</h3>
+<p>顺序访问/少分支快;堆排/快排分区随机写;计数排序随机写;归并顺序读写但额外数组。缓存行/预取影响常数。</p>
+<h3>排序与并行</h3>
+<p>并行归并/快排;任务划分/合并;线程数/负载均衡;小数组串行。并行排序受内存带宽限制。</p>
+<h3>排序与外部存储</h3>
+<p>外排按块/多路归并;SSD/HDD IO 差异;缓冲区/预读;压缩减少 IO。外排也用于日志/数据库。</p>
+<h3>排序算法教学顺序</h3>
+<p>冒泡/插入/选择→归并→快排→堆排→计数/基数→外排。先理解不变量/稳定性,再背复杂度。</p>
+
+<h3>C 排序完整接口/测试</h3>
+<p>统一 `void (*sort_fn)(int*,int)`;测试用例生成/复制/断言;每个算法注册;随机对拍 qsort。测试代码比算法长,但能防边界。</p>
+<pre><code>static void test(void (*fn)(int*,int), const char *name);</code></pre>
+<h3>结构体/字符串排序</h3>
+<p>qsort 比较结构体字段;字符串 strcmp;多键组合;稳定需求加 index;比较器不修改数据。指针数组排序只交换指针,不复制结构体。</p>
+<pre><code>int cmp_rec(const void*a,const void*b){ const Rec*x=a,*y=b; ... }</code></pre>
+<h3>链表归并完整</h3>
+<p>快慢中点/断开/递归/合并;空/单返回;合并用哨兵。O(n log n)/O(log n)。链表不能随机访问,归并最合适。</p>
+<pre><code>Node *sort(Node*h){ if(!h||!h-&gt;next)return h; Node*m=mid(h); Node*b=m-&gt;next; m-&gt;next=NULL; return merge(sort(h),sort(b)); }</code></pre>
+<h3>外部排序完整</h3>
+<p>分块/排序/写 run;多路堆归并;读缓冲;输出。测试小文件/多 run/重复。IO 错误处理。</p>
+<h3>排序与选择/去重</h3>
+<p>排序后第 k 小 O(1) 取;去重相邻;分组相邻;区间合并。排序是预处理,后续线性。</p>
+
+<h3>自适应排序/几乎有序</h3>
+<p>插入排序对逆序数敏感,近乎有序接近 O(n);Timsort 识别 run;归并可跳过已有序段。数据有结构时利用结构,比换算法更有效。</p>
+<h3>排序下界与信息论</h3>
+<p>比较排序每次比较一个 bit,区分 n! 种排列需 log2(n!) 次;下界 Ω(n log n)。非比较排序依赖值域/位宽,是另一模型。</p>
+<h3>排序与堆/优先队列</h3>
+<p>堆排序是“反复取极值”;优先队列支持动态插入;TopK/流式用堆。排序是静态的,优先队列是动态的。</p>
+<h3>排序与树/BST</h3>
+<p>BST 中序得有序,插入 n 个平均 O(n log n);平衡树动态维护有序;数据库索引避免每次排序。</p>
+<h3>排序算法实现清单</h3>
+<p>插入/选择/冒泡/希尔/归并/快排/三路/堆排/计数/基数/桶/外排;每个写接口/边界/测试。先正确再优化。</p>
+<h3>排序复杂度总表</h3>
+<p>插入 O(n²)/稳定/原地;归并 O(n log n)/稳定/O(n);快排平均 O(n log n)/最坏 O(n²)/不稳定/原地;堆排 O(n log n)/不稳定/原地;计数 O(n+k);基数 O(d(n+k))。</p>
+<h3>排序选择流程</h3>
+<p>1 数据规模;2 是否要求稳定;3 内存;4 值域/分布;5 最坏保证。按约束筛,再实测。</p>
+<h3>排序与工程库</h3>
+<p>优先标准库;需要稳定/比较器/并行看文档;不要自己实现生产排序除非特殊需求。</p>
+<h3>排序常见错误</h3>
+<p>边界/死循环/稳定性/比较器/临时数组/递归深度。测试覆盖。</p>
+
+<h3>排序与递归/迭代</h3>
+<p>归并/快排递归;递归深度 O(log n)/O(n)。迭代归并/显式栈可控;工程用混合。</p>
+<h3>排序与稳定性的工程影响</h3>
+<p>UI 列表二次排序/多关键字依赖稳定;日志按时间+级别;数据库 ORDER BY 多列。不稳定会导致结果不可预期。</p>
+<h3>排序与浮点/NaN</h3>
+<p>NaN 比较无序;排序前定义 NaN 位置/过滤;浮点相等用 epsilon/整数化。比较器必须全序。</p>
+<h3>排序与字符串编码</h3>
+<p>按字节/码点/本地化排序不同;UTF-8 字节序≈码点序但不完全;大小写/重音需 collation。明确需求。</p>
+<h3>排序与安全/DoS</h3>
+<p>比较器慢/对抗输入导致退化;快排随机化;限制输入;库排序有防护。不要用排序处理不可信超大输入不设限。</p>
+
+<h3>排序测试:空/单/重复</h3>
+<p>先测边界再测随机;重复元素检验快排死循环/稳定性;负数检验计数;大值检验比较器溢出。</p>
+<h3>排序基准:随机/有序/重复</h3>
+<p>不同分布结果不同;报告规模/环境/时间;不要只跑一次。</p>
+<h3>排序与内存/缓存</h3>
+<p>额外数组/递归栈/随机写;缓存行;实测。</p>
+<h3>排序与并发/外排</h3>
+<p>并行/多路归并;IO 瓶颈;缓冲区。</p>
+<h3>排序与选择/去重/二分</h3>
+<p>排序是预处理;后续线性/对数。</p>
+
+<h3>三路快排完整代码</h3>
+<p>荷兰国旗分区:lt 指向小于区末尾,gt 指向大于区起点,i 扫描。小于则交换 lt/i 并前进;大于则交换 i/gt,gt 后退,i 不动;等于 i 前进。递归 [lo,lt-1]/[gt+1,hi]。重复多时线性。</p>
+<pre><code>void q3(int *a,int lo,int hi){
+  if(lo&gt;=hi)return; int p=a[lo], lt=lo, i=lo+1, gt=hi;
+  while(i&lt;=gt){
+    if(a[i]&lt;p) swap(&amp;a[lt++],&amp;a[i++]);
+    else if(a[i]&gt;p) swap(&amp;a[i],&amp;a[gt--]);
+    else i++;
+  }
+  q3(a,lo,lt-1); q3(a,gt+1,hi);
+}</code></pre>
+<h3>快选完整代码(第 k 小)</h3>
+<p>k 是 0 基下标;分区后 p 就位;相等/边界。平均 O(n),最坏 O(n²);随机 pivot 降低。TopK 可用快选后取前 K 再排序。</p>
+<pre><code>int kth(int *a,int lo,int hi,int k){
+  int p=partition(a,lo,hi);
+  if(p==k)return a[p];
+  return k&lt;p ? kth(a,lo,p-1,k) : kth(a,p+1,hi,k);
+}</code></pre>
+<h3>归并求逆序对完整</h3>
+<p>合并时若右段元素小,左段剩余都大于它,逆序数 += mid-i+1;递归累加。注意 long long 防溢出;稳定性不变。</p>
+<pre><code>if(a[j]&lt;a[i]){ inv += mid-i+1; tmp[k++]=a[j++]; } else tmp[k++]=a[i++];</code></pre>
+<h3>外排:多路堆归并代码</h3>
+<p>每个 run 打开/读首个;堆存 (值,run)；弹出写输出,推进该 run;堆空结束。缓冲区/错误处理;k 大时分批归并。</p>
+<pre><code>while (heap_size) { Item it=heap_pop(); write(it.val); if(read_next(it.run,&amp;v)) heap_push((Item){v,it.run}); }</code></pre>
+
+<h3>插入排序正确性归纳</h3>
+<p>归纳:插入前 [0,i) 有序;内层把大于 x 的后移,直到 a[j]≤x;x 放到 j+1,新前缀仍有序。循环结束后 [0,n) 有序。稳定性:只移动严格大于 x 的元素,相等元素保持原序。</p>
+<h3>归并正确性/稳定性</h3>
+<p>递归假设左右段有序;合并每次取较小,相等取左,结果有序且稳定;拷贝回。T(n)=2T(n/2)+O(n)=O(n log n)。空间 O(n)+O(log n) 栈。</p>
+<h3>快排分区正确性</h3>
+<p>Lomuto 不变量:[lo,i) &lt; pivot,[i,j) ≥ pivot;遍历后 pivot 交换到 i,左侧全小/右侧全大。Hoare 不变量:左指针左侧 ≤pivot,右指针右侧 ≥pivot;相遇返回 j。边界必须保证 i&lt;=j。</p>
+<h3>堆排序正确性</h3>
+<p>建堆后 a[0] 最大;交换到末尾,堆缩小,下沉恢复堆性质;末尾依次为最大/次大…,最终升序。归纳:每轮末尾已就位。</p>
+<h3>计数/基数正确性</h3>
+<p>计数排序:前缀和给出每个值最后位置;倒序放置稳定。基数:每轮稳定排序当前位,低位顺序保留;d 轮后全序。</p>
+
+<h3>排序在数据库/日志中的应用</h3>
+<p>ORDER BY/GROUP BY/去重/归并连接都依赖排序;索引可避免排序;外部排序处理大结果集。排序键/稳定性/ NULL 顺序要明确。</p>
+<h3>排序在推荐/TopK</h3>
+<p>TopK 用堆/快选;全排序浪费;流式维护 K;分数相同按 id 稳定。分布式 TopK 先局部再合并。</p>
+<h3>排序在编译器/构建</h3>
+<p>按依赖拓扑排序(不是比较排序);按文件名/时间排序;稳定输出可复现构建。区分“排序”与“拓扑排序”。</p>
+<h3>排序在图形/区间</h3>
+<p>按 x/左端排序后扫描;扫描线/最近点对;排序减少比较组合。</p>
+<h3>排序在测试/对拍</h3>
+<p>随机数据对拍库排序;边界数据;稳定性;性能基准。测试是排序实现的一部分。</p>
+
+<h3>排序测试:多重集/稳定性</h3>
+<p>排序前后元素计数一致(多重集);稳定算法相等 key 的 id 递增;不稳定算法不测顺序。随机对拍 std::sort/qsort。</p>
+<h3>排序性能:算法/数据/环境</h3>
+<p>记录规模/分布/语言/编译/CPU;多次取中位数;冷/热缓存;不要跨机器比较绝对值。</p>
+<h3>排序内存:临时数组/递归</h3>
+<p>归并 O(n);快排 O(log n) 栈;堆排 O(1);计数 O(k);基数 O(n+k)。内存紧选原地。</p>
+<h3>排序并行:分块/合并</h3>
+<p>并行排序分块局部排序再归并;线程数/负载;小数据串行。避免伪共享。</p>
+<h3>排序外部:IO/缓冲区</h3>
+<p>块大小/预读/多路;SSD 随机读;压缩。IO 是瓶颈。</p>
+
+<h3>排序代码:冒泡优化/提前退出</h3>
+<p>每轮记录是否交换;无交换已有序,提前结束。最好 O(n),最坏 O(n²),稳定/原地。教学价值大于工程价值。</p>
+<pre><code>for(i=0;i&lt;n-1;i++){ int sw=0; for(j=0;j&lt;n-1-i;j++) if(a[j]&gt;a[j+1]){swap;sw=1;} if(!sw)break; }</code></pre>
+<h3>排序代码:希尔增量</h3>
+<p>按 gap 分组插入;gap 缩小到 1;增量序列影响复杂度;不稳定/原地。比插入快,适合中等数据。</p>
+<pre><code>for(gap=n/2;gap&gt;0;gap/=2) for(i=gap;i&lt;n;i++){ x=a[i]; for(j=i;j&gt;=gap&amp;&amp;a[j-gap]&gt;x;j-=gap)a[j]=a[j-gap]; a[j]=x; }</code></pre>
+<h3>排序代码:二分插入</h3>
+<p>二分找插入位置,移动仍 O(n);比较 O(n log n),整体 O(n²) 移动。适合比较昂贵/移动便宜的场景。</p>
+<h3>排序代码:归并自底向上</h3>
+<p>宽度 1,2,4… 两两合并;无需递归;适合链表/无栈。边界 min(lo+width,n)。</p>
+<pre><code>for(width=1;width&lt;n;width*=2) for(lo=0;lo&lt;n;lo+=2*width) merge(a,lo,min(lo+width,n),min(lo+2*width,n));</code></pre>
+<h3>排序代码:堆建堆</h3>
+<p>从 n/2-1 到 0 下沉;叶子无需;O(n)。建堆后排序。</p>
+
+<h3>排序与选择/中位数的工程实现</h3>
+<p>快速选择分区;最坏用中位数的中位数(BFPRT)O(n) 但常数大;工程用随机快选/堆。流式中位数双堆。</p>
+<h3>排序与区间/扫描线</h3>
+<p>按端点排序;扫描维护活跃集合;合并/计数。排序把二维问题降为一维扫描。</p>
+<h3>排序与字符串后缀</h3>
+<p>后缀数组构造依赖排序;倍增+基数排序 O(n log n);字符串比较/后缀排序。高级主题,理解排序是基础。</p>
+<h3>排序与机器学习</h3>
+<p>按分数排序取 TopK;排序特征/分桶;稳定排序保证同分顺序。大数据用近似/分布式。</p>
+<h3>排序与可复现性</h3>
+<p>相同输入/比较器/算法版本结果一致;不稳定排序同分顺序可能变。构建/测试需要确定性时用稳定排序/加唯一键。</p>
+
+<h3>排序复杂度/稳定性总表</h3>
+<p>插入:平均/最坏 O(n²),最好 O(n),稳定,原地;选择:O(n²),不稳定,原地;冒泡:O(n²),最好 O(n),稳定;归并:O(n log n),稳定,O(n);快排:平均 O(n log n),最坏 O(n²),不稳定;堆排:O(n log n),不稳定,原地;计数:O(n+k),稳定;基数:O(d(n+k)),稳定。</p>
+<h3>排序算法选择练习</h3>
+<p>场景:几乎有序/小数组/稳定/内存紧/整数 0..1000/1 亿大文件。对应:插入/插入/归并/堆/计数/外排。先写约束再选。</p>
+<h3>排序与测试数据</h3>
+<p>随机/有序/逆序/全相同/几乎有序/大量重复;每类测时间/正确性。排序算法在不同分布差异巨大。</p>
+<h3>排序与工程验收</h3>
+<p>能写 5 种排序并通过对拍;能解释稳定性/原地/下界;能按数据选;能写比较器。达到即完成。</p>
+
+<h3>排序代码:完整测试函数</h3>
+<p>生成 n 个随机/边界数据;复制;排序;断言有序/多重集;稳定算法测 id。每个算法注册到测试表。</p>
+<pre><code>void check(void (*fn)(int*,int), const char *name, int *base, int n);</code></pre>
+<h3>排序代码:外部排序测试</h3>
+<p>小内存/多 run/重复/空文件;校验输出有序+内容一致;IO 错误。小数据也能触发多路。</p>
+<h3>排序代码:比较器测试</h3>
+<p>严格弱序:自反 false,反对称,传递;相等返回 0;多键;NaN。错误比较器会崩溃/死循环。</p>
+<h3>排序与性能回归</h3>
+<p>记录基准;版本变化对比;阈值告警。排序库升级/数据变化可能退化。</p>
+<h3>排序学习路线</h3>
+<p>简单排序→归并→快排→堆→线性→外排;每步写测试/复杂度。先正确再优化。</p>
+
+<h3>排序算法实现顺序</h3>
+<p>插入→归并→快排→堆→计数/基数→外排;每步写边界/稳定性;不要一次写十个。</p>
+<h3>排序与递归树</h3>
+<p>归并/快排递归树:每层 O(n),层数 O(log n);快排坏分区退化为链 O(n²);随机化避免。</p>
+<h3>排序与主定理</h3>
+<p>T(n)=2T(n/2)+O(n)=O(n log n);T(n)=T(n-1)+O(n)=O(n²);堆建堆 O(n) 可用求和证明。</p>
+<h3>排序与内存分配</h3>
+<p>归并临时数组一次分配;避免递归内 malloc;计数数组按值域;外排缓冲。</p>
+<h3>排序与工程边界</h3>
+<p>空/单/重复/负数/大值/稳定/比较器/递归深度;测试逐项。</p>
+
+<h3>排序与二分查找组合</h3>
+<p>排序 O(n log n)+m 次二分 O(m log n);若只查一次排序不划算;多次查询/范围值得。哈希 O(n+m) 但无序。</p>
+<h3>排序与双指针/三数之和</h3>
+<p>排序后固定+双指针;去重;O(n²)。排序是双指针前提。</p>
+<h3>排序与区间合并</h3>
+<p>按左端排序;扫描合并;O(n log n)。不排序则两两比较 O(n²)。</p>
+<h3>排序与任务调度</h3>
+<p>按截止/利润排序+贪心;优先级队列;排序决定策略。</p>
+<h3>排序与数据清洗</h3>
+<p>排序后找重复/异常/分箱;稳定排序保持原顺序。数据量/内存决定外排。</p>
+
+<h3>排序与外部存储/数据库</h3>
+<p>外排块/多路;数据库排序/临时表/索引;ORDER BY 可能用内存/磁盘。监控排序溢出。</p>
+<h3>排序与分布式</h3>
+<p>范围分区/采样;全局有序;归并;倾斜。网络/磁盘是瓶颈。</p>
+<h3>排序与安全</h3>
+<p>比较器/大输入 DoS;随机 pivot;限制;库防护。</p>
+<h3>排序与可测试性</h3>
+<p>纯函数/统一接口/对拍;随机种子;边界。测试驱动实现。</p>
+<h3>排序与代码审查</h3>
+<p>边界/稳定/比较器/内存/递归;看分区/合并循环。逐项。</p>
+
+<h3>排序与复杂度常数</h3>
+<p>比较/交换/分支/缓存;快排顺序访问/堆排跳跃;计数排序随机写。Big-O 相同,常数差数倍。</p>
+<h3>排序与数据规模阈值</h3>
+<p>小数组插入;大数组快排/归并;超大外排;整数小值域计数。阈值靠实测。</p>
+<h3>排序与混合算法</h3>
+<p>快排+插入(introsort 小数组);归并+插入(Timsort);堆兜底。工程库都是混合。</p>
+<h3>排序与递归栈</h3>
+<p>快排最坏 O(n) 栈;先递归小侧/尾递归;超深转堆排。归并 O(log n)。</p>
+<h3>排序与测试覆盖</h3>
+<p>边界/随机/稳定/性能;每个算法同一套。覆盖率看分支。</p>
+
+<h3>排序与算法题:合并区间/会议室</h3>
+<p>按起点排序;合并/堆结束时间;O(n log n)。排序后扫描。</p>
+<h3>排序与算法题:最大间距/缺失</h3>
+<p>排序后相邻/桶排序 O(n);按值域。</p>
+<h3>排序与算法题:第 k 大</h3>
+<p>快选/堆/排序;O(n)/O(n log k)/O(n log n)。</p>
+<h3>排序与算法题:颜色分类</h3>
+<p>三路分区/计数;O(n)。</p>
+<h3>排序与工程总结</h3>
+<p>比较模型/稳定/原地/下界;按数据选;测试。排序是基础。</p>
+
+<h3>排序代码:统一测试</h3>
+<p>同一数据跑所有算法;断言有序/多重集;记录时间。发现边界 bug。</p>
+<h3>排序代码:快速排序随机化</h3>
+<p>随机下标与 hi 交换再分区;防有序退化;期望 O(n log n)。</p>
+<pre><code>int r=lo+rand()%(hi-lo+1); swap(&amp;a[r],&amp;a[hi]);</code></pre>
+<h3>排序代码:归并临时数组</h3>
+<p>一次 malloc n;传 tmp;避免递归分配。失败回退/错误。</p>
+<h3>排序代码:计数排序边界</h3>
+<p>空/单/min=max;值域 k;偏移;稳定性。</p>
+<h3>排序代码:堆排序边界</h3>
+<p>n=0/1;孩子越界;建堆;下沉。</p>
+
+<h3>排序性能测试</h3>
+<p>固定数据/规模/编译;随机/有序/重复;中位数;避免 IO。记录 CPU/内存。</p>
+<h3>排序边界测试</h3>
+<p>空/单/两/重复/负数/大值/近乎有序;每算法。</p>
+<h3>排序与库对拍</h3>
+<p>随机数组与 qsort/std::sort 比较;多重集。</p>
+<h3>排序与内存测试</h3>
+<p>ASan/Valgrind;临时数组/递归;泄漏。</p>
+
+<h3>排序与多关键字/稳定性</h3>
+<p>先按次要键排再按主要键稳定排;或组合键。不要用不稳定排序做多关键字。</p>
+<h3>排序与 NULL/缺失值</h3>
+<p>定义 NULL 在前/后;比较器统一;测试。</p>
+<h3>排序与本地化</h3>
+<p>字符串按 locale/collation;大小写/重音;明确需求。</p>
+<h3>排序与数值精度</h3>
+<p>浮点比较/NaN;-0.0;epsilon。</p>
+<h3>排序与大数据</h3>
+<p>外排/分片/采样;内存/IO。</p>
+
+<h3>排序与算法题</h3>
+<p>合并区间/第 k 大/颜色分类/最大间距;排序预处理。</p>
+<h3>排序与数据结构</h3>
+<p>堆/树/哈希;排序是预处理或替代。</p>
+<h3>排序总结</h3>
+<p>比较/稳定/原地/下界;按数据选。下一节复杂度。</p>
+
+<h3>排序代码:插入/选择/冒泡</h3>
+<p>三段短代码;边界/稳定。</p>
+<h3>排序代码:归并/快排</h3>
+<p>递归/分区;边界。</p>
+<h3>排序代码:堆/计数</h3>
+<p>数组/计数。</p>
+<h3>排序代码:外排</h3>
+<p>块/多路。</p>
+<h3>排序测试</h3>
+<p>边界/稳定/对拍。</p>
+
+<h3>排序与复杂度分析</h3>
+<p>插入/选择/冒泡 O(n²);归并/堆 O(n log n);快排平均 O(n log n);计数 O(n+k);基数 O(d(n+k))。空间/稳定/原地另算。</p>
+<h3>排序与缓存</h3>
+<p>顺序/随机写;常数。</p>
+<h3>排序与递归</h3>
+<p>深度/栈;迭代。</p>
+<h3>排序与工程</h3>
+<p>库/测试/稳定。</p>
+
+<h3>排序与工程测试</h3>
+<p>边界/随机/稳定/性能;统一接口。</p>
+<h3>排序与总结</h3>
+<p>比较/稳定/原地;按数据选。</p>
+
+<h3>排序与测试</h3>
+<p>边界/对拍/稳定。</p>
+<h3>排序与代码实现</h3>
+<p>插入/归并/快排/堆/计数;每个测试。</p>
+<h3>排序与复杂度</h3>
+<p>O(n²)/O(n log n)/O(n+k);空间。</p>
+<h3>排序与稳定性</h3>
+<p>插入/归并稳定;选择/快排/堆不稳定。</p>
+<h3>排序与选择</h3>
+<p>按数据/约束。</p>
+<h3>排序与工程实践</h3>
+<p>优先库/测试/基准;自己写教学。</p>
+<h3>排序与结束</h3>
+<p>排序完成;下一节复杂度。</p>
+
+<h3>排序与实现</h3>
+<p>插入/归并/快排/堆/计数;边界。</p>
+<h3>排序与边界测试</h3>
+<p>空/单/重复/负数/大值。</p>
+<h3>排序与稳定测试</h3>
+<p>id+key。</p>
+<h3>排序与性能</h3>
+<p>分布/规模/环境。</p>
+<h3>排序与算法</h3>
+<p>区间/第k/颜色。</p>
+<h3>排序代码与测试</h3>
+<p>统一接口/边界/对拍。</p>
+<h3>排序复杂度</h3>
+<p>表/空间/稳定。</p>
+<h3>排序选择</h3>
+<p>数据/约束/库。</p>
+<h3>排序工程</h3>
+<p>比较器/稳定性/并行。</p>
+<h3>排序结束</h3>
+
+
+<h3>排序与工程库/测试</h3>
+<p>优先库;边界/对拍/稳定。</p>
+<h3>排序与缓存/内存</h3>
+<p>顺序/随机;空间。</p>
+<h3>排序与算法实现</h3>
+<p>插入/归并/快排/堆/计数/基数。每步测试。</p>
+<h3>排序与测试/对拍</h3>
+<p>边界/稳定/性能。</p>
+<h3>排序与代码</h3>
+<p>统一接口/边界/稳定。</p>
+<h3>外部排序的缓冲区与 IO 计算</h3>
+<p>若数据 N 字节、内存 M、块 B,初始 run 数约 N/M,归并趟数 log_k(N/M);k 受文件句柄/内存限制。每趟读写各一次全量,总 IO≈2N×趟数。增大 M/减少 run 数比优化比较更有效。缓冲区按页对齐,避免小 IO。</p>
+<pre><code>runs = ceil(N / M); passes = ceil(log_k(runs)); io ≈ 2N * passes</code></pre>
+<h3>Timsort 的自适应思路</h3>
+<p>Timsort 先找自然升/降序 run,短的用插入排序扩展到最小长度,再按栈规则归并;稳定,对部分有序数据接近 O(n)。它把“利用已有顺序”做到极致,是 Python/Java 对象排序的默认。</p>
+<h3>比较器的严格弱序测试</h3>
+<p>对任意 a,b,c:cmp(a,a)==0;cmp(a,b) 与 cmp(b,a) 符号相反;cmp(a,b)&lt;0 且 cmp(b,c)&lt;0 则 cmp(a,c)&lt;0。违反会导致排序越界/崩溃。用随机样本自动检查,NaN/缺失值单独定义。</p>
+<pre><code>assert(cmp(a,b) == -cmp(b,a));</code></pre>
+<h3>排序性能的可复现测量</h3>
+<p>固定数据副本、规模、编译选项、CPU;每算法多次取中位数;区分冷/热缓存;报告分布。不要用一次运行/不同机器比较。排序优化先看数据分布,再看常数。</p>
+
+<h3>排序算法的代码审查清单</h3>
+<p>空/单/重复;分区/合并边界;递归终止;临时数组大小;比较器三态;稳定性;释放/泄漏。逐项审查,每项有测试。</p>
+<h3>排序与选择/去重的组合</h3>
+<p>排序后去重/分组/第 k/区间;若不需有序,哈希去重更快。先问输出是否要求顺序。</p>
+<h3>排序与算法题:合并 K 条有序链表</h3>
+<p>堆存每条当前节点,取最小推进;O(N log k)。排序/归并思想。</p>
+<h3>排序与算法题:逆序对/最大间距</h3>
+<p>归并计数/桶排序;O(n log n)/O(n)。</p>
+
+<h3>排序与工程案例:日志按时间排序</h3>
+<p>日志行解析出时间戳/级别;按时间稳定排序;同时间保持原顺序;大文件外排。比较器解析时间一次缓存 key,避免重复解析。排序后去重/统计。</p>
+<pre><code>key = (parse_time(line), seq); lines.sort(key=key)</code></pre>
+<h3>排序与工程案例:排行榜</h3>
+<p>分数降序,同分按 id 升序;组合 key;TopK 用堆;稳定输出。浮点分数转整数/epsilon。</p>
+<h3>排序与工程案例:构建可复现</h3>
+<p>按路径/依赖排序;稳定输出;时间戳不参与或固定。构建顺序影响产物时先拓扑排序。</p>
+
+<h3>排序与工程案例:数据库 ORDER BY</h3>
+<p>ORDER BY 多列/升降/ NULL;可能用索引避免排序;否则内存/磁盘排序。稳定/分页/limit 要一致。排序键与索引顺序匹配才省排序。</p>
+<h3>排序与工程案例:去重保序</h3>
+<p>哈希记录已见,遍历保留首次;O(n) 平均、保持原序。排序去重 O(n log n) 但有序。按输出要求选。</p>
+<h3>排序与工程案例:TopK 流</h3>
+<p>小顶堆 K;新元素大于堆顶替换;O(n log k);内存 O(k)。分数/时间窗口/去重。</p>
+
+<h3>排序与工程案例:多路归并日志</h3>
+<p>多个有序日志文件按时间合并;每文件读一行入堆;输出最小;推进;相同时间按文件/序号稳定。O(N log k)。</p>
+<h3>排序与工程案例:分页/游标</h3>
+<p>排序键+唯一 id 作为游标;避免 offset 深分页;索引匹配排序。排序稳定性影响翻页。</p>
+<h3>排序与工程案例:测试数据生成</h3>
+<p>随机/有序/逆序/重复/几乎有序;固定种子;规模递增;断言。</p>
+
+<h3>排序与工程案例:资源排序</h3>
+<p>按优先级/时间/依赖排序;稳定/拓扑。排序键与调度策略一致。</p>
+<h3>排序与工程案例:日志级别统计</h3>
+<p>排序/哈希计数;输出有序用排序。数据量决定。</p>
+<h3>排序与工程案例:版本排序</h3>
+<p>语义化版本按数字段比较,不能按字符串;比较器解析/缓存。</p>
+
+<h3>排序与工程案例:文件按时间/大小</h3>
+<p>stat 取字段;组合比较;稳定;大目录排序内存/并发。排序键缓存。</p>
+<h3>排序与工程案例:搜索结果排序</h3>
+<p>相关性/时间/点击;多键;稳定;分页。TopK/堆。</p>
+<h3>排序与工程案例:测试断言</h3>
+<p>有序/多重集/稳定性/性能;边界。</p>
+
+<h3>排序与工程案例:缓存淘汰顺序</h3>
+<p>按访问时间/频次排序;LRU 用链表不排序;批量淘汰可按最后访问时间排序。</p>
+<h3>排序与工程案例:日志采样</h3>
+<p>按时间排序后均匀采样;稳定;大文件外排。</p>
+<h3>排序与工程案例:测试覆盖</h3>
+<p>排序键/稳定/边界/性能。</p>
+
+<h3>排序与工程案例:合并配置文件</h3>
+<p>按优先级/键排序;后者覆盖;稳定输出。排序键解析缓存。</p>
+<h3>排序与工程案例:去重输出</h3>
+<p>排序后相邻去重;稳定/有序;大文件外排。</p>
+<h3>排序与工程案例:验收</h3>
+<p>边界/稳定/性能/文档。</p>
+
+<h3>排序与工程案例:指标聚合</h3>
+<p>按时间桶/维度排序;稳定;TopK。</p>
+<h3>排序与工程案例:输出格式</h3>
+<p>固定列/顺序;排序保证 diff 稳定。</p>
+<h3>排序与工程案例:最终检查</h3>
+<p>算法/测试/复杂度/选择。</p>
+
+<h3>排序与工程案例:审计日志</h3>
+<p>按时间/操作人排序;稳定;分页;外排。</p>
+<h3>排序与工程案例:导出一致性</h3>
+<p>排序后导出可对比;固定键。</p>
+<h3>排序与工程案例:收尾</h3>
+
+
+<h3>排序与工程案例:批量导入</h3>
+<p>排序/去重/校验;失败报告;大文件外排。</p>
+<h3>排序与工程案例:检查表</h3>
+<p>边界/稳定/比较器/内存/性能。</p>
+<p>排序节完成,下一节复杂度分析。</p>
+<h3>排序算法的选择实战</h3>
+<p>若数据 10 万条、内存充足、只排一次,快排/归并均可;若要求稳定,用归并或 Timsort;若最坏延迟重要,用堆排;若数据几乎有序,插入/Timsort 更快;若值域 0..1000,计数排序 O(n)。选择前先问数据规模、分布、稳定性、内存和最坏保证。</p>
+<h3>排序与库函数对拍</h3>
+<p>自己实现的排序用标准库做参考:随机生成数组,复制一份给库排序,比较结果;多次不同种子;覆盖空/单/重复/负数。对拍能发现分区/合并的边界错误,比手写用例更全面。</p>
+<pre><code>for t in range(1000): a=rand(); assert my_sort(a[:])==sorted(a)</code></pre>
+<h3>排序的常见性能陷阱</h3>
+<p>比较器里解析字符串/查数据库;递归内 malloc;归并临时数组反复分配;快排对有序数据固定 pivot;计数排序值域过大;外排小块 IO。先消除这些,再谈算法。</p>
+
+<h3>排序实现的验收标准</h3>
+<p>能手写插入/归并/快排/堆排,并通过空/单/重复/随机/稳定性/对拍;能解释下界/稳定性/原地;能根据数据选算法。做到这些,排序节才算掌握,而不是背复杂度表。</p>
+<h3>排序与下一步:复杂度</h3>
+<p>排序把比较/分治/递归用得很集中;下一节系统讲大 O、摊还、递归式与主定理,把前面各节的复杂度统一起来。</p>
+
+<h3>排序与内存模型</h3>
+<p>顺序访问比随机访问缓存友好;归并额外数组但顺序读写;快排分区随机写;堆排跳跃;计数排序随机写。数据量大时布局/常数比渐近更重要。</p>
+<h3>排序与测试数据生成</h3>
+<p>随机/有序/逆序/全相同/几乎有序/重复;固定种子;规模递增;每种算法同一套。性能测试与正确性测试分开。</p>
+
+<h3>排序与递归/迭代选择</h3>
+<p>递归代码短,深度 O(log n)/O(n);迭代归并/显式栈可控。工程混合:小数组插入,大数组快排/归并,深递归转堆排。</p>
+<h3>排序与稳定性工程</h3>
+<p>多关键字/UI 排序/分页依赖稳定;不稳定时加唯一键。文档写清算法稳定性。</p>
+
+<h3>排序与算法题清单</h3>
+<p>合并区间/会议室/第k大/颜色分类/最大间距/逆序对/合并K链表/去重。排序是预处理或核心。</p>
+<h3>排序与代码审查</h3>
+<p>边界/稳定/比较器/内存/递归/性能;测试覆盖。</p>
+
+<h3>排序与项目实践</h3>
+<p>日志/排行榜/索引/外排;按数据选;测边界/稳定/性能。排序是工程基础。</p>
+<h3>排序与总结</h3>
+<p>比较/稳定/原地/下界;算法选择;测试。下一节复杂度。</p>
+
+<h3>排序与验收</h3>
+<p>能手写 5 种排序并测试;能解释复杂度/稳定/原地;能按数据选。达到即完成。</p>
+
+<h3>排序与最终检查</h3>
+<p>空/单/重复/随机/稳定/性能全部通过,再进入复杂度。</p>
+
+<h3>排序与工程结论</h3>
+<p>排序算法的价值在于匹配数据与约束,不是越复杂越好。</p>
+
+<h3>排序与学习建议</h3>
+<p>每种排序写一遍、测边界、对拍库,再比较性能;不要只背复杂度。</p>
+
+<h3>排序与下一步</h3>
+<p>下一节把复杂度系统化,解释 O/Θ/Ω、摊还、递归式与主定理;排序中的分治就是例子。先保证排序能写能测,再学理论。</p>
+<p>排序。完成。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#model">排序模型</a>
+<a href="#simple">冒泡/插入/选择</a>
+<a href="#merge">归并</a>
+<a href="#quick">快排/快选</a>
+<a href="#heap">堆排</a>
+<a href="#linear">计数/基数/桶</a>
+<a href="#external">外部排序</a>
+<a href="#engineering">工程比较器</a>
+<a href="#testing">测试/基准</a>
+<a href="#practice">练习/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
+
+<script src="/shared/theme.js" data-platform-theme-js="1"></script>
+<footer class="site-footer" data-unified-footer="1">
+<div class="footer-inner">
+<nav class="footer-quick" aria-label="页脚快捷入口"><a href="/">回首页</a><a href="/start/">开始学习</a><a href="/tools/">工具资料</a><a href="/archive/">学习档案</a></nav>
+<div class="footer-groups">
+<section><h3>学习</h3><a href="/start/">从零开始</a><a href="/knowledge/">全部课程</a><a href="/c/">C 语言</a></section>
+<section><h3>实践</h3><a href="/labs/">实验室</a><a href="/tools/">工具与资料</a><a href="/archive/">学习档案</a></section>
+<section><h3>工坊</h3><a href="/updates/">最新更新</a><a href="/announcements/">站点公告</a><a href="/knowledge/graph/">知识图谱</a><a href="/workbench/">工作台</a></section>
+<section><h3>帮助</h3><a href="/search/">搜索</a><a href="/curriculum/">课程覆盖</a><a href="/announcements/">公告历史</a></section>
+</div>
+<p class="footer-copy">嵌入式学习工坊 · 1kni4r.top · 本机学习记录 · <a href="/#site-stats">本站统计</a></p>
+</div></footer>
+</body>
+</html>
