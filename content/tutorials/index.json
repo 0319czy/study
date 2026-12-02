@@ -1985,6 +1985,26 @@
       "next": null,
       "type": "lesson",
       "order": 101
+    },
+    {
+      "lessonId": "ds.list",
+      "tutorialId": "ds",
+      "chapter": "链表",
+      "title": "链表",
+      "outcome": "节点/指针/插入删除/双链表/循环/反转/快慢/环/LRU",
+      "category": "数据结构",
+      "canonical": "/ds/list/",
+      "aliases": [],
+      "coverId": "cover:ds-linked-list-insert",
+      "coverPath": "/shared/covers/ds-linked-list-insert.svg",
+      "coverAlt": "数据结构链表",
+      "sourceRef": "/ds/list/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 102
     }
   ]
 }
