@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="C结构体与位运算:字段布局、对齐、位域与掩码">
+  <defs><linearGradient id="csbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F4FAF8"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#csbg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="42" y="60" width="180" height="152" rx="8"/><path d="M42 104h180M42 148h180M42 192h180"/><path d="M42 60h180"/></g>
+  <g fill="#234F9C" font-family="ui-monospace,monospace" font-size="9"><text x="56" y="84">struct Packet {</text><text x="56" y="128">uint8_t  type;</text><text x="56" y="172">uint32_t len;</text><text x="56" y="208">uint8_t  data[8];</text></g>
+  <g fill="#B45309"><rect x="244" y="72" width="26" height="18" rx="3"/><rect x="274" y="72" width="26" height="18" rx="3"/><rect x="244" y="96" width="56" height="18" rx="3" opacity=".35"/><rect x="244" y="124" width="88" height="18" rx="3"/></g>
+  <g fill="#0F766E"><rect x="356" y="72" width="56" height="18" rx="3"/><rect x="356" y="98" width="42" height="18" rx="3"/><rect x="356" y="124" width="70" height="18" rx="3"/><rect x="356" y="150" width="34" height="18" rx="3"/></g>
+  <g stroke="#5A6B7F" stroke-width="1.4" fill="none"><path d="M222 81h18M300 81h52M222 133h18M332 133h20M222 160h30M340 160h12"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="246" y="62">bits / mask</text><text x="356" y="62">fields</text><text x="246" y="188">padding</text></g>
+  <g fill="none" stroke="#B8C9DD" stroke-width="1.2" stroke-dasharray="3 4"><path d="M36 234h408M36 46v190"/></g>
+</svg>

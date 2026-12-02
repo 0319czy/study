@@ -1705,6 +1705,26 @@
       "next": null,
       "type": "lesson",
       "order": 83
+    },
+    {
+      "lessonId": "c.struct",
+      "tutorialId": "c",
+      "chapter": "结构体与位运算",
+      "title": "结构体与位运算",
+      "outcome": "struct/union/enum/位域/掩码/对齐",
+      "category": "C 语言",
+      "canonical": "/c/struct/",
+      "aliases": [],
+      "coverId": "cover:c-struct",
+      "coverPath": "/shared/covers/c-struct.svg",
+      "coverAlt": "结构体与位运算",
+      "sourceRef": "/c/struct/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 84
     }
   ]
 }

@@ -118,7 +118,220 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><header class="cui-hero"><p class="cui-kicker">C 五门 · 结构体与位运算</p><h1>结构体与位运算</h1><p class="cui-lead">这一门的正文正在编写;先保留入口和目录,内容完成后补上代码示例与练习。</p><div class="cui-actions"><a class="cui-btn primary" href="/c/syntax/">先看 C 语法</a><a class="cui-btn" href="/c/">回 C 总览</a></div></header></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/c/">C 语言</a> / 结构体与位运算</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">C STRUCT / UNION / ENUM / BITWISE</p>
+    <h1>结构体与位运算:把字段、内存布局和位掩码讲清楚</h1>
+    <p class="lead">结构体不是“把变量放一起”这么简单;它涉及对齐、填充、指针、所有权和协议布局。位运算也不是背符号,而是掩码、移位、位域和寄存器读写。每个新语法都给代码示例。</p>
+    <p class="lesson-meta">适合:学完 C 语法/指针 · 先修:函数、数组、指针 · 建议:开 Warning + ASan</p>
+  </div>
+  <img src="/shared/covers/c-struct.svg" alt="C 结构体与位运算:字段、对齐、位域与掩码" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="C 语言五门课"><b>C 五门</b><a href="/c/syntax/">语法</a><a href="/c/pointers/">指针与内存</a><a href="/c/struct/" class="active">结构体与位运算</a><a href="/c/files-build/">文件与构建</a><a href="/c/embedded/">嵌入式 C</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="why">
+<h2>一、为什么需要结构体与位运算</h2>
+<p>当一组数据总是一起出现(一个点、一个学生、一帧协议、一个寄存器),用多个独立变量会丢关系、传参麻烦、容易错位。`struct` 把字段组合成一个对象,让“一个东西”有明确类型;`union` 让多个字段共享内存;`enum` 给状态/命令命名;位运算用一位或几位表示开关/状态/字段,节省内存、贴近硬件寄存器。</p>
+<p>这一门的主线是“布局”:字段在内存里怎么排、占多少字节、对齐/填充在哪里、如何安全地序列化;以及“位”:哪一位表示什么、怎样置位/清位/检测、位域和掩码的边界。掌握这两条,才能读懂协议、驱动、寄存器手册和二进制文件。</p>
+<pre><code>struct Point { int x; int y; };
+struct Point p = {1, 2};
+printf("%d,%d\\n", p.x, p.y);</code></pre>
+<p>新语法:`struct` 定义类型;`{1,2}` 初始化;`.` 访问成员;`struct Point` 是类型名。结构体是值类型,赋值会复制整个对象(浅拷贝)。</p>
+</section>
+
+<section id="define">
+<h2>二、结构体的定义、声明、初始化</h2>
+<p>形式:`struct 标签 { 成员; ... };` 定义类型;`struct 标签 变量;` 定义对象;`typedef struct { ... } 别名;` 起别名。成员可以是任意类型(包括其他结构体/指针/数组),不能是自身对象(会无限大),但可以是指向自身的指针。</p>
+<pre><code>struct Point { int x; int y; };      /* 类型 */
+struct Point a;                      /* 未初始化 */
+struct Point b = {1, 2};             /* 按顺序初始化 */
+struct Point c = {.y = 2, .x = 1};   /* 指定初始化(C99) */
+struct Point d = {0};                /* 全部清零 */</code></pre>
+<p>新语法:标签名可与变量名相同但作用域不同;`struct Point` 不能省略 `struct`(除非 typedef);指定初始化器 `.x=`;`{0}` 是常用清零写法。未初始化成员是随机值,不要读。</p>
+<pre><code>typedef struct {
+    char name[16];
+    int age;
+} Person;
+
+Person p = {.name = "Ada", .age = 36};
+printf("%s %d\\n", p.name, p.age);</code></pre>
+<p>匿名结构体 + typedef 省去标签;数组成员不能直接赋值,要用 `snprintf/strcpy`;结构体可以整体赋值 `Person q = p;`,但指针成员只复制地址(浅拷贝)。</p>
+</section>
+
+<section id="access">
+<h2>三、成员访问、结构体指针与嵌套</h2>
+<p>对象用 `.`,指针用 `-&gt;`;`p-&gt;x` 等价 `(*p).x`。结构体可以嵌套,访问链式 `.`;结构体数组用 `arr[i].field`;指向结构体数组的指针用 `p[i].field` 或 `(p+i)-&gt;field`。</p>
+<pre><code>struct Point { int x, y; };
+struct Line { struct Point a, b; };
+
+int main(void) {
+    struct Point p = {1,2};
+    struct Point *q = &amp;p;
+    struct Line l = {{0,0},{3,4}};
+    printf("%d %d %d\\n", q-&gt;x, l.a.x, l.b.y); /* 1 0 4 */
+    return 0;
+}</code></pre>
+<p>新语法:嵌套结构体;`-&gt;` 只用于指针;结构体数组 `struct Point pts[3]`;`pts[1].x`。不要把 `-&gt;` 用在对象上,也不要把 `.` 用在指针上(`(*p).x` 可以)。</p>
+<pre><code>struct Point pts[2] = {{1,2},{3,4}};
+for (int i = 0; i &lt; 2; i++)
+    printf("%d,%d\\n", pts[i].x, pts[i].y);</code></pre>
+</section>
+
+<section id="layout">
+<h2>四、内存布局:对齐、填充、offsetof 与 packed</h2>
+<p>结构体成员按声明顺序排列,但编译器会在成员之间插入填充字节,使每个成员地址满足对齐要求。`sizeof(struct)` 可能大于成员大小之和;成员顺序会影响大小。`offsetof(type, member)` 查成员偏移;`#pragma pack`/`__attribute__((packed))` 去掉填充,但可能产生未对齐访问。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stddef.h&gt;
+
+struct A { char c; int i; };
+struct B { int i; char c; };
+int main(void) {
+    printf("A=%zu B=%zu off_i=%zu\\n",
+        sizeof(struct A), sizeof(struct B), offsetof(struct A, i));
+    return 0;
+}</code></pre>
+<p>常见 64 位结果:`A=8 B=8 off_i=4`;`char` 后填充 3 字节。新语法:`offsetof` 在 `<stddef.h>`;`sizeof` 含填充;结构体不能直接用 `==` 比较(要逐字段或 `memcmp`,但 `memcmp` 会把填充当数据)。</p>
+<pre><code>struct __attribute__((packed)) Hdr {
+    uint8_t type;
+    uint32_t len;
+};
+/* sizeof=5; &amp;hdr.len 可能未对齐,读取用 memcpy */</code></pre>
+<p>协议/文件不要直接 `fwrite` 结构体:字节序、填充、宽度都可能变。逐字段写固定宽度,或明确 packed + 字节序转换。</p>
+</section>
+
+<section id="typedef">
+<h2>五、typedef、自引用、链表与不透明指针</h2>
+<p>`typedef struct Node Node;` 让后面可写 `Node *`;自引用结构体成员必须是指针:`struct Node *next;`。链表节点由 `malloc` 分配,链表拥有节点;删除先保存 next 再 free。不透明指针在头文件只声明 `typedef struct Handle Handle;`,实现文件定义字段,调用者不能看内部。</p>
+<pre><code>typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+void push(Node **head, int v) {
+    Node *n = malloc(sizeof *n);
+    if (!n) return;
+    n-&gt;value = v;
+    n-&gt;next = *head;
+    *head = n;
+}</code></pre>
+<p>新语法:自引用;`Node **` 改头指针;`sizeof *n` 取节点大小;`malloc` 失败返回。不要用未完成的类型定义对象;不要返回局部节点地址。</p>
+<pre><code>/* api.h */ typedef struct Handle Handle;
+Handle *handle_new(void);
+void handle_free(Handle *h);</code></pre>
+<p>不透明指针隐藏实现/保持 ABI;创建/销毁成对;销毁后调用者置 NULL。</p>
+</section>
+
+<section id="union">
+<h2>六、union、enum 与类型双关</h2>
+<p>`union` 的所有成员共享同一块内存,大小等于最大成员;同一时刻只应使用一个成员。`enum` 定义命名整数常量,默认从 0 递增,可显式赋值。`union` 常用于“同一数据多种解释”或节省内存,但类型双关要谨慎。</p>
+<pre><code>union Number { int i; float f; unsigned char bytes[4]; };
+enum Color { RED, GREEN = 5, BLUE }; /* RED=0 GREEN=5 BLUE=6 */
+
+union Number n;
+n.f = 1.0f;
+printf("%08X\\n", n.i);  /* 看位模式,依赖字节序/表示 */</code></pre>
+<p>新语法:`union` 成员共享;`enum` 常量;`enum` 变量本质是整数。不要写 `n.f` 后读 `n.i` 还假设语义;需要按位解释用 `memcpy` 到同大小整数更安全。</p>
+<pre><code>enum State { IDLE, RUN, FAULT };
+enum State s = RUN;
+switch (s) { case IDLE: break; case RUN: break; default: break; }</code></pre>
+</section>
+
+<section id="bits">
+<h2>七、位运算基础:与、或、异或、取反、移位</h2>
+<p>位运算直接操作二进制:`&amp;` 与、`|` 或、`^` 异或、`~` 取反、`&lt;&lt;` 左移、`&gt;&gt;` 右移。掩码常用:`SET` 置位、`CLEAR` 清位、`TOGGLE` 翻转、`TEST` 检测。移位数必须小于类型位宽;有符号负数右移是实现定义,优先用无符号。</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+#define BIT(n)      (1u &lt;&lt; (n))
+#define SET(f,b)    ((f) |= BIT(b))
+#define CLEAR(f,b)  ((f) &amp;= ~BIT(b))
+#define TOGGLE(f,b) ((f) ^= BIT(b))
+#define TEST(f,b)   (((f) &amp; BIT(b)) != 0)
+
+int main(void) {
+    uint32_t f = 0;
+    SET(f, 2); SET(f, 5);
+    TOGGLE(f, 2);
+    printf("0x%08X %d\\n", f, TEST(f,5)); /* 0x20 1 */
+    return 0;
+}</code></pre>
+<p>新语法:宏参数加括号;`1u` 无符号;`~BIT` 取反;`TEST` 用 `!=0` 得布尔。不要用有符号数做位运算;不要移超过位宽。</p>
+</section>
+
+<section id="bitfield">
+<h2>八、位域、寄存器映射与标志组合</h2>
+<p>位域:`struct { unsigned a:3; unsigned b:5; }` 指定位宽,节省空间;但布局/顺序/对齐依赖编译器,跨平台协议不要依赖。寄存器映射用 `volatile` 指针 + 掩码读-改-写;不要直接赋值覆盖其他位。</p>
+<pre><code>struct Flags {
+    unsigned ready : 1;
+    unsigned error : 1;
+    unsigned mode  : 2;
+};
+struct Flags f = {0};
+f.ready = 1; f.mode = 2;</code></pre>
+<pre><code>#define REG (*(volatile uint32_t *)0x40000000)
+uint32_t v = REG;
+v &amp;= ~(0x3u &lt;&lt; 4);   /* 清 bit4-5 */
+v |= (0x2u &lt;&lt; 4);     /* 设 10 */
+REG = v;</code></pre>
+<p>新语法:位域 `:n`;`volatile` 每次访问;读-改-写。位域不能取地址;跨平台/协议用显式掩码更可控。多任务/中断共享寄存器要加临界区/原子操作。</p>
+</section>
+
+<section id="practice">
+<h2>九、实战:权限、状态与协议标志</h2>
+<p>权限位:读/写/执行用 3 位,组合用 `|`,检测用 `&amp;`。状态机用 `enum`,状态标志用位掩码;协议头用固定宽度字段 + 位域/掩码解析。关键是“哪个位表示什么、谁清零、边界在哪”。</p>
+<pre><code>enum Perm { P_READ=1u&lt;&lt;0, P_WRITE=1u&lt;&lt;1, P_EXEC=1u&lt;&lt;2 };
+unsigned perms = P_READ | P_WRITE;
+if (perms &amp; P_WRITE) puts("can write");
+perms &amp;= ~P_WRITE;              /* 移除写权限 */</code></pre>
+<pre><code>typedef struct {
+    uint8_t  type;
+    uint16_t flags;   /* bit0 urgent, bit1 ack */
+    uint16_t len;
+    uint8_t  data[32];
+} Frame;
+/* 序列化:逐字段写;不要直接 fwrite 整个结构体 */</code></pre>
+<p>协议解析:先校验长度/类型,再按位取 flags;不要假设对齐/字节序。结构体用于内存内对象,协议用明确字节布局。</p>
+</section>
+
+<section id="errors">
+<h2>十、常见错误、调试与练习</h2>
+<p>结构体:忘分号、用 `==` 比较、浅拷贝指针 double free、填充导致 `memcmp` 不等、packed 未对齐访问、协议直接写结构体。位运算:掩码写错、移位数越界、有符号右移、用 `&amp;` 当逻辑与、位域跨平台布局。每个错误都能用最小代码复现。</p>
+<pre><code>struct A { char c; int i; };
+struct A a = {'x', 1}, b = {'x', 1};
+/* memcmp(&amp;a,&amp;b,sizeof a) 可能因填充字节不同而不等 */
+if (a.c == b.c &amp;&amp; a.i == b.i) puts("equal");</code></pre>
+<p>调试:打印 `sizeof/offsetof`;用 `-Wall -Wextra -Werror`;ASan 查越界;协议用抓包/十六进制 dump;位运算用二进制打印辅助。不要靠猜布局。</p>
+<pre><code>void dump_bits(uint32_t v) {
+    for (int i = 31; i &gt;= 0; i--) putchar((v &amp; (1u&lt;&lt;i)) ? '1' : '0');
+    putchar('\\n');
+}</code></pre>
+<p>练习:1) 定义 Point/Line 并算长度;2) 用 offsetof 打印字段偏移;3) 写链表 push/remove/free;4) 用 union 看 float 位模式;5) 写权限位 set/clear/test;6) 用位域表示 3 个状态并打印;7) 解析一个带 flags 的协议头;8) 用 ASan 跑越界/浅拷贝错误。</p>
+</section>
+
+</article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#why">为什么需要</a>
+<a href="#define">定义/初始化</a>
+<a href="#access">访问/嵌套</a>
+<a href="#layout">对齐/填充</a>
+<a href="#typedef">typedef/链表</a>
+<a href="#union">union/enum</a>
+<a href="#bits">位运算</a>
+<a href="#bitfield">位域/寄存器</a>
+<a href="#practice">权限/协议</a>
+<a href="#errors">错误/练习</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
