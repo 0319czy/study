@@ -139,8 +139,6 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <pre><code>typedef struct { int *data; size_t top, cap; } Stack;
 // push: data[top++] = x
 // pop:  return data[--top]</code></pre>
-<h3>顺序栈与链栈</h3>
-<p>顺序栈用数组+top,容量固定或动态扩容;链栈用单链表头插/头删,top 即 head。顺序栈缓存好、无分配;链栈无固定容量、每节点分配。多数场景顺序栈足够。</p>
 <h3>栈的抽象/不变量</h3>
 <p>不变量:`0 ≤ top ≤ cap`,有效元素在 `[0,top)`;top 指向下一个空位。push 前检查满,pop 前检查空。函数失败不改变栈状态。</p>
 <pre><code>int push(Stack *s, int x) {
@@ -162,8 +160,6 @@ int pop(Stack *s, int *out) {
     if (!p) return -1;
     s-&gt;data = p; s-&gt;cap = nc;
 }</code></pre>
-<h3>栈顶/栈底/增长方向</h3>
-<p>数组栈可从下标 0 向上增长(top++),也可从 cap-1 向下增长(top--)。只要约定一致即可。不要同时用两种方向;共享栈(两个栈从两端向中间)可省空间,但要判相遇。</p>
 <h3>栈的实现选择</h3>
 <p>固定上限→静态数组;未知上限→动态数组;频繁 push/pop 且怕扩容→链栈/块链栈。块链栈(每块多个元素)兼顾缓存与无大块拷贝。</p>
 </section>
@@ -174,8 +170,6 @@ int pop(Stack *s, int *out) {
 <pre><code>typedef struct { int *data; size_t head, tail, cap; } Queue;
 // 入队: data[tail] = x; tail = (tail+1)%cap
 // 出队: x = data[head]; head = (head+1)%cap</code></pre>
-<h3>假溢出</h3>
-<p>非循环队列:head/tail 只增不减,tail==cap 时即使 head&gt;0 也不能再入队。搬移 O(n) 或循环。循环队列用模运算复用空间,是标准做法。</p>
 <h3>队空/队满判定</h3>
 <p>三种方案:1) 牺牲一个槽:`(tail+1)%cap==head` 为满,`head==tail` 为空;2) 额外 count:count==0 空,count==cap 满;3) 额外 flag 区分空/满。推荐 count,直观且能用满容量。</p>
 <pre><code>int q_empty(Queue *q){ return q-&gt;count == 0; }
@@ -198,8 +192,6 @@ int dequeue(Queue *q, int *out) {
     q-&gt;head = (q-&gt;head + 1) % q-&gt;cap;
     q-&gt;count--; return 0;
 }</code></pre>
-<h3>牺牲槽方案</h3>
-<p>不存 count,保留一个空槽区分空/满:空 `head==tail`,满 `(tail+1)%cap==head`;实际容量 cap-1。适合内存极紧的嵌入式;代价是少用一个槽/易写错。</p>
 <h3>循环队列的遍历/扩容</h3>
 <p>从 head 开始走 count 步;不要用 head!=tail 判断(满时也相等)。扩容时按顺序拷贝到新数组,重置 head=0/tail=count;不要直接 memcpy 环。</p>
 <pre><code>for (size_t i=0;i&lt;count;i++) dst[i]=src[(head+i)%cap];</code></pre>
@@ -214,8 +206,6 @@ int dequeue(Queue *q, int *out) {
     if (*tail) (*tail)-&gt;next=n; else *head=n;
     *tail=n;
 }</code></pre>
-<h3>双端队列 deque</h3>
-<p>两端都能入/出;可用循环数组(head/tail 双向移动)或双链表。循环数组 deque 缓存好;双链表无固定容量。滑动窗口最大值/工作窃取常用 deque。</p>
 <h3>优先队列不是队列</h3>
 <p>优先队列按优先级出队,通常用堆实现(见树/堆节);普通队列 FIFO。名字像,语义不同,不要混。</p>
 </section>
@@ -228,47 +218,21 @@ int dequeue(Queue *q, int *out) {
     else if (*p==')') { if (empty() || pop()!='(') return 0; }
 }
 return empty();</code></pre>
-<h3>中缀/后缀/前缀</h3>
-<p>后缀表达式无括号,按顺序遇数字入栈、遇运算符弹两个算再入栈。中缀转后缀用运算符栈+优先级;左括号入栈,右括号弹到左括号。注意一元负号/多位数。</p>
-<h3>单调栈:下一个更大元素</h3>
-<p>维护递减栈(存下标);当前元素比栈顶大时,栈顶的“下一个更大”就是当前;弹出并记录。每个元素进出一次 O(n)。循环数组用 2n 遍历/取模。</p>
-<pre><code>while (!st.empty() &amp;&amp; a[st.top()] &lt; a[i]) { ans[st.top()] = i; st.pop(); }
-st.push(i);</code></pre>
-</section>
-
-<section id="queueapp">
-<h2>七、队列应用:BFS/滑动窗口/缓冲</h2>
-<p>BFS 用队列按层扩展:起点入队,出队访问邻居,未访问入队;队列空结束。滑动窗口最大值用单调 deque:入队前弹出比当前小的,队头过期弹出。</p>
-<pre><code>q.push(start); visited[start]=1;
-while (!q.empty()) {
-    int u=q.front(); q.pop();
-    for (v in adj[u]) if (!visited[v]) { visited[v]=1; q.push(v); }
-}</code></pre>
-<h3>生产者/消费者/缓冲区</h3>
-<p>队列做缓冲:生产者入队,消费者出队;满/空要阻塞/返回错误;多线程要锁/条件变量/无锁队列。环形缓冲区在嵌入式串口/DMA 常用。</p>
 <h3>任务调度/层序遍历</h3>
 <p>层序遍历树用队列;任务按到达顺序处理用 FIFO;需要优先级用堆。队列保证公平/顺序,不保证最短/最优。</p>
 </section>
 
 <section id="compare">
-<h2>八、数组/链表实现对比与复杂度</h2>
+<h2>七、数组/链表实现对比与复杂度</h2>
 <p>顺序栈/循环队列:连续内存、缓存好、容量固定或扩容;链栈/链队列:无固定容量、每节点分配、缓存差。栈/队列的核心操作都是 O(1);遍历 O(n)。</p>
 <pre><code>栈: push/pop/top O(1)
 队列: enqueue/dequeue/front O(1)
 deque: 两端 O(1)</code></pre>
-<h3>容量/溢出/下溢</h3>
-<p>栈满 push、栈空 pop;队列满 enqueue、空 dequeue。返回错误码/布尔,不要静默丢数据。循环队列容量为 0 要特判。</p>
 <h3>工程接口</h3>
 <p>init/destroy/push/pop/peek/size/empty;固定容量返回错误;动态容量扩容失败保留原状态;多线程版本另加锁。接口稳定,实现可换。</p>
 </section>
 
-<section id="practice">
-<h2>九、练习与验收</h2>
-<p>1) 顺序栈;2) 链栈;3) 循环队列(count/牺牲槽两版);4) 链队列;5) 括号匹配;6) 后缀求值;7) 中缀转后缀;8) 下一个更大;9) 滑动窗口最大值;10) BFS。每题空/满/单元素/环绕。</p>
-<pre><code>Stack s; stack_init(&amp;s, 8);
-push(&amp;s, 1); pop(&amp;s, &amp;x);</code></pre>
-<p>验收:能写对栈/队列边界、循环取模、假溢出、应用模板;能解释数组/链表实现取舍。做到这些,栈与队列节完成。</p>
-</section>
+<section id="deep"><h2>深入:实现、测试与工程边界</h2>
 
 
 <h3>完整顺序栈实现:动态扩容/销毁/取顶</h3>
@@ -313,18 +277,6 @@ int q_pop(Queue *q, int *out) {
     if (!q-&gt;count) return -1;
     *out = q-&gt;a[q-&gt;head]; q-&gt;head = (q-&gt;head+1)%q-&gt;cap; q-&gt;count--; return 0;
 }</code></pre>
-<h3>完整链栈/链队列</h3>
-<p>链栈:push 头插,pop 头删,top=head。链队列:head 出、tail 入;空时入队要同时设 head/tail;删最后一个后 tail=NULL。所有 malloc 判空。</p>
-<pre><code>int lq_push(Node **head, Node **tail, int x) {
-    Node *n = malloc(sizeof *n); if (!n) return -1;
-    n-&gt;val=x; n-&gt;next=NULL;
-    if (*tail) (*tail)-&gt;next=n; else *head=n;
-    *tail=n; return 0;
-}</code></pre>
-<h3>共享栈/双栈</h3>
-<p>一个数组两端各做一个栈:top1 从 -1 增,top2 从 cap 减;相遇即满。节省一半空间,适合两个栈总量固定。注意用带符号下标或额外判断,避免 size_t 下溢。</p>
-<pre><code>if (top1 + 1 == top2) full;</code></pre>
-
 <h3>括号匹配:完整实现与变体</h3>
 <p>三种括号用栈;左入右比;最后空。变体:只允许一种括号可用计数;带通配符/最小添加;最长有效括号用栈存下标/DP。核心都是“最近未匹配的左括号”。</p>
 <pre><code>int match(const char *s) {
@@ -352,10 +304,6 @@ push(cur);</code></pre>
     while (!empty(&amp;st) &amp;&amp; a[top(&amp;st)] &lt; a[i]) { ans[pop(&amp;st)] = i; }
     push(&amp;st, i);
 }</code></pre>
-<h3>栈与递归/调用栈</h3>
-<p>函数调用用系统栈保存返回地址/局部变量;递归深度过大栈溢出。手动栈可把递归改迭代(DFS/表达式)。理解调用栈有助于调试递归。</p>
-<pre><code>dfs(u): visited[u]=1; for v: if(!visited[v]) dfs(v);</code></pre>
-
 <h3>单调队列:滑动窗口最大值</h3>
 <p>deque 存下标,值递减;入窗前弹出比当前小的(它们不可能成为最大);队头过期(下标≤i-k)弹出;队头即窗口最大。O(n),每个元素进出一次。</p>
 <pre><code>for (i=0;i&lt;n;i++) {
@@ -364,21 +312,12 @@ push(cur);</code></pre>
     if (dq_front(&amp;dq) &lt;= i-k) dq_pop_front(&amp;dq);
     if (i &gt;= k-1) out[i-k+1] = a[dq_front(&amp;dq)];
 }</code></pre>
-<h3>BFS:队列/层序/最短步数</h3>
+<h3 id="queueapp">BFS:队列/层序/最短步数</h3>
 <p>BFS 按层扩展,第一次到达即最短(无权图)。队列存节点;dist 数组;多源 BFS 把多个起点入队。层序用 size 固定当前层节点数,避免串层。</p>
 <pre><code>while (!q_empty(&amp;q)) {
     int sz = q_size(&amp;q);
     for (int i=0;i&lt;sz;i++) { int u=q_pop(&amp;q); for (v: adj[u]) if (dist[v]&lt;0) { dist[v]=dist[u]+1; q_push(&amp;q,v); } }
 }</code></pre>
-<h3>双端队列实现:循环数组</h3>
-<p>head 指向首元素,tail 指向尾后;push_front:head=(head-1+cap)%cap;push_back:tail=(tail+1)%cap;count 判空满。所有操作 O(1),缓存好。注意 cap=0/取模负数(C 中 -1%cap 为 -1,要加 cap)。</p>
-<pre><code>head = (head + cap - 1) % cap;</code></pre>
-<h3>队列应用:任务/缓冲/生产者消费者</h3>
-<p>任务队列按到达顺序;缓冲区满阻塞/丢最旧/报错;多线程用互斥锁+条件变量;嵌入式环形缓冲区用 head/tail 无锁单生产者单消费者。队列容量决定背压。</p>
-<pre><code>while (count==cap) wait(not_full); // 伪代码</code></pre>
-<h3>栈/队列的工程测试</h3>
-<p>空/满/单元素/环绕/扩容/取顶/清空/销毁;循环队列连续入出多次验证 head/tail;括号/表达式/单调栈用固定用例+随机对拍。测试边界比背代码重要。</p>
-
 <h3>循环队列的下标数学</h3>
 <p>循环队列把数组看成一个环:`(i+1)%cap` 前进,`(i-1+cap)%cap` 后退。C 中负数取模仍是负数,所以后退必须加 cap。cap 必须是正整数;cap=1 时 head/tail 永远 0,count 判空满。所有状态用 count 最稳。</p>
 <pre><code>head = (head + 1) % cap;        // 出队
@@ -388,15 +327,9 @@ head = (head + cap - 1) % cap;  // 双端队列前插</code></pre>
 <p>扩容不能 memcpy 环:按逻辑顺序从 head 取 count 个到新数组,新 head=0、新 tail=count。缩容同理,但要保留元素。扩容失败不改原队列;容量上限防溢出。</p>
 <pre><code>for (size_t i=0;i&lt;count;i++) dst[i] = src[(head+i)%cap];
 head=0; tail=count; cap=nc;</code></pre>
-<h3>循环队列与“牺牲槽”证明</h3>
-<p>牺牲一个槽:空 head==tail;满 (tail+1)%cap==head。容量 cap 实际存 cap-1 个。若 cap=2,最多存 1 个;cap=1 无法区分空满,必须禁止/特判。count 方案没有这个限制,推荐。</p>
 <h3>队列的“假溢出”实验</h3>
 <p>非循环队列:cap=5,连续入 5 个 tail=5;出 2 个 head=2;此时逻辑上有 3 个空位但 tail==cap 不能入。搬移 O(n) 或循环。实验能直观看到 head/tail 只增不减的问题。</p>
 <pre><code>tail==cap &amp;&amp; head&gt;0  → 假溢出</code></pre>
-<h3>环形缓冲区:嵌入式串口/DMA</h3>
-<p>单生产者单消费者可用 head/tail 无锁(各自只写一个指针);多生产者/消费者要锁/原子。缓冲区满策略:覆盖最旧/丢弃新/阻塞。DMA 接收常用“半满/全满”中断。</p>
-<pre><code>if (((tail + 1) &amp; mask) == head) full;</code></pre>
-
 <h3>表达式求值完整实现(双栈)</h3>
 <p>双栈:数字栈 + 运算符栈。遇数字解析完整多位数入数字栈;遇运算符,先弹栈顶优先级 ≥ 当前的运算;左括号直接入;右括号弹到左括号;最后弹空。除法/负数/空格要处理。</p>
 <pre><code>while (*p) {
@@ -406,9 +339,6 @@ head=0; tail=count; cap=nc;</code></pre>
     else { while (!op_empty() &amp;&amp; prec(op_top()) &gt;= prec(*p)) apply(); op_push(*p++); }
 }
 while (!op_empty()) apply();</code></pre>
-<h3>中缀转后缀完整步骤</h3>
-<p>输出用数组/队列;数字直接输出;运算符按优先级弹栈;左括号入栈;右括号弹到左括号;最后弹空。后缀求值遇数字入栈,遇运算符弹右/左计算。两步分开更易调试。</p>
-<pre><code>3 + 4 * 2  →  3 4 2 * +</code></pre>
 <h3>单调栈:柱状图最大矩形</h3>
 <p>递增栈存下标,遇更矮柱子弹出并计算以该柱为高的矩形宽度(左右边界);末尾加高度 0 的哨兵清空。O(n)。接雨水:维护左右最大/单调栈;两种都可练。</p>
 <pre><code>while (h[st.top()] &gt; h[i]) { int mid=pop(); int left=st.empty()?-1:st.top(); area=h[mid]*(i-left-1); }</code></pre>
@@ -421,41 +351,15 @@ dq_push_back(&amp;dq, i);</code></pre>
 <pre><code>int dx[4]={1,-1,0,0}, dy[4]={0,0,1,-1};
 while (!q_empty(&amp;q)) { P u=q_pop(&amp;q); for (d=0;d&lt;4;d++) { ... } }</code></pre>
 
-<h3>栈/队列接口与错误处理</h3>
-<p>init/destroy/push/pop/peek/size/empty;固定容量返回 -1;动态扩容失败保留原状态;空/满不静默。用出参取值,返回值表示成功/失败;文档写清所有权/线程安全。</p>
-<pre><code>int q_pop(Queue *q, int *out); // 0 成功,-1 空</code></pre>
-<h3>栈与队列的测试矩阵</h3>
-<p>空、单元素、满、连续环绕、扩容临界、交替入出、清空重用、销毁。循环队列重点测 head/tail 回绕:连续 push/pop 次数 &gt; cap;deque 两端操作。用模型对拍。</p>
-<pre><code>for (i=0;i&lt;10000;i++) { op=rand()%4; apply; assert size/order; }</code></pre>
-<h3>栈的实现:静态/动态/链式对比</h3>
-<p>静态数组:最快/固定上限;动态数组:摊还 O(1)/可能拷贝;链栈:无上限/每节点分配。队列:循环数组缓存最好;链队列无固定容量;deque 双端灵活。按实时性/内存/上限选。</p>
 <h3>栈与队列的复杂度</h3>
 <p>栈 push/pop/top O(1);队列 enqueue/dequeue/front O(1);deque 两端 O(1);遍历 O(n);括号/表达式/单调栈/队列 O(n);BFS O(V+E)。空间 O(n)/O(cap)。</p>
 <pre><code>栈/队列核心操作均为 O(1)</code></pre>
-<h3>栈与队列的工程应用</h3>
-<p>撤销/重做(双栈);浏览器前进后退;函数调用;括号/表达式;单调栈;BFS/层序;任务队列;缓冲区;消息队列。结构简单,但边界/并发/容量决定可靠性。</p>
-
 <h3>双端队列完整实现(循环数组)</h3>
 <p>count 判空满;push_front 先 head 后退再写;push_back 写 tail 再前进;pop_front 读 head 再前进;pop_back 先 tail 后退再读。cap 固定,满返回错误。所有下标取模。</p>
 <pre><code>void dq_push_front(Deque *d, int x) {
     d-&gt;head = (d-&gt;head + d-&gt;cap - 1) % d-&gt;cap;
     d-&gt;a[d-&gt;head] = x; d-&gt;count++;
 }</code></pre>
-<h3>栈实现撤销/重做</h3>
-<p>两个栈:undo 存操作,redo 存撤销的操作;新操作清空 redo;undo 弹一个执行反向并入 redo。注意操作可逆/资源释放。文本编辑器/画图常用。</p>
-<pre><code>undo.push(op); redo.clear();</code></pre>
-<h3>队列实现任务调度/层序</h3>
-<p>FIFO 保证公平;任务队列可加优先级(堆)/延迟(时间轮)。树层序:BFS 入队孩子,按层输出。图 BFS 需要 visited 防重复。</p>
-<pre><code>q.push(root); while(!empty){ n=pop; visit; push children; }</code></pre>
-<h3>表达式求值错误处理</h3>
-<p>除零/非法字符/括号不匹配/操作数不足/多余操作数;返回错误码/位置,不要崩溃。测试:空串、单数字、嵌套括号、多位数、负数、空格。</p>
-<pre><code>if (op=='/' &amp;&amp; b==0) return ERR_DIV0;</code></pre>
-<h3>栈/队列与递归/迭代</h3>
-<p>递归=系统栈;手动栈可避免深递归;队列+visited=BFS;栈+visited=DFS。同一图遍历,换容器换顺序。</p>
-<pre><code>stack → DFS; queue → BFS</code></pre>
-
-<h3>栈/队列边界测试用例</h3>
-<p>空栈 pop/top;满栈 push;空队列 dequeue/front;满队列 enqueue;cap=0/1;连续环绕 2n 次;扩容前后顺序;清空后重用;释放后置空。每项断言返回值/状态,不只“没崩”。</p>
 <h3>单调栈题:下一个更大 II(循环数组)</h3>
 <p>数组循环,遍历 2n,下标取模;栈存下标;当前值大于栈顶时记录答案(若栈顶 &lt;n),并弹出;每个下标只入栈一次(第一轮)。O(n)。</p>
 <pre><code>for (i=0;i&lt;2*n;i++) { int x=a[i%n]; while(!empty&amp;&amp;a[top]&lt;x){ ans[top]=x; pop; } if(i&lt;n) push(i); }</code></pre>
@@ -463,12 +367,6 @@ while (!q_empty(&amp;q)) { P u=q_pop(&amp;q); for (d=0;d&lt;4;d++) { ... } }</co
 <p>栈存下标,先压 -1 哨兵;遇 '(' 入栈;遇 ')' 弹出,若栈空压当前下标,否则长度=i-top。O(n)。DP/计数也可。测试 "()"、")("、空、嵌套。</p>
 <pre><code>st.push(-1);
 for (i) { if(s[i]=='(') st.push(i); else { st.pop(); if(empty) st.push(i); else best=max(best,i-st.top()); } }</code></pre>
-<h3>队列题:滑动窗口平均值/最大值</h3>
-<p>定长窗口和:入加出减;最大值用单调 deque。注意窗口未满不输出;k=0/k&gt;n 特判。平均值用 double/防溢出。</p>
-<pre><code>sum += a[i]; if (i&gt;=k) sum -= a[i-k];</code></pre>
-<h3>栈/队列的并发/无锁(简述)</h3>
-<p>多线程队列要锁/条件变量;单生产者单消费者环形队列可用原子 head/tail;无锁队列有 ABA/内存序问题。先保证正确,再优化。</p>
-
 <h3>链栈完整实现</h3>
 <p>头插头删;top 即 head;空栈 NULL;push 失败返回 -1;pop 保存 next 再 free。无需容量;每节点 malloc。适合无固定上限/频繁增删。</p>
 <pre><code>int ls_push(Node **top, int x) {
@@ -490,108 +388,15 @@ int ls_pop(Node **top, int *out) {
 <p>count:能用满 cap,判空满简单,多一个计数器;牺牲槽:省计数器,容量 cap-1,判满公式易错;flag:省槽但状态复杂。工程优先 count,嵌入式极省内存再考虑牺牲槽。</p>
 <pre><code>count: empty 0, full cap
 牺牲槽: empty head==tail, full (tail+1)%cap==head</code></pre>
-<h3>队列的扩容策略</h3>
-<p>循环队列扩容按逻辑顺序拷贝;倍增摊还 O(1);缩容阈值避免抖动;扩容失败保留原队列。固定容量队列不做隐式扩容,满返回错误/阻塞。</p>
-<pre><code>if (count==cap) grow();</code></pre>
-<h3>栈/队列的接口封装</h3>
-<p>头文件只暴露不透明指针/结构,实现细节放 .c;init/destroy 对称;错误码统一;const 只读;线程安全单独说明。接口稳定,内部可换数组/链表。</p>
-
-<h3>栈与队列的复杂度/空间</h3>
-<p>核心操作 O(1);遍历 O(n);表达式/括号/单调栈/队列 O(n);BFS O(V+E)。顺序实现空间 O(cap);链式 O(n)+指针。循环队列能复用空间,链式无固定上限。</p>
-<pre><code>push/pop/enqueue/dequeue = O(1)</code></pre>
 <h3>栈应用:DFS/路径回溯</h3>
 <p>显式栈模拟 DFS:入栈节点,弹出访问,未访问邻居入栈;路径记录用父指针/栈。迷宫回溯:栈存路径,死路弹出。注意 visited 时机。</p>
 <pre><code>stack.push(start); while(!empty){ u=pop; if(visited[u])continue; visited[u]=1; for(v) if(!visited[v]) push(v); }</code></pre>
-<h3>队列应用:拓扑排序(Kahn)</h3>
-<p>入度 0 入队;出队输出,邻居入度减 1,变 0 入队;输出数≠n 则有环。O(V+E)。队列保证按层/任意顺序;需要字典序用优先队列。</p>
-<pre><code>if (--indeg[v]==0) q.push(v);</code></pre>
-<h3>栈/队列与括号/表达式总结</h3>
-<p>括号=最近未匹配;后缀=操作数栈;中缀=运算符栈;单调栈=下一个更大/更小;单调队列=窗口最值;BFS=队列;DFS=栈。看到“最近/嵌套/下一个/层序”先想栈/队列。</p>
-<h3>常见错误清单</h3>
-<p>栈满/空未判;队列假溢出;循环取模负数;head/tail 更新顺序;count 不同步;cap=0 除零;deque 空取端;表达式操作数顺序;BFS 入队未标记;括号只计数不匹配类型。逐项测试。</p>
-
-<h3>栈/队列的边界与容量设计</h3>
-<p>固定容量适合嵌入式/实时:容量按最坏并发/突发估算,满时返回错误/丢最旧/阻塞。动态容量适合不确定负载:倍增扩容,失败保留原状态。队列是背压点,容量太大延迟高,太小丢任务。</p>
-<pre><code>if (count == cap) return Q_FULL;</code></pre>
-<h3>循环队列的缓存友好性</h3>
-<p>循环数组队列连续内存,入出只改下标,缓存好;链队列每节点分配/跳指针,缓存差但无固定上限。高吞吐队列优先循环数组;容量变化大再考虑链式/分块。</p>
-<h3>栈与队列的异常安全</h3>
-<p>push 分配失败不改变结构;pop 空返回错误不修改;destroy 幂等;init 失败置空;多线程操作加锁。C 没有异常,靠返回码/断言/清理路径。</p>
-<h3>表达式求值:词法/语法分离</h3>
-<p>先把字符串切成 token(数字/运算符/括号),再解析;不要把“读字符”和“算值”混在一起。token 化能处理多位数/空格/非法字符,也便于报错位置。</p>
-<pre><code>token: NUM(12) OP('+') LPAREN ...</code></pre>
-<h3>栈与队列的应用选择</h3>
-<p>最近/嵌套/回溯→栈;按到达顺序/层序/最短步→队列;两端操作→deque;优先级→堆。先判断“访问顺序”,再选容器。</p>
-
 <h3>栈/队列的测试与对拍</h3>
 <p>用数组模型对拍:随机 push/pop/enqueue/dequeue,每次比较 size/顺序/返回值;循环队列跑 &gt;2cap 次;deque 两端随机。ASan 查越界/泄漏。</p>
 <pre><code>for (i=0;i&lt;100000;i++) { random_op(); assert(model); }</code></pre>
-<h3>栈与队列的复杂度陷阱</h3>
-<p>“队列 O(1)”指单次;若每次出队都搬移则 O(n)。循环队列/链队列才是真 O(1)。栈的扩容单次 O(n),摊还 O(1)。遍历/查找仍 O(n)。</p>
 <h3>单调栈/队列的模板化</h3>
 <p>单调栈:while 不满足单调则弹,记录答案,再入栈;单调队列:while 尾部不满足则弹,入队,过期弹头。模板固定,变的是比较符/记录内容。</p>
 <pre><code>while (!empty &amp;&amp; cmp(a[top], cur)) pop(); push(cur);</code></pre>
-<h3>栈与队列的 C 接口设计</h3>
-<p>不透明结构+函数;init 返回错误;destroy 幂等;push/pop 返回码;peek 只读;size/empty 常量时间。头文件不暴露数组/节点,便于替换实现。</p>
-<pre><code>typedef struct Queue Queue;
-Queue *queue_new(size_t cap);</code></pre>
-<h3>队列与生产者消费者</h3>
-<p>单生产者单消费者环形队列可无锁:生产者只写 tail,消费者只写 head,用原子/内存屏障;多生产者要锁。满/空用条件变量等待。不要忙等占 CPU。</p>
-<pre><code>while (q_full) cond_wait(&amp;not_full, &amp;mu);</code></pre>
-
-<h3>栈与队列的典型题清单</h3>
-<p>有效括号/最长有效;后缀/中缀/计算器;下一个更大/更小;柱状图/接雨水;滑动窗口最大;BFS 最短;岛屿数量;层序;拓扑排序;任务调度。每题先判断容器。</p>
-<h3>栈/队列与数组/链表的关系</h3>
-<p>栈/队列是“操作受限的线性表”;底层可用数组或链表。受限带来接口简单/边界明确,但不会改变底层存储的取舍(缓存/容量/分配)。</p>
-<h3>栈与队列的空间复杂度</h3>
-<p>顺序栈/队列 O(cap);链式 O(n);递归栈 O(depth);BFS 队列 O(width);单调栈 O(n)。空间是算法选择的一部分,不只时间。</p>
-<h3>队列的公平性与优先级</h3>
-<p>FIFO 公平但不区分紧急;优先队列按优先级,可能饿死低优先级;多级反馈队列折中。操作系统调度常用这些思想。</p>
-<h3>栈/队列的调试技巧</h3>
-<p>打印 head/tail/count/top;断言不变量;小容量手算;对拍;ASan。循环队列出错先看取模/空满判定,再看更新顺序。</p>
-
-<h3>栈与队列的工程案例:日志缓冲</h3>
-<p>日志线程用环形队列缓冲,业务线程非阻塞入队;队列满丢最旧/计数告警;消费者批量写盘。容量/刷盘策略决定吞吐/丢失。不要在高频路径 malloc。</p>
-<pre><code>if (full) { drop_oldest(); dropped++; }</code></pre>
-<h3>栈与队列的工程案例:撤销/重做</h3>
-<p>双栈:undo/redo;新操作清空 redo;撤销时把操作反向执行并压 redo。操作需可逆/可序列化;内存上限/合并连续操作。</p>
-<h3>栈与队列的工程案例:括号/配置解析</h3>
-<p>JSON/XML/表达式解析用栈匹配嵌套;队列做 token 流。解析器要报位置/类型错误,不能只返回失败。</p>
-<h3>栈/队列与递归深度</h3>
-<p>递归深度受栈大小限制;深递归改显式栈/迭代。BFS 队列宽度可能很大,注意内存;双向 BFS 可减半。</p>
-<h3>栈与队列的复杂度总结</h3>
-<p>栈/队列核心 O(1);deque 两端 O(1);括号/表达式/单调 O(n);BFS O(V+E);空间 O(n)/O(cap)。选择底层看容量/缓存/分配。</p>
-
-<h3>栈与队列的边界用例</h3>
-<p>空/满/单元素/cap=1/cap=0;连续环绕 3 圈;交替入出;扩容前后;清空重用;销毁后再 init。每项断言返回值/顺序/大小。</p>
-<h3>循环队列的常见 bug</h3>
-<p>取模写成除法;负数取模;head/tail 更新顺序;count 漏加/漏减;cap=0;扩容直接 memcpy 环;满判断差一。用小容量手算。</p>
-<h3>栈与队列的 API 命名</h3>
-<p>push/pop/peek/empty/size;enqueue/dequeue/front/back;命名一致,不混“栈顶/队头”。返回错误码,不用哨兵值代表失败。</p>
-<h3>栈与队列的线程安全</h3>
-<p>单线程容器不加锁;多线程由调用方锁或提供线程安全版本;条件变量等待满/空;无锁队列需原子/内存序。文档写清。</p>
-<h3>栈与队列的最终检查</h3>
-<p>能写顺序栈/循环队列/链队列/deque;能处理假溢出/空满/环绕;能实现括号/表达式/单调栈/BFS。满足即完成。</p>
-
-<h3>栈/队列与括号表达式代码走读</h3>
-<p>读代码时按“入栈条件/出栈条件/最后检查”三段看;表达式按“优先级/括号/操作数顺序”看。先手算小例子,再跑随机对拍。</p>
-<pre><code>3+4*2 → 3 4 2 * + → 11</code></pre>
-<h3>栈/队列与 BFS/DFS 选择</h3>
-<p>无权最短路径/层序→BFS 队列;连通块/回溯/拓扑(DFS)→栈/递归。容器决定访问顺序,算法决定正确性。</p>
-<h3>栈与队列的内存模型</h3>
-<p>顺序实现一块连续内存;链式每节点独立;deque 循环数组。容量/生命周期/所有权写进接口;释放后再用是 UB。</p>
-<h3>栈与队列的练习计划</h3>
-<p>先实现容器(栈/队列/deque),再做应用(括号/表达式/单调/BFS),最后做工程(环形缓冲/日志)。每步测试边界。</p>
-
-<h3>栈与队列的复杂度对比表</h3>
-<p>栈 push/pop/top O(1);队列 enqueue/dequeue/front O(1);deque 两端 O(1);查找 O(n);遍历 O(n);BFS O(V+E);括号/表达式 O(n)。空间 O(n)/O(cap)。</p>
-<h3>循环队列的容量选择</h3>
-<p>按峰值/消费者速度/允许延迟定容量;太小丢数据/阻塞,太大占内存/增加延迟。监控水位/丢弃计数,动态调整。</p>
-<h3>栈与队列的错误码设计</h3>
-<p>OK/EMPTY/FULL/NOMEM/INVAL;不要用 -1 同时表示空/失败;出参只在成功时有效。错误码让调用方区分重试/丢弃/告警。</p>
-<h3>栈与队列的最终验收</h3>
-<p>容器实现+应用+测试+复杂度解释;边界/环绕/扩容/销毁都覆盖。达到即完成。</p>
-
 <h3>栈与队列的 C 代码模板</h3>
 <p>顺序栈:数组+top;循环队列:数组+head/tail/count;链栈:head;链队列:head/tail。模板固定,替换元素类型/容量/错误码即可。先写不变量再写函数。</p>
 <pre><code>top∈[0,cap]; head/tail∈[0,cap); count∈[0,cap]</code></pre>
@@ -599,122 +404,26 @@ Queue *queue_new(size_t cap);</code></pre>
 <p>list 当栈 append/pop;deque 当队列 popleft;不要用 list pop(0)(O(n))。queue.Queue 线程安全;asyncio.Queue 异步。选对库。</p>
 <pre><code>from collections import deque
 q = deque(); q.append(x); q.popleft()</code></pre>
-<h3>栈与队列的嵌入式实现</h3>
-<p>静态数组/环形缓冲;无 malloc;中断/主循环共享用 volatile/原子/临界区;容量 2 的幂可用位掩码取模。DMA 半满/全满中断。</p>
-<pre><code>head = (head + 1) &amp; (cap - 1);</code></pre>
-<h3>栈与队列的最终总结</h3>
-<p>栈/队列是受限线性表;核心是边界/顺序/容量。应用比实现更重要:括号/表达式/单调/BFS/缓冲。下一节哈希表。</p>
-
-<h3>栈与队列的测试代码模板</h3>
-<p>init→断言 empty;push/enqueue→断言 size;pop/dequeue→断言值;满/空→断言错误码;环绕→重复;destroy→置空。测试与实现同文件/独立文件均可。</p>
-<pre><code>assert(q_push(&amp;q,1)==0); assert(q_pop(&amp;q,&amp;x)==0 &amp;&amp; x==1);</code></pre>
-<h3>栈与队列的复杂度实测</h3>
-<p>顺序 vs 链式;循环队列 vs 链队列;push/pop 百万次计时;缓存/分配影响。基准固定容量/元素类型/编译选项。结果用于选型,不用于炫技。</p>
-<h3>栈与队列的常见面试追问</h3>
-<p>如何用两个栈实现队列/两个队列实现栈;如何设计最小栈;如何 O(1) 取最大值;循环队列判空满;deque 实现。每题写清摊还/边界。</p>
-<pre><code>两个栈:in/out;out 空时把 in 全部倒入 out</code></pre>
 <h3>最小栈/最大栈设计</h3>
 <p>辅助栈存当前最小值:push 时 min 栈压 min(x,minTop);pop 同步弹;top/min O(1)。空间 O(n);也可存差值。最大栈同理。</p>
 <pre><code>push(x): st.push(x); mn.push(min(x, mn.empty()?x:mn.top()));</code></pre>
-<h3>两个栈实现队列</h3>
-<p>in 栈入队,out 栈出队;out 空时把 in 全部倒入 out(顺序反转);均摊 O(1)。两个队列实现栈:一个队列倒腾,或一个主队列+临时。注意空/单元素。</p>
-<h3>循环队列的位掩码优化</h3>
-<p>容量取 2 的幂,`(i+1)&amp;(cap-1)` 代替取模,快;但 cap 必须 2 的幂。通用库仍用取模,避免限制。</p>
-<pre><code>tail = (tail + 1) &amp; (cap - 1);</code></pre>
-<h3>栈/队列的容量与溢出策略</h3>
-<p>固定容量队列满:返回错误(调用方重试/丢)、覆盖最旧(日志)、阻塞(生产者消费者)。策略写进接口,不要隐式丢数据。栈满同理。</p>
-<h3>栈/队列的调试输出</h3>
-<p>打印 top/head/tail/count/容量/首尾值;循环队列画环;断言不变量。小容量手算比大程序调试快。</p>
-<h3>栈/队列与缓存</h3>
-<p>连续数组栈/队列缓存友好;链式节点分散。高吞吐选数组;容量变化大选链式/分块。实测比理论更可靠。</p>
-<h3>栈与队列完成标准</h3>
-<p>能实现顺序/链式栈队列、循环队列、deque;能写括号/表达式/单调栈/BFS;能处理边界/容量/并发。达到即完成。</p>
-
-<h3>栈与队列的内存布局</h3>
-<p>顺序栈:data[cap]+top;循环队列:data[cap]+head/tail/count;链式:节点分散。布局决定缓存/扩容/释放;接口隐藏布局。</p>
-<h3>栈与队列的错误恢复</h3>
-<p>push 失败:重试/丢弃/返回上层;pop 空:返回错误,不返回垃圾;扩容失败保留原数据;destroy 后置空防重复释放。</p>
-<h3>栈与队列的编码规范</h3>
-<p>命名/错误码/所有权/线程安全写进头文件;函数短小;断言不变量;测试与实现分离。可维护性来自约定。</p>
-<h3>栈与队列节总结</h3>
-<p>受限操作带来确定性;实现简单但边界多。掌握容器+应用,再学哈希表。</p>
-
-<h3>栈/队列与表达式优先级</h3>
-<p>优先级表:+ - 低,* / 中,^ 右结合高,括号最高。左结合同级弹栈,右结合只弹更高。实现时把优先级写成函数,避免 if 嵌套。</p>
-<pre><code>prec('+')=1; prec('*')=2; prec('^')=3;</code></pre>
-<h3>栈/队列与括号类型</h3>
-<p>三种括号要类型匹配;只计数不够。非法嵌套如 "([)]" 计数平衡但类型错;栈存左括号类型并比对。</p>
-<h3>栈与队列的最终检查</h3>
-<p>容器/应用/工程/测试都覆盖;能解释假溢出/环绕/摊还;能写 BFS/单调结构。达到即完成。</p>
-
-<h3>栈与队列的工程取舍</h3>
-<p>高频/低延迟:循环数组;容量变化大:链式/分块;多线程:锁/无锁队列;实时:静态容量+错误码。没有通用最优,按约束选。</p>
-<h3>栈/队列与内存池</h3>
-<p>链式节点池减少 malloc;环形缓冲预分配。池大小/回收策略决定稳定性;耗尽要可观测。</p>
-<h3>栈与队列的最终总结</h3>
-<p>栈/队列是“访问顺序”的抽象;实现只是数组/链表的受限用法。把应用模板写熟,比记代码有用。</p>
-
-<h3>栈与队列的边界测试清单</h3>
-<p>空/满/单元素/cap=0/1;环绕 2cap;交替;扩容;销毁;重复 init;多线程(如适用)。每项断言返回值/顺序/大小。</p>
-<h3>栈与队列的复杂度速查</h3>
-<p>push/pop/enqueue/dequeue O(1);遍历 O(n);括号/表达式/单调 O(n);BFS O(V+E)。空间 O(n)/O(cap)。</p>
-<h3>栈与队列的工程检查</h3>
-<p>容量/满策略/错误码/线程安全/所有权/测试;文档写清;代码审查看边界。栈/队列代码短,但边界错会导致丢数据/崩溃。</p>
-<h3>栈/队列与算法题</h3>
-<p>括号/表达式/单调/滑动窗口/BFS/拓扑;先判断“最近/层序/两端/优先级”,再选栈/队列/deque/堆。</p>
-<h3>栈与队列的测试用例</h3>
-<p>顺序栈:push 满/扩容/pop 空;循环队列:环绕/满/空/扩容;链队列:空入队/删最后;deque:两端。每例断言状态。</p>
-<h3>栈与队列的实现对比</h3>
-<p>顺序:缓存好/容量固定;链式:无上限/分配多;循环:复用空间/取模;deque:两端灵活。按吞吐/延迟/内存选。</p>
-<h3>栈与队列的总结</h3>
-<p>受限于访问顺序,换来简单/确定;应用比实现更重要。下一节哈希表。</p>
-
-<h3>栈与队列的容量计算</h3>
-<p>队列容量=峰值到达率×处理延迟×安全系数;太小丢/阻塞,太大延迟/内存。监控水位/丢弃数,按数据调。</p>
-<h3>栈/队列与递归栈溢出</h3>
-<p>递归深度大时栈溢出;改显式栈/迭代。栈容量按最坏深度估;嵌入式栈很小,避免深递归。</p>
-<h3>栈与队列的工程实现检查</h3>
-<p>容量/满策略/错误码/线程安全/所有权/测试;文档写清。代码短但边界多,审查重点看空/满/环绕。</p>
-<h3>栈/队列与算法模板</h3>
-<p>括号:左入右比;表达式:运算符栈;单调:while 弹;BFS:队列+visited;deque:窗口。模板固定,变比较符。</p>
-<h3>栈与队列的最终自测</h3>
-<p>闭卷写顺序栈/循环队列/链队列;手算环绕;写括号/表达式/单调栈/BFS;讲清容量/边界/复杂度。能,即掌握。</p>
-<h3>栈/队列与内存模型</h3>
-<p>顺序一块内存,链式分散;容量/生命周期/所有权决定接口。循环队列复用空间,链式无上限。</p>
-<h3>栈与队列的边界表</h3>
-<p>空/满/单/cap=0/1/环绕/扩容/销毁;每项有断言。边界表是测试设计的起点。</p>
-<h3>栈/队列与缓存行</h3>
-<p>连续数组一次加载多个元素;链式跳指针 miss。吞吐敏感选数组,容量弹性选链式/分块。</p>
-
-<h3>表达式求值:双栈代码走读</h3>
-<p>双栈实现的关键是“何时算”:当前运算符优先级 ≤ 栈顶时,先算栈顶;左括号不参与比较;右括号算到左括号。数字要一次读完多位数;除法先判零。最后清空运算符栈。</p>
-<pre><code>while (!op_empty(&amp;ops) &amp;&amp; prec(op_top(&amp;ops)) &gt;= prec(cur))
-    apply_top(&amp;nums, &amp;ops);
-op_push(&amp;ops, cur);</code></pre>
 <h3>BFS 队列模板(网格/图)</h3>
 <p>起点入队并标记;循环出队,扩展邻居;越界/障碍/已访问跳过;记录距离/层数。队列空结束。无权图第一次到达即最短;多源把所有源入队。</p>
 <pre><code>q_push(&amp;q, start); dist[start]=0;
 while (q_pop(&amp;q, &amp;u)) for (v in adj[u]) if (dist[v]&lt;0) { dist[v]=dist[u]+1; q_push(&amp;q,v); }</code></pre>
-<h3>栈/队列的边界断言</h3>
-<p>每个操作后断言 `count/size` 与不变量;空/满返回错误;循环队列跑 3 圈;deque 两端;表达式空串/单数字/嵌套。断言比打印更早发现错误。</p>
-<pre><code>assert(q.count &lt;= q.cap);</code></pre>
-
 <h3>阻塞队列与超时</h3>
 <p>满时阻塞/等待,空时等待;带超时避免永久挂起;中断/取消要清理。条件变量循环等待(防虚假唤醒);锁粒度尽量小。队列关闭时唤醒所有等待者并返回错误。</p>
 <pre><code>while (full &amp;&amp; !closed) cond_wait(&amp;not_full, &amp;mu);
 if (closed) return Q_CLOSED;</code></pre>
-<h3>栈/队列的测试矩阵</h3>
-<p>空/满/单元素/cap=0/1/环绕/扩容/清空重用/销毁/并发(如适用);断言返回值/大小/顺序/首尾。循环队列重点测取模回绕;deque 测两端。</p>
 
-<h3>栈/队列的复杂度与空间</h3>
-<p>核心操作 O(1);遍历/查找 O(n);括号/表达式/单调 O(n);BFS O(V+E)。顺序实现空间 O(cap),链式 O(n)+指针;递归/队列宽度另算。</p>
-
-<h3>栈与队列的最终检查</h3>
-<p>容器能写/测;应用能写;边界/环绕/容量/复杂度能解释。满足即完成。</p>
-
-<h3>栈与队列练习建议</h3>
-<p>先写容器,再做括号/表达式/单调/BFS,最后做环形缓冲;每题边界/复杂度/测试。</p>
-<p>下一节哈希表,继续按值定位。</p><p>栈与队列两节讲完,下一节进入哈希表,继续看空间换时间、冲突处理、扩容、工程取舍与测试方法。</p><p>哈希表开始。</p></article>
+</section>
+<section id="practice">
+<h2>八、练习与验收</h2>
+<p>1) 顺序栈;2) 链栈;3) 循环队列(count/牺牲槽两版);4) 链队列;5) 括号匹配;6) 后缀求值;7) 中缀转后缀;8) 下一个更大;9) 滑动窗口最大值;10) BFS。每题空/满/单元素/环绕。</p>
+<pre><code>Stack s; stack_init(&amp;s, 8);
+push(&amp;s, 1); pop(&amp;s, &amp;x);</code></pre>
+<p>验收:能写对栈/队列边界、循环取模、假溢出、应用模板;能解释数组/链表实现取舍。做到这些,栈与队列节完成。</p>
+</section></article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
 <a href="#model">栈模型</a>
