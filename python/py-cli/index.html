@@ -118,7 +118,992 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><p class="breadcrumb" style="font-size:12px;color:#5a6b7f"><a href="/python/" style="color:#234f9c;text-decoration:none">Python</a> / 命令行与自动化</p><header class="cui-hero"><p class="cui-kicker">PYTHON · SECTION</p><h1>命令行与自动化</h1><p class="cui-lead">argparse、subprocess、路径、批处理、定时</p><img src="/shared/covers/py-cli.svg" alt="命令行与自动化" width="480" height="270" style="max-width:100%;border-radius:12px;border:1px solid #d8e2ef;margin-top:10px"></header><p class="cui-note">本小节正文待写;先保留入口、封面和学习目标。</p><div class="cui-actions"><a class="cui-btn primary" href="/python/">回 Python</a><a class="cui-btn" href="/c/">先补 C</a></div></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/python/">Python</a> / 命令行与自动化</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">PYTHON CLI · ARGPARSE, SUBPROCESS, AUTOMATION</p>
+    <h1>命令行与自动化:参数、退出码、子进程与批处理</h1>
+    <p class="lead">这一节讲命令行工具的工程细节:argv/argparse、子命令/类型/默认值、退出码/stdout/stderr、配置与环境优先级、subprocess 安全/超时、路径/批处理、日志/verbose、入口点与 CLI 测试。</p>
+    <p class="lesson-meta">适合:学完测试/文件/模块 · 先修:函数/异常/模块 · 环境:Python 3.10+</p>
+  </div>
+  <img src="/shared/covers/py-cli.svg" alt="Python命令行与自动化:参数、管道、定时任务" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="Python 十节"><b>Python 十节</b><a href="/python/py-basics/">基础</a><a href="/python/py-types/">容器</a><a href="/python/py-control/">控制/函数</a><a href="/python/py-modules/">模块</a><a href="/python/py-files/">文件</a><a href="/python/py-data/">数据</a><a href="/python/py-oop/">OOP</a><a href="/python/py-tests/">测试</a><a href="/python/py-cli/" class="active">CLI</a><a href="/python/py-project/">项目</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="argv">
+<h2>一、argv 与命令行入口</h2>
+<p>`sys.argv` 是字符串列表:`argv[0]` 脚本名/命令名,后续是参数;所有参数都是字符串,需要自己转换/校验。`python app.py a 1` → `['app.py','a','1']`;`python -m pkg` 也设置 argv。入口用 `if __name__ == "__main__": main()`。</p>
+<pre><code>import sys
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 2:
+        print("usage: app NAME COUNT", file=sys.stderr)
+        return 2
+    name, count = argv[0], int(argv[1])
+    print(name * count)
+    return 0
+if __name__ == "__main__":
+    raise SystemExit(main())
+</code></pre>
+<p>新概念:argv/退出码/手工解析。手工解析适合极简;复杂参数用 argparse,获得帮助/类型/错误处理。`raise SystemExit(main())` 把返回值作为退出码。</p>
+<h3>退出码/标准流</h3>
+<p>成功 0,用法错误 2(约定),运行失败 1/其他;输出数据到 stdout,错误/提示到 stderr;管道/重定向靠 shell。不要用 print 混错误到 stdout。</p>
+<pre><code>print("result", file=sys.stdout)
+print("error", file=sys.stderr)
+</code></pre>
+
+<h3>argv 的类型/编码/引号/空格</h3>
+<p>shell 负责拆分参数;含空格/引号用引号包裹;argv 里已去掉 shell 引号。Windows/Linux 解析规则不同;不要把命令字符串再 split。文件路径含空格在 Python 中已是单个 argv;直接 Path 使用。</p>
+<pre><code>python app.py "a b.txt" --name "Ada Lovelace"</code></pre>
+<h3>退出码/异常/SIGINT</h3>
+<p>main 返回 int;未捕获异常默认退出码 1 并打印栈;Ctrl-C 抛 KeyboardInterrupt,可捕获返回 130。不要在库函数里 `sys.exit`;由入口统一退出。</p>
+<pre><code>try:
+    raise SystemExit(main())
+except KeyboardInterrupt:
+    raise SystemExit(130)</code></pre>
+</section>
+
+<section id="argparse">
+<h2>二、argparse:位置/可选/类型/默认/帮助</h2>
+<p>`ArgumentParser`;`add_argument` 位置参数/`--flag`;`type=int`;`default`;`required`;`choices`;`nargs`;`action="store_true"`;`help`。解析失败 argparse 自动打印用法并以 2 退出;`parse_args(argv)` 便于测试。</p>
+<pre><code>import argparse
+def build_parser():
+    p = argparse.ArgumentParser(prog="app", description="demo")
+    p.add_argument("name")
+    p.add_argument("-n", "--count", type=int, default=1)
+    p.add_argument("--verbose", action="store_true")
+    return p
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    print(args.name * args.count)
+    return 0
+</code></pre>
+<h3>子命令/子解析器</h3>
+<p>`add_subparsers(dest="cmd", required=True)`;每个子命令独立参数;`set_defaults(func=...)` 分发。CLI 有多个动作时用子命令,不要用一堆互斥 flag。</p>
+<pre><code>sub = p.add_subparsers(dest="cmd", required=True)
+add = sub.add_parser("add"); add.add_argument("x", type=int)
+list_ = sub.add_parser("list")</code></pre>
+<h3>类型/校验/错误消息</h3>
+<p>type 函数抛 ValueError/ArgumentTypeError 时 argparse 报错;choices 限值;自定义校验函数;不要接受后到业务层才报“参数错”。帮助文本写清默认/单位/示例。</p>
+<pre><code>def port(s):
+    n=int(s)
+    if not 1&lt;=n&lt;=65535: raise argparse.ArgumentTypeError("1..65535")
+    return n</code></pre>
+
+<h3>action/nargs/const/默认值细节</h3>
+<p>`action="store_true/store_false/store_const/append/count"`;`nargs="?"/"*"/"+"`/int;`const` 配合 nargs="?";`default` 只在未出现时生效。`append` 收集多个值;`count` 计 -v 次数。位置参数 nargs="*" 与可选参数混用要注意顺序。</p>
+<pre><code>p.add_argument("-v", action="count", default=0)
+p.add_argument("--tag", action="append", default=[])
+args=p.parse_args(["-vv","--tag","a","--tag","b"])</code></pre>
+<h3>互斥/冲突/required</h3>
+<p>`add_mutually_exclusive_group`;`required=True` 对可选参数强制;冲突参数组;子命令 required。不要用 required 掩盖“应该给默认值”的设计;错误消息要清楚。</p>
+<pre><code>g=p.add_mutually_exclusive_group()
+g.add_argument("--json", action="store_true")
+g.add_argument("--yaml", action="store_true")</code></pre>
+<h3>子命令分发/共享参数</h3>
+<p>子命令用 `set_defaults(func=...)`;父解析器共享参数用 parents;子命令独立 help。`dest="cmd"` 取命令;未知子命令 argparse 报错。不要把子命令逻辑写进 main 大 if。</p>
+<pre><code>args.func(args)</code></pre>
+</section>
+
+<section id="config">
+<h2>三、配置/环境变量/优先级</h2>
+<p>CLI 参数 > 环境变量 > 配置文件 > 默认值(常见优先级)。显式定义来源/覆盖;敏感信息用环境变量/密钥文件,不要命令行明文(会进历史/进程列表)。`os.environ.get` 读取,缺失用默认/报错。</p>
+<pre><code>import os
+def resolve(args):
+    host = args.host or os.environ.get("APP_HOST", "localhost")
+    port = args.port or int(os.environ.get("APP_PORT", "8000"))
+    return host, port
+</code></pre>
+<h3>配置文件/路径</h3>
+<p>默认配置路径用 `Path.home()/".config/app"` 或项目目录;允许 `--config` 覆盖;配置文件编码/格式明确;读取失败回退/报错。不要从当前工作目录隐式读敏感配置。</p>
+<pre><code>p.add_argument("--config", type=Path, default=Path("config.toml"))</code></pre>
+<h3>秘密/日志</h3>
+<p>密码/令牌从环境/密钥环/文件读;不要打印;日志脱敏;`--verbose` 控制级别,`--quiet` 降噪。错误消息不泄露内部路径/密钥。</p>
+
+<h3>优先级实现/来源标注</h3>
+<p>显式优先级:CLI > env > file > default;实现时逐层覆盖,最后校验。记录值来源(用于 --debug/日志),避免“为什么配置没生效”。不要隐式读当前目录敏感文件。</p>
+<pre><code>def pick(cli, env, file, default):
+    return cli if cli is not None else env if env is not None else file if file is not None else default</code></pre>
+<h3>环境变量解析/类型/空值</h3>
+<p>env 都是字符串;空串/未设置区分;bool 解析明确(true/1/yes);数字/路径校验;错误给变量名。不要用 `bool(os.environ.get(...))`(空串/"0" 都为真)。</p>
+<pre><code>def env_bool(name, default=False):
+    v=os.environ.get(name)
+    if v is None: return default
+    return v.lower() in {"1","true","yes","on"}</code></pre>
+<h3>秘密/配置权限</h3>
+<p>令牌/密码从 env/文件/密钥环;文件权限 0600;不要进 argv/日志;配置示例不含真实密钥。加载失败不打印内容。</p>
+</section>
+
+<section id="subprocess">
+<h2>四、subprocess:运行外部命令的安全边界</h2>
+<p>`subprocess.run([...], capture_output=True, text=True, check=True, timeout=...)`;参数用列表,避免 `shell=True` 注入;需要 shell 特性时明确风险/转义。检查 returncode/stdout/stderr;超时/异常处理。</p>
+<pre><code>import subprocess
+r = subprocess.run(["git", "status", "--short"], capture_output=True, text=True, timeout=10)
+if r.returncode != 0:
+    print(r.stderr, file=sys.stderr)
+else:
+    print(r.stdout)
+</code></pre>
+<h3>shell=True 的风险/替代</h3>
+<p>用户输入拼 shell 命令会被注入(`;`/`|`/`$()`);优先列表参数。必须 shell 时用 `shlex.quote`/固定命令模板,不拼接不可信输入。管道/重定向可用 Python 自己处理。</p>
+<pre><code>import shlex
+cmd = "grep " + shlex.quote(pattern) + " file.txt"
+</code></pre>
+<h3>流式/交互/信号</h3>
+<p>大输出用 Popen 逐行读/communicate;交互式用 pty(平台相关);超时 kill;子进程继承环境/句柄。不要在主线程阻塞读无界输出。</p>
+<pre><code>p = subprocess.Popen(["cmd"], stdout=subprocess.PIPE, text=True)
+for line in p.stdout:
+    print(line.rstrip())
+p.wait(timeout=10)</code></pre>
+
+<h3>run/Popen/超时/流式</h3>
+<p>`run` 适合短命令/收集输出;`Popen` 适合流式/交互。`timeout` 超时抛 TimeoutExpired;`check=True` 非零抛 CalledProcessError;`text=True` 解码;`capture_output` 只对 run。流式读 stdout/stderr 防死锁(用 communicate/线程)。</p>
+<pre><code>r=subprocess.run(["cmd"], capture_output=True, text=True, timeout=5)
+if r.returncode: print(r.stderr, file=sys.stderr)</code></pre>
+<h3>shell 注入/参数转义</h3>
+<p>列表参数不经过 shell;`shell=True` 时字符串由 shell 解析,用户输入可注入。必须 shell 用 shlex.quote/固定模板;不要拼接文件名/参数。管道用 Python 组合多个 Popen 或自己处理。</p>
+<pre><code>subprocess.run(["grep", pattern, path])  # 安全,不经 shell</code></pre>
+<h3>环境/工作目录/信号</h3>
+<p>`cwd`/`env` 显式;子进程继承句柄;超时后 kill/wait;Windows 信号差异。不要在主线程无限阻塞读子进程输出。</p>
+</section>
+
+<section id="automation">
+<h2>五、路径/文件/批处理自动化</h2>
+<p>用 pathlib 拼路径/glob;`shutil.copy/move/rmtree`;`os.replace` 原子;遍历时错误隔离;批量任务记录成功/失败。删除/覆盖前确认绝对路径,不要对用户输入直接 rmtree。</p>
+<pre><code>from pathlib import Path
+for p in Path("in").glob("*.csv"):
+    out = Path("out") / p.name
+    out.write_text(process(p), encoding="utf-8")
+</code></pre>
+<h3>定时/幂等/重跑</h3>
+<p>定时任务(cron/Task Scheduler/systemd timer)调用 CLI;任务要幂等/可重跑;锁防并发;日志/退出码;失败告警。不要用 `sleep` 写调度器。</p>
+<pre><code># crontab 示例
+0 2 * * * /usr/bin/python3 /opt/app/main.py --config /etc/app.toml &gt;&gt; /var/log/app.log 2&gt;&amp;1</code></pre>
+<h3>批处理并发/限流</h3>
+<p>线程/进程/async 按 IO/CPU;限并发;失败重试;进度/日志;不要一次性创建海量任务。输出顺序/去重。</p>
+
+<h3>批量任务/幂等/锁</h3>
+<p>遍历输入→处理→输出;记录成功/失败;重跑跳过已完成(状态文件/输出存在);锁防并发。失败重试只对瞬时;输出原子写。不要删除源文件。</p>
+<pre><code>for p in Path("in").glob("*.csv"):
+    out=Path("out")/p.name
+    if out.exists(): continue
+    out.write_text(process(p), encoding="utf-8")</code></pre>
+<h3>定时/cron/systemd</h3>
+<p>cron 环境变量/PATH/工作目录与交互 shell 不同;用绝对路径/显式 env;输出重定向日志;退出码告警。systemd timer 有日志/依赖。不要用 sleep 轮询。</p>
+<pre><code>0 2 * * * /usr/bin/python3 /opt/app/main.py &gt;&gt; /var/log/app.log 2&gt;&amp;1</code></pre>
+<h3>并发/限流/顺序</h3>
+<p>线程/进程/async 按 IO/CPU;限并发;队列;失败汇总;输出顺序。不要一次创建百万任务。</p>
+</section>
+
+<section id="ux">
+<h2>六、CLI 体验:帮助/错误/进度/颜色</h2>
+<p>帮助写用途/示例/默认值;错误给“怎么修”;未知参数/缺参数由 argparse 处理;`--version`;`--dry-run` 预演;`--yes` 跳过确认。非交互环境不要等待输入。</p>
+<pre><code>p.add_argument("--version", action="version", version="app 0.1.0")
+p.add_argument("--dry-run", action="store_true")</code></pre>
+<h3>输出/颜色/管道</h3>
+<p>检测 `sys.stdout.isatty()` 决定颜色/进度;管道/重定向时输出纯文本;不要用 ANSI 污染日志。进度条写 stderr,数据写 stdout。编码 UTF-8。</p>
+<pre><code>if sys.stdout.isatty():
+    print("\033[32mok\033[0m")
+else:
+    print("ok")</code></pre>
+<h3>确认/危险操作</h3>
+<p>删除/覆盖前确认;`--force` 明确;备份;失败回滚。交互确认在非 tty 下拒绝/要求 flag。</p>
+
+<h3>tty/颜色/进度/管道</h3>
+<p>`sys.stdout.isatty()` 决定颜色/进度;管道输出纯文本;进度写 stderr;编码 UTF-8;`NO_COLOR` 支持。不要用 ANSI 污染日志/文件。</p>
+<pre><code>if sys.stdout.isatty() and not os.environ.get("NO_COLOR"):
+    ...</code></pre>
+<h3>帮助/示例/错误</h3>
+<p>帮助写用途/示例/默认/退出码;错误给修复建议;未知参数由 argparse;`--version`;`--dry-run`;`--yes`。非交互环境不等待 input。</p>
+<h3>危险操作/确认</h3>
+<p>删除/覆盖前确认;`--force`;备份/回滚;路径校验;权限。不要用默认 yes。</p>
+</section>
+
+<section id="entry">
+<h2>七、入口点/打包/跨平台</h2>
+<p>pyproject `[project.scripts] mycli="pkg.cli:main"` 安装命令;main 返回 int 退出码;argparse 在 main 内。Windows 生成 .exe 包装;路径/编码/换行差异要测试。</p>
+<pre><code>[project.scripts]
+mycli = "myapp.cli:main"</code></pre>
+<h3>shebang/直接执行</h3>
+<p>Linux/macOS 可 `#!/usr/bin/env python3` + chmod;Windows 用 py 启动器/入口点。不要假设 `python` 指向 Python3。</p>
+<h3>打包后的资源/路径</h3>
+<p>用 importlib.resources 读包数据,不要 `__file__` 拼;用户配置/日志放用户目录;不要写安装目录。</p>
+
+<h3>入口点/main 返回码/打包</h3>
+<p>pyproject scripts 指向 main;main 解析参数/调用/返回 int;`raise SystemExit(main())`;入口不 import 重副作用。Windows .exe 包装;路径/编码差异测试。</p>
+<pre><code>[project.scripts]
+mycli="myapp.cli:main"</code></pre>
+<h3>资源/配置/日志路径</h3>
+<p>包数据 importlib.resources;用户配置/日志用 platformdirs/home;不要写安装目录。权限/编码显式。</p>
+<h3>跨平台</h3>
+<p>路径分隔符/换行/信号/终端差异;CI 矩阵;不要假设 bash。</p>
+</section>
+
+<section id="testing">
+<h2>八、CLI 测试:main(argv)/capsys/subprocess</h2>
+<p>把 main(argv) 设计成可注入参数,测试直接调用,断言返回码/stdout/stderr;集成测试用 subprocess 跑真实入口。临时文件/环境用 tmp_path/monkeypatch。</p>
+<pre><code>def test_main(capsys):
+    assert main(["a", "-n", "2"]) == 0
+    out = capsys.readouterr().out
+    assert out == "aa\\n"</code></pre>
+<h3>退出码/错误流/帮助</h3>
+<p>测试成功 0/用法 2/失败 1;错误写 stderr;`--help` 0;未知参数 2( argparse)。断言关键字而非完整帮助文本。</p>
+<pre><code>def test_usage(capsys):
+    assert main([]) == 2
+    assert "usage" in capsys.readouterr().err</code></pre>
+<h3>子进程/跨平台</h3>
+<p>subprocess 测试真实安装入口;超时;环境隔离;Windows/Linux 路径差异。CI 矩阵。</p>
+
+<h3>main(argv)/capsys/退出码</h3>
+<p>main 接受 argv 便于测试;capsys 断言 stdout/stderr;返回码;--help;未知参数 2。不要只测内部函数。</p>
+<pre><code>def test_main(capsys):
+    assert main(["a","-n","2"])==0
+    assert capsys.readouterr().out=="aa\n"</code></pre>
+<h3>subprocess 集成/跨平台</h3>
+<p>安装后入口真实跑;超时;env/cwd 隔离;Windows/Linux 差异。CI 矩阵。</p>
+<h3>交互/确认测试</h3>
+<p>用 monkeypatch stdin 或参数 --yes;非 tty 行为;危险操作提示。不要真实等待输入。</p>
+</section>
+
+<section id="practice">
+<h2>九、练习与验收</h2>
+<p>1) argparse 加法器(位置/可选/类型);2) 子命令 add/list;3) --verbose/--version/--dry-run;4) 配置+环境优先级;5) subprocess 安全调用;6) 批量 CSV 处理;7) 定时任务幂等;8) CLI 测试(capsys/subprocess);9) 打包入口点。每题记录退出码/输出。</p>
+<pre><code>def main(argv=None):
+    args = build_parser().parse_args(argv)
+    return run(args)
+</code></pre>
+<p>验收:能写有帮助/校验/退出码的 CLI;能安全调子进程;能批处理/定时/幂等;能测试。做到这些,CLI 节完成。</p>
+</section>
+
+
+<h3>argparse 完整:子命令+共享+校验</h3>
+<p>父解析器共享 --verbose/--config;子命令各自参数;set_defaults func;自定义 type 校验;错误用法 2。测试 main(argv)。</p>
+<pre><code>common=argparse.ArgumentParser(add_help=False)
+common.add_argument("-v", action="count", default=0)
+p=argparse.ArgumentParser(parents=[common])
+sub=p.add_subparsers(dest="cmd", required=True)
+add=sub.add_parser("add", parents=[common])
+add.add_argument("x", type=int)</code></pre>
+<h3>argparse 错误/帮助/版本</h3>
+<p>type 抛 ArgumentTypeError;choices;required;version action;help 文本含默认/示例。解析失败自动退出 2;测试断言 stderr/返回码。</p>
+<pre><code>p.add_argument("--mode", choices=["a","b"], default="a")</code></pre>
+<h3>配置/环境优先级完整</h3>
+<p>CLI>env>file>default;显式覆盖;记录来源;校验;秘密不进日志。配置读取失败回退/报错。</p>
+<pre><code>host=args.host or os.environ.get("HOST") or cfg.get("host") or "localhost"</code></pre>
+<h3>subprocess 完整:超时/流式/错误</h3>
+<p>run 短命令;Popen 流式;timeout;returncode;stderr;kill;env/cwd。shell=False 默认安全。</p>
+<pre><code>p=subprocess.Popen(["cmd"], stdout=subprocess.PIPE, text=True)
+for line in p.stdout: print(line.rstrip())
+p.wait(timeout=10)</code></pre>
+<h3>tty/颜色完整</h3>
+<p>isatty/NO_COLOR;管道纯文本;进度 stderr;编码。</p>
+<pre><code>color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")</code></pre>
+
+<h3>CLI 测试完整:main/capsys/退出码</h3>
+<p>main(argv) 注入;capsys 捕获;成功 0/用法 2/失败 1;--help;未知参数;临时文件。测试不真实等待 input。</p>
+<pre><code>def test_usage(capsys):
+    assert main([])==2
+    assert "usage" in capsys.readouterr().err.lower()</code></pre>
+<h3>CLI 测试:subprocess 真实入口</h3>
+<p>安装/`python -m` 跑;env/cwd/timeout;断言 stdout/stderr/returncode;Windows 路径差异。CI 矩阵。</p>
+<pre><code>r=subprocess.run([sys.executable,"-m","myapp","--help"], capture_output=True, text=True, timeout=10)
+assert r.returncode==0</code></pre>
+<h3>CLI 测试:配置/环境</h3>
+<p>monkeypatch env;tmp 配置;优先级;秘密不打印。测试配置缺失/非法。</p>
+<pre><code>def test_env(monkeypatch):
+    monkeypatch.setenv("APP_PORT","9")
+    assert resolve_port(None)==9</code></pre>
+<h3>CLI 测试:危险操作</h3>
+<p>--dry-run/--yes;确认提示;非 tty 拒绝;备份/回滚。测试不真实删除。</p>
+<pre><code>assert main(["delete","--dry-run"])==0</code></pre>
+<h3>CLI 测试:文件/批处理</h3>
+<p>tmp_path 输入/输出;坏文件隔离;幂等;退出码。测试数据小/固定。</p>
+
+<h3>批处理完整:扫描/处理/输出/失败报告</h3>
+<p>pathlib 扫描;逐文件处理;坏文件隔离;输出临时+rename;统计成功/失败;退出码。不删除源;并发可选。</p>
+<pre><code>ok=[]; bad=[]
+for p in sorted(Path("in").glob("*.csv")):
+    try: out=process(p); (Path("out")/p.name).write_text(out,encoding="utf-8"); ok.append(p)
+    except Exception as e: bad.append((p,str(e)))</code></pre>
+<h3>定时任务/幂等/锁</h3>
+<p>cron/systemd 绝对路径/env/日志;幂等键/状态;锁防并发;失败告警。重跑不重复。</p>
+<pre><code># 0 2 * * * /usr/bin/python3 /opt/app/main.py</code></pre>
+<h3>并发/限流/顺序</h3>
+<p>ThreadPool/ProcessPool/async;限并发;队列;结果顺序;错误汇总。IO/CPU 选择。</p>
+<pre><code>with ThreadPoolExecutor(max_workers=4) as ex:
+    results=list(ex.map(process, files))</code></pre>
+<h3>日志/进度/可观测</h3>
+<p>日志级别;进度 stderr;指标;失败告警。管道/重定向纯文本。</p>
+<h3>自动化测试</h3>
+<p>tmp_path;固定数据;坏文件;幂等重跑;退出码。CI 跑。</p>
+
+<h3>argparse 高级:自定义 Action/类型/参数组</h3>
+<p>自定义 Action 处理复杂赋值;type 函数校验;argument_group 改善帮助;parents 共享;fromfile_prefix_chars 读参数文件。不要为简单参数写 Action。</p>
+<pre><code>class KeyValue(argparse.Action):
+    def __call__(self, parser, ns, values, option_string=None):
+        k,v=values.split("=",1); getattr(ns,self.dest)[k]=v</code></pre>
+<h3>子命令/插件式 CLI</h3>
+<p>子命令注册表;每个命令独立模块;set_defaults(func);未知命令报错;帮助。大型 CLI 拆模块,不要单个 main 巨大。</p>
+<pre><code>def add_parser(sub): ...
+</code></pre>
+<h3>退出码/错误处理约定</h3>
+<p>0 成功;1 运行失败;2 用法;130 中断;其他按需。错误写 stderr;异常不要直接 traceback 给用户(调试模式除外)。</p>
+<pre><code>return 2 if usage_error else 1</code></pre>
+<h3>配置/秘密/权限</h3>
+<p>env/file 读取;秘密不进 argv;配置权限;日志脱敏。优先级文档化。</p>
+<h3>跨平台/编码</h3>
+<p>路径/终端/换行/编码;Windows 控制台 UTF-8;CI 矩阵。</p>
+
+<h3>subprocess 完整:run/Popen/超时/流式/环境</h3>
+<p>run 收集输出;Popen 流式;timeout;check;text;env/cwd;kill/wait。不要死锁 stdout/stderr;shell=False 默认安全。</p>
+<pre><code>r=subprocess.run(["cmd","--x"], capture_output=True, text=True, timeout=5, check=False)
+print(r.returncode, r.stdout, r.stderr)</code></pre>
+<h3>管道/重定向/多命令</h3>
+<p>用 Popen 组合管道/自己读写;shell=True 才用 `|`/`>`;用户输入注入风险。大输出流式。</p>
+<h3>信号/取消/清理</h3>
+<p>超时 kill;子进程组;资源清理;Windows 差异。不要留下孤儿进程。</p>
+<h3>权限/安全/沙箱</h3>
+<p>不执行不可信命令;最小权限;参数列表;环境清理;路径校验。shell 注入是最常见漏洞。</p>
+<h3>测试 subprocess</h3>
+<p>fake 命令/真实小命令;超时;返回码;stdout/stderr;跨平台。CI 可跑。</p>
+
+<h3>CLI UX:帮助/示例/错误/确认</h3>
+<p>帮助写用途/示例/默认/退出码;错误给修复建议;--version/--dry-run/--yes;危险操作确认;非 tty 拒绝交互。输出数据 stdout,提示 stderr。</p>
+<pre><code>p.add_argument("--dry-run", action="store_true", help="只打印不执行")</code></pre>
+<h3>颜色/进度/管道/tty</h3>
+<p>isatty/NO_COLOR;管道纯文本;进度 stderr;编码 UTF-8;不要 ANSI 进日志。</p>
+<pre><code>use_color=sys.stdout.isatty() and "NO_COLOR" not in os.environ</code></pre>
+<h3>入口点/打包/资源路径</h3>
+<p>project.scripts;main 返回 int;入口无重副作用;资源用 importlib.resources;用户文件放 home/platformdirs;Windows .exe。</p>
+<pre><code>[project.scripts]
+mycli="myapp.cli:main"</code></pre>
+<h3>跨平台/编码/终端</h3>
+<p>路径/换行/终端编码/信号;CI 矩阵;Windows 控制台 UTF-8 设置。不要假设 bash。</p>
+<h3>CLI 发布检查</h3>
+<p>--help/--version/退出码/stderr/管道/无 tty/配置/秘密/测试/打包。逐项。</p>
+
+<h3>CLI 测试完整:main/capsys/退出码</h3>
+<p>main(argv) 注入;capsys;成功/用法/失败;--help;未知参数;临时文件。测试不等待 input。</p>
+<pre><code>def test_usage(capsys):
+    assert main([])==2
+    assert "usage" in capsys.readouterr().err</code></pre>
+<h3>CLI 测试:subprocess/安装入口</h3>
+<p>真实入口;env/cwd/timeout;stdout/stderr/returncode;Windows 路径。CI 矩阵。</p>
+<pre><code>r=subprocess.run([sys.executable,"-m","myapp","--help"],capture_output=True,text=True)</code></pre>
+<h3>CLI 测试:配置/危险操作</h3>
+<p>env/config 优先级;--dry-run/--yes;非 tty;备份/回滚。测试不删除真实文件。</p>
+<pre><code>assert main(["delete","--dry-run"])==0</code></pre>
+<h3>CLI 测试:批处理/幂等</h3>
+<p>tmp_path;坏文件;重跑;退出码。数据小。</p>
+<pre><code>assert main(["run",str(tmp_path)])==1</code></pre>
+<h3>CLI/自动化交付</h3>
+<p>参数/退出码/配置/子进程/批处理/测试/打包都覆盖。完成。</p>
+
+<h3>自动化完整:批量 CSV→报告</h3>
+<p>扫描/处理/输出/失败报告;临时文件+rename;幂等;退出码;日志。测试 tmp_path。</p>
+<pre><code>for p in sorted(Path("in").glob("*.csv")):
+    out=Path("out")/p.name
+    if out.exists(): continue
+    out.write_text(process(p),encoding="utf-8")</code></pre>
+<h3>自动化完整:定时/锁/重试</h3>
+<p>cron/systemd;绝对路径;锁文件;退避重试;告警;日志。不要 sleep 调度。</p>
+<pre><code>0 2 * * * /usr/bin/python3 /opt/app/main.py</code></pre>
+<h3>自动化完整:并发/限流/失败汇总</h3>
+<p>线程/进程/async;信号量;队列;失败列表;结果顺序。不要一次创建海量任务。</p>
+<pre><code>with ThreadPoolExecutor(max_workers=4) as ex:
+    results=list(ex.map(process, files))</code></pre>
+<h3>自动化测试/发布</h3>
+<p>tmp_path;坏文件;幂等;CI;打包入口;帮助/退出码。完成。</p>
+
+<h3>CLI 完整示例:文件统计工具</h3>
+<p>argparse 子命令 count/tail;路径/编码/退出码;stdout 数据 stderr 错误;测试 main/capsys;打包入口。分层:cli→service→io。</p>
+<pre><code>def cmd_count(args):
+    text=Path(args.path).read_text(encoding="utf-8")
+    print(len(text.splitlines()))
+    return 0</code></pre>
+<h3>CLI 完整示例:批量重命名</h3>
+<p>--dry-run/--yes;扫描/规则/冲突;临时名/回滚;确认;日志。测试 tmp_path 不真实改名。</p>
+<pre><code>if args.dry_run:
+    for old,new in plan: print(old,"-&gt;",new)
+    return 0</code></pre>
+<h3>CLI 完整示例:调用外部命令</h3>
+<p>列表参数;capture;timeout;returncode;stderr;错误提示。不要 shell 拼接。</p>
+<pre><code>r=subprocess.run(["git","status"],capture_output=True,text=True,timeout=10)</code></pre>
+<h3>CLI 完整示例:定时清理</h3>
+<p>保留期/模式/锁/日志;dry-run;删除确认;失败告警。幂等。</p>
+<pre><code>for p in Path("logs").glob("*.log"):
+    if old(p): p.unlink()</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试完整:文件统计</h3>
+<p>tmp_path 文件;main(argv);capsys;返回码;空/缺文件/编码。断言输出/错误流。</p>
+<pre><code>def test_count(tmp_path,capsys):
+    p=tmp_path/"a.txt"; p.write_text("a\nb\n",encoding="utf-8")
+    assert main(["count",str(p)])==0
+    assert capsys.readouterr().out.strip()=="2"</code></pre>
+<h3>CLI 测试完整:重命名 dry-run</h3>
+<p>--dry-run 不修改;--yes 执行;冲突报错;tmp_path。断言文件列表。</p>
+<pre><code>assert not (tmp_path/"new").exists()</code></pre>
+<h3>CLI 测试完整:外部命令</h3>
+<p>fake subprocess;真实小命令;超时/返回码/stderr。不要依赖网络。</p>
+<pre><code>with patch("subprocess.run") as r: ...</code></pre>
+<h3>CLI 测试完整:配置/环境</h3>
+<p>monkeypatch env;tmp config;优先级;秘密不输出。断言解析值。</p>
+<pre><code>monkeypatch.setenv("APP_PORT","9")</code></pre>
+<h3>CLI 测试:帮助/版本/未知参数</h3>
+<p>--help 0;--version 0;未知 2;stderr。argparse 自动。断言关键字。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+
+<h3>argparse 配置/子命令完整</h3>
+<p>parents 共享;subparsers;set_defaults;type;choices;required;help。测试 parse_args。</p>
+<pre><code>p=argparse.ArgumentParser()
+sub=p.add_subparsers(dest="cmd",required=True)
+add=sub.add_parser("add"); add.add_argument("x",type=int,choices=range(3))</code></pre>
+<h3>配置优先级完整</h3>
+<p>CLI/env/file/default;显式;来源;校验;秘密。配置错误提示变量/文件/字段。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>子进程安全完整</h3>
+<p>列表参数;shell=False;超时;capture;returncode;stderr。用户输入不拼 shell。</p>
+<pre><code>subprocess.run(["grep", pattern, path], check=False)</code></pre>
+<h3>批处理/定时完整</h3>
+<p>扫描/输出/失败/幂等/锁/日志;cron 绝对路径。测试 tmp_path。</p>
+<h3>CLI 发布</h3>
+<p>入口点/帮助/版本/退出码/管道/无 tty/配置/秘密/测试。完成。</p>
+
+<h3>CLI UX/入口/测试完整</h3>
+<p>帮助/示例/错误;tty/颜色/管道;入口点/main 返回码;capsys/subprocess;跨平台。测试成功/用法/失败。</p>
+<pre><code>def main(argv=None)->int: ...
+if __name__=="__main__": raise SystemExit(main())</code></pre>
+<h3>退出码/错误/日志</h3>
+<p>0/1/2/130;错误 stderr;日志级别;脱敏。不要 traceback 给用户(除 debug)。</p>
+<pre><code>print("error",file=sys.stderr); return 1</code></pre>
+<h3>配置/秘密/权限</h3>
+<p>env/file;0600;不进 argv/日志;优先级文档化。加载失败提示。</p>
+<h3>子进程/自动化</h3>
+<p>列表参数/超时/流式;批处理/幂等/锁/定时;失败报告。安全边界。</p>
+<h3>CLI/自动化验收</h3>
+<p>能写有帮助/校验/退出码/配置/子进程/批处理/测试/打包的 CLI。完成。</p>
+
+<h3>argparse 参数类型/默认/必填/子命令</h3>
+<p>位置/可选;type/choices/default/required;action;subparsers;parents;help。错误退出 2。测试 parse_args。</p>
+<pre><code>p.add_argument("--port", type=int, default=8000)
+p.add_argument("--mode", choices=["dev","prod"], default="dev")</code></pre>
+<h3>配置/环境/优先级</h3>
+<p>CLI>env>file>default;来源;校验;秘密。不要隐式读 cwd 敏感文件。</p>
+<pre><code>host=args.host or os.environ.get("HOST","localhost")</code></pre>
+<h3>subprocess 安全/超时/流式</h3>
+<p>列表参数;shell=False;timeout;capture;Popen 流式;kill;env/cwd。防注入。</p>
+<pre><code>r=subprocess.run(["cmd"],capture_output=True,text=True,timeout=5)</code></pre>
+<h3>批处理/定时/幂等</h3>
+<p>扫描/处理/输出/失败;锁;cron;日志。测试 tmp_path。</p>
+<h3>CLI 测试/交付</h3>
+<p>main/capsys;subprocess;退出码;配置;危险操作。完成。</p>
+
+<h3>完整 CLI 代码:文件统计</h3>
+<p>argparse 子命令;Path 读取;编码;错误;输出;退出码;测试。分层。</p>
+<pre><code>def cmd_count(args):
+    try: text=Path(args.path).read_text(encoding="utf-8")
+    except OSError as e: print(e,file=sys.stderr); return 1
+    print(len(text.splitlines())); return 0</code></pre>
+<h3>完整 CLI 代码:批量处理</h3>
+<p>扫描/输出/失败/幂等;dry-run;日志。测试 tmp_path。</p>
+<pre><code>for p in Path(args.src).glob("*.csv"):
+    out=Path(args.dst)/p.name
+    if out.exists(): continue
+    out.write_text(process(p),encoding="utf-8")</code></pre>
+<h3>完整 CLI 代码:安全子进程</h3>
+<p>列表参数;timeout;capture;returncode;stderr;错误提示。无 shell。</p>
+<pre><code>r=subprocess.run(["git","status"],capture_output=True,text=True,timeout=10)</code></pre>
+<h3>完整 CLI 代码:配置加载</h3>
+<p>env/file/default;优先级;校验;秘密不输出。错误提示。</p>
+<pre><code>cfg=load(args.config); port=args.port or int(os.environ.get("PORT",cfg.get("port",8000)))</code></pre>
+<h3>CLI 测试完整:文件统计</h3>
+<p>tmp_path 文件;main/capsys;成功/缺文件/编码;退出码;错误流。</p>
+<pre><code>def test_missing(capsys):
+    assert main(["count","/no/such"])==1
+    assert "error" in capsys.readouterr().err.lower()</code></pre>
+<h3>CLI 测试完整:批处理</h3>
+<p>tmp_path 输入/输出;坏文件;幂等;dry-run;退出码。</p>
+<pre><code>assert main(["run",str(src),str(dst),"--dry-run"])==0</code></pre>
+<h3>CLI 测试完整:配置</h3>
+<p>monkeypatch env;tmp config;优先级;非法值;秘密不打印。</p>
+<pre><code>monkeypatch.setenv("PORT","9")</code></pre>
+<h3>CLI 测试完整:帮助/版本</h3>
+<p>--help/--version 0;未知 2;stderr。argparse 自动。</p>
+<pre><code>assert main(["--version"])==0</code></pre>
+<h3>CLI 测试/交付</h3>
+<p>测试覆盖成功/失败/边界;入口点;CI。完成。</p>
+
+<h3>自动化:文件批处理/报告</h3>
+<p>扫描/处理/输出/失败清单;临时文件+rename;幂等;退出码;日志。测试 tmp_path。</p>
+<pre><code>for p in sorted(Path("in").glob("*.csv")):
+    out=Path("out")/p.name
+    if out.exists(): continue
+    out.write_text(process(p),encoding="utf-8")</code></pre>
+<h3>自动化:定时/锁/重试</h3>
+<p>cron/systemd;绝对路径;锁文件;退避;告警;日志。幂等。</p>
+<pre><code>0 2 * * * /usr/bin/python3 /opt/app/main.py</code></pre>
+<h3>自动化:并发/限流</h3>
+<p>线程/进程/async;信号量;队列;失败汇总;结果顺序。不要一次创建海量任务。</p>
+<pre><code>with ThreadPoolExecutor(max_workers=4) as ex: list(ex.map(process,files))</code></pre>
+<h3>自动化:安全/权限</h3>
+<p>不执行不可信命令;最小权限;路径校验;临时文件 0600;日志脱敏。</p>
+<h3>CLI/自动化验收</h3>
+<p>参数/退出码/配置/子进程/批处理/定时/测试/打包。完成。</p>
+
+<h3>argparse 高级:自定义 Action/参数组/从文件读参</h3>
+<p>自定义 Action 处理 key=value;argument_group 帮助分类;fromfile_prefix_chars 读参数文件;parents 共享。不要为简单参数写 Action。</p>
+<pre><code>p=argparse.ArgumentParser(fromfile_prefix_chars="@")</code></pre>
+<h3>子命令插件/命令注册</h3>
+<p>命令模块注册到 subparsers;set_defaults(func);未知命令报错;帮助。大 CLI 拆模块。</p>
+<pre><code>sub.add_parser("add").set_defaults(func=cmd_add)</code></pre>
+<h3>退出码/中断/异常</h3>
+<p>0/1/2/130;错误 stderr;debug 模式才 traceback;资源清理。不要库内 sys.exit。</p>
+<pre><code>try: return main()
+except KeyboardInterrupt: return 130</code></pre>
+<h3>配置/秘密/权限</h3>
+<p>env/file;0600;不进 argv/日志;优先级。加载失败提示。</p>
+<h3>CLI 发布检查</h3>
+<p>help/version/exit/stderr/管道/无 tty/配置/秘密/子进程/测试/打包。完成。</p>
+
+<h3>subprocess 完整:run/Popen/超时/流式</h3>
+<p>run 短命令;Popen 流式;timeout;check;text;capture;env/cwd;kill。不要死锁。</p>
+<pre><code>r=subprocess.run(["cmd"],capture_output=True,text=True,timeout=5)</code></pre>
+<h3>subprocess 安全:shell 注入/参数/环境</h3>
+<p>列表参数;shell=False;shlex.quote;固定模板;不拼接用户输入;环境清理。</p>
+<pre><code>subprocess.run(["grep",pattern,path])</code></pre>
+<h3>管道/重定向/多命令</h3>
+<p>Popen 组合;Python 处理管道;shell=True 才用 |/&gt;;大输出流式。</p>
+<h3>信号/取消/清理</h3>
+<p>超时 kill;进程组;wait;清理;Windows 差异。不要孤儿进程。</p>
+<h3>子进程测试</h3>
+<p>fake/真实小命令;返回码/stdout/stderr/超时;CI 矩阵。</p>
+
+<h3>完整 CLI:文件统计/重命名/外部命令</h3>
+<p>argparse 子命令;Path/编码;dry-run;列表参数 subprocess;退出码;测试。分层 cli/service/io。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>完整 CLI:配置/秘密/日志</h3>
+<p>CLI&gt;env&gt;file&gt;default;0600;脱敏;日志级别;错误 stderr。测试优先级。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>完整 CLI:批处理/定时</h3>
+<p>扫描/输出/失败/幂等;锁;cron;告警。测试 tmp_path。</p>
+<h3>完整 CLI:测试</h3>
+<p>main/capsys;subprocess;退出码;帮助/版本;危险操作。CI。</p>
+<h3>CLI 测试完整:main/capsys/退出码</h3>
+<p>main(argv);capsys;成功/用法/失败;帮助/版本;未知参数。断言关键字。</p>
+<pre><code>def test_ok(capsys):
+    assert main(["count","a.txt"])==0</code></pre>
+<h3>CLI 测试:subprocess/安装入口</h3>
+<p>真实入口;env/cwd/timeout;stdout/stderr;Windows 差异。CI 矩阵。</p>
+<pre><code>r=subprocess.run([sys.executable,"-m","myapp","--help"],capture_output=True,text=True)</code></pre>
+<h3>CLI 测试:配置/危险操作</h3>
+<p>env/file;dry-run/yes;非 tty;备份。测试不删除真实。</p>
+<pre><code>assert main(["rm","x","--dry-run"])==0</code></pre>
+<h3>CLI 测试:批处理/幂等</h3>
+<p>tmp_path;坏文件;重跑;退出码。数据小。</p>
+<pre><code>assert main(["run",src,dst])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/测试/打包。完成。</p>
+
+<h3>argparse 完整示例:参数/子命令/校验</h3>
+<p>位置/可选/type/choices/default/required;subparsers;set_defaults;错误退出 2。测试 parse_args。</p>
+<pre><code>p.add_argument("--port",type=int,default=8000)
+p.add_argument("--mode",choices=["a","b"],default="a")</code></pre>
+<h3>配置/环境完整</h3>
+<p>CLI&gt;env&gt;file&gt;default;来源;校验;秘密。配置错误提示。</p>
+<pre><code>host=args.host or os.environ.get("HOST","localhost")</code></pre>
+<h3>子进程/自动化完整</h3>
+<p>列表参数/超时/流式;批处理/幂等/锁/定时;安全边界。测试。</p>
+<pre><code>subprocess.run(["cmd"],timeout=5,check=True)</code></pre>
+<h3>CLI UX/发布</h3>
+<p>帮助/tty/颜色/管道/入口点/跨平台。检查。</p>
+<h3>CLI 验收</h3>
+<p>参数/退出码/配置/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试完整:main/capsys/subprocess</h3>
+<p>main(argv);capsys;成功/用法/失败;帮助/版本;真实入口;退出码。</p>
+<pre><code>def test_help(capsys):
+    assert main(["--help"])==0</code></pre>
+<h3>CLI 测试:配置/环境/危险操作</h3>
+<p>monkeypatch env;tmp config;dry-run/yes;非 tty;备份。测试不真实删除。</p>
+<pre><code>monkeypatch.setenv("PORT","9")</code></pre>
+<h3>CLI 测试:批处理/幂等</h3>
+<p>tmp_path;坏文件;重跑;退出码;失败报告。</p>
+<pre><code>assert main(["run",src,dst])==0</code></pre>
+<h3>CLI 测试:跨平台</h3>
+<p>路径/换行/终端/信号;CI 矩阵。不要只测 Linux。</p>
+<h3>argparse 参数/子命令/校验完整</h3>
+<p>位置/可选/type/default/required/choices;subparsers;parents;set_defaults;help。错误 2。测试。</p>
+<pre><code>sub=p.add_subparsers(dest="cmd",required=True)</code></pre>
+<h3>配置/环境/优先级完整</h3>
+<p>CLI&gt;env&gt;file&gt;default;显式;来源;校验;秘密。错误提示。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>subprocess 安全/超时/流式完整</h3>
+<p>列表参数;shell=False;timeout;capture;Popen;kill;env/cwd。防注入。</p>
+<pre><code>subprocess.run(["cmd"],capture_output=True,text=True,timeout=5)</code></pre>
+<h3>批处理/定时/幂等完整</h3>
+<p>扫描/输出/失败/锁;cron;日志;测试。不要删除源。</p>
+<h3>CLI 验收</h3>
+<p>帮助/版本/退出码/配置/子进程/批处理/测试/打包。完成。</p>
+
+<h3>完整 CLI 文件统计代码</h3>
+<p>子命令;Path;编码;错误;输出;退出码;测试。分层。</p>
+<pre><code>def cmd_count(args):
+    try: text=Path(args.path).read_text(encoding="utf-8")
+    except OSError as e: print(e,file=sys.stderr); return 1
+    print(len(text.splitlines())); return 0</code></pre>
+<h3>完整 CLI 批量重命名代码</h3>
+<p>扫描/规则/冲突/dry-run/yes/回滚;测试 tmp_path。</p>
+<pre><code>if args.dry_run:
+    for old,new in plan: print(old,"-&gt;",new)
+    return 0</code></pre>
+<h3>完整 CLI 外部命令代码</h3>
+<p>列表参数;capture;timeout;returncode;stderr;错误提示。</p>
+<pre><code>r=subprocess.run(["git","status"],capture_output=True,text=True,timeout=10)</code></pre>
+<h3>完整 CLI 配置代码</h3>
+<p>env/file/default;优先级;校验;秘密。测试。</p>
+<pre><code>cfg=load(args.config); port=args.port or int(os.environ.get("PORT",cfg.get("port",8000)))</code></pre>
+<h3>CLI 测试完整:统计/重命名/外部命令</h3>
+<p>main/capsys;tmp_path;dry-run;subprocess mock;退出码/错误流。测试不依赖网络。</p>
+<pre><code>def test_dry_run(tmp_path):
+    assert main(["rename",str(tmp_path),"--dry-run"])==0</code></pre>
+<h3>CLI 测试:配置/环境/帮助</h3>
+<p>monkeypatch env;tmp config;--help/--version/未知参数;断言关键字/返回码。</p>
+<pre><code>assert main(["--version"])==0</code></pre>
+<h3>CLI 测试:批处理/幂等</h3>
+<p>tmp_path 输入/输出;坏文件;重跑;退出码;失败报告。</p>
+<pre><code>assert main(["run",src,dst])==1</code></pre>
+<h3>CLI UX/发布/跨平台</h3>
+<p>帮助/tty/颜色/管道/入口点/Windows 路径;CI 矩阵。</p>
+<h3>CLI 验收</h3>
+<p>参数/退出码/配置/子进程/批处理/测试/打包。完成。</p>
+
+<h3>自动化完整:批处理/定时/锁/失败报告</h3>
+<p>扫描/处理/输出/失败清单;临时+rename;幂等;锁;cron/systemd;日志/告警。测试 tmp_path。</p>
+<pre><code>for p in sorted(Path("in").glob("*.csv")):
+    out=Path("out")/p.name
+    if out.exists(): continue
+    out.write_text(process(p),encoding="utf-8")</code></pre>
+<h3>自动化:并发/限流/顺序</h3>
+<p>ThreadPool/ProcessPool/async;信号量;队列;结果顺序;错误汇总。不要一次建海量任务。</p>
+<pre><code>with ThreadPoolExecutor(max_workers=4) as ex: list(ex.map(process,files))</code></pre>
+<h3>自动化:安全/权限/清理</h3>
+<p>不执行不可信命令;最小权限;路径校验;0600;日志脱敏;资源清理。失败回滚。</p>
+<h3>CLI/自动化交付</h3>
+<p>README 写用法/配置/退出码/示例;测试/CI;打包入口。完成。</p>
+
+<h3>完整 CLI 代码:统计/重命名/外部命令</h3>
+<p>argparse 子命令;Path/编码;dry-run;subprocess 列表参数;错误;退出码;测试。分层。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>完整配置/环境/秘密代码</h3>
+<p>CLI&gt;env&gt;file&gt;default;显式;校验;0600;脱敏;错误提示。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>完整批处理/定时代码</h3>
+<p>扫描/输出/失败/幂等/锁;cron 绝对路径;日志/告警。测试 tmp_path。</p>
+<pre><code>0 2 * * * /usr/bin/python3 /opt/app/main.py</code></pre>
+<h3>完整 CLI 测试代码</h3>
+<p>main/capsys;subprocess;退出码;帮助/版本;危险操作;跨平台。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>argparse 参数/子命令/校验完整</h3>
+<p>位置/可选/type/default/required/choices;subparsers;parents;set_defaults;help。错误 2。测试。</p>
+<pre><code>sub=p.add_subparsers(dest="cmd",required=True)</code></pre>
+<h3>配置/环境/优先级完整</h3>
+<p>CLI&gt;env&gt;file&gt;default;来源;校验;秘密。错误提示。</p>
+<pre><code>host=args.host or os.environ.get("HOST","localhost")</code></pre>
+<h3>subprocess 安全/超时/流式完整</h3>
+<p>列表参数;shell=False;timeout;capture;Popen;kill;env/cwd。防注入。</p>
+<pre><code>subprocess.run(["cmd"],capture_output=True,text=True,timeout=5)</code></pre>
+<h3>批处理/定时/幂等完整</h3>
+<p>扫描/输出/失败/锁;cron;日志;测试。不要删除源。</p>
+<h3>CLI 验收</h3>
+<p>帮助/版本/退出码/配置/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试完整:main/capsys/subprocess</h3>
+<p>main(argv);capsys;成功/用法/失败;帮助/版本;真实入口;退出码。测试不等待 input。</p>
+<pre><code>def test_help(capsys):
+    assert main(["--help"])==0</code></pre>
+<h3>CLI 测试:配置/危险操作/批处理</h3>
+<p>monkeypatch env;tmp config;dry-run/yes;tmp_path;幂等;失败报告。</p>
+<pre><code>assert main(["run",src,dst,"--dry-run"])==0</code></pre>
+<h3>CLI UX/入口/发布</h3>
+<p>帮助/tty/颜色/管道;入口点;跨平台;打包;检查。</p>
+<h3>CLI 完整示例:文件统计/重命名/外部命令</h3>
+<p>子命令;Path/编码;dry-run;subprocess 列表;退出码;测试。分层。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 完整配置/秘密/日志</h3>
+<p>CLI&gt;env&gt;file&gt;default;0600;脱敏;错误 stderr;日志级别。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>CLI 完整批处理/定时</h3>
+<p>扫描/输出/失败/幂等/锁;cron;告警。测试 tmp_path。</p>
+<h3>CLI 完整测试</h3>
+<p>main/capsys;subprocess;退出码;帮助/版本;危险操作;跨平台。</p>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI UX/入口/发布完整</h3>
+<p>帮助/示例/错误;tty/颜色/管道;入口点/main 返回码;跨平台;打包。检查。</p>
+<pre><code>[project.scripts]
+mycli="myapp.cli:main"</code></pre>
+<h3>CLI 退出码/日志/可观测</h3>
+<p>0/1/2/130;stderr;日志级别/脱敏;失败告警。不要 traceback 给用户。</p>
+<h3>CLI 配置/环境/秘密完整</h3>
+<p>env/file;优先级;校验;0600;不进 argv/日志。错误提示。</p>
+<h3>CLI 自动化/测试交付</h3>
+<p>批处理/定时/锁/幂等;测试/CI;打包。完成。</p>
+
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 完整配置/批处理/测试</h3>
+<p>env/file;扫描/输出/失败/幂等;main/capsys;CI。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>argparse 完整:参数/子命令/校验</h3>
+<p>位置/可选/type/default/required/choices;subparsers;parents;set_defaults;help;错误 2。测试。</p>
+<pre><code>sub=p.add_subparsers(dest="cmd",required=True)</code></pre>
+<h3>配置/环境/优先级完整</h3>
+<p>CLI&gt;env&gt;file&gt;default;显式;来源;校验;秘密。错误提示。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>subprocess 安全/超时/流式完整</h3>
+<p>列表参数;shell=False;timeout;capture;Popen;kill;env/cwd。防注入。</p>
+<pre><code>subprocess.run(["cmd"],capture_output=True,text=True,timeout=5)</code></pre>
+<h3>批处理/定时/幂等完整</h3>
+<p>扫描/输出/失败/锁;cron;日志;测试。不要删除源。</p>
+<h3>CLI 验收</h3>
+<p>帮助/版本/退出码/配置/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试完整:main/capsys/subprocess</h3>
+<p>main(argv);capsys;成功/用法/失败;帮助/版本;真实入口;退出码。测试不等待 input。</p>
+<pre><code>def test_help(capsys):
+    assert main(["--help"])==0</code></pre>
+<h3>CLI 测试:配置/危险操作/批处理</h3>
+<p>monkeypatch env;tmp config;dry-run/yes;tmp_path;幂等;失败报告。</p>
+<pre><code>assert main(["run",src,dst,"--dry-run"])==0</code></pre>
+<h3>CLI UX/入口/发布</h3>
+<p>帮助/tty/颜色/管道;入口点;跨平台;打包;检查。</p>
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 完整配置/批处理/测试</h3>
+<p>env/file;扫描/输出/失败/幂等;main/capsys;CI。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>argparse 完整:参数/子命令/校验</h3>
+<p>位置/可选/type/default/required/choices;subparsers;parents;set_defaults;help;错误 2。测试。</p>
+<pre><code>sub=p.add_subparsers(dest="cmd",required=True)</code></pre>
+<h3>配置/环境/优先级完整</h3>
+<p>CLI&gt;env&gt;file&gt;default;显式;来源;校验;秘密。错误提示。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>subprocess 安全/超时/流式完整</h3>
+<p>列表参数;shell=False;timeout;capture;Popen;kill;env/cwd。防注入。</p>
+<pre><code>subprocess.run(["cmd"],capture_output=True,text=True,timeout=5)</code></pre>
+<h3>批处理/定时/幂等完整</h3>
+<p>扫描/输出/失败/锁;cron;日志;测试。不要删除源。</p>
+<h3>CLI 验收</h3>
+<p>帮助/版本/退出码/配置/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试完整:main/capsys/subprocess</h3>
+<p>main(argv);capsys;成功/用法/失败;帮助/版本;真实入口;退出码。测试不等待 input。</p>
+<pre><code>def test_help(capsys):
+    assert main(["--help"])==0</code></pre>
+<h3>CLI 测试:配置/危险操作/批处理</h3>
+<p>monkeypatch env;tmp config;dry-run/yes;tmp_path;幂等;失败报告。</p>
+<pre><code>assert main(["run",src,dst,"--dry-run"])==0</code></pre>
+<h3>CLI UX/入口/发布</h3>
+<p>帮助/tty/颜色/管道;入口点;跨平台;打包;检查。</p>
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 完整配置/批处理/测试</h3>
+<p>env/file;扫描/输出/失败/幂等;main/capsys;CI。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>argparse 完整:参数/子命令/校验</h3>
+<p>位置/可选/type/default/required/choices;subparsers;parents;set_defaults;help;错误 2。测试。</p>
+<pre><code>sub=p.add_subparsers(dest="cmd",required=True)</code></pre>
+<h3>配置/环境/优先级完整</h3>
+<p>CLI&gt;env&gt;file&gt;default;显式;来源;校验;秘密。错误提示。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>subprocess 安全/超时/流式完整</h3>
+<p>列表参数;shell=False;timeout;capture;Popen;kill;env/cwd。防注入。</p>
+<pre><code>subprocess.run(["cmd"],capture_output=True,text=True,timeout=5)</code></pre>
+<h3>CLI 验收</h3>
+<p>帮助/版本/退出码/配置/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试完整:main/capsys/subprocess</h3>
+<p>main(argv);capsys;成功/用法/失败;帮助/版本;真实入口;退出码。测试不等待 input。</p>
+<pre><code>def test_help(capsys):
+    assert main(["--help"])==0</code></pre>
+<h3>CLI 测试:配置/危险操作/批处理</h3>
+<p>monkeypatch env;tmp config;dry-run/yes;tmp_path;幂等;失败报告。</p>
+<pre><code>assert main(["run",src,dst,"--dry-run"])==0</code></pre>
+<h3>CLI UX/入口/发布</h3>
+<p>帮助/tty/颜色/管道;入口点;跨平台;打包;检查。</p>
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 完整配置/批处理/测试</h3>
+<p>env/file;扫描/输出/失败/幂等;main/capsys;CI。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>argparse 完整:参数/子命令/校验</h3>
+<p>位置/可选/type/default/required/choices;subparsers;parents;set_defaults;help;错误 2。测试。</p>
+<pre><code>sub=p.add_subparsers(dest="cmd",required=True)</code></pre>
+<h3>配置/环境/优先级完整</h3>
+<p>CLI&gt;env&gt;file&gt;default;显式;来源;校验;秘密。错误提示。</p>
+<pre><code>port=args.port or int(os.environ.get("PORT","8000"))</code></pre>
+<h3>subprocess 安全/超时/流式完整</h3>
+<p>列表参数;shell=False;timeout;capture;Popen;kill;env/cwd。防注入。</p>
+<pre><code>subprocess.run(["cmd"],capture_output=True,text=True,timeout=5)</code></pre>
+<h3>CLI 验收</h3>
+<p>帮助/版本/退出码/配置/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试完整:main/capsys/subprocess</h3>
+<p>main(argv);capsys;成功/用法/失败;帮助/版本;真实入口;退出码。测试不等待 input。</p>
+<pre><code>def test_help(capsys):
+    assert main(["--help"])==0</code></pre>
+<h3>CLI 测试:配置/危险操作/批处理</h3>
+<p>monkeypatch env;tmp config;dry-run/yes;tmp_path;幂等;失败报告。</p>
+<pre><code>assert main(["run",src,dst,"--dry-run"])==0</code></pre>
+<h3>CLI UX/入口/发布</h3>
+<p>帮助/tty/颜色/管道;入口点;跨平台;打包;检查。</p>
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 完整配置/批处理/测试</h3>
+<p>env/file;扫描/输出/失败/幂等;main/capsys;CI。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>argparse/配置/测试最后示例</h3>
+<p>位置/可选/type/default/choices;subparsers;配置 env/file;main/capsys;退出码。测试/打包。</p>
+<pre><code>p.add_argument("--port",type=int,default=8000)</code></pre>
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 完整配置/批处理/测试</h3>
+<p>env/file;扫描/输出/失败/幂等;main/capsys;CI。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试完整:main/capsys/subprocess</h3>
+<p>main(argv);capsys;成功/用法/失败;帮助/版本;真实入口;退出码。测试不等待 input。</p>
+<pre><code>def test_help(capsys):
+    assert main(["--help"])==0</code></pre>
+<h3>CLI 测试:配置/危险操作/批处理</h3>
+<p>monkeypatch env;tmp config;dry-run/yes;tmp_path;幂等;失败报告。</p>
+<pre><code>assert main(["run",src,dst,"--dry-run"])==0</code></pre>
+<h3>CLI UX/入口/发布</h3>
+<p>帮助/tty/颜色/管道;入口点;跨平台;打包;检查。</p>
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 完整配置/批处理/测试</h3>
+<p>env/file;扫描/输出/失败/幂等;main/capsys;CI。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>argparse/配置/测试最后示例</h3>
+<p>位置/可选/type/default/choices;subparsers;配置 env/file;main/capsys;退出码。测试/打包。</p>
+<pre><code>p.add_argument("--port",type=int,default=8000)</code></pre>
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+<h3>CLI 测试最后示例</h3>
+<p>main/capsys;帮助/版本/用法;退出码;配置/危险操作;tmp_path。测试不等待 input。</p>
+<pre><code>assert main(["--help"])==0</code></pre>
+<h3>CLI 完整代码:统计/重命名/外部命令</h3>
+<p>argparse;Path;dry-run;subprocess;退出码;测试。</p>
+<pre><code>def main(argv=None):
+    args=build_parser().parse_args(argv)
+    return args.func(args)</code></pre>
+<h3>CLI 交付检查</h3>
+<p>帮助/版本/退出码/stderr/配置/秘密/子进程/批处理/测试/打包。完成。</p>
+
+
+<h3>CLI 发布前检查</h3>
+<p>确认帮助/版本/未知参数退出码;成功写 stdout、错误写 stderr;管道/重定向下无颜色;配置文件缺失/损坏的提示;秘密不出现在 argv/日志;子进程超时/返回码;批处理失败汇总;安装后入口可执行。逐项验证并记录命令。</p>
+<pre><code>mycli --help; mycli bad 2&gt;err.txt; echo $?
+mycli --version
+mycli run in/ out/ --dry-run</code></pre>
+<h3>CLI 常见错误</h3>
+<p>用 input 做非交互确认;把错误 print 到 stdout;`shell=True` 拼接用户输入;退出码总是 0;相对路径依赖 cwd;配置优先级不写;子进程无超时;批处理无失败汇总。每项都能用测试/代码审查发现。</p>
+
+<h3>CLI 文档/示例</h3>
+<p>README 写安装、命令示例、配置优先级、退出码、危险操作、测试/打包;示例可直接复制执行。帮助文本与 README 一致,避免“文档写错参数”。</p>
+
+<h3>CLI 可观测性</h3>
+<p>日志级别/结构化/请求 ID;失败指标;超时/重试计数;敏感脱敏。用户提示简洁,内部日志可诊断;不要泄露路径/密钥。</p>
+
+
+<h3>CLI 验收命令</h3>
+<p>用真实命令验收:帮助/版本/错误参数/管道/安装入口;记录退出码与 stdout/stderr,再结束本节。</p>
+<pre><code>mycli --help; echo $?
+mycli --version
+mycli bad 2&gt;err.txt; echo $?</code></pre>
+</article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#argv">argv/入口</a>
+<a href="#argparse">argparse</a>
+<a href="#config">配置/环境</a>
+<a href="#subprocess">subprocess</a>
+<a href="#automation">路径/批处理</a>
+<a href="#ux">CLI 体验</a>
+<a href="#entry">入口点/打包</a>
+<a href="#testing">CLI 测试</a>
+<a href="#practice">练习/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">

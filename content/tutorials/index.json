@@ -1925,6 +1925,26 @@
       "next": null,
       "type": "lesson",
       "order": 97
+    },
+    {
+      "lessonId": "python.cli",
+      "tutorialId": "python",
+      "chapter": "命令行与自动化",
+      "title": "命令行与自动化",
+      "outcome": "argv/argparse/配置/subprocess/批处理/测试",
+      "category": "Python",
+      "canonical": "/python/py-cli/",
+      "aliases": [],
+      "coverId": "cover:py-cli",
+      "coverPath": "/shared/covers/py-cli.svg",
+      "coverAlt": "Python CLI",
+      "sourceRef": "/python/py-cli/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 98
     }
   ]
 }
