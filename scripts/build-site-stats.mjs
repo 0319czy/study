@@ -12,4 +12,9 @@ for(const p of pages){
 }
 const out={registeredLessons:pagesFound,registeredPages:pagesFound,registeredChars:chars,generatedAt:new Date().toISOString()};
 writeFileSync('data/site-stats.json',JSON.stringify(out,null,2)+'\n');
+// 同步首页静态回退值(JS 仍会实时读取 JSON)
+let home=readFileSync('index.html','utf8');
+home=home.replace(/(data-site-stat="registeredLessons">)[^<]*(<\/b>)/, `$1${out.registeredLessons}$2`);
+home=home.replace(/(data-site-stat="registeredChars">)[^<]*(<\/b>)/, `$1${out.registeredChars.toLocaleString('zh-CN')}$2`);
+writeFileSync('index.html',home);
 console.log('已注册知识点 '+out.registeredLessons+' / 页面 '+pagesFound+' / 正文字符 '+chars.toLocaleString());
