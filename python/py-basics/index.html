@@ -321,9 +321,6 @@ def g():
     x = 3
 g(); print(x)  # 3
 </code></pre>
-<h3>对象引用与可变性的实际影响</h3>
-<p>变量名绑定对象;函数参数传递对象引用。不可变对象“修改”会创建新对象;可变对象原地改会影响所有引用。默认参数不要用可变对象(见函数节)。用 `id()` 观察身份,用 `is` 比较单例。</p>
-
 <h3>闭包与函数对象</h3>
 <p>函数内定义函数,内层可读外层变量(闭包);修改外层用 nonlocal。函数可赋值/作为参数/返回;lambda 是单表达式匿名函数。闭包捕获变量(不是值),循环里创建函数要注意晚绑定。</p>
 <pre><code>def make_adder(n):
@@ -530,12 +527,6 @@ s = " Hello,  World! "
 clean = s.strip().lower().translate(str.maketrans("", "", string.punctuation))
 print(clean)  # hello  world
 </code></pre>
-<h3>f-string 表达式/调试</h3>
-<p>f-string 内可放表达式/函数调用/格式;`=` 调试 `f"{x=}"`;嵌套引号用不同引号。不要在 f-string 里做副作用/复杂逻辑。</p>
-<pre><code>x = 7
-print(f"{x=} {x*x=} {x:03d}")
-</code></pre>
-
 <h3>Unicode 规范化、码点与字节</h3>
 <p>str 是码点序列;同一视觉字符可能有组合形式,比较/存储前用 `unicodedata.normalize("NFC", s)`。`ord/chr` 码点;`len` 码点数不等于用户感知字符数(grapheme);bytes 是编码后的字节。UTF-8 中文 3 字节,emoji 4 字节。</p>
 <pre><code>import unicodedata
@@ -1007,9 +998,6 @@ class T(unittest.TestCase):
     def test_add(self): self.assertEqual(add(1,2),3)
 if __name__ == "__main__": unittest.main()
 </code></pre>
-<h3>代码风格/静态检查</h3>
-<p>PEP 8;4 空格;命名;导入分组;避免裸 except/可变默认;用 ruff/flake8/black 自动检查/格式化。类型注解可选,下一节 OOP/测试展开。</p>
-
 <h3>日志/警告/调试输出</h3>
 <p>`print` 临时;`logging` 分级/格式/输出;`warnings.warn` 提示弃用;`assert` 开发自检。库代码不要配置全局 logging;应用入口配置。</p>
 <pre><code>import logging
@@ -1023,9 +1011,6 @@ logging.info("start")</code></pre>
 <pre><code>import timeit
 print(timeit.timeit("sum(range(1000))", number=1000))
 </code></pre>
-<h3>常见误解</h3>
-<p>“Python 慢所以不能用” → 多数瓶颈在 IO/算法,不是语法;`is` 比 `==` 快但语义不同;`list` 推导不一定总比循环快;`deepcopy` 安全但慢;异常不是控制流。先测量再判断。</p>
-
 <h3>对象协议与数据模型(深度)</h3>
 <p>Python 的对象行为由特殊方法(dunder)定义:`__repr__` 调试表示、`__str__` 用户表示、`__eq__` 相等、`__hash__` 哈希、`__len__/__bool__` 真值、`__iter__/__next__` 迭代、`__enter__/__exit__` 上下文。实现一致:相等的对象哈希应相同;重写 `__eq__` 默认使对象不可哈希,需要显式 `__hash__`。不要滥用运算符重载。</p>
 <pre><code>class User:
@@ -1111,9 +1096,6 @@ else:
 leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 print("leap" if leap else "common")
 </code></pre>
-<h3>运行检查</h3>
-<p>脚本能运行;缩进一致;输入非法不崩;格式化正确;知道可变/不可变;能读 traceback;能用 help/dir。做到这些,基础节完成,进入容器/控制流。</p>
-
 <h3>综合小练习:成绩统计</h3>
 <p>读入若干成绩(空格/逗号分隔),输出人数/平均/最高/最低/及格率;处理空输入/非法数字/超范围。用列表/循环/格式化/异常。</p>
 <pre><code>raw = input("scores: ").replace(",", " ").split()
@@ -1127,9 +1109,6 @@ if scores:
 else:
     print("no valid scores")
 </code></pre>
-<h3>基础语法检查表</h3>
-<p>能运行;输入校验;字符串/数字转换;条件/循环边界;格式化;异常处理;知道可变/不可变。达到后进入容器/函数小节。</p>
-
 <h3>练习:命令行小工具</h3>
 <p>读参数/输入,做单位换算/成绩统计/文本统计;要求:输入校验、错误提示、格式化输出、函数拆分。示例:统计一行文本的字符/单词/数字个数。</p>
 <pre><code>line = input("text: ")
@@ -1211,9 +1190,7 @@ c = a + [4]       # 新列表
 print(a, c)       # [1,2,3] [1,2,3,4]</code></pre>
 <p>把这四问用在每个函数/容器/异常上,基础语法就不仅是“会写”,而是“能解释”。完成本小节后,进入容器/函数/模块,继续用同一模型分析。</p>
 
-<h3>基础语法自测</h3>
-<p>1) `is` 与 `==`;2) 可变默认参数;3) 浅/深拷贝;4) 闭包晚绑定;5) 浮点精度/Decimal;6) Unicode 码点/字节;7) 迭代器/生成器;8) 异常链/with;9) 对象协议;10) 输入校验。能写最小代码解释,再做下一节。</p>
-<h3>把示例整理成可运行脚本</h3><p>把本页的输入/字符串/容器/异常示例合并成 `basics_demo.py`,加 `main()` 与参数,运行并记录输出;再故意输入非法值,确认错误提示/退出码。能复现,才算掌握。</p><h3>基础节收束</h3><p>基础节目标 3 万字;完成标准是能独立写/运行/调试一个读写文件、处理输入、输出报告的小脚本,并解释每个对象/作用域/异常。</p><h3>运行确认清单</h3><p>基础节 3 万字完成;检查语法/运行示例/记录输出,再进入容器与函数。</p><h3>运行前的静态检查与最小验收</h3>
+<h3>运行前的静态检查与最小验收</h3>
 <p>提交脚本前至少做三件事:用 `python3 -m py_compile app.py` 检查语法;用 `python3 -W error app.py` 把警告当错误跑一次;用最小输入/空输入/非法输入各跑一次并检查退出码。静态检查发现语法/缩进问题,运行检查发现路径/编码/异常处理问题;两者不能互相替代。</p>
 <pre><code>python3 -m py_compile app.py
 python3 -W error app.py &lt; input.txt

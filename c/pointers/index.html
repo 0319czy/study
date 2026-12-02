@@ -593,9 +593,6 @@ for (size_t i=0;i&lt;sizeof cmds/sizeof cmds[0];i++)
 <p>C 没有异常。函数用返回值表示成功/失败(0/-1 或 enum),输出参数返回数据;复杂错误用错误码结构。`errno` 只对部分库函数有效,调用前清零、失败后立即读。不要用返回值同时表示“长度”和“错误”(如 -1 与 size_t 冲突)。</p>
 <pre><code>int read_all(int fd, void *buf, size_t n, size_t *out);
 /* 返回 0 成功,负 errno;out 实际读取 */</code></pre>
-<h3>回调中的错误传播</h3>
-<p>回调返回 int 错误码,调用者决定停止/继续;回调里的 `void *ctx` 可带错误状态。不要用全局 errno 跨回调传递;不要 longjmp 跨资源清理(除非非常清楚)。</p>
-
 <h3>回调/函数指针的生命周期</h3>
 <p>注册回调时,回调函数必须一直有效;`ctx` 必须活到注销/调用结束。对象销毁前注销回调,避免悬空函数/上下文。多线程回调要同步;不要在回调里 free 正在遍历的容器。</p>
 <pre><code>register_cb(obj, on_event, ctx);
@@ -628,9 +625,6 @@ int main(void) {
 <p>局部变量在函数返回时失效;`static`/全局整个程序有效;`malloc` 直到 free。指向已失效对象的指针是悬空指针,读写是 UB。不要把局部变量地址存到全局/返回;不要 free 后继续使用。</p>
 <pre><code>int *bad(void){ int x=1; return &amp;x; } /* 悬空 */
 static int g=1; int *ok(void){ return &amp;g; }</code></pre>
-<h3>栈与堆的选择</h3>
-<p>小、短生命周期、大小编译期已知 → 栈/静态数组;大、运行时才知道大小、需要跨函数存活 → 堆。堆分配慢、会碎片、要手动释放;嵌入式中尽量静态分配/对象池。栈很小(几 KB~几 MB),大数组放栈会溢出。</p>
-
 <h3>栈帧、递归深度与缓冲区溢出</h3>
 <p>每次函数调用建立栈帧:返回地址、保存寄存器、参数、局部变量。递归每层占栈;深度过大/大局部数组会栈溢出。局部数组越界可能改坏返回地址/相邻变量;栈保护(canary)、ASan 能检测一部分。不要用“多开一点数组”代替边界检查。</p>
 <pre><code>void recurse(int n){ char buf[256]; if(n) recurse(n-1); }
@@ -643,9 +637,6 @@ static int g=1; int *ok(void){ return &amp;g; }</code></pre>
 <pre><code>#define REG (*(volatile uint32_t *)0x40000000)
 REG = 1;              /* 每次写都发生 */
 uint32_t v = REG;</code></pre>
-<h3>栈帧与调用约定(概念)</h3>
-<p>调用约定规定参数放寄存器/栈、谁清理、返回值放哪;不同架构/编译器可能不同。C 代码不需要手写,但调试汇编/回调/ABI 时要懂。不要依赖未定义的结构体布局/参数顺序做跨语言调用。</p>
-
 <h3>内存对齐与 packed 结构体</h3>
 <p>结构体成员按对齐排列,可能有填充;`__attribute__((packed))`/`#pragma pack` 去掉填充,但成员可能未对齐,访问慢/异常。协议解析可 packed + 逐字段读取/`memcpy`,不要直接解引用未对齐指针。`offsetof` 查偏移,`sizeof` 含填充。</p>
 <pre><code>struct __attribute__((packed)) Hdr { uint8_t type; uint32_t len; };
@@ -657,9 +648,6 @@ uint32_t len; memcpy(&amp;len, buf+1, 4);</code></pre>
 <h3>栈溢出、guard page 与内存保护</h3>
 <p>栈向下增长,越界写可能覆盖返回地址/相邻变量;OS 用 guard page 在栈末尾设不可访问页,溢出触发段错误。ASan 用红区检测越界。嵌入式无 MMU 时没有 guard page,越界可能静默破坏内存;更要边界检查/栈水位监控。</p>
 <pre><code>void f(void){ char buf[8]; strcpy(buf,"too long"); } /* 溢出 */</code></pre>
-<h3>堆与栈相撞</h3>
-<p>裸机链接脚本把栈放 RAM 一端、堆放另一端;两者相向增长,分配过多会相撞。监控栈水位/堆高水位,给足余量;大缓冲放静态/外部 RAM,避免递归/大局部数组。不要假设“RAM 够大”。</p>
-
 <h3>内存布局与性能:缓存行/局部性</h3>
 <p>连续访问比随机访问快;链表节点分散,遍历有 cache miss;数组/连续块更友好。结构体按访问频率排列,热字段放一起;但不要为了缓存破坏可读性。嵌入式无 cache 时,仍受总线/Flash 等待影响。</p>
 </section>
@@ -788,9 +776,6 @@ User user_clone(const User *src) {
     if (u.name) memcpy(u.name, src-&gt;name, n);
     return u;
 }</code></pre>
-<h3>所有权约定</h3>
-<p>函数注释写清:返回的指针谁释放;借用的指针调用期间有效;结构体销毁时释放哪些成员。没有所有权约定,团队里必然泄漏/双释放。优先“谁分配谁释放”,或提供 `_new/_free` 成对 API。</p>
-
 <h3>链表/树的所有权与释放顺序</h3>
 <p>链表节点 `malloc` 后,链表拥有节点;销毁时从 head 开始逐个保存 next 再 free,不能 free 后还读 next。树销毁用后序遍历:先释放子节点,再释放父节点。共享节点需要引用计数/明确“谁拥有”,否则 double free/泄漏。</p>
 <pre><code>typedef struct Node { struct Node *next; } Node;
@@ -819,9 +804,6 @@ void release(Obj *o){ if(o &amp;&amp; --o-&gt;refs==0) free(o); }</code></pre>
 <p>栈:pop 保存 next 再 free;队列:从 head 出队,更新 head/tail,空队列置 tail=NULL;树:后序释放左右再根。删除节点前先断开链接,避免 free 后还通过链表访问。多线程要加锁/无锁算法,不能只靠所有权。</p>
 <pre><code>typedef struct N { struct N *next; } N;
 void free_list(N *h){ while(h){ N *n=h-&gt;next; free(h); h=n; } }</code></pre>
-<h3>所有权模式:拥有/借用/转移</h3>
-<p>函数参数标注:拥有(负责释放)、借用(不释放)、转移(调用后源失效)。返回堆指针=转移给调用者;返回内部指针=借用。结构体销毁释放拥有成员,不释放借用成员。没有标注时,团队会在“谁 free”上出错。</p>
-
 <h3>哈希表/链表的删除与双重指针</h3>
 <p>删除节点要改前驱的 next;头节点删除要改 head,所以传 `Node **head` 或返回新 head。先保存 next,再 free;删除后调用者不能再用旧指针。哈希表桶内链表同样;扩容/缩容时所有权转移要清晰。</p>
 <pre><code>void remove(Node **head,int v){
@@ -829,12 +811,6 @@ void free_list(N *h){ while(h){ N *n=h-&gt;next; free(h); h=n; } }</code></pre>
   while(*pp &amp;&amp; (*pp)-&gt;v!=v) pp=&amp;(*pp)-&gt;next;
   if(*pp){ Node *dead=*pp; *pp=dead-&gt;next; free(dead); }
 }</code></pre>
-<h3>共享数据的所有权</h3>
-<p>多个结构体共享一块数据时,明确“谁拥有、谁借用、何时释放”。引用计数适用于共享;弱引用避免环;或复制数据(深拷贝)换取简单。不要在两个销毁函数里都 free 同一指针。</p>
-
-<h3>所有权设计检查表</h3>
-<p>每个指针问:谁分配?谁释放?借用多久?是否共享?失败路径是否释放?容器销毁是否释放成员?返回指针是否转移?没有答案就不要写 `free`。把约定写进函数名/注释/测试。</p>
-
 <h3>综合项目:一个安全的动态字符串列表</h3>
 <p>实现 `StrList`:保存 `char **items`、长度、容量;add 复制字符串并扩容,remove 释放对应字符串并前移,free 释放所有字符串和数组。要求:空指针/空串/扩容失败/重复删除/全部释放都可测。这个项目覆盖指针数组、深拷贝、realloc、所有权、错误路径。</p>
 <pre><code>typedef struct { char **v; size_t n, cap; } StrList;
@@ -863,9 +839,6 @@ void list_free(StrList *l){ for(size_t i=0;i&lt;l-&gt;n;i++)free(l-&gt;v[i]); fr
 <p>`-fsanitize=address` 能报越界、use-after-free、double-free、泄漏(LeakSanitizer);`-fsanitize=undefined` 报有符号溢出/移位/空指针等。先跑最小复现,看第一处报告,不要被后续连锁错误干扰。`gdb` 可看崩溃栈;`valgrind` 可查泄漏/非法访问。</p>
 <pre><code>gcc -std=c11 -g -fsanitize=address,undefined main.c -o app
 ASAN_OPTIONS=detect_leaks=1 ./app</code></pre>
-<h3>排查顺序</h3>
-<p>先确认指针是否初始化/是否为 NULL;再看指向对象是否还活着;再看下标/长度/结尾;最后看所有权/释放。每次只改一个点,保留最小复现。不要用“加个 sleep/重启”掩盖内存错误。</p>
-
 <h3>用 gdb/Valgrind 定位内存错误</h3>
 <p>ASan 编译期插桩,报第一处越界/悬空/双重释放;Valgrind 不需要重编译,能查非法读写/泄漏但慢;gdb 用 `run/bt/frame/info locals/x` 看崩溃栈和内存。先复现最小案例,再看第一处错误,不要被后续连锁报告带偏。</p>
 <pre><code>gcc -g -fsanitize=address,undefined main.c -o app
@@ -889,18 +862,12 @@ valgrind --leak-check=full ./test</code></pre>
 <p>`n*size` 溢出会分配过小,随后越界写。分配前检查 `n &gt; SIZE_MAX/size`;长度来自输入时限制上限。`realloc` 大小计算同样;循环计数/下标用 `size_t` 时注意下溢。</p>
 <pre><code>if (n &gt; SIZE_MAX/sizeof *p) return NULL;
 p = malloc(n*sizeof *p);</code></pre>
-<h3>内存测试用例模板</h3>
-<p>每个模块至少测:空指针参数、0 长度、最大长度、扩容、失败注入、重复释放、越界 1 字节、字符串无结尾。用 ASan 跑;用 Valgrind 查泄漏;用 gdb 看崩溃栈。测试要可重复,不依赖手工页面。</p>
-
 <h3>内存错误案例复盘模板</h3>
 <p>每个 bug 记录:现象(崩溃/数据错/泄漏)、最小复现、ASan/Valgrind 第一处报告、根因(越界/悬空/未初始化/双重释放/所有权)、修复、回归测试。不要只写“改好了”;下次同类错误还会出现。</p>
 <pre><code>现象:运行几秒后崩溃
 ASan:heap-use-after-free at list.c:42
 根因:free(node) 后继续读 node-&gt;next
 修复:先保存 next 再 free;回归:10 万次插入/删除</code></pre>
-<h3>测试矩阵</h3>
-<p>指针/内存代码至少测:NULL 参数、0 长度、最大长度、扩容失败、重复释放、越界 1 字节、字符串无结尾、浅拷贝/深拷贝、错误路径释放。用 ASan+Valgrind 跑,CI 可重复;手工只做补充。</p>
-
 <h3>从崩溃到根因:一个完整案例</h3>
 <p>现象:程序运行几分钟后段错误。ASan 报 heap-use-after-free;栈显示遍历链表时读已释放节点。根因:删除节点时先 free 再读 `node-&gt;next`。修复:先保存 next;回归:插入/删除 10 万次 + ASan 通过。记录现象/复现/第一处报告/根因/修复/回归,形成模板。</p>
 <pre><code>Node *next = node-&gt;next;

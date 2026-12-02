@@ -248,8 +248,6 @@ if (p) { p-&gt;type=1; p-&gt;len=len; }</code></pre>
 PacketHead b = a;         /* 值复制 */
 if (a.id==b.id &amp;&amp; a.flags==b.flags) puts("same");</code></pre>
 
-<h3>结构体设计检查清单</h3>
-<p>定义前问:字段是否一起出现?是否需要跨平台/协议?指针成员谁拥有?是否要柔性数组?对齐/大小是否可接受?是否要位域?能否用 enum 代替魔法数?初始化/复制/释放怎么保证?答不清就先画内存布局再写。</p>
 <h3>结构体与文件/网络的分界</h3>
 <p>内存结构可含指针/填充;文件/网络必须固定宽度/字节序/无指针。写 encode/decode,不直接 fwrite/send 结构体。协议加 magic/version/len/crc;接收端校验后再分配/解释。</p>
 
@@ -362,9 +360,6 @@ _Static_assert(sizeof(Head)==14 || sizeof(Head)==16, "padding?");
 <p>热字段放一起;跨线程写同一缓存行不同变量会伪共享。批量处理用 SoA 可能比 AoS 缓存友好;链表遍历随机访问多 cache miss。用性能测量选择,不要凭感觉。结构体对齐/填充也影响数组密度。</p>
 <pre><code>struct AoS { float x,y,z; } a[N];
 struct SoA { float x[N], y[N], z[N]; } s;</code></pre>
-<h3>字节序、位序与序列化检查表</h3>
-<p>序列化:固定宽度、明确字节序、长度、CRC/校验;接收端逐字段读、范围/长度检查;未知字段跳过。不要 `memcpy` 整个结构体到网络。调试用 hex dump 对照协议文档;跨平台测试大端/小端/对齐。</p>
-
 <h3>结构体布局与协议布局分开</h3>
 <p>内存结构体为可读/性能优化;协议布局为跨平台稳定。两者不要混用:协议字段固定宽度/字节序/无填充;内存结构可以指针/对齐/填充。需要转换时写 encode/decode 函数,逐字段转换。</p>
 <pre><code>typedef struct { uint32_t id; uint16_t len; } MemMsg;
@@ -548,9 +543,6 @@ const char *name(int s){ return (s&gt;=0&amp;&amp;s&lt;3)?names[s]:"unknown"; }<
     union { int i; char *s; } u;
 } Value;
 void free_value(Value *v){ if(v-&gt;tag==STR) free(v-&gt;u.s); }</code></pre>
-<h3>enum 的持久化与兼容</h3>
-<p>enum 值写入文件/协议要固定数值,不要依赖声明顺序;新增值放末尾/保留旧值;读取时校验范围/映射。字符串用表映射,未知返回错误。不要把 enum 当位掩码,除非值设计为 2 的幂。</p>
-
 <h3>变体数据的复制/释放/序列化</h3>
 <p>tagged union 的复制要按 tag 深拷贝指针成员;释放按 tag;序列化先写 tag 再写有效成员。未知 tag 拒绝。不要直接 memcpy 含指针的 union。</p>
 <pre><code>Value clone(const Value *v){
@@ -646,9 +638,6 @@ reg = (reg &amp; ~(0x7u&lt;&lt;8)) | ((v&amp;0x7u)&lt;&lt;8);</code></pre>
 <pre><code>assert(set_bit(0,0)==1u);
 assert(clear_bit(0xFFu,7)==0x7Fu);
 assert(rotl(0x80000001u,1)==0x00000003u);</code></pre>
-<h3>位图/集合/权限的内存布局</h3>
-<p>位图按字节数组,bit i 在 `i/8` 字节的 `i%8` 位;跨字节操作要小心。权限用 32 位,超过用数组。遍历所有位:`for i 0..N-1 if(get(i))`;不要越界。</p>
-
 <h3>CRC/校验与位运算测试向量</h3>
 <p>CRC 参数(多项式/初值/反射/异或)必须与协议一致;用已知向量测试;不要只测全 0。校验失败要丢弃/记录,不能继续按有效数据解释。位运算测试 0/全1/边界,打印二进制。</p>
 <pre><code>assert(crc8((const uint8_t*)"123456789",9)==0xF4); /* 示例:按你的多项式核 */
@@ -708,9 +697,6 @@ REG = v;</code></pre>
 <pre><code>struct Flags { unsigned a:1, b:2, c:5; };
 _Static_assert(sizeof(struct Flags)&lt;=sizeof(unsigned), "unexpected");
 </code></pre>
-<h3>外设寄存器读写与内存屏障</h3>
-<p>`volatile` 防止优化掉访问,但不保证顺序/原子;需要内存屏障/设备特定指令。写寄存器后可能需要读回/延时;清中断标志按手册顺序。多核共享要锁/原子;不要用普通变量模拟寄存器。</p>
-
 <h3>位域替代:掩码 + 移位 + 静态断言</h3>
 <p>为了可移植,寄存器/协议用掩码宏;内部节省 RAM 可用位域但加测试/断言。读-改-写用临时变量,清/置位;多任务加锁。位域不能取地址,不能作为 `scanf` 目标。</p>
 <pre><code>#define FIELD_GET(r) (((r)&gt;&gt;8)&amp;0x7u)
@@ -798,9 +784,6 @@ int decode(const uint8_t *b,size_t n,Hdr *h,const uint8_t **payload){
 <p>写一个设备配置结构体(magic/version/len/crc + 字段),实现 save/load(逐字段、字节序、CRC、版本迁移);写协议头编解码(flags 位);写状态机(enum + 位标志);写位图管理 64 个资源。每项写最小测试/ASan。</p>
 <pre><code>typedef struct { uint32_t magic, version, len, crc; uint16_t flags; int mode; } Cfg;
 #define CFG_MAGIC 0x31434647u</code></pre>
-<h3>验收标准</h3>
-<p>能解释每个字段的宽度/对齐/所有权/位含义;能写/读协议并处理错长度/CRC/未知类型;能实现链表/树/位图并释放;能用 ASan 找到一次越界/泄漏。做到再进入文件与构建。</p>
-
 <h3>完整小项目:配置+协议+状态机+位图</h3>
 <p>配置:magic/version/len/crc+字段,save/load/迁移;协议:头+payload,encode/decode+校验;状态机:enum+事件+位标志;位图:64 资源。全部逐字段/固定宽度,写测试。这个项目把本门所有知识点串起来。</p>
 <pre><code>typedef struct { uint32_t magic, version, len, crc; uint16_t flags; int mode; } Cfg;

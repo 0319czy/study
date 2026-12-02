@@ -212,9 +212,6 @@ fclose(f);</code></pre>
 <p>小文件一次读/写;大文件分块;随机访问用 fseek/mmap;日志追加用 O_APPEND。用 `time`/`strace -c` 看系统调用/耗时;不要凭感觉“优化”。缓冲太小系统调用多,太大占内存;先正确再优化。</p>
 <pre><code>time ./app
 strace -c ./app</code></pre>
-<h3>文件描述符泄漏与 EMFILE</h3>
-<p>每个 open/fopen 都要关闭;循环里泄漏会 EMFILE。用 `lsof -p PID` 查;RAII 不可用,C 用 goto cleanup/单一出口。fd 上限 `ulimit -n`;必要时提高但先修泄漏。</p>
-
 <h3>文件 IO 完整封装示例</h3>
 <p>封装 `file_read_all/file_write_all/file_read_line`;处理 EINTR/部分读写/最大长度;返回错误码;关闭资源。调用者不直接碰 FILE。读整个文件前检查大小上限,防超大分配;写用临时文件+rename。</p>
 <pre><code>int file_read_all(const char *path, char **out, size_t *len) {
@@ -300,9 +297,6 @@ while ((c=fgetc(f))!=EOF){ bytes++; if(c=='\n') lines++; }</code></pre>
 <p>复杂格式(CSV/JSON/日志)用状态机:状态(字段/引号/转义/注释)、输入字符、动作;错误要能跳过坏行/报告行号。不要用一堆 `strtok` 嵌套;不要假设字段数固定。保留原始行用于报错。</p>
 <pre><code>enum { FIELD, QUOTED, ESCAPE } st;
 for (char *p=line; *p; p++) { /* 按状态处理 */ }</code></pre>
-<h3>换行/编码/大小写</h3>
-<p>Windows `\r\n` vs Unix `\n`;读取去掉 `\r`;写入选择目标平台/协议。UTF-8 多字节,大小写转换不能用 `toupper` 逐字节;需要 Unicode 库。路径大小写敏感差异。</p>
-
 <h3>项目:日志统计器(行/级别/错误)</h3>
 <p>逐行读,去换行,按空格/方括号解析时间/级别/消息;统计总行/各级别/错误关键词;输出汇总。大文件不保存全内容;坏行计数并跳过。`fgets` 超长行分片要处理。</p>
 <pre><code>if (strstr(line,"ERROR")) errors++;
@@ -319,9 +313,6 @@ while(p &amp;&amp; n&lt;8){ fields[n++]=p; p=strtok(NULL,","); }</code></pre>
 <pre><code>/* CSV 状态机骨架 */
 enum { FIELD, IN_QUOTES, AFTER_QUOTE };
 for (char *p=line; *p; p++) { /* 根据状态处理 , " \n */ }</code></pre>
-<h3>日志格式与解析</h3>
-<p>固定格式 `时间 级别 模块 消息`;解析用空格/分隔符;级别映射 enum;时间解析失败保留原文。日志轮转后文件句柄/路径处理;不要边写边删同一文件。</p>
-
 <h3>日志解析器完整示例</h3>
 <p>格式:`2026-12-02 10:00:00 INFO module message`;用 sscanf 固定格式或手工分割;时间解析失败计 bad;级别映射;消息可含空格。大文件逐行;输出统计。不要用 `%s` 读不定长消息;用剩余行。</p>
 <pre><code>char ts[20], level[8], module[32];
@@ -394,9 +385,6 @@ fwrite(&amp;be,4,1,f);
 <h3>文件头/记录/索引的设计</h3>
 <p>头:magic/version/endian/header_size/record_count/crc。记录:固定长度或长度前缀。索引:offset 数组/排序键;更新记录要处理空间/碎片。读取校验边界,防超大长度分配。</p>
 <pre><code>if (len &gt; MAX_REC || len &gt; remaining) return -1;</code></pre>
-<h3>内存映射文件与注意事项</h3>
-<p>`mmap` 适合随机访问;文件可为空/超内存;访问越界 SIGBUS;修改后 msync;关闭前 munmap。多个进程写同一映射要同步/锁。不要用 mmap 替代流式处理小内存设备。</p>
-
 <h3>项目:二进制配置 encode/decode</h3>
 <p>头:magic/version/len/crc;字段固定宽度;编码逐字段写大端/小端;解码先校验长度/魔数/版本/CRC,再读字段;损坏回退默认。写临时文件+rename;读旧版本按 len 迁移。</p>
 <pre><code>typedef struct { uint32_t magic, version, len, crc; int32_t mode; } Cfg;
@@ -414,18 +402,12 @@ fseeko(f, (off_t)i*sizeof(Rec), SEEK_SET);</code></pre>
   while(n--){ c^=*p++; for(int i=0;i&lt;8;i++) c=(c&gt;&gt;1)^(0xEDB88320u&amp;-(c&amp;1)); }
   return ~c;
 }</code></pre>
-<h3>大端/小端与浮点</h3>
-<p>整数用移位/hton;浮点先转 IEEE754 位模式再按整数序;NaN/Inf 特殊。协议版本升级不要改变字段宽度/含义;新增字段放末尾。</p>
-
 <h3>二进制记录文件完整示例</h3>
 <p>文件头 magic/version/count;记录固定大小;写入循环;读取按 count 校验;fseek 定位第 i 条;更新记录。所有长度/索引边界检查;CRC 可选。用 `"wb"/"rb"`。</p>
 <pre><code>typedef struct { uint32_t id; int32_t value; } Rec;
 typedef struct { uint32_t magic, version, count; } Head;
 fwrite(&amp;h,sizeof h,1,f); /* 仅同架构示例;协议要逐字段 */
 fwrite(recs,sizeof recs[0],h.count,f);</code></pre>
-<h3>大端/小端与浮点序列化</h3>
-<p>整数用 hton/移位;float/double 用 memcpy 到 uint32/64 再按整数序;NaN/Inf 特殊;不要直接写结构体。读取反向转换。测试固定字节序列。</p>
-
 <h3>二进制格式的兼容性设计</h3>
 <p>头含 magic/version/endian/header_len/record_count/crc;新增字段放末尾并升次版本;主版本不兼容拒绝;保留字段填 0;读取未知字段跳过。字段固定宽度;浮点按 IEEE754 位模式;字符串长度前缀/定长。</p>
 <pre><code>typedef struct { uint32_t magic, version, endian, hlen, count, crc; } FileHead;</code></pre>
@@ -464,9 +446,6 @@ int rc = 0;
 if (do_work(f) != 0) rc = -1;
 if (fclose(f) != 0) rc = -1;
 return rc;</code></pre>
-<h3>部分失败与回滚</h3>
-<p>多步操作(写配置/升级)要可回滚:临时文件+rename、双备份、事务日志。部分写失败要删除临时文件/恢复旧文件;不要留下半写状态。记录错误码/日志,便于现场定位。</p>
-
 <h3>健壮文件操作封装</h3>
 <p>封装 `read_all/write_all/read_line` 返回错误码;处理 EINTR/EAGAIN/部分读写;限制最大长度;记录路径/errno。调用者只处理业务错误,不重复系统调用细节。所有资源用统一 cleanup。</p>
 <pre><code>int write_all(int fd,const void *buf,size_t n){
@@ -474,16 +453,10 @@ return rc;</code></pre>
   while(n){ ssize_t w=write(fd,p,n); if(w&lt;0){if(errno==EINTR)continue;return -1;} p+=w;n-=w; }
   return 0;
 }</code></pre>
-<h3>错误注入与恢复测试</h3>
-<p>用只读目录/满磁盘/删除文件/短读/权限拒绝模拟失败;检查错误路径关闭/回滚/日志。用 `LD_PRELOAD`/故障注入工具可选。没有失败测试的“健壮”不可信。</p>
-
 <h3>故障注入:文件场景</h3>
 <p>模拟:路径不存在、权限拒绝、磁盘满、只读文件、文件被占用、短读、EINTR、rename 失败、CRC 错。检查:错误码/日志、资源关闭、配置回退、不崩溃。用只读目录/`/dev/full`/删除文件构造。</p>
 <pre><code>FILE *f=fopen("/dev/full","w");
 fprintf(f,"x"); fflush(f); /* ENOSPC 示例 */</code></pre>
-<h3>错误包装与调用者契约</h3>
-<p>底层返回负 errno 或错误码;上层决定重试/回退/上报。不要吞错误;不要用同一返回值表示长度和错误。日志包含路径/操作/errno;敏感信息脱敏。</p>
-
 <h3>错误处理模式:返回码/输出参数/清理</h3>
 <p>统一 `int` 返回 0/-errno;输出参数只在成功时写;错误路径 goto cleanup。不要用全局 errno 跨层传递;日志记录上下文。调用者必须检查返回值,不能忽略。</p>
 <pre><code>int load(const char *p, Cfg *out) {
@@ -493,9 +466,6 @@ fprintf(f,"x"); fflush(f); /* ENOSPC 示例 */</code></pre>
     fclose(f);
     return rc;
 }</code></pre>
-<h3>部分失败/重试/超时</h3>
-<p>读写循环处理 EINTR/部分;重试有上限/退避;超时用 poll/select/平台 API。网络/串口无标准 C 超时;不要死等。</p>
-
 <h3>文件错误案例:路径/权限/磁盘/编码</h3>
 <p>1) 相对路径基于工作目录,不是可执行文件目录;用 argv/配置/`/proc/self/exe` 定位。2) 权限:只读目录/文件;检查 errno EACCES。3) 磁盘满 ENOSPC:写失败要回滚/告警。4) 编码/换行:UTF-8/GBK、CRLF;按字节处理,不要假设。</p>
 <pre><code>FILE *f = fopen(path,"r");
@@ -555,15 +525,9 @@ rename("cfg.tmp","cfg.bin");</code></pre>
 <pre><code>if (strcmp(name,".")==0 || strcmp(name,"..")==0) continue;
 if (lstat(path,&amp;st)!=0) continue;
 if (S_ISDIR(st.st_mode)) walk(path); else remove(path);</code></pre>
-<h3>原子保存/锁文件</h3>
-<p>配置保存 tmp+rename;并发写用锁文件(flock/fcntl);锁文件要清理/超时,避免死锁。锁只防协作进程,不能防任意写入。网络文件系统锁语义不同。</p>
-
 <h3>路径规范化与安全检查</h3>
 <p>拼接前拒绝 `..`/绝对路径/符号链接逃逸;用 realpath 后检查前缀;打开用 `openat`+`O_NOFOLLOW` 更安全。权限检查与使用之间有竞态,最终以打开结果为准。</p>
 <pre><code>if (path[0]=='/' || strstr(path,"..")) return -1; /* 简化 */</code></pre>
-<h3>临时文件/目录</h3>
-<p>`mkstemp/mkdtemp` 创建唯一临时文件/目录;权限 0600;用完删除;不要用 `tmpnam`。临时文件放目标文件系统以便原子 rename。</p>
-
 <h3>目录扫描/统计示例</h3>
 <p>递归遍历,统计文件数/大小;跳过 `.`/`..`;不跟随符号链接(用 lstat);错误继续/记录。路径拼接 snprintf 检查截断;深度限制防栈溢出。权限错误跳过并计数。</p>
 <pre><code>if (lstat(path,&amp;st)!=0) return;
@@ -602,23 +566,12 @@ while (fgets(line,sizeof line,f)) {
 <p>配置头含 magic/version/len/crc;读取先校验 magic/len,再按 version 解析;旧版本缺字段补默认,新版本未知字段跳过。保存时写当前版本。损坏/CRC 错回退默认并备份坏文件/记录日志。</p>
 <pre><code>typedef struct { uint32_t magic, version, len, crc; } CfgHead;
 if (h.magic != 0x31434647u || h.len != sizeof h) return -1;</code></pre>
-<h3>CRC/校验与原子写</h3>
-<p>CRC 覆盖头部+数据(排除 crc 字段),写前计算;读后校验。写临时文件→flush/fsync→rename;不要直接覆盖正在使用的配置。校验失败不要部分应用,回退旧配置。</p>
-
 <h3>文本配置解析的健壮性</h3>
 <p>去注释/空行;键值分割;去前后空白;检查重复键/未知键;数字用 strtol/strtod 检查 end/errno;字符串长度限制。不要用 `sscanf("%s")` 读任意长度;不要假设文件以换行结尾。</p>
 <pre><code>char *p = strchr(line,'=');
 if (!p) continue;
 *p = ' ';
 trim(line); trim(p+1);</code></pre>
-<h3>CRC/哈希/校验的选择</h3>
-<p>CRC 检错,不防篡改;需要防篡改用 HMAC/签名。CRC 参数要固定;小文件可 CRC32,大文件分块。校验失败不要应用部分数据;记录坏块/备份。</p>
-
-<h3>配置/协议/持久化的统一原则</h3>
-<p>固定宽度、明确字节序、长度、版本、CRC;写入先临时文件;读取校验后再应用;未知字段跳过/保留;默认值/迁移;错误回退旧配置。结构体只做内存对象,序列化函数单独写。</p>
-<h3>JSON/文本序列化注意</h3>
-<p>转义引号/反斜杠/控制字符;数字精度/范围;UTF-8;嵌套深度限制;解析失败报告位置。不要手写不完整 JSON;能用库就用库。嵌入式小配置可用简单键值,避免过度复杂。</p>
-
 <h3>项目:配置版本迁移</h3>
 <p>v1 字段少,v2 新增字段/改含义。读取头 version;v1 按旧布局读,缺省补默认,再转 v2;保存总写 v2。迁移函数独立/可测试;未知版本拒绝并保留原文件。</p>
 <pre><code>if (h.version == 1) { CfgV1 old; decode_v1(...); migrate_v1_to_v2(&amp;old,out); }
@@ -636,9 +589,6 @@ rename("cfg.new","cfg.bin"); /* 同目录/同文件系统 */</code></pre>
     if (parse_file(path,&amp;tmp) != 0) return -1;
     *out = tmp; return 0;
 }</code></pre>
-<h3>协议/文件版本策略</h3>
-<p>主版本不兼容,次版本新增可选字段;保留未知字段;长度前缀;拒绝未知主版本。升级/回滚测试;文档写清字段/位定义。</p>
-
 <h3>INI 配置解析器完整实现</h3>
 <p>INI 形如 `key=value`,支持 `#`/`;` 注释、空行、节 `[section]`。解析:逐行 fgets,去空白,跳过注释/空行,识别节,按第一个 `=` 分割,去首尾空白,存入表/结构体。错误:缺 `=`、键太长、重复键、未知键;返回行号/原因。字符串用定长数组+snprintf,数字用 strtol/strtod 检查。</p>
 <pre><code>typedef struct { char host[64]; int port; int debug; } Cfg;
@@ -721,17 +671,11 @@ ldd app            # 动态库依赖</code></pre>
 <p>静态库 `.a` 链接进可执行,部署简单/体积大;动态库 `.so` 运行时加载,可共享/升级但需路径/版本。生成 `-fPIC -shared`;使用 `pkg-config --cflags --libs` 获取依赖;`LD_LIBRARY_PATH`/rpath 处理运行库路径。ABI 变化要升 soname。</p>
 <pre><code>gcc -fPIC -shared util.c -o libutil.so
 pkg-config --cflags --libs libcurl</code></pre>
-<h3>构建可重复与依赖固定</h3>
-<p>固定编译器/库版本、源码 commit、构建脚本;避免依赖本机路径/时间;生成版本文件。CI 从干净环境构建,跑测试/警告/Sanitizer。产物记录哈希/符号,便于回溯。</p>
-
 <h3>编译/链接错误逐类排查</h3>
 <p>预处理:找不到头文件(-I/路径/拼写);编译:语法/类型/警告;链接:undefined reference(缺实现/库/顺序)、multiple definition(头文件定义/重复源)、架构不匹配;运行:找不到 .so(rpath/LD_LIBRARY_PATH)、权限、配置文件。</p>
 <pre><code>gcc -H main.c        # 看头文件包含
 gcc -E main.c | head # 预处理结果
 nm -u app            # 未定义符号</code></pre>
-<h3>依赖、增量构建与缓存</h3>
-<p>改头文件要重编依赖它的源;`-MMD -MP` 自动依赖;ccache 加速;CMake/Ninja 增量。不要手工维护依赖,容易漏。清理后全量构建验证可重复。</p>
-
 <h3>项目:从零构建多文件程序</h3>
 <p>目录:include/、src/、tests/;源文件 main/config/log;头文件声明;Makefile 编译 .o、链接;`-Iinclude -MMD -MP`;测试程序单独目标;clean/install。构建失败先看第一条错误。</p>
 <pre><code>CC ?= gcc
@@ -747,9 +691,6 @@ gcc main.o -L. -lcore -o app</code></pre>
 <h3>交叉编译与 sysroot</h3>
 <p>`CC=arm-linux-gnueabihf-gcc`, `--sysroot`, `-I/-L` 指向目标;不要混主机库。CMake toolchain 文件;检查 `file/readelf -d` 架构/依赖。静态链接/裁剪 libc。</p>
 <pre><code>arm-linux-gnueabihf-gcc --sysroot=/opt/sysroot main.c -o app</code></pre>
-<h3>构建缓存与可重复</h3>
-<p>ccache 加速;固定版本/源码;`SOURCE_DATE_EPOCH` 可重复时间戳;记录工具链/哈希。CI 干净构建。</p>
-
 <h3>静态库/动态库完整流程</h3>
 <p>静态库:`gcc -c` 生成 .o,`ar rcs libcore.a *.o`;链接 `gcc main.o -L. -lcore -o app`。动态库:`gcc -fPIC -shared -o libcore.so *.o`;链接/运行需要库路径(rpath/LD_LIBRARY_PATH)。静态链接部署简单;动态库共享/升级但依赖管理复杂。</p>
 <pre><code>gcc -std=c11 -Wall -Wextra -Werror -fPIC -c core.c -o core.o
@@ -762,17 +703,11 @@ gcc main.c -L. -lcore -Wl,-rpath,'$ORIGIN' -o app</code></pre>
 set(CMAKE_SYSTEM_PROCESSOR arm)
 set(CMAKE_C_COMPILER arm-linux-gnueabihf-gcc)
 set(CMAKE_SYSROOT /opt/arm-sysroot)</code></pre>
-<h3>构建系统选择:Make vs CMake vs Meson</h3>
-<p>小项目 Make 足够;跨平台/多目标/依赖管理用 CMake;Meson 语法更现代但生态较小。关键是可重复/依赖正确/CI 可跑,不是工具崇拜。生成物/构建目录不要提交;写 README 构建步骤。</p>
-
 <h3>构建流水线与 CI</h3>
 <p>流程:checkout→依赖→configure→build→test→sanitize→package。固定工具链/依赖;缓存但可清理;失败保留日志/产物。CI 跑 Debug+Release;发布产物签名/哈希。</p>
 <pre><code>make clean
 make CFLAGS="-std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined"
 make test</code></pre>
-<h3>构建性能与可维护性</h3>
-<p>并行 `-j`;ccache;增量依赖;大的头文件/模板减少;模块化库。不要为构建速度牺牲正确性;先正确再快。</p>
-
 <h3>构建产物检查清单</h3>
 <p>`file` 架构;`ldd` 依赖;`readelf -d` rpath/soname;`nm` 符号;`size` 段大小;`strings` 版本;strip/符号分离。发布包包含配置模板/许可证/README/版本;校验哈希/签名。</p>
 <pre><code>file app
@@ -826,18 +761,12 @@ int api_init(void);
 #ifdef __cplusplus
 }
 #endif</code></pre>
-<h3>头文件依赖与编译时间</h3>
-<p>前向声明减少 include;只在头文件需要类型时包含;PIMPL/不透明指针隐藏实现。避免头文件包含巨大库头;用 `#include` 最小集合。依赖图用 `-MMD` 自动生成。</p>
-
 <h3>项目:公共 API 头文件</h3>
 <p>只暴露必要类型/函数;错误码 enum;所有权注释;`extern "C"`;include guard;不包含内部头。示例:`config_load/config_save/config_free`;返回 0/-errno;输出参数。</p>
 <pre><code>typedef struct Config Config;
 int config_load(const char *path, Config **out);
 void config_free(Config *c);
 </code></pre>
-<h3>测试头/测试程序</h3>
-<p>测试用独立 main,链接库;断言/临时文件/清理;不依赖用户目录。测试覆盖正常/边界/失败;CI 跑 make test + ASan。</p>
-
 <h3>公共 API 完整示例</h3>
 <p>不透明句柄;错误码 enum;所有权注释;`extern "C"`;include guard;版本函数。API 不暴露 FILE/内部结构;调用者只 include 一个头。</p>
 <pre><code>typedef struct App App;
@@ -937,9 +866,6 @@ OBJ := $(SRC:%.c=$(BUILD)/%.o)
 $(BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $&lt; -o $@</code></pre>
-<h3>CMake 交叉/安装/测试</h3>
-<p>toolchain 文件;`install(TARGETS)`;`enable_testing/add_test`;`CTest`;target 级依赖。构建目录独立;不要提交 build/。</p>
-
 <h3>完整构建脚本检查</h3>
 <p>目标:all/test/clean/install;变量可覆盖;依赖完整;失败停止;输出目录分离;`make -n` 预览;`make clean && make` 可重复。测试目标不依赖网络;安装路径 PREFIX/DESTDIR。</p>
 <pre><code>PREFIX ?= /usr/local
@@ -980,20 +906,11 @@ ldd app</code></pre>
 <pre><code>gcc -g -fsanitize=address,undefined app.c -o app
 ./app
 valgrind --leak-check=full ./app</code></pre>
-<h3>发布前检查清单</h3>
-<p>警告清零;Debug/Release 都跑测试;错误路径释放;配置损坏回退;大文件/空文件/无权限/磁盘满测试;日志/版本/符号;可重复构建。发布产物记录 commit/工具链/哈希。</p>
-
 <h3>文件/构建问题排查顺序</h3>
 <p>1) 路径/权限/磁盘;2) fopen/open 返回值/errno;3) 读写长度/EOF/ferror;4) 缓冲/fsync;5) 编译/链接/库;6) 运行库路径/ABI。每步用最小程序/命令验证,不要一次改多处。</p>
 <pre><code>ls -l path; df -h; strace -e openat,read,write ./app</code></pre>
-<h3>发布与回溯</h3>
-<p>记录编译器/库/commit/构建时间;保留符号;版本字符串;崩溃日志;可重复构建。发布前跑 Debug/Release/Sanitizer/文件失败测试。</p>
-
 <h3>项目:验收与故障演练</h3>
 <p>验收:构建零警告;正常/空/损坏配置;日志滚动;CSV 坏行;二进制 CRC 错;只读/磁盘满;ASan/Valgrind;`make clean && make`;Debug/Release 都跑。记录命令/输出/commit。</p>
-<h3>发布清单</h3>
-<p>版本/commit/工具链;依赖库;配置文件模板;安装路径/权限;日志/崩溃收集;回滚;符号/调试包。发布前在干净环境构建。</p>
-
 <h3>文件/构建案例:找不到配置</h3>
 <p>现象:程序启动报错但文件存在。排查:pwd/相对路径、权限、工作目录、符号链接、容器挂载;strace openat 看实际路径/errno;代码打印绝对路径。修复:用配置文件路径参数/默认路径+错误提示。</p>
 <pre><code>strace -e openat ./app 2&gt;&amp;1 | grep cfg</code></pre>
@@ -1023,16 +940,10 @@ valgrind --leak-check=full ./app</code></pre>
 <p>现象:运行一段时间 EMFILE。排查:lsof -p 看未关闭 fd;代码每个 open/fopen 错误路径;循环内 close。修复:统一 cleanup;测试循环 10 万次。</p>
 <pre><code>lsof -p $PID | wc -l
 lsof -p $PID | tail</code></pre>
-<h3>调试案例:构建成功但运行崩溃</h3>
-<p>可能:UB/越界/未初始化/库版本/工作目录/配置。用 ASan 编译、gdb 栈、strace 路径、ldd 依赖;对比 Debug/Release。先复现最小案例。</p>
-
 <h3>调试案例:配置读不到/字段错</h3>
 <p>路径/权限/编码/字节序/结构体填充;用 strace 看 openat 路径/errno;hex dump 文件;打印 sizeof/offsetof;对比协议文档。修复:参数化路径、显式序列化、校验。</p>
 <pre><code>xxd cfg.bin | head
 strace -e openat,read ./app 2&gt;&amp;1 | tail</code></pre>
-<h3>调试案例:内存/资源泄漏</h3>
-<p>ASan/Valgrind 报泄漏栈;检查每个 fopen/malloc 的失败路径;循环 close;goto cleanup。修复后压力测试 10 万次。</p>
-
 <h3>最终调试演练</h3>
 <p>故意制造:配置截断、CRC 错、只读目录、文件描述符泄漏、链接缺库、头文件重复定义。用 strace/ASan/gdb/nm/ldd 逐个定位;写回归测试。能复现+解释+修复,比背结论有用。</p>
 <pre><code>strace -e openat,read,write ./app 2&gt;&amp;1 | tail
@@ -1103,9 +1014,6 @@ add_test(NAME config COMMAND test_config)</code></pre>
 printf "" &gt; "$tmp/cfg"
 ./app "$tmp/cfg"; test $? -ne 0 || exit 1
 rm -rf "$tmp"</code></pre>
-<h3>发布与回溯</h3>
-<p>产物记录 commit/编译器/依赖/构建时间;保留符号;版本字符串;安装路径/权限;配置模板;日志位置;回滚步骤。发布前在干净环境从零构建 + 测试。</p>
-
 <h3>完整项目:日志分析器</h3>
 <p>需求:命令行 `app LOGFILE`,逐行统计总行/ERROR/WARN/INFO、按小时分布、输出 JSON/文本;坏行计数;大文件流式;可选 `--top N`。模块:main(参数)/parser(行解析)/stats(统计)/report(输出)。构建 Makefile + 测试。</p>
 <pre><code>typedef struct { size_t total, error, warn, info, bad; size_t hours[24]; } Stats;
