@@ -2005,6 +2005,26 @@
       "next": null,
       "type": "lesson",
       "order": 102
+    },
+    {
+      "lessonId": "ds.stack-queue",
+      "tutorialId": "ds",
+      "chapter": "栈与队列",
+      "title": "栈与队列",
+      "outcome": "顺序栈/链栈/循环队列/链队列/deque/括号/表达式/单调栈/BFS",
+      "category": "数据结构",
+      "canonical": "/ds/stack-queue/",
+      "aliases": [],
+      "coverId": "cover:ds-queue",
+      "coverPath": "/shared/covers/ds-queue.svg",
+      "coverAlt": "数据结构栈与队列",
+      "sourceRef": "/ds/stack-queue/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 103
     }
   ]
 }
