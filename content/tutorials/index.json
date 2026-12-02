@@ -1745,6 +1745,26 @@
       "next": null,
       "type": "lesson",
       "order": 85
+    },
+    {
+      "lessonId": "c.embedded",
+      "tutorialId": "c",
+      "chapter": "嵌入式 C",
+      "title": "嵌入式 C",
+      "outcome": "寄存器/volatile/中断/启动/RTOS/低功耗",
+      "category": "C 语言",
+      "canonical": "/c/embedded/",
+      "aliases": [],
+      "coverId": "cover:c-embedded",
+      "coverPath": "/shared/covers/c-embedded.svg",
+      "coverAlt": "嵌入式C",
+      "sourceRef": "/c/embedded/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 86
     }
   ]
 }

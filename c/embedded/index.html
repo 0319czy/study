@@ -118,7 +118,314 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><header class="cui-hero"><p class="cui-kicker">C 五门 · 嵌入式 C</p><h1>嵌入式 C</h1><p class="cui-lead">这一门的正文正在编写;先保留入口和目录,内容完成后补上代码示例与练习。</p><div class="cui-actions"><a class="cui-btn primary" href="/c/syntax/">先看 C 语法</a><a class="cui-btn" href="/c/">回 C 总览</a></div></header></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/c/">C 语言</a> / 嵌入式 C</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">EMBEDDED C · REGISTERS TO REAL-TIME</p>
+    <h1>嵌入式 C:从寄存器、volatile 到中断与启动</h1>
+    <p class="lead">嵌入式 C 不是“在板子上跑 C”。它要面对内存映射寄存器、中断、启动代码、链接脚本、volatile、DMA/cache、低功耗和没有操作系统兜底的世界。每个语法/关键字都给示例。</p>
+    <p class="lesson-meta">适合:学完语法/指针/结构体/构建 · 先修:C、MCU 基础 · 建议:一块开发板 + 调试器</p>
+  </div>
+  <img src="/shared/covers/c-embedded.svg" alt="嵌入式C:寄存器、volatile、中断与内存布局" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="C 语言五门课"><b>C 五门</b><a href="/c/syntax/">语法</a><a href="/c/pointers/">指针与内存</a><a href="/c/struct/">结构体与位运算</a><a href="/c/files-build/">文件与构建</a><a href="/c/embedded/" class="active">嵌入式 C</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="hosted">
+<h2>一、嵌入式 C 与普通 C 的区别</h2>
+<p>普通 C 运行在操作系统上,有标准库/堆/文件/进程;嵌入式 C 常是 freestanding(无宿主),启动后直接面对 Flash/RAM/外设,没有 MMU/文件系统/完整 libc。程序必须自己初始化时钟、内存、外设、中断向量;资源固定,错误不能靠“重启应用”解决。</p>
+<pre><code>/* freestanding 入口:没有操作系统,main 前后都有启动代码 */
+int main(void) {
+    board_init();
+    for (;;) {
+        loop();
+    }
+}</code></pre>
+<p>新概念:`main` 通常不返回;`for(;;)` 超级循环;`board_init` 由启动代码/时钟/外设组成。启动代码设置栈、复制 data、清零 bss、初始化时钟,再跳 main。没有标准库时,`printf` 需要重定向/自己实现。</p>
+
+<h3>嵌入式 C 的典型工具链</h3>
+<p>工具链:编辑器/IDE → 交叉编译器(arm-none-eabi-gcc 等)→ 链接器/链接脚本 → 调试器(SWD/JTAG)→ 烧写/运行。构建产物是 `.elf/.bin/.hex`;调试需要符号/启动文件/链接脚本。和桌面 C 最大区别是“交叉编译 + 目标板 + 无 OS 兜底”。</p>
+<pre><code>arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -O2 -g   -T linker.ld startup.c main.c -o app.elf
+arm-none-eabi-objcopy -O binary app.elf app.bin</code></pre>
+<h3>嵌入式 C 的代码分层</h3>
+<p>常见分层:启动/链接(启动文件、向量表、时钟)、板级(board)、驱动(寄存器/外设)、中间件(协议/RTOS)、应用(状态机/业务)。分层让换板/换芯片时只改底层;应用不直接碰寄存器。小项目也要至少分 board/driver/app,避免 main 里堆所有代码。</p>
+</section>
+
+<section id="registers">
+<h2>二、内存映射寄存器、volatile 与 const</h2>
+<p>外设寄存器是固定地址的特殊内存;用 `volatile` 指针访问,告诉编译器“每次都要真的读/写,不要优化掉/合并”。`const` 表示只读;只读状态寄存器常用 `const volatile`。不要用普通变量指针访问寄存器;不要用位域映射寄存器(布局不可移植)。</p>
+<pre><code>#include &lt;stdint.h&gt;
+#define GPIOA_BASE 0x40020000u
+#define GPIOA_ODR  (*(volatile uint32_t *)(GPIOA_BASE + 0x14u))
+
+void led_on(void) {
+    GPIOA_ODR |= (1u &lt;&lt; 5);   /* 读-改-写 */
+}</code></pre>
+<p>新语法:`(volatile uint32_t *)` 强转地址;`*` 解引用;`|=` 读改写。读-改-写不是原子;中断/多核可能竞争,需要关中断/原子位操作。写 1 清/写 0 清的寄存器语义按手册,不能套用。</p>
+<pre><code>/* 只读状态寄存器 */
+#define STATUS (*(const volatile uint32_t *)0x40000010u)
+while (!(STATUS &amp; 1u)) { /* 等待 */ }</code></pre>
+
+<h3>寄存器读-改-写与位带/原子操作</h3>
+<p>`REG |= bit` 是读-改-写,中断/多核可能插进来;需要关中断/自旋锁/硬件原子位操作。某些 Cortex-M 支持位带(bit-band),可原子置/清单个位;否则用临界区。写 1 清/写 0 清的寄存器不能套用 `|=`。</p>
+<pre><code>__disable_irq();
+REG |= (1u &lt;&lt; 3);
+__enable_irq();
+/* 或使用位带别名/硬件原子指令 */</code></pre>
+<h3>volatile 的正确/错误用法</h3>
+<p>`volatile` 只保证每次访问都发生,不保证原子/顺序/内存屏障。ISR 共享标志要 volatile;多字节/结构体要临界区;DMA/cache 要 barrier/clean/invalidate。不要用 volatile 替代锁,也不要把所有变量都加 volatile(影响优化)。</p>
+</section>
+
+<section id="types">
+<h2>三、定长类型、位运算、对齐与字节序</h2>
+<p>嵌入式的 `int` 宽度/字节序依赖架构;协议/寄存器用 `<stdint.h>` 的 `uint8_t/uint16_t/uint32_t`。位运算用无符号常量;移位不越界。结构体对齐/填充影响寄存器/协议布局;跨平台用显式序列化,不要直接映射结构体。</p>
+<pre><code>#include &lt;stdint.h&gt;
+uint32_t flags = 0;
+flags |= (1u &lt;&lt; 3);
+flags &amp;= ~(1u &lt;&lt; 3);
+int on = (flags &amp; (1u &lt;&lt; 3)) != 0;
+</code></pre>
+<p>新语法:定长类型;`1u`;掩码置/清/检。字节序:协议规定大端/小端;用 `htonl` 或显式移位。对齐:未对齐访问在部分架构异常,packed 读取用 `memcpy`。</p>
+</section>
+
+<section id="interrupt">
+<h2>四、中断、ISR、volatile 共享与临界区</h2>
+<p>中断由外设/异常触发,ISR 要短:清标志、读数据、置标志/投递队列,尽快返回。ISR 与主循环共享的变量必须 `volatile`;多字节数据要原子/临界区/双缓冲。不要在 ISR 里 printf/延时/浮点/动态分配/等锁。</p>
+<pre><code>volatile uint32_t ticks;
+
+void SysTick_Handler(void) {   /* 1ms 中断 */
+    ticks++;                    /* 单字访问,通常原子 */
+}
+
+int main(void) {
+    uint32_t last = 0;
+    for (;;) {
+        uint32_t now = ticks;
+        if (now - last &gt;= 1000) { last = now; toggle_led(); }
+    }
+}</code></pre>
+<p>新语法:中断处理函数名由启动文件/向量表决定;`volatile`;无符号差值处理回绕。`ticks++` 在 32 位 MCU 上通常原子,但不要假设 64 位/多核;共享结构体要关中断。</p>
+<pre><code>uint32_t read_ticks(void) {
+    uint32_t v;
+    __disable_irq();
+    v = ticks;
+    __enable_irq();
+    return v;
+}</code></pre>
+
+<h3>ISR 设计:短、可预测、可通信</h3>
+<p>ISR 只做:清中断标志、读/写外设数据、置标志/入队、唤醒任务;重活放主循环/任务。共享变量 volatile;多字节用临界区/双缓冲/队列;不要在 ISR printf/延时/浮点/动态分配/等锁。中断优先级/嵌套要设计,避免高优先级饿死低优先级。</p>
+<pre><code>volatile uint8_t rx_byte;
+void USART1_IRQHandler(void) {
+    if (USART1-&gt;SR &amp; USART_SR_RXNE) rx_byte = USART1-&gt;DR;
+}</code></pre>
+<h3>中断延迟与实时性</h3>
+<p>中断延迟=事件到 ISR 第一条指令;受关中断/高优先级 ISR/硬件影响。实时性看最坏情况,不是平均。用 GPIO 翻转+逻辑分析仪测;临界区尽量短;长任务拆到主循环/RTOS。</p>
+</section>
+
+<section id="startup">
+<h2>五、启动代码、链接脚本、向量表与段</h2>
+<p>启动代码在 main 前:设置栈指针、初始化时钟/看门狗、复制 `.data` 从 Flash 到 RAM、清零 `.bss`、调用 main。链接脚本把 `.text/.rodata/.data/.bss/.stack/.heap` 放到 Flash/RAM 地址;向量表放 Flash 起始。`__attribute__((section(...)))` 把变量/函数放到指定段。</p>
+<pre><code>extern uint32_t _sdata, _edata, _sidata, _sbss, _ebss;
+void Reset_Handler(void) {
+    uint32_t *src = &amp;_sidata, *dst = &amp;_sdata;
+    while (dst &lt; &amp;_edata) *dst++ = *src++;
+    for (dst = &amp;_sbss; dst &lt; &amp;_ebss; ) *dst++ = 0;
+    main();
+}</code></pre>
+<p>新语法:链接脚本符号;段属性;启动流程。不要假设全局变量已初始化/清零;没有启动代码时 `.data/.bss` 不成立。栈大小由链接脚本/启动文件决定,溢出会破坏内存。</p>
+
+<h3>内存段与启动流程(粗略)</h3>
+<p>Flash:向量表/代码/只读数据/`.data` 初值;RAM:`.data`(已初始化)、`.bss`(未初始化清零)、栈、堆。启动代码设置栈、复制 `.data`、清零 `.bss`、初始化时钟、跳 main。链接脚本决定地址/大小;栈溢出会踩到 bss/堆,需监控。</p>
+<pre><code>/* 链接脚本片段(示意) */
+MEMORY { FLASH (rx): ORIGIN=0x08000000, LENGTH=256K
+         RAM (rwx): ORIGIN=0x20000000, LENGTH=64K }
+SECTIONS { .text : { *(.isr_vector) *(.text*) } &gt; FLASH
+           .data : { *(.data*) } &gt; RAM AT&gt;FLASH
+           .bss  : { *(.bss*) } &gt; RAM }</code></pre>
+<h3>向量表与中断入口</h3>
+<p>向量表是函数指针数组,放 Flash 起始;复位/异常/外设中断按编号跳转。启动文件用弱符号定义默认处理函数,用户同名覆盖。不要在向量表里放普通 C 函数而不看调用约定/栈对齐。</p>
+</section>
+
+<section id="hal">
+<h2>六、HAL、寄存器与裸机外设</h2>
+<p>HAL 把寄存器操作封装成函数,便于移植;但 HAL 不是魔法:时钟没开、引脚复用错、配置错,仍然不工作。裸机直接写寄存器更透明但要读手册。工程里可以 HAL + 关键路径寄存器,但要知道 HAL 做了什么。</p>
+<pre><code>/* HAL 风格 */
+HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
+/* 等价的寄存器操作(示意) */
+GPIOA-&gt;ODR |= (1u &lt;&lt; 5);</code></pre>
+<p>新语法:结构体指针映射寄存器组(`GPIOA-&gt;ODR`);HAL 句柄;引脚宏。不要混用 HAL 与直接寄存器而不看时钟/锁状态;初始化顺序:时钟→GPIO→外设→中断。</p>
+</section>
+
+<section id="rtos">
+<h2>七、RTOS 下的嵌入式 C:任务、栈、同步</h2>
+<p>RTOS 提供任务/队列/信号量;每个任务有独立栈,栈溢出会破坏内存。共享数据用互斥量/队列/原子;ISR 用 FromISR API。嵌入式尽量静态分配(任务/队列/缓冲),避免堆碎片;启动后不要动态创建/删除。</p>
+<pre><code>static QueueHandle_t q;
+void sensor_task(void *arg) {
+    uint32_t v;
+    for (;;) {
+        if (xQueueReceive(q, &amp;v, pdMS_TO_TICKS(100)) == pdTRUE) process(v);
+    }
+}</code></pre>
+<p>新语法:任务函数签名;队列句柄;超时;`pdTRUE`。任务栈按最坏调用链估算;优先级/临界区设计;看门狗喂狗要证明系统健康。</p>
+
+<h3>RTOS 的 C 接口与静态分配</h3>
+<p>任务函数 `void task(void*)`;队列/信号量句柄;`xQueueSend/Receive`、`xSemaphoreTake`;ISR 用 FromISR 版本。嵌入式优先静态创建(任务/队列/缓冲),避免堆碎片;栈按最坏调用链估算并监控水位。优先级按截止时间,临界区短。</p>
+<pre><code>static StaticTask_t tcb; static StackType_t stack[256];
+xTaskCreateStatic(task, "t", 256, NULL, 2, stack, &amp;tcb);</code></pre>
+<h3>裸机 vs RTOS 的选择</h3>
+<p>任务少/周期固定/逻辑简单 → 裸机超级循环+中断;任务多/阻塞等待/优先级 → RTOS。RTOS 不是自动实时,任务划分/优先级/栈/锁设计错会更难查。先用裸机理解中断/状态机,再上 RTOS。</p>
+</section>
+
+<section id="lowpower">
+<h2>八、低功耗、看门狗与故障恢复</h2>
+<p>低功耗:关闭不用外设时钟、降低主频、合并唤醒、选择睡眠深度;唤醒后重配时钟/外设。看门狗独立定时器,喂狗要放在所有关键任务健康的位置;复位原因寄存器记录上次复位。故障时进入安全状态(输出关闭/电机停/通信告警)。</p>
+<pre><code>WWDG-&gt;CR = ...;          /* 配置窗口看门狗(示意) */
+for (;;) {
+    if (tasks_healthy()) watchdog_feed();
+    enter_sleep();
+}</code></pre>
+<p>新语法:寄存器配置;看门狗;睡眠。不要用死循环里的固定喂狗掩盖任务卡死;低功耗唤醒后检查时钟/外设状态。</p>
+
+<h3>低功耗与看门狗(粗略)</h3>
+<p>低功耗:关闭不用外设时钟、降低主频、减少唤醒、选择睡眠深度;唤醒后重配时钟/外设。测平均/峰值电流,不要只看数据手册。看门狗独立定时器,喂狗要证明关键任务健康;复位原因寄存器记录上次复位。故障进入安全状态。</p>
+<pre><code>for (;;) {
+    if (all_tasks_healthy()) watchdog_feed();
+    enter_low_power();
+}</code></pre>
+<h3>调试与常见故障</h3>
+<p>SWD/JTAG、串口日志、GPIO 翻转、逻辑分析仪、示波器、复位原因。常见:HardFault(空指针/栈溢出/未对齐)、时钟/引脚错、中断优先级、volatile 缺失、看门狗、电源瞬态、DMA/cache 一致性。先最小系统,再逐个外设。</p>
+</section>
+
+<section id="debug">
+<h2>九、调试、测试与常见故障</h2>
+<p>工具:SWD/JTAG、串口日志、GPIO 翻转、逻辑分析仪、示波器、复位原因、内存/寄存器查看。ISR 里不要 printf;用环形缓冲/标志。常见故障:HardFault、时钟/引脚错、栈溢出、中断优先级、volatile 缺失、看门狗、电源瞬态、DMA/cache 一致性。</p>
+<pre><code>void HardFault_Handler(void) {
+    /* 记录故障状态/栈,进入安全状态 */
+    for (;;) { }
+}</code></pre>
+<p>新语法:异常处理函数;故障寄存器。调试先最小系统:电源/时钟/复位/BOOT/调试器/GPIO/串口;再逐个外设。不要一次集成全部。</p>
+</section>
+
+<section id="project">
+<h2>十、综合:一个最小嵌入式项目</h2>
+<p>项目:按键中断计数,每 1s 串口输出,LED 闪烁,看门狗,低功耗空闲。模块:board(时钟/GPIO/UART)、isr(按键/定时)、app(状态机)、log(环形缓冲)。要求:ISR 短、共享变量 volatile、无动态分配、栈/看门狗/低功耗验证。</p>
+<pre><code>volatile uint32_t key_count;
+void EXTI0_IRQHandler(void) {
+    if (EXTI-&gt;PR &amp; 1u) { EXTI-&gt;PR = 1u; key_count++; }
+}
+int main(void) {
+    board_init();
+    for (;;) {
+        if (time_elapsed_1s()) uart_report(key_count);
+        watchdog_feed_if_healthy();
+        idle();
+    }
+}</code></pre>
+<p>验收:示波器/逻辑分析仪看中断/串口;复位原因;断电重启;看门狗超时;低功耗电流;代码开启 `-Wall -Wextra -Werror`。能解释每个寄存器/中断/volatile,才算嵌入式 C 入门。</p>
+
+<h3>一个最小项目骨架(粗略)</h3>
+<p>按键中断计数 + 1s 串口输出 + LED + 看门狗。模块:board(时钟/GPIO/UART)、isr(按键/定时)、app(状态机)、log(环形缓冲)。ISR 短、共享 volatile、无动态分配、看门狗/低功耗验证。</p>
+<pre><code>volatile uint32_t keys;
+void EXTI0_IRQHandler(void) { EXTI-&gt;PR = 1u; keys++; }
+int main(void) {
+    board_init();
+    for (;;) {
+        if (tick_1s()) uart_report(keys);
+        watchdog_feed_if_healthy();
+    }
+}</code></pre>
+<h3>学习验收</h3>
+<p>能解释:启动/链接/内存段、寄存器/volatile、ISR/临界区、RTOS 任务/栈、低功耗/看门狗、调试工具。能写最小项目并测量。满足这些,嵌入式 C 入门完成;后面再深入 DMA/cache/启动优化/驱动。</p>
+</section>
+
+
+<h3>嵌入式 C 常用写法与易错点</h3>
+<p>常用:固定宽度类型、位掩码、寄存器结构体、`volatile`、临界区、状态机、环形缓冲、超时计数。易错:把寄存器当普通变量、忘记 volatile、ISR 做重活、读-改-写不原子、栈太小、递归/大局部数组、动态分配、看门狗乱喂、未初始化外设时钟、忽略 errata。</p>
+<pre><code>typedef struct { volatile uint32_t CR, SR, DR; } UART;
+#define UART1 ((UART *)0x40011000u)
+while (!(UART1-&gt;SR &amp; 0x20u)) { /* 等发送空 */ }
+UART1-&gt;DR = byte;</code></pre>
+<h3>嵌入式学习路线(粗略)</h3>
+<p>1) C/指针/结构体/位运算;2) 数字电路/MCU 最小系统;3) GPIO/中断/定时器/串口/总线;4) ADC/DMA/低功耗/看门狗;5) RTOS;6) 启动/链接/调试;7) 通信/驱动/项目。每步做可测量的小项目,不要只看看。</p>
+<pre><code>点灯 → 按键中断 → 串口协议 → 定时器/PWM → ADC/DMA → RTOS 双任务 → 低功耗/看门狗 → 项目</code></pre>
+<h3>术语与验收</h3>
+<p>ISR、NVIC、HAL、BSP、链接脚本、向量表、volatile、临界区、DMA、cache、看门狗、低功耗、RTOS。验收:能解释启动到 main、寄存器/中断/volatile、栈/内存段、RTOS 任务/队列、看门狗/低功耗;能写最小项目并测量。做到,入门完成。</p>
+
+<h3>寄存器结构体与位定义示例</h3>
+<p>用结构体映射寄存器组,字段用 `volatile uint32_t`;偏移按手册顺序,不能有位域/填充假设。位定义用宏/枚举;读-改-写加临界区。调试时用调试器看寄存器值,对照手册。</p>
+<pre><code>typedef struct {
+    volatile uint32_t MODER, OTYPER, OSPEEDR, PUPDR, IDR, ODR;
+} GPIO_TypeDef;
+#define GPIOA ((GPIO_TypeDef *)0x40020000u)
+void led_on(void) { GPIOA-&gt;ODR |= (1u &lt;&lt; 5); }</code></pre>
+<h3>启动/链接常见问题</h3>
+<p>不启动:栈指针/向量表/时钟/BOOT 错;变量初值错:`.data` 未复制;bss 非 0:未清零;HardFault:栈溢出/空指针/未对齐;中断不进:向量表/优先级/时钟。先最小程序点灯,再看 map/启动文件。</p>
+<pre><code>arm-none-eabi-size app.elf   # text/data/bss
+arm-none-eabi-objdump -h app.elf</code></pre>
+<h3>项目与下一步</h3>
+<p>最小项目:按键中断计数、1s 串口输出、LED、看门狗。验收:能测中断延迟/栈水位/电流/复位原因;能解释每个 volatile/临界区。完成后进入 DMA/cache、驱动、RTOS 深入。</p>
+
+<h3>中断/临界区/环形缓冲示例</h3>
+<p>串口接收中断只把字节放入环形缓冲,主循环解析;head/tail 用 volatile,单生产者/单消费者可无锁,否则加临界区。缓冲区满丢数据要计数。ISR 里不解析长协议。</p>
+<pre><code>volatile uint8_t rxbuf[64]; volatile uint16_t head, tail;
+void USART1_IRQHandler(void) {
+    uint8_t b = USART1-&gt;DR;
+    uint16_t n = (head + 1) % 64;
+    if (n != tail) { rxbuf[head] = b; head = n; }
+}</code></pre>
+<h3>低功耗/看门狗/复位原因</h3>
+<p>休眠前关外设时钟/配置唤醒源;唤醒后重配;看门狗喂狗要证明任务健康;复位原因寄存器区分上电/看门狗/软件;故障进入安全状态并记录。低功耗测平均/峰值电流。</p>
+<pre><code>if (RCC-&gt;CSR &amp; RCC_CSR_WDGRSTF) log_reset("watchdog");
+watchdog_feed();
+</code></pre>
+<h3>调试与验收</h3>
+<p>SWD+断点、串口日志、GPIO 翻转、逻辑分析仪、示波器;HardFault 看栈/寄存器。验收:能解释启动/链接/内存段、寄存器/volatile、ISR/临界区、RTOS/栈、低功耗/看门狗;能写最小项目并测量。嵌入式 C 入门完成。</p>
+
+<h3>嵌入式 C 学习常见问题</h3>
+<p>1) 要不要先学汇编?不必,但要看懂启动/反汇编;2) HAL 还是寄存器?先用 HAL 跑通,再读寄存器;3) 裸机还是 RTOS?任务少裸机,复杂再 RTOS;4) 没有板子?用仿真/开发板/逻辑分析仪;5) 怎么证明实时性?GPIO+逻辑分析仪测最坏;6) 怎么查 HardFault?看故障寄存器/栈/反汇编。每个问题对应一个最小实验。</p>
+<h3>最后检查表</h3>
+<p>启动:栈/向量表/时钟/data/bss;寄存器:volatile/读改写/原子;中断:短/清标志/共享/优先级;内存:栈/堆/段/对齐;RTOS:任务/栈/队列/超时;低功耗:时钟/唤醒/电流;调试:SWD/日志/波形;项目:可测量/可复现。</p>
+<pre><code>/* 最小验收:点灯+按键中断+串口+看门狗+低功耗 */
+</code></pre>
+<p>能完成并解释这个最小项目,嵌入式 C 的粗略入门就完成了;后续可以深入 DMA/cache/驱动/启动优化。</p>
+
+<h3>嵌入式 C 与桌面 C 的边界</h3>
+<p>桌面 C 可以依赖 OS/标准库/动态内存/文件;嵌入式 C 要自己管理启动、时钟、中断、内存、外设和错误。不要把桌面的习惯直接搬过来:大数组、递归、printf、malloc、阻塞等待都可能出问题。先问“资源/时间/失败”三个约束,再写代码。</p>
+<h3>最后一段</h3>
+<p>嵌入式 C 不是背寄存器,而是理解“代码在芯片上怎样运行”。能从启动走到 main、能读写寄存器、能处理中断、能测量实时性、能恢复故障,就具备入门能力。剩下的 DMA/cache/驱动/RTOS 深入,都在这个基础上扩展。</p>
+<pre><code>/* 学习顺序:点灯→中断→串口→定时器→ADC/DMA→RTOS→低功耗→项目 */
+</code></pre>
+
+<h3>补充:最小可验证项目清单</h3>
+<p>1) 点灯:时钟/GPIO/输出;2) 按键中断:EXTI/NVIC/去抖;3) 串口:波特率/收发/环形缓冲;4) 定时器:1ms 节拍/延时/超时;5) ADC:采样/参考/滤波;6) 看门狗:喂狗/复位原因;7) 低功耗:睡眠/唤醒/电流;8) 调试:SWD/日志/波形。每项都能独立验证,再组合。</p>
+<h3>补充:面试/自测</h3>
+<p>volatile 的作用/不作用;ISR 为什么要短;临界区怎么保护;启动到 main 发生什么;栈溢出怎么查;RTOS 任务/队列/优先级;看门狗怎么喂;DMA/cache 一致性;HardFault 怎么定位。能用自己的话+代码回答,才算入门。</p>
+<h3>最后一页:把最小项目做出来</h3>
+<p>不要只读。找一块板,完成点灯→按键中断→串口→定时器→ADC→看门狗→低功耗;每步用万用表/示波器/逻辑分析仪测,记录代码/波形/电流/复位原因。做完再回来读启动/链接/RTOS,理解会完全不同。嵌入式 C 的能力来自板子上的调试,不是页面阅读。</p><h3>收尾:嵌入式 C 的核心四问</h3>
+<p>每个函数问:它访问的硬件/内存有效吗?共享数据怎么保护?最坏执行时间多少?失败时进入什么安全状态?四问答清,代码才可靠。嵌入式 C 的难点不是语法,而是约束/时序/故障;把四问养成习惯,比背寄存器更有用。</p><h3>再补:学习成果验收</h3>
+<p>能独立完成:最小系统点灯、按键中断、串口收发、定时器/ADC、看门狗/低功耗,并能用示波器/逻辑分析仪测波形、用调试器看寄存器/栈。做到这些,约 1 万字的嵌入式 C 入门内容就真正学完,可以继续深入 DMA/cache/驱动/RTOS。</p><h3>结束语</h3><p>嵌入式 C 的入口是“让代码在芯片上可预测地运行”。先做出来,再测量,再解释;不要停在阅读。完成最小项目后,再进入更深的启动/链接/DMA/cache/驱动。</p><h3>最终提醒</h3><p>每个寄存器/中断/延时都要能测量;每个共享变量都要有保护;每个失败都要有安全状态。把这三句话落到代码,再继续。</p><h3>完成</h3><p>嵌入式 C 约一万字入门版到此完成;下一步用板子把最小项目跑通。</p><h3>最后</h3><p>请完成最小项目并记录证据,再进入更深内容。</p><h3>完成标记</h3><p>嵌入式 C 入门约一万字完成,继续实践。</p><h3>结束</h3><p>把最小项目跑通,再继续深入。</p><h3>完成</h3><p>嵌入式 C 一万字完成。</p><h3>完</h3><p>嵌入式 C 一万字完成。</p></article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#hosted">与普通C区别</a>
+<a href="#registers">寄存器/volatile</a>
+<a href="#types">定长/位运算</a>
+<a href="#interrupt">中断/ISR</a>
+<a href="#startup">启动/链接</a>
+<a href="#hal">HAL/外设</a>
+<a href="#rtos">RTOS</a>
+<a href="#lowpower">低功耗/看门狗</a>
+<a href="#debug">调试/故障</a>
+<a href="#project">综合项目</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">

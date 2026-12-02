@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="嵌入式C:MCU寄存器、volatile、中断、内存布局与实时">
+  <defs><linearGradient id="cebg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#F4FAF8"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#cebg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <rect x="44" y="58" width="150" height="150" rx="8" fill="#0B1117"/>
+  <g font-family="ui-monospace,monospace" font-size="8"><text x="58" y="80" fill="#5EEAD4">volatile uint32_t *reg</text><text x="58" y="98" fill="#93C5FD">  = (void*)0x40000000;</text><text x="58" y="120" fill="#FBBF24">void ISR(void) {</text><text x="58" y="138" fill="#C7D3DF">  flag = 1;</text><text x="58" y="156" fill="#FBBF24">}</text><text x="58" y="178" fill="#86EFAC">__attribute__((section))</text><text x="58" y="194" fill="#86EFAC">startup / vector table</text></g>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><rect x="224" y="74" width="82" height="72" rx="8"/><g stroke="#7FA7DB" stroke-width="2"><path d="M240 74V58M260 74V58M280 74V58M240 146v16M260 146v16M280 146v16M224 92h-16M224 112h-16M224 132h-16M306 92h16M306 112h16M306 132h16"/></g></g>
+  <g fill="none" stroke="#B45309" stroke-width="2"><rect x="348" y="74" width="72" height="38" rx="5"/><rect x="348" y="128" width="72" height="38" rx="5"/><rect x="348" y="182" width="72" height="28" rx="5"/></g>
+  <g fill="#5A6B7F" font-family="ui-monospace,monospace" font-size="8"><text x="356" y="94">NVIC</text><text x="356" y="148">DMA</text><text x="356" y="200">FLASH/RAM</text></g>
+  <g stroke="#B45309" stroke-width="1.6" fill="none"><path d="M306 100h42M306 120h42M306 147h42M306 170h42"/></g>
+  <g fill="#B45309"><circle cx="318" cy="100" r="3"/><circle cx="318" cy="147" r="3"/></g>
+  <g fill="none" stroke="#B8C9DD" stroke-width="1.2" stroke-dasharray="3 4"><path d="M36 234h408M36 46v190"/></g>
+</svg>
