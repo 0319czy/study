@@ -1725,6 +1725,26 @@
       "next": null,
       "type": "lesson",
       "order": 84
+    },
+    {
+      "lessonId": "c.files-build",
+      "tutorialId": "c",
+      "chapter": "文件与构建",
+      "title": "文件与构建",
+      "outcome": "文件IO/序列化/编译链接/Make/调试",
+      "category": "C 语言",
+      "canonical": "/c/files-build/",
+      "aliases": [],
+      "coverId": "cover:c-files-build",
+      "coverPath": "/shared/covers/c-files-build.svg",
+      "coverAlt": "文件与构建",
+      "sourceRef": "/c/files-build/",
+      "evidence": "当前站点页面",
+      "status": "published",
+      "prev": null,
+      "next": null,
+      "type": "lesson",
+      "order": 85
     }
   ]
 }

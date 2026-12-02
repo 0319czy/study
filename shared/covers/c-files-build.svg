@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="C文件与构建:源文件、编译链接、可执行文件与文件IO">
+  <defs><linearGradient id="cfbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#FFF8EE"/></linearGradient></defs>
+  <rect width="480" height="270" fill="url(#cfbg)"/><rect x="18" y="18" width="444" height="234" rx="16" fill="#fff" stroke="#D7E1EE"/>
+  <g fill="none" stroke="#234F9C" stroke-width="2"><path d="M44 76l30-20h48l14 20v104H44z"/><path d="M44 76h92"/><path d="M44 104h92M44 122h72M44 140h80"/></g>
+  <g fill="none" stroke="#B45309" stroke-width="2"><path d="M164 90h40v50h-40zM164 158h40v34h-40z"/><path d="M184 140v18M184 192v18"/></g>
+  <g fill="none" stroke="#0F766E" stroke-width="2"><rect x="232" y="82" width="58" height="42" rx="6"/><rect x="232" y="146" width="58" height="42" rx="6"/><path d="M261 124v22M290 103h22v64h-22"/></g>
+  <g fill="none" stroke="#5A6B7F" stroke-width="2"><path d="M340 78h64v48h-64zM340 148h64v48h-64z"/><path d="M372 126v22M404 102h20v70h-20"/></g>
+  <g fill="#234F9C" font-family="ui-monospace,monospace" font-size="8"><text x="50" y="64">.c / .h</text><text x="172" y="80">compile</text><text x="240" y="72">.o</text><text x="240" y="136">link</text><text x="348" y="68">binary / file</text></g>
+  <g stroke="#C9D8E8" stroke-width="1.2" stroke-dasharray="3 4"><path d="M36 226h408M36 44v190"/></g>
+</svg>
