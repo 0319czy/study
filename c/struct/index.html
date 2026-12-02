@@ -180,6 +180,88 @@ S x = {{1,2,3,4}, "hi"};
 S y = x;                 /* 数组复制;name 共享 */
 y.a[0] = 9;              /* x.a[0] 仍 1 */
 /* y.name 与 x.name 指向同一字符串,不要 double free */</code></pre>
+
+<h3>结构体所有定义形式与使用场景</h3>
+<p>常见形式有:带标签 `struct Point { ... };`、匿名 + typedef `typedef struct { ... } Point;`、前向声明 `struct Node;`、嵌套结构体、结构体数组、柔性数组。带标签便于自引用/前向声明;匿名 typedef 便于对外隐藏标签;嵌套用于“一个对象包含另一个对象”;柔性数组用于“头部 + 可变长数据”一次分配。</p>
+<pre><code>struct Tagged { int x; };
+typedef struct { int x; } Anonymous;
+struct Outer { struct Tagged t; int y; };
+struct Packet { size_t len; unsigned char data[]; };</code></pre>
+<p>初始化形式:按顺序 `{1,2}`、指定 `.x=1`、嵌套 `{{1,2},3}`、数组 `[0]=`、全部清零 `{0}`。未列出的成员补 0;未初始化对象不要读。结构体可以整体赋值/返回,但含指针时是浅拷贝。</p>
+<pre><code>struct P { int x, y; };
+struct P a = {.y=2, .x=1};
+struct P b = {0};
+struct P c = a;        /* 成员逐字节复制 */
+</code></pre>
+<h3>结构体与数组、指针、const 的组合</h3>
+<p>结构体数组 `struct P a[3]` 连续存放;`a[i].x`;指向数组的指针 `struct P (*p)[3]`;指向元素的指针 `struct P *q=a`。`const struct P *` 不能改成员;`struct P *const` 不能改指向。函数传结构体按值复制,传指针避免复制但要保证生命周期;只读参数用 const 指针。</p>
+<pre><code>void print(const struct P *p) { printf("%d,%d\n", p-&gt;x, p-&gt;y); }
+struct P a[3] = {{1,2},{3,4},{5,6}};
+print(&amp;a[1]);             /* 3,4 */</code></pre>
+
+<h3>结构体作为 API 边界:传值、传指针、返回</h3>
+<p>小结构体(几个 int)可以按值传/返回;大结构体按值会复制,可能慢,优先 `const T *` 输入、`T *` 输出。返回结构体可按值(编译器优化),但不要返回指向局部结构体的指针。结构体含指针时,复制是浅拷贝,所有权要写清。</p>
+<pre><code>typedef struct { int a[64]; } Big;
+void fill(Big *out) { for (int i=0;i&lt;64;i++) out-&gt;a[i]=i; }
+void print(const Big *in) { printf("%d\n", in-&gt;a[0]); }</code></pre>
+<h3>初始化、清零与默认值</h3>
+<p>`{0}` 清零所有成员(包括填充通常为 0,但不保证所有实现);指定初始化器可读性好;嵌套用 `{ .inner = { ... } }`;数组用 `[i]=`。不要依赖未初始化成员;配置结构体给显式默认值/版本,读取后校验范围。</p>
+<pre><code>typedef struct { int mode; int speed; } Cfg;
+Cfg c = {.mode=1, .speed=100};
+Cfg z = {0};
+</code></pre>
+<h3>柔性数组与一次性分配</h3>
+<p>头部 + 变长数据用柔性数组,一次 malloc,释放一次;长度字段必须可信/校验。不要用 `sizeof(struct)` 拷贝数据;复制要 `sizeof + len`。柔性数组不能作为中间成员,结构体不能包含多个柔性数组。</p>
+<pre><code>struct Msg { uint16_t len; uint8_t data[]; };
+struct Msg *m = malloc(sizeof *m + n);
+if (m) { m-&gt;len=n; memcpy(m-&gt;data,src,n); free(m); }</code></pre>
+
+<h3>结构体与位域、数组、柔性成员的组合</h3>
+<p>结构体里可以有数组、位域、其他结构体、指针;数组字段是内嵌的连续存储,指针字段只是地址。位域节省 RAM 但布局不可移植;柔性数组用于变长尾部。组合时先想“这是内存对象还是协议”:协议用固定宽度+显式序列化,内存对象可读性优先。</p>
+<pre><code>struct Packet {
+    uint8_t  type;
+    uint16_t flags;
+    uint16_t len;
+    uint8_t  payload[];
+};
+struct Packet *p = malloc(sizeof *p + len);
+if (p) { p-&gt;type=1; p-&gt;len=len; }</code></pre>
+<p>新语法:柔性数组;`sizeof *p` 只算头部;分配 `sizeof+len`;释放一次。不要 `sizeof(struct Packet)` 当完整包大小;不要对柔性数组做 `sizeof` 拷贝。</p>
+<h3>初始化器、常量结构体与只读表</h3>
+<p>全局/静态结构体可初始化;只读表用 `static const struct { ... } table[] = {...};`;字符串字段用 `const char *` 指向字面量或 `char[]` 内嵌。只读表不要写;查表前检查下标/名字。指定初始化器让表更可读。</p>
+<pre><code>static const struct Cmd { const char *name; int code; } cmds[] = {
+    {.name="start", .code=1},
+    {.name="stop",  .code=2},
+};</code></pre>
+
+<h3>结构体成员设计:顺序、类型与可读性</h3>
+<p>成员顺序影响填充/大小;把大对齐放前面通常更紧凑,但协议/共享内存要固定顺序。用固定宽度类型(`uint32_t`)而不是 `int` 做协议;布尔用 `uint8_t`/位;字符串用定长数组或指针并写清所有权。成员命名/单位写注释,避免 `int a,b,c`。</p>
+<pre><code>typedef struct {
+    uint32_t id;       /* 固定宽度 */
+    uint16_t flags;
+    uint8_t  type;
+    uint8_t  reserved; /* 显式填充/保留 */
+} PacketHead;</code></pre>
+<h3>结构体复制、比较与清零的语义</h3>
+<p>整体赋值复制所有成员(浅拷贝);比较要逐字段,不能 `memcmp`(填充);清零 `{0}`/`memset`(memset 对含指针结构只是置 0,不释放原指针)。含指针结构复制后所有权要明确,避免 double free。</p>
+<pre><code>PacketHead a = {0};
+PacketHead b = a;         /* 值复制 */
+if (a.id==b.id &amp;&amp; a.flags==b.flags) puts("same");</code></pre>
+
+<h3>结构体设计检查清单</h3>
+<p>定义前问:字段是否一起出现?是否需要跨平台/协议?指针成员谁拥有?是否要柔性数组?对齐/大小是否可接受?是否要位域?能否用 enum 代替魔法数?初始化/复制/释放怎么保证?答不清就先画内存布局再写。</p>
+<h3>结构体与文件/网络的分界</h3>
+<p>内存结构可含指针/填充;文件/网络必须固定宽度/字节序/无指针。写 encode/decode,不直接 fwrite/send 结构体。协议加 magic/version/len/crc;接收端校验后再分配/解释。</p>
+
+<h3>结构体成员的 const、指针与数组选择</h3>
+<p>内嵌数组是对象的一部分,复制结构体时一起复制;指针成员只复制地址,可能共享/悬空。需要“拥有字符串”用 `char name[N]` 或深拷贝;需要“引用”用 `const char *` 并保证生命周期。`const` 成员必须在初始化时赋值,之后不能改。</p>
+<pre><code>typedef struct { char name[16]; const char *label; } Item;
+Item a = {"abc", "kind"};
+/* a.name 可改;a.label 指向只读,不拥有 */</code></pre>
+<h3>结构体返回值与错误码</h3>
+<p>需要同时返回数据/错误时,用输出参数+返回值:`int get(Config *out)`;或返回结构体含 `ok/err`。不要用特殊值(如 -1)混在合法数据里;大结构体返回可能复制,按值/指针按场景选。</p>
+<pre><code>int cfg_load(Config *out); /* 0 ok, negative errno */
+</code></pre>
 </section>
 
 <section id="access">
@@ -236,6 +318,72 @@ struct B { int i; short s; char c; };
 
 struct Hdr { uint8_t type; uint32_t len; } __attribute__((packed));
 uint32_t len; memcpy(&amp;len, buf+1, sizeof len); /* 不对齐也安全 */</code></pre>
+
+<h3>对齐、填充、大小与顺序的完整规则</h3>
+<p>成员按声明顺序排列;每个成员地址必须满足其对齐;编译器在成员间插入填充;结构体总大小补齐到最大对齐的倍数,保证数组元素对齐。常见对齐:char 1、short 2、int 4、long/指针 8(64 位)、double 8。把大对齐成员放前面通常减少填充,但会改变协议布局,不要为了省字节随意改协议。</p>
+<pre><code>struct A { char c; int i; short s; };
+/* c[1] pad[3] i[4] s[2] pad[2] = 12 */
+struct B { int i; short s; char c; };
+/* i[4] s[2] c[1] pad[1] = 8 */</code></pre>
+<p>用 `sizeof`、`offsetof`、`_Alignof`(C11)验证;不要背“应该是几”。`offsetof` 在 `<stddef.h>`;`_Alignof(type)` 得对齐。结构体数组元素之间也可能有末尾填充;`sizeof` 是步长。</p>
+<pre><code>#include &lt;stddef.h&gt;
+printf("%zu %zu %zu\n", sizeof(struct A), offsetof(struct A,i), _Alignof(struct A));</code></pre>
+<h3>序列化、字节序与 packed 的边界</h3>
+<p>协议/文件不能直接写结构体:填充、字节序、类型宽度都可能不同。逐字段写固定宽度;多字节整数用 `htons/htonl` 或显式移位;接收端逐字段读并校验长度/CRC。packed 能去掉填充,但成员可能未对齐;用 `memcpy` 读取,别直接解引用未对齐指针。</p>
+<pre><code>uint8_t out[6];
+out[0]=type;
+out[1]=(uint8_t)(len&gt;&gt;8); out[2]=(uint8_t)len;
+out[3]=(uint8_t)(flags&gt;&gt;8); out[4]=(uint8_t)flags;
+out[5]=crc8(out,5);</code></pre>
+<h3>container_of 与缓存局部性</h3>
+<p>`container_of(ptr,type,member)` 从成员地址反推结构体地址;仅当成员确实嵌入该结构体、地址有效时成立。把热字段放一起/连续数组遍历能提高缓存命中;但可读性和协议布局优先。链表节点分散,遍历有 cache miss;数组/连续块更适合批量处理。</p>
+
+<h3>ABI、对齐指令与跨平台布局</h3>
+<p>ABI 规定类型大小/对齐/调用约定/结构体布局;同一编译器不同选项/架构可能不同。`_Alignas(16)` 指定对齐;`max_align_t` 是最大对齐类型;动态分配要满足对齐。跨平台协议不要依赖 ABI;共享内存/驱动 ABI 要固定布局/版本。</p>
+<pre><code>#include &lt;stddef.h&gt;
+struct Aligned { _Alignas(16) unsigned char buf[16]; };
+printf("%zu\n", _Alignof(struct Aligned)); /* 16 */</code></pre>
+<h3>缓存行、伪共享与数组布局</h3>
+<p>频繁跨线程写同一缓存行的不同变量会伪共享;把热写字段分开/填充到缓存行。数组结构(AoS) vs 结构数组(SoA):AoS 适合按对象访问,SoA 适合批量处理某字段。选择按访问模式,不要盲目优化。</p>
+<pre><code>struct AoS { float x,y,z; } a[1000];
+struct SoA { float x[1000], y[1000], z[1000]; } s;</code></pre>
+<h3>字节序、位序与二进制兼容</h3>
+<p>多字节整数在内存的字节顺序由架构决定;协议规定网络字节序。位序(bit0 是 LSB/MSB)由协议规定;位域布局不可移植。文件/网络用显式序列化;共享内存要同架构/同 ABI,并加版本/魔数/校验。</p>
+<pre><code>uint32_t be = htonl(v);
+uint32_t host = ntohl(be);
+</code></pre>
+
+<h3>结构体版本、ABI 与静态断言</h3>
+<p>跨模块/驱动/共享内存的结构体布局必须固定:字段宽度、顺序、对齐、字节序、版本。用 `_Static_assert(sizeof(T)==N)`/`offsetof` 检查;新增字段放末尾并加版本/长度;不要改变已有字段含义。协议不要直接映射结构体。</p>
+<pre><code>typedef struct { uint32_t magic, version, len; uint16_t crc; } Head;
+_Static_assert(sizeof(Head)==14 || sizeof(Head)==16, "padding?");
+</code></pre>
+<h3>缓存、伪共享与批量布局</h3>
+<p>热字段放一起;跨线程写同一缓存行不同变量会伪共享。批量处理用 SoA 可能比 AoS 缓存友好;链表遍历随机访问多 cache miss。用性能测量选择,不要凭感觉。结构体对齐/填充也影响数组密度。</p>
+<pre><code>struct AoS { float x,y,z; } a[N];
+struct SoA { float x[N], y[N], z[N]; } s;</code></pre>
+<h3>字节序、位序与序列化检查表</h3>
+<p>序列化:固定宽度、明确字节序、长度、CRC/校验;接收端逐字段读、范围/长度检查;未知字段跳过。不要 `memcpy` 整个结构体到网络。调试用 hex dump 对照协议文档;跨平台测试大端/小端/对齐。</p>
+
+<h3>结构体布局与协议布局分开</h3>
+<p>内存结构体为可读/性能优化;协议布局为跨平台稳定。两者不要混用:协议字段固定宽度/字节序/无填充;内存结构可以指针/对齐/填充。需要转换时写 encode/decode 函数,逐字段转换。</p>
+<pre><code>typedef struct { uint32_t id; uint16_t len; } MemMsg;
+void encode(const MemMsg *m,uint8_t out[6]){
+  out[0]=(uint8_t)(m-&gt;id&gt;&gt;24); /* ... 逐字节 */ out[4]=(uint8_t)(m-&gt;len&gt;&gt;8); out[5]=(uint8_t)m-&gt;len;
+}</code></pre>
+<h3>对齐/填充的调试方法</h3>
+<p>打印 `sizeof`/`offsetof`/`_Alignof`;用 `offsetof` 检查每个成员;hex dump 看填充;`pahole`/编译器选项可看布局。跨平台用固定宽度+静态断言;不要凭“常见 8 字节”假设。</p>
+
+<h3>布局测试:sizeof/offsetof/hex</h3>
+<p>为每个协议/共享结构写静态断言:`sizeof`、关键 `offsetof`、`_Alignof`;用 hex dump 看实际字节;跨编译器/大小端构建测试。不要只在当前机器上"看起来对"。</p>
+<pre><code>_Static_assert(offsetof(PacketHead, flags)==4, "layout");
+</code></pre>
+
+<h3>跨平台结构体测试矩阵</h3>
+<p>至少测 32/64 位、大小端、不同编译器/优化;静态断言 + 运行时 hex 对比。协议测试用固定字节序列解码/编码;共享内存测试同架构/版本;持久化配置测旧版本/损坏/字段缺失。</p>
+<pre><code>uint8_t wire[] = {0x01,0x00,0x03,0x00,0x04};
+assert(decode(wire,sizeof wire,&amp;h)==0);
+</code></pre>
 </section>
 
 <section id="typedef">
@@ -270,6 +418,69 @@ void remove(Node **head,int v){
 <h3>树与不透明句柄</h3>
 <p>二叉树节点含左右指针;销毁用后序:先释放子树,再释放根。不透明句柄头文件只给 `typedef struct Handle Handle;`,实现文件定义字段;创建/销毁成对,调用者不能访问内部。句柄销毁后置 NULL,避免悬空。</p>
 <pre><code>void tree_free(Node *n){ if(!n)return; tree_free(n-&gt;left); tree_free(n-&gt;right); free(n); }</code></pre>
+
+<h3>链表完整实现:插入、查找、删除、释放</h3>
+<p>链表节点由链表拥有。头插改 head;尾插保存 tail;删除用双重指针找前驱;销毁逐个保存 next 再 free。所有分配失败要处理;删除/销毁后调用者不能再用旧指针。下面是最小单链表。</p>
+<pre><code>typedef struct Node { int v; struct Node *next; } Node;
+
+int push(Node **head, int v) {
+    Node *n = malloc(sizeof *n);
+    if (!n) return -1;
+    n-&gt;v = v; n-&gt;next = *head; *head = n;
+    return 0;
+}
+Node *find(Node *h, int v) {
+    while (h &amp;&amp; h-&gt;v != v) h = h-&gt;next;
+    return h;
+}
+void remove(Node **head, int v) {
+    Node **pp = head;
+    while (*pp &amp;&amp; (*pp)-&gt;v != v) pp = &amp;(*pp)-&gt;next;
+    if (*pp) { Node *dead = *pp; *pp = dead-&gt;next; free(dead); }
+}
+void destroy(Node *h) { while (h) { Node *n = h-&gt;next; free(h); h = n; } }</code></pre>
+<h3>树、哈希表与不透明句柄</h3>
+<p>二叉树节点含左右指针;销毁后序(先子后根)。哈希表桶内链表;删除/扩容时所有节点所有权转移要清晰。不透明句柄在头文件只声明类型,实现文件定义字段;调用者只能通过 API 创建/使用/销毁,ABI 稳定。</p>
+<pre><code>typedef struct Tree { int v; struct Tree *l, *r; } Tree;
+void tree_free(Tree *t) {
+    if (!t) return;
+    tree_free(t-&gt;l); tree_free(t-&gt;r); free(t);
+}</code></pre>
+
+<h3>侵入式链表与容器节点</h3>
+<p>侵入式链表把 `next/prev` 嵌入对象,不额外分配节点;用 `container_of` 从链表节点反推对象。优点是零额外分配/缓存好,缺点是一个对象只能在一个链表/需要设计。普通链表节点独立分配,简单但多一次 malloc。</p>
+<pre><code>typedef struct Link { struct Link *next; } Link;
+typedef struct { int v; Link link; } Item;
+/* 遍历 Link,container_of 得到 Item */</code></pre>
+<h3>哈希表:桶数组 + 链表/开放寻址</h3>
+<p>哈希表用桶数组;冲突用链地址法(桶内链表)或开放寻址。链地址法删除要改前驱/头;扩容要重新散列并把节点转移所有权。哈希函数要稳定/分布好;不要用地址做跨进程键。负载因子过高要扩容。</p>
+<pre><code>typedef struct Entry { char *key; int val; struct Entry *next; } Entry;
+Entry *buckets[64];
+/* hash(key)%64,插入/查找/删除;销毁释放 key/entry */</code></pre>
+<h3>对象池与所有权</h3>
+<p>固定大小对象池预分配数组 + 空闲链表;alloc 取头、free 放回;无碎片/可预测。池对象不单独 free;池销毁时统一释放。所有权:池拥有内存,调用者借用对象,归还后不能再用。</p>
+<pre><code>typedef struct Obj { struct Obj *next; int v; } Obj;
+Obj pool[64]; Obj *free_list;
+/* 初始化串 free_list;alloc/free 只改链表 */</code></pre>
+
+<h3>双向链表、环形链表与所有权</h3>
+<p>双向链表节点含 prev/next;插入/删除要更新四个指针;头尾哨兵可简化边界。环形链表尾指向头,遍历要防止死循环(计数/哨兵)。节点由链表拥有,删除先保存 next/prev 再 free;头节点变化传 `Node **`。</p>
+<pre><code>typedef struct DNode { struct DNode *prev,*next; int v; } DNode;
+void dlist_remove(DNode *n){
+    if(n-&gt;prev) n-&gt;prev-&gt;next=n-&gt;next;
+    if(n-&gt;next) n-&gt;next-&gt;prev=n-&gt;prev;
+    free(n);
+}</code></pre>
+<h3>树/哈希表的所有权与遍历</h3>
+<p>树节点拥有子节点;销毁后序。哈希表桶拥有 entry;删除释放 key/entry;扩容转移所有权。遍历时不要删除当前节点(先保存 next),多线程遍历要锁/RCU。所有权写进 API 注释。</p>
+<pre><code>typedef struct Entry { char *key; int v; struct Entry *next; } Entry;
+void entry_free(Entry *e){ while(e){ Entry *n=e-&gt;next; free(e-&gt;key); free(e); e=n; } }</code></pre>
+
+<h3>链表/树/哈希的删除与所有权</h3>
+<p>链表删除保存 next 再 free;树后序释放;哈希桶删除释放 key/entry;扩容转移节点。多线程/中断共享链表要锁/无锁算法;遍历时删除先保存 next。所有权:容器拥有节点,调用者借用;销毁后指针失效。</p>
+<pre><code>void list_clear(Node **h){ Node *p=*h; while(p){ Node *n=p-&gt;next; free(p); p=n; } *h=NULL; }</code></pre>
+<h3>不透明句柄与 ABI</h3>
+<p>头文件只给 `typedef struct Handle Handle;` 和 API;实现文件定义字段。调用者不能 sizeof/访问字段;创建/销毁成对。句柄内部布局可变,ABI 稳定。</p>
 </section>
 
 <section id="union">
@@ -303,6 +514,52 @@ const char *state_name(enum State s){
   static const char *n[]={"idle","run","fault"};
   return (s&gt;=0 &amp;&amp; s&lt;3) ? n[s] : "unknown";
 }</code></pre>
+
+<h3>tagged union、变体与类型安全</h3>
+<p>联合不知道当前哪个成员有效;用 enum 标签 + union 组成 tagged union,访问前检查标签。复制/序列化时同时复制标签和值;不要只复制 union 的字节。switch 标签覆盖所有分支,default 处理未知。</p>
+<pre><code>typedef enum { T_INT, T_REAL } Tag;
+typedef struct { Tag tag; union { int i; double d; } u; } Value;
+void print(const Value *v) {
+    switch (v-&gt;tag) {
+        case T_INT: printf("%d\n", v-&gt;u.i); break;
+        case T_REAL: printf("%f\n", v-&gt;u.d); break;
+        default: puts("?");
+    }
+}</code></pre>
+<h3>类型双关、枚举映射与内存复用</h3>
+<p>写一个成员读另一个成员是类型双关;标准不保证,受字节序/填充/表示影响。需要看位模式用 `memcpy` 到同大小整数。联合可复用内存(如协议头/负载),但要保证生命周期/对齐。enum 是整数常量,输入输出要映射名字表,不要直接把用户字符串塞进 enum。</p>
+<pre><code>union U { float f; uint32_t u; };
+union U x; x.f = 1.0f;
+uint32_t bits; memcpy(&amp;bits, &amp;x.f, sizeof bits); /* 安全看位 */</code></pre>
+
+<h3>协议变体与 union 的内存复用</h3>
+<p>协议头固定,负载随类型变化;可用 union 复用负载内存,但必须用 type/tag 区分,并按最大成员对齐/分配。不要把 union 直接写文件/网络;按 tag 逐字段序列化。未知类型要跳过/拒绝,不要按错误成员解释。</p>
+<pre><code>typedef struct { uint8_t type; union { int i; float f; } u; } Msg;
+switch (m.type) { case 1: use_int(m.u.i); break; case 2: use_float(m.u.f); break; }</code></pre>
+<h3>enum 与字符串映射、范围校验</h3>
+<p>enum 适合内部状态/命令;外部输入是字符串/整数,要校验范围/映射,不能直接强转。输出名字用静态表;未知值返回 "unknown"。枚举值可显式赋值,但不要依赖隐式递增跨版本。</p>
+<pre><code>static const char *names[] = {"idle","run","fault"};
+const char *name(int s){ return (s&gt;=0&amp;&amp;s&lt;3)?names[s]:"unknown"; }</code></pre>
+
+<h3>变体、协议消息与安全访问</h3>
+<p>tagged union 的 tag 决定有效成员;访问前检查;未知 tag 拒绝/跳过。协议解析先读 type/len,再按 type 解释 payload;不要用 union 直接覆盖网络字节。复制/释放要按 tag 处理指针成员。</p>
+<pre><code>typedef struct {
+    enum { INT, STR } tag;
+    union { int i; char *s; } u;
+} Value;
+void free_value(Value *v){ if(v-&gt;tag==STR) free(v-&gt;u.s); }</code></pre>
+<h3>enum 的持久化与兼容</h3>
+<p>enum 值写入文件/协议要固定数值,不要依赖声明顺序;新增值放末尾/保留旧值;读取时校验范围/映射。字符串用表映射,未知返回错误。不要把 enum 当位掩码,除非值设计为 2 的幂。</p>
+
+<h3>变体数据的复制/释放/序列化</h3>
+<p>tagged union 的复制要按 tag 深拷贝指针成员;释放按 tag;序列化先写 tag 再写有效成员。未知 tag 拒绝。不要直接 memcpy 含指针的 union。</p>
+<pre><code>Value clone(const Value *v){
+  Value c=*v;
+  if(v-&gt;tag==STR){ c.u.s=malloc(strlen(v-&gt;u.s)+1); if(c.u.s) strcpy(c.u.s,v-&gt;u.s); }
+  return c;
+}</code></pre>
+<h3>enum 数值与显示</h3>
+<p>enum 值可显式固定;显示用表;未知返回 "unknown";输入校验范围。不要把用户字符串直接转 enum;不要依赖隐式顺序跨版本。</p>
 </section>
 
 <section id="bits">
@@ -338,6 +595,64 @@ int popcount(uint32_t x){ int c=0; while(x){ x&amp;=x-1; c++; } return c; }</cod
 <pre><code>uint8_t flags = 0;
 flags |= (1u &lt;&lt; 7);      /* MSB 置位 */
 int msb = (flags &gt;&gt; 7) &amp; 1u;</code></pre>
+
+<h3>位运算全部形式与边界</h3>
+<p>与/或/异或/取反/左移/右移;复合赋值 `&amp;= |= ^= &lt;&lt;= &gt;&gt;=`。掩码用无符号常量 `1u&lt;&lt;n`;移位数必须小于位宽;有符号负数右移实现定义;有符号左移溢出 UB。位运算优先级低于比较?不,`&amp;` 低于 `==`,要加括号。</p>
+<pre><code>uint32_t f=0;
+f |= (1u&lt;&lt;3);          /* 置位 */
+f &amp;= ~(1u&lt;&lt;3);         /* 清位 */
+f ^= (1u&lt;&lt;5);          /* 翻转 */
+int on = (f &amp; (1u&lt;&lt;5)) != 0; /* 检测 */
+</code></pre>
+<h3>掩码组合、权限、状态与位技巧</h3>
+<p>权限:读/写/执行各一位,组合 `|`,检测 `&amp;`,移除 `&amp;= ~`。状态:enum 与位标志分开。常用技巧:`x&amp;(x-1)` 清最低 1;`x&amp;-x` 取最低 1;`popcount` 循环;`rotl` 拼接;判断 2 的幂 `x&amp;&amp;!(x&amp;(x-1))`。每个都要注意 0/无符号/位宽。</p>
+<pre><code>int is_pow2(uint32_t x){ return x &amp;&amp; !(x &amp; (x-1)); }
+uint32_t lowbit(uint32_t x){ return x &amp; (~x + 1u); }
+</code></pre>
+<h3>位序、字节序与协议 flags</h3>
+<p>“bit0”是 LSB 还是 MSB、线上先发哪字节,协议必须写清。位域布局依赖编译器;跨平台用显式移位/掩码。网络字节序用 `htonl/ntohl`;位字段按文档编号,不要按内存直觉。调试时打印二进制,逐位核对。</p>
+<pre><code>void dump32(uint32_t v){
+    for(int i=31;i&gt;=0;i--) putchar((v&gt;&gt;i)&amp;1?'1':'0');
+    putchar('\n');
+}</code></pre>
+
+<h3>位运算算法:置位表、CRC/奇偶、饱和</h3>
+<p>位运算常用于寄存器、协议、压缩位图。CRC 用移位+异或;奇偶校验用异或折叠;饱和加法先判断溢出再截断。位图用 `bits[i/8] &amp; (1u&lt;&lt;(i%8))`;注意索引范围/字节序。所有算法用小表/测试向量验证。</p>
+<pre><code>uint8_t crc8(const uint8_t *p,size_t n){
+  uint8_t c=0;
+  while(n--){ c^=*p++; for(int i=0;i&lt;8;i++) c=(c&amp;0x80)?(c&lt;&lt;1)^0x07:(c&lt;&lt;1); }
+  return c;
+}</code></pre>
+<h3>有符号/无符号、移位与溢出</h3>
+<p>位运算优先用无符号;有符号左移溢出/右移负数是实现定义/UB。掩码常量加 `u`;移位前检查 `n &lt; 位宽`;`~` 的结果类型要清楚。不要用位运算替代逻辑运算(`&amp;&amp;` vs `&amp;`),除非明确要按位。</p>
+<pre><code>if (n &gt;= 32) return 0;      /* 避免 UB */
+uint32_t mask = (1u &lt;&lt; n) - 1u;</code></pre>
+<h3>位图、集合与权限</h3>
+<p>位图用固定数组表示集合;插入/删除/查询 O(1);遍历按字节/位。权限位用 `1u&lt;&lt;n`;超过 32 位用多字数组,注意跨字边界。不要用位图存需要计数的数据。</p>
+<pre><code>uint8_t bitmap[16];
+void set_bit(int i){ bitmap[i/8] |= (uint8_t)(1u&lt;&lt;(i%8)); }
+int get_bit(int i){ return (bitmap[i/8]&gt;&gt;(i%8))&amp;1; }</code></pre>
+
+<h3>位运算算法:CRC、校验、位图与饱和</h3>
+<p>CRC 用多项式移位/异或;奇偶用异或折叠;位图用字节数组;饱和加先判断边界。所有算法用已知测试向量验证;注意无符号/位宽/移位。不要用有符号数做位运算。</p>
+<pre><code>uint8_t parity(uint32_t x){ x^=x&gt;&gt;16; x^=x&gt;&gt;8; x^=x&gt;&gt;4; x&amp;=0xF; return (0x6996&gt;&gt;x)&amp;1; }</code></pre>
+<h3>位序、字节序与寄存器字段</h3>
+<p>寄存器字段按手册位编号;协议位序单独定义。读寄存器用掩码+移位,写用读-改-写;不要假定 bit0 是 MSB/LSB。调试打印二进制/hex,对照手册逐位确认。</p>
+<pre><code>uint32_t field = (reg &gt;&gt; 8) &amp; 0x7u;   /* 取 bit8-10 */
+reg = (reg &amp; ~(0x7u&lt;&lt;8)) | ((v&amp;0x7u)&lt;&lt;8);</code></pre>
+
+<h3>位运算的测试与边界</h3>
+<p>测试 0、全 1、单 bit、边界移位、符号位;用已知向量;打印二进制;ASan/UBSan 查越界/移位。掩码宏参数加括号;移位数用无符号并检查范围。位运算错误通常静默,必须测试。</p>
+<pre><code>assert(set_bit(0,0)==1u);
+assert(clear_bit(0xFFu,7)==0x7Fu);
+assert(rotl(0x80000001u,1)==0x00000003u);</code></pre>
+<h3>位图/集合/权限的内存布局</h3>
+<p>位图按字节数组,bit i 在 `i/8` 字节的 `i%8` 位;跨字节操作要小心。权限用 32 位,超过用数组。遍历所有位:`for i 0..N-1 if(get(i))`;不要越界。</p>
+
+<h3>CRC/校验与位运算测试向量</h3>
+<p>CRC 参数(多项式/初值/反射/异或)必须与协议一致;用已知向量测试;不要只测全 0。校验失败要丢弃/记录,不能继续按有效数据解释。位运算测试 0/全1/边界,打印二进制。</p>
+<pre><code>assert(crc8((const uint8_t*)"123456789",9)==0xF4); /* 示例:按你的多项式核 */
+</code></pre>
 </section>
 
 <section id="bitfield">
@@ -366,6 +681,40 @@ v |= (0x3u &lt;&lt; 8);     /* 设 011 */
 REG = v;</code></pre>
 <h3>读-改-写的竞态</h3>
 <p>读-改-写不是原子:中断/多核可能在中间改同一寄存器。需要关中断/自旋锁/原子位操作(硬件支持)。不要假设 `REG |= bit` 是原子;编译器可能生成 load/or/store。共享标志用原子类型/临界区。</p>
+
+<h3>位域布局、限制与替代方案</h3>
+<p>位域 `unsigned a:3` 只保证至少 3 位;位顺序/跨单元/对齐由实现定义;不能取地址;不同编译器可能不同。跨平台协议不要用位域,用掩码。位域适合内部标志/节省 RAM,但要接受不可移植性。</p>
+<pre><code>struct Flags { unsigned ready:1, error:1, mode:2; };
+struct Flags f = {0};
+f.ready = 1; f.mode = 2;</code></pre>
+<h3>寄存器映射与读-改-写竞态</h3>
+<p>寄存器用 `volatile uint32_t *`,每次访问都发生;读-改-写不是原子。中断/多核共享要关中断/自旋锁/硬件原子位操作。不要用位域映射寄存器(布局不可控);用掩码宏。写 1 清标志/写 0 清标志等语义按手册。</p>
+<pre><code>#define REG (*(volatile uint32_t *)0x40000000)
+uint32_t v = REG;
+v &amp;= ~(0x7u&lt;&lt;8); v |= (0x3u&lt;&lt;8); REG = v;
+</code></pre>
+
+<h3>寄存器映射:掩码、读-改-写、原子性</h3>
+<p>外设寄存器用 `volatile` 指针;读-改-写要防止中断/多核竞态。写入前清/置位用掩码,保留其他位;写 1 清/写 0 清的语义按手册。位域映射不可移植;用宏/移位。调试时 dump 寄存器/二进制,不要猜。</p>
+<pre><code>#define REG (*(volatile uint32_t *)0x40000000)
+uint32_t v = REG;
+v &amp;= ~(0x3u&lt;&lt;4); v |= (0x1u&lt;&lt;4);
+REG = v;</code></pre>
+<h3>位域的编译器差异与替代</h3>
+<p>位域顺序/宽度/跨单元由实现定义;`unsigned a:3` 可能占 1 字节/4 字节;不能取地址;不同编译器/架构布局不同。跨平台协议/寄存器禁用位域;内部节省 RAM 可以用,但写静态断言/测试。替代:显式掩码 + 移位,代码多一点但可控。</p>
+
+<h3>位域与寄存器的边界、移植与替代</h3>
+<p>位域布局不可移植;寄存器映射不要用位域。需要省 RAM 的内部标志可以用位域,但写静态断言/测试;跨平台协议用掩码。位域不能取地址,不能跨字节假设顺序。读-改-写要原子/临界区。</p>
+<pre><code>struct Flags { unsigned a:1, b:2, c:5; };
+_Static_assert(sizeof(struct Flags)&lt;=sizeof(unsigned), "unexpected");
+</code></pre>
+<h3>外设寄存器读写与内存屏障</h3>
+<p>`volatile` 防止优化掉访问,但不保证顺序/原子;需要内存屏障/设备特定指令。写寄存器后可能需要读回/延时;清中断标志按手册顺序。多核共享要锁/原子;不要用普通变量模拟寄存器。</p>
+
+<h3>位域替代:掩码 + 移位 + 静态断言</h3>
+<p>为了可移植,寄存器/协议用掩码宏;内部节省 RAM 可用位域但加测试/断言。读-改-写用临时变量,清/置位;多任务加锁。位域不能取地址,不能作为 `scanf` 目标。</p>
+<pre><code>#define FIELD_GET(r) (((r)&gt;&gt;8)&amp;0x7u)
+#define FIELD_SET(r,v) (((r)&amp;~(0x7u&lt;&lt;8))|(((v)&amp;0x7u)&lt;&lt;8))</code></pre>
 </section>
 
 <section id="practice">
@@ -398,6 +747,87 @@ void hdr_encode(const Hdr *h,uint8_t out[5]){
 unsigned p = P_READ|P_WRITE;
 int can_write = (p &amp; P_WRITE) != 0;
 p &amp;= ~P_WRITE;</code></pre>
+
+<h3>协议编解码:结构体只做内存对象</h3>
+<p>协议字段固定宽度、明确字节序;编码逐字段写,解码逐字段读并校验长度/类型/CRC。结构体可用于解析后的内存对象,但不要直接 `fwrite` 结构体。位 flags 用掩码;未知位保留/忽略策略写清。</p>
+<pre><code>typedef struct { uint8_t type; uint16_t flags; uint16_t len; } Hdr;
+void encode(const Hdr *h, uint8_t out[5]) {
+    out[0]=h-&gt;type;
+    out[1]=(uint8_t)(h-&gt;flags&gt;&gt;8); out[2]=(uint8_t)h-&gt;flags;
+    out[3]=(uint8_t)(h-&gt;len&gt;&gt;8); out[4]=(uint8_t)h-&gt;len;
+}</code></pre>
+<h3>配置结构体、版本与兼容</h3>
+<p>配置结构体要有版本/长度/魔数/CRC;新增字段放末尾,旧版本按长度判断;不要改变已有字段含义/宽度。保存/读取逐字段或明确 packed+字节序;默认值/范围校验;损坏回退默认。升级时做迁移,不要直接覆盖。</p>
+<pre><code>typedef struct { uint32_t magic, version, len; int32_t threshold; } Config;
+_Static_assert(sizeof(Config)==16, "layout changed");
+</code></pre>
+
+<h3>状态机:enum + 位标志 + 事件</h3>
+<p>状态用 enum,事件用枚举/位掩码;状态机表 `state + event -> next/action`。位标志表示“正在运行/已报警/需保存”;状态切换要清/置对应位。所有状态/事件都要有 default/未知处理;记录日志/故障码。</p>
+<pre><code>typedef enum { IDLE, RUN, FAULT } State;
+typedef enum { EV_START, EV_STOP, EV_ERROR } Event;
+State step(State s, Event e) {
+    if (e == EV_ERROR) return FAULT;
+    if (s == IDLE &amp;&amp; e == EV_START) return RUN;
+    if (s == RUN &amp;&amp; e == EV_STOP) return IDLE;
+    return s;
+}</code></pre>
+<h3>配置/协议版本与向后兼容</h3>
+<p>配置结构体含 magic/version/len/CRC;新增字段放末尾,旧版本按 len 判断;未知字段跳过。协议 flags 未定义位保留为 0;接收端忽略未知位,不要拒绝整个包(除非安全要求)。升级/迁移保留旧字段含义。</p>
+<pre><code>typedef struct { uint32_t magic, version, len; } Head;
+_Static_assert(sizeof(Head)==12, "head layout changed");</code></pre>
+
+<h3>综合:一个协议头 + 负载的编解码</h3>
+<p>定义固定头(type/flags/len/crc),payload 变长;编码逐字节写,解码校验长度/CRC,按 type 解释。flags 用掩码;未知位忽略/拒绝策略写清。结构体只做内存对象,不直接映射网络。</p>
+<pre><code>typedef struct { uint8_t type; uint16_t flags; uint16_t len; } Hdr;
+int decode(const uint8_t *b,size_t n,Hdr *h,const uint8_t **payload){
+    if(n&lt;5) return -1;
+    h-&gt;type=b[0];
+    h-&gt;flags=(uint16_t)((b[1]&lt;&lt;8)|b[2]);
+    h-&gt;len=(uint16_t)((b[3]&lt;&lt;8)|b[4]);
+    if(n &lt; 5u+h-&gt;len) return -1;
+    *payload=b+5; return 0;
+}</code></pre>
+<h3>配置、状态与权限的综合结构</h3>
+<p>配置含 magic/version/len/crc 和字段;状态用 enum;权限/标志用位。保存/读取逐字段,版本迁移,范围校验;损坏回退默认。状态机切换清/置对应标志;所有未知状态/事件拒绝并记录。</p>
+<pre><code>typedef struct { uint32_t magic, version, len, crc; int mode; unsigned flags; } Cfg;
+#define FLAG_ARMED (1u&lt;&lt;0)
+</code></pre>
+
+<h3>综合练习:配置/协议/状态/位图</h3>
+<p>写一个设备配置结构体(magic/version/len/crc + 字段),实现 save/load(逐字段、字节序、CRC、版本迁移);写协议头编解码(flags 位);写状态机(enum + 位标志);写位图管理 64 个资源。每项写最小测试/ASan。</p>
+<pre><code>typedef struct { uint32_t magic, version, len, crc; uint16_t flags; int mode; } Cfg;
+#define CFG_MAGIC 0x31434647u</code></pre>
+<h3>验收标准</h3>
+<p>能解释每个字段的宽度/对齐/所有权/位含义;能写/读协议并处理错长度/CRC/未知类型;能实现链表/树/位图并释放;能用 ASan 找到一次越界/泄漏。做到再进入文件与构建。</p>
+
+<h3>完整小项目:配置+协议+状态机+位图</h3>
+<p>配置:magic/version/len/crc+字段,save/load/迁移;协议:头+payload,encode/decode+校验;状态机:enum+事件+位标志;位图:64 资源。全部逐字段/固定宽度,写测试。这个项目把本门所有知识点串起来。</p>
+<pre><code>typedef struct { uint32_t magic, version, len, crc; uint16_t flags; int mode; } Cfg;
+typedef enum { IDLE, RUN, FAULT } State;
+uint8_t res_bitmap[8]; /* 64 resources */</code></pre>
+
+<h3>项目验收与下一步</h3>
+<p>验收:能独立写链表/树/位图/tagged union/协议编解码/配置版本迁移;能解释对齐/填充/所有权/位序;能用 ASan 定位越界/泄漏;能写出跨字节序的编码测试。通过后进入"文件与构建",把结构体写入文件/网络并验证。</p>
+<pre><code>/* 交付物:list.c/tree.c/bitmap.c/protocol.c + 测试 */
+</code></pre>
+
+<h3>结构体与位运算最终补强:从寄存器到协议到持久化</h3>
+<p>寄存器:地址映射、`volatile`、掩码、读-改-写、原子性、手册位定义。协议:固定宽度、字节序、长度、CRC、未知类型/位。持久化:magic/version/len/crc、字段迁移、默认值、损坏回退。对象:结构体布局/对齐/所有权/深拷贝。四条线合起来,才是"结构体与位运算"的完整能力。</p>
+<p>寄存器示例:只改 bit8-10,保留其他位;写后按手册需要读回/延时。协议示例:先读头,校验长度/CRC,再按 type 解释 payload;flags 用掩码,未知位忽略/拒绝写清。持久化示例:读旧版本时按 len 判断字段是否存在,缺省补默认;CRC 错回退默认并记录。</p>
+<pre><code>typedef struct {
+    uint32_t magic, version, len, crc;
+    uint16_t flags;
+    int32_t  mode;
+} Config;
+#define FLAG_ARMED (1u&lt;&lt;0)
+int config_valid(const Config *c) {
+    return c-&gt;magic == 0x31434647u &amp;&amp; c-&gt;len == sizeof *c &amp;&amp; crc32(c,sizeof *c) == c-&gt;crc;
+}</code></pre>
+<p>注意:上面的 CRC 示例要把 crc 字段排除/单独计算,不要自包含;真实实现先置 0 或指定范围。结构体直接算 CRC 会包含填充/版本差异,跨平台不可靠;协议/文件要逐字段序列化后算 CRC。</p>
+<h3>最终检查表与练习</h3>
+<p>1) 每个结构体是否明确内存对象还是协议对象;2) 每个指针成员谁拥有;3) 是否有填充/对齐/字节序测试;4) 位掩码是否有边界/括号/无符号;5) 位域是否跨平台;6) 读-改-写是否原子;7) 链表/树释放是否先保存 next;8) union 是否有 tag;9) 配置是否有版本/CRC;10) 是否有 ASan/测试。</p>
+<p>练习:实现一个设备配置模块(默认值/加载/保存/迁移/校验)、一个协议编解码模块(头+payload+CRC)、一个位图资源管理(64 位)、一个链表/树并写释放/压力测试;用 ASan/UBSan 跑;最后写一份布局/所有权/位定义说明。完成后进入"文件与构建"。</p>
 </section>
 
 <section id="errors">
@@ -422,9 +852,62 @@ struct A a={'x',1}, b={'x',1};
 if (a.c==b.c &amp;&amp; a.i==b.i) puts("equal");</code></pre>
 <h3>常见错误清单</h3>
 <p>1) 结构体忘分号;2) 用 `==` 比较;3) 浅拷贝指针 double free;4) 协议直接写结构体;5) 位域跨平台;6) 掩码括号错;7) 移位越界/有符号右移;8) packed 未对齐;9) 位域取地址;10) 读-改-写竞态。逐项写最小测试/用 ASan。</p>
+
+<h3>填充、memcmp、严格别名与未对齐</h3>
+<p>填充字节可能是任意值,`memcmp` 比较逐字段相同的结构体可能不等;逐字段比较。不同类型指针访问同一对象可能违反严格别名;用 `memcpy` 看位模式。packed 成员未对齐,直接解引用可能异常/慢;用 `memcpy`。位域布局不可移植;协议用掩码。</p>
+<pre><code>struct A { char c; int i; };
+struct A a={'x',1}, b={'x',1};
+if (a.c==b.c &amp;&amp; a.i==b.i) puts("equal"); /* 不用 memcmp */</code></pre>
+<h3>调试、测试与最终练习</h3>
+<p>调试:打印 sizeof/offsetof;二进制 dump;ASan 查越界;`-Wall -Wextra -Werror`;协议抓包对照。测试:空/0/最大、浅拷贝/深拷贝、packed 未对齐、位域跨编译器、读-改-写竞态、协议长度/CRC 错。练习:实现动态数组/链表/树、tagged union、权限位、协议编解码、配置版本迁移,各写最小测试。</p>
+<pre><code>/* 位运算自测 */
+assert(is_pow2(1) &amp;&amp; is_pow2(8) &amp;&amp; !is_pow2(0) &amp;&amp; !is_pow2(6));
+assert(lowbit(12)==4);
+</code></pre>
+
+<h3>未定义行为与内存错误清单</h3>
+<p>结构体:越界数组字段、未对齐 packed 访问、浅拷贝 double free、填充 memcmp。位运算:移位越界、有符号溢出、掩码括号、位域跨平台、读-改-写竞态。协议:长度/CRC 未校验、字节序错、未知类型按错成员解释。每条都能写最小测试。</p>
+<pre><code>struct P { char c; int i; } __attribute__((packed));
+struct P p; int x; memcpy(&amp;x,&amp;p.i,sizeof x); /* 不对齐安全读 */</code></pre>
+<h3>测试与调试流程</h3>
+<p>开 `-Wall -Wextra -Werror -fsanitize=address,undefined`;打印 sizeof/offsetof;协议用十六进制 dump/抓包;位运算打印二进制;链表/树用 ASan 跑插入删除;配置做损坏/旧版本测试。先最小复现,再一次修一处。</p>
+<pre><code>gcc -std=c11 -g -Wall -Wextra -Werror   -fsanitize=address,undefined main.c -o app</code></pre>
+
+<h3>结构体/位运算的最终错误清单</h3>
+<p>1) 结构体忘分号/类型名错;2) 用 ==/memcmp 比较;3) 浅拷贝指针 double free;4) 协议直接写结构体;5) packed 未对齐;6) 位域跨平台;7) 掩码/括号/移位越界;8) 有符号右移;9) 读-改-写竞态;10) 未知 enum/flag 未处理。每项写最小测试。</p>
+<h3>调试与验收</h3>
+<p>打印 sizeof/offsetof/hex/二进制;ASan/UBSan;协议抓包;链表/树插入删除压力;配置损坏/旧版本;位运算测试向量。验收:能解释每个字段布局/所有权/位含义,能写协议编解码/链表/位图并测试。做完再进入文件与构建。</p>
+<pre><code>gcc -std=c11 -g -Wall -Wextra -Werror   -fsanitize=address,undefined main.c -o app</code></pre>
+
+<h3>最后一个案例:结构体/位域/协议错位</h3>
+<p>现象:设备收到的 len 很大/字段错位。根因:发送端直接发结构体,接收端按协议解析,填充/字节序不一致。修复:逐字段序列化/反序列化,固定宽度+字节序,加长度/CRC 校验;回归:跨编译器/大小端测试。这个案例覆盖本门大部分坑。</p>
+<pre><code>/* 错误 */ fwrite(&amp;hdr,sizeof hdr,1,f);
+/* 正确 */ uint8_t b[5]; encode(&amp;hdr,b); fwrite(b,1,5,f);</code></pre>
+<h3>最终自测</h3>
+<p>1) sizeof/offsetof/对齐;2) 浅/深拷贝;3) 链表/树释放;4) union/tagged union;5) 位运算置清检;6) 位域/寄存器;7) 协议序列化;8) 读-改-写竞态;9) packed 未对齐;10) ASan 定位。能写代码解释,即完成。</p>
+
+<h3>最后一次调试演练</h3>
+<p>故意写错:结构体直接 fwrite、位域跨平台、掩码括号错、packed 未对齐、链表删除后读 next。用 ASan/UBSan/hex dump 逐个定位;写回归测试。能复现+解释+修复,比背结论更有用。</p>
+<pre><code>/* 错误示范 */ fwrite(&amp;pkt,sizeof pkt,1,f);
+/* 正确 */ encode_packet(&amp;pkt,buf); fwrite(buf,1,pkt.len,f);</code></pre>
 </section>
 
-</article>
+
+<h3>结构体与位运算的验收代码</h3>
+<p>验收不是"看完了",而是能写:结构体布局打印、协议头编解码、配置保存/加载、链表插入删除释放、位图 64 资源、位掩码权限、tagged union 变体。每个都配 3 类测试:正常、边界(0/最大/空)、错误(长度错/CRC 错/分配失败)。</p>
+<pre><code>/* 布局打印 */
+printf("size=%zu off_flags=%zu\n", sizeof(PacketHead), offsetof(PacketHead, flags));
+/* 协议解码 */
+if (decode(buf, n, &amp;h, &amp;payload) != 0) return -1;
+/* 位图 */
+set_bit(63); assert(get_bit(63)); clear_bit(63); assert(!get_bit(63));
+</code></pre>
+<p>最后记住三句话:结构体是"字段+布局+所有权",不是简单打包;位运算是"掩码+位宽+顺序",不是背符号;协议/寄存器要"固定布局+校验+边界",不能直接 memcpy 结构体。能把这三句话落到代码和测试,这一门就完成了。</p>
+
+<h3>最后补充:结构体与位运算常见面试题</h3>
+<p>1) `struct A { char c; int i; }` 的大小/偏移;2) 为什么不能 memcmp 结构体;3) 深拷贝/浅拷贝;4) `typedef struct Node Node;` 的作用;5) 位域布局为什么不可移植;6) `1u&lt;&lt;n` 的边界;7) 如何原子改寄存器位;8) 如何序列化协议;9) tagged union 怎么保证安全;10) 如何用 ASan 查越界/泄漏。每题写最小代码+解释,再进入下一门。</p>
+<p>结构体与位运算的最终目标:看到字段能画出内存布局,看到二进制能拆出字段,看到协议能写出 encode/decode,看到链表/树能写出正确释放。做到这些,不是"背完",而是能交付。</p>
+<p>再补一个综合验收:给配置结构体加版本迁移函数,把 v1 的字段映射到 v2,缺省补默认;给协议加 CRC 校验和未知类型拒绝;给链表加按值删除并测头/中/尾。三题都写完并用 ASan 跑,结构体与位运算才算真正过关。不要只读代码,要自己写、编译、运行、看输出。</p><p>收尾检查:所有结构体是否明确“内存对象/协议对象/共享内存对象”;所有位掩码是否无符号/括号/边界;所有链表/树是否有释放;所有协议是否长度/CRC 校验;所有配置是否版本/默认/损坏回退。五项都过,再提交;任何一项答不上,先写最小测试补,不要靠运行一次没崩来判断正确。</p><p>指针与结构体、位运算三条线的共同底层都是内存:地址、宽度、对齐、字节序、所有权。把这三门的最小项目都亲手写完,再进入文件与构建;否则后面文件/协议/驱动只会更吃力。现在请合上页面,自己从零写一个“配置+协议+链表/位图”的小程序,能编译、能测试,才算真正学会。</p><p>最后一条验收:能用一张纸画出结构体内存布局、每个字段偏移、每个位域/掩码含义、每个指针的拥有者;能不看资料写出 encode/decode、链表删除、配置加载。画不出/写不出,回到对应小节重做练习;不要用阅读代替动手。</p><p>结构体与位运算最终检验:布局、所有权、位定义、边界四件事全部能讲清并写出测试,才算完成。请继续动手,不要只读。</p><p>现在合上页面,从零写配置、协议、链表、位图四个小程序,全部编译运行通过再回来。</p></article>
 <aside class="kg-toc" aria-label="本页目录">
 <h2>本页目录</h2>
 <a href="#why">为什么需要</a>
