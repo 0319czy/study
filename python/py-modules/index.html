@@ -118,7 +118,638 @@ html[data-theme="dark"] .theme-btn { color: var(--tok-text); }
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 <nav class="topnav" aria-label="主导航"><a class="brand" href="/"><span class="brand-dot"></span>嵌入式学习工坊</a><div class="navlinks"></div><a class="navsearch" href="/search/">搜索</a><a class="nav-workbench" href="/workbench/">工作台</a><a class="nav-archive" href="/archive/">学习档案</a><button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-label="菜单">菜单</button></nav>
-<main class="page course-ui"><div class="cui-wrap"><p class="breadcrumb" style="font-size:12px;color:#5a6b7f"><a href="/python/" style="color:#234f9c;text-decoration:none">Python</a> / 模块、包与虚拟环境</p><header class="cui-hero"><p class="cui-kicker">PYTHON · SECTION</p><h1>模块、包与虚拟环境</h1><p class="cui-lead">import、模块/包、venv、pip、依赖管理</p><img src="/shared/covers/py-modules.svg" alt="模块、包与虚拟环境" width="480" height="270" style="max-width:100%;border-radius:12px;border:1px solid #d8e2ef;margin-top:10px"></header><p class="cui-note">本小节正文待写;先保留入口、封面和学习目标。</p><div class="cui-actions"><a class="cui-btn primary" href="/python/">回 Python</a><a class="cui-btn" href="/c/">先补 C</a></div></div></main>
+<main class="page kg-page">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">工作台</a> / <a href="/python/">Python</a> / 模块、包与虚拟环境</nav>
+<header class="article-banner">
+  <div>
+    <p class="kicker">PYTHON MODULES · IMPORT, PACKAGING, VENV</p>
+    <h1>模块、包与虚拟环境:import 到底做了什么</h1>
+    <p class="lead">这一节把“import”讲透:模块查找/缓存/执行、包与相对导入、`__main__`、venv/pip、requirements、pyproject、打包发布、依赖版本、循环导入与插件架构。每个机制都给可运行示例。</p>
+    <p class="lesson-meta">适合:学完控制流/函数 · 先修:文件/路径/异常 · 环境:Python 3.10+</p>
+  </div>
+  <img src="/shared/covers/py-modules.svg" alt="Python模块包与虚拟环境:包层级与隔离环境" width="360" height="203" loading="eager">
+</header>
+<nav class="kg-series" aria-label="Python 十节"><b>Python 十节</b><a href="/python/py-basics/">基础</a><a href="/python/py-types/">容器</a><a href="/python/py-control/">控制/函数</a><a href="/python/py-modules/" class="active">模块</a><a href="/python/py-files/">文件</a><a href="/python/py-data/">数据</a><a href="/python/py-oop/">OOP</a><a href="/python/py-tests/">测试</a><a href="/python/py-cli/">CLI</a><a href="/python/py-project/">项目</a></nav>
+<div class="kg-layout">
+<article class="kg-article">
+
+<section id="module">
+<h2>一、模块:一个 .py 文件就是一个模块</h2>
+<p>模块是命名空间:文件里的变量/函数/类通过 `import` 访问。`import math` 绑定模块名;`from math import pi` 绑定名字;`import math as m` 别名。模块只在首次 import 时执行一次,之后从 `sys.modules` 缓存取。</p>
+<pre><code># util.py
+def add(a, b):
+    return a + b
+
+# main.py
+import util
+from util import add as plus
+print(util.add(1,2), plus(3,4))
+</code></pre>
+<p>新语法:`import 模块`;`from 模块 import 名字`;`as` 别名。模块名是文件名去掉 `.py`;不要用标准库名命名自己的文件(如 `random.py`),会遮蔽标准库。</p>
+<h3>模块属性/文档/测试入口</h3>
+<p>每个模块有 `__name__`(被 import 时是模块名,直接运行时是 `"__main__"`)、`__file__`、`__doc__`。用 `if __name__ == "__main__":` 放脚本入口,避免 import 时执行副作用。</p>
+<pre><code># util.py
+"""工具模块。"""
+def add(a,b): return a+b
+
+if __name__ == "__main__":
+    print(add(1,2))  # 只有直接运行才执行
+</code></pre>
+</section>
+
+<section id="import">
+<h2>二、import 做了什么:查找、加载、执行、缓存</h2>
+<p>import 流程:检查 `sys.modules` 缓存→查找器(内置/路径/zip/第三方)→加载器编译执行→放入缓存→绑定名字。`sys.path` 是搜索路径列表(脚本目录、PYTHONPATH、标准库、site-packages)。`importlib` 可手动导入/重载。</p>
+<pre><code>import sys, importlib
+print(sys.path[:3])
+import math
+print("math" in sys.modules)       # True
+importlib.reload(math)              # 重新执行(少用)
+</code></pre>
+<h3>sys.path/PYTHONPATH/脚本目录</h3>
+<p>运行脚本时,脚本所在目录加入 `sys.path[0]`;`python -m 包.模块` 时当前目录加入。`PYTHONPATH` 可追加路径;不要依赖当前工作目录做导入。包安装到 site-packages;虚拟环境隔离。</p>
+<pre><code>import sys
+sys.path.insert(0, "/opt/myapp")  # 临时;生产用安装/包
+import mymodule</code></pre>
+<h3>导入缓存/副作用/重载</h3>
+<p>模块只执行一次;修改文件后需重启/重载;`importlib.reload` 只重执行模块,不更新已导入的名字/依赖。import 时不要做耗时/网络/写文件;把副作用放函数/main。循环导入常因 import 时执行代码导致。</p>
+
+<h3>importlib:finder/loader/spec 细节</h3>
+<p>导入由 meta path finder 找 spec(从哪里加载),loader 执行;`PathFinder` 查 sys.path;`FileFinder` 查目录;`zipimporter` 查 zip。`importlib.util.find_spec` 可探测;`module_from_spec`+`exec_module` 手动加载。理解 spec 能解释“为什么找不到/加载错版本”。</p>
+<pre><code>import importlib.util
+spec = importlib.util.find_spec("math")
+print(spec.origin)
+print(importlib.util.find_spec("no_such_module"))  # None</code></pre>
+<h3>sys.path 的组成与优先级</h3>
+<p>`sys.path[0]` 通常是脚本目录或当前目录(`-m`);然后 PYTHONPATH;然后标准库/site-packages。同名模块先命中先赢;不要把自己的 `json.py` 放脚本目录。用 `python -c "import sys;print(sys.path)"` 查。</p>
+<pre><code>import sys
+for p in sys.path[:5]: print(p)</code></pre>
+<h3>zipimport/冻结/嵌入式</h3>
+<p>zip 包可直接放 sys.path;冻结模块(frozen)内置于解释器;嵌入式可裁剪标准库。打包工具(PyInstaller)收集依赖。不要依赖“文件系统上一定有 .py”。</p>
+
+<h3>导入耗时/启动优化</h3>
+<p>import 会执行模块顶层代码;重依赖/网络/大表会拖慢启动。用 `python -X importtime` 看耗时;延迟导入可选依赖;减少顶层副作用。不要把“启动慢”归因于 Python 本身,先测量。</p>
+<pre><code>python -X importtime -c "import myapp" 2&gt; importtime.log</code></pre>
+<h3>模块属性/反射</h3>
+<p>`dir(module)` 看名字;`getattr` 动态取;`__all__` 导出;`vars(module)` 是 dict。反射用于插件/配置,但要校验名字/类型,不要执行任意字符串。</p>
+<pre><code>import math
+print(getattr(math, "sqrt")(9))
+print("pi" in vars(math))</code></pre>
+<h3>import 的线程安全/死锁</h3>
+<p>多线程同时 import 同一模块可能等待导入锁;模块顶层做阻塞/回调可能死锁。避免在 import 时启动线程/等待其他模块;把并发初始化放 main。</p>
+</section>
+
+<section id="package">
+<h2>三、包:目录 + __init__.py + 子模块</h2>
+<p>包是含 `__init__.py` 的目录(命名空间包可无);子模块 `pkg/mod.py`;`import pkg.mod`/`from pkg import mod`;`from pkg.mod import f`。`__init__.py` 在包首次导入时执行,可做初始化/导出 API,但不要放重逻辑。</p>
+<pre><code>myapp/
+  __init__.py
+  config.py
+  utils.py
+  sub/
+    __init__.py
+    net.py
+
+# main.py
+from myapp import config
+from myapp.sub.net import connect
+</code></pre>
+<h3>相对导入/绝对导入</h3>
+<p>包内用绝对导入 `from myapp.utils import f` 更清晰;相对导入 `from .utils import f`、`from ..base import g` 依赖包上下文,脚本直接运行会失败。不要用相对导入跨顶层脚本。</p>
+<pre><code># myapp/sub/net.py
+from ..utils import log   # 上一级包的 utils
+from . import protocol    # 当前包</code></pre>
+<h3>__all__/公开 API</h3>
+<p>`__all__` 控制 `from pkg import *` 导出;私有名字用 `_` 前缀。包 `__init__.py` 可重导出常用 API,让调用者只 import 顶层。不要用 `*` 导入大量名字,污染命名空间。</p>
+<pre><code># myapp/__init__.py
+from .config import load
+from .utils import log
+__all__ = ["load", "log"]
+</code></pre>
+
+<h3>命名空间包/隐式命名空间</h3>
+<p>无 `__init__.py` 的目录可作为命名空间包(PEP 420),多个路径合并同一包名;适合插件/大项目拆分。普通包有 `__init__.py`。命名空间包不要依赖初始化代码;冲突/顺序要清楚。</p>
+<pre><code># 两个 sys.path 目录下都有 ns_pkg/mod.py,可合并
+import ns_pkg.mod</code></pre>
+<h3>包数据/资源文件</h3>
+<p>包内数据(模板/配置)用 `importlib.resources` 读取,不要用 `__file__` 拼路径(打包/zip 可能失效)。`files(pkg)/"data.txt"`;`read_text`。构建时把数据打进 wheel(package-data/包含规则)。</p>
+<pre><code>from importlib.resources import files
+text = (files("myapp") / "data.txt").read_text(encoding="utf-8")</code></pre>
+<h3>__init__.py 的职责边界</h3>
+<p>只做轻量初始化/导出 API/版本;不要读网络/大文件/启动线程。重逻辑放模块函数;避免 import 时副作用。循环导入常由 __init__ 互相导入引起。</p>
+
+<h3>包数据/资源读取与打包</h3>
+<p>`importlib.resources.files("pkg")` 读取包内文件;不要用 `__file__` 拼路径( zip/打包可能失效)。构建时用 package-data/包含规则把数据打进 wheel;测试安装后读取。</p>
+<pre><code>from importlib.resources import files
+p = files("myapp") / "templates" / "a.txt"
+print(p.read_text(encoding="utf-8"))</code></pre>
+<h3>命名空间包/多包合并</h3>
+<p>PEP 420 目录无 __init__ 可合并同名包;适合插件/大仓库拆分。注意包路径顺序/冲突;命名空间包没有统一初始化。简单项目用普通包。</p>
+<h3>src 布局/测试包</h3>
+<p>`src/myapp/` 避免从工作目录误导入;tests 不打包;`pyproject` 指定 packages。测试安装后的包(而非源码目录),能发现漏打包文件。</p>
+</section>
+
+<section id="main">
+<h2>四、__main__、python -m 与脚本入口</h2>
+<p>`python script.py`:脚本目录在 path,`__name__="__main__"`。`python -m pkg.module`:以模块方式运行,包上下文正确,相对导入可用。包可加 `__main__.py`,支持 `python -m pkg`。</p>
+<pre><code># myapp/__main__.py
+from .config import load
+def main():
+    print(load())
+if __name__ == "__main__":
+    main()
+</code></pre>
+<p>新语法:`-m`;`__main__.py`;`if __name__ == "__main__"`。脚本入口只做参数解析/调用,业务放模块;这样可测试/可复用。</p>
+<pre><code>python -m myapp
+python -m myapp.config
+python script.py
+</code></pre>
+</section>
+
+<section id="venv">
+<h2>五、虚拟环境:隔离依赖</h2>
+<p>venv 为项目创建独立 Python 解释器/ site-packages;避免系统包冲突。创建 `python3 -m venv .venv`;激活后 `python/pip` 指向环境;退出 deactivate。不要把 `.venv` 提交;记录 requirements/pyproject。</p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\\Scripts\\activate
+python -m pip install -U pip
+python -c "import sys; print(sys.prefix)"
+deactivate</code></pre>
+<h3>pip/requirements/约束</h3>
+<p>`pip install 包==版本`;`pip freeze > requirements.txt`;`pip install -r`。生产锁定版本/哈希;开发可用范围。`pip check` 查依赖冲突;`pip list --outdated`。不要 sudo pip 到系统。</p>
+<pre><code>python -m pip install "requests==2.32.3"
+python -m pip freeze > requirements.txt
+python -m pip install -r requirements.txt</code></pre>
+<h3>依赖隔离/可复现</h3>
+<p>记录 Python 版本/平台/依赖;用 lock 文件/哈希;CI 干净安装。虚拟环境不是安全边界;不要安装不可信包。离线/内网用镜像/本地 wheel。</p>
+
+<h3>venv 结构/隔离原理</h3>
+<p>venv 有独立 `bin/python`(符号链接/副本)、`pyvenv.cfg`、`lib/pythonX/site-packages`。激活改 PATH/VIRTUAL_ENV;不激活也可用 `.venv/bin/python`。系统 site-packages 默认不可见;`--system-site-packages` 可共享(慎用)。</p>
+<pre><code>.venv/bin/python -m pip list
+cat .venv/pyvenv.cfg</code></pre>
+<h3>pip 依赖解析/冲突</h3>
+<p>pip 选满足约束的版本;冲突报 ResolutionImpossible;`pip check` 查已安装冲突。锁定版本/哈希;升级前看变更;不要混用 conda/pip 环境。依赖树用 `pipdeptree`。</p>
+<pre><code>python -m pip install "requests&gt;=2.31,&lt;3"
+python -m pip check</code></pre>
+<h3>requirements vs lock</h3>
+<p>requirements 可写范围;lock 固定精确版本+哈希,保证复现。工具:pip-tools/uv/poetry/pdm。团队统一工具;CI 用 lock 安装。不要手改 lock。</p>
+
+<h3>依赖解析/版本约束/冲突</h3>
+<p>pip 解析所有约束,选满足的最高版本;冲突时报错,不会自动降级所有包。用 `pip install --dry-run` 预览;`pip check` 查已装冲突;`pipdeptree` 看依赖树。约束要明确上下界,避免“今天能装明天不能”。</p>
+<pre><code>python -m pip install --dry-run "requests&gt;=2.31"
+python -m pip check</code></pre>
+<h3>lockfile/可复现安装</h3>
+<p>lock 记录精确版本/哈希/来源;CI 用 lock;升级单独审查。工具:pip-tools、uv、poetry、pdm。lock 与 pyproject 同步;不要手改 lock。平台/Python 版本差异记录。</p>
+<h3>私有源/离线/镜像</h3>
+<p>`--index-url`/`--extra-index-url`;`--find-links` 本地 wheel;`PIP_INDEX_URL`。私有源认证用密钥/环境变量,不要写进仓库。离线环境提前下载 wheel。</p>
+</section>
+
+<section id="pyproject">
+<h2>六、pyproject.toml、项目元数据与依赖</h2>
+<p>现代项目用 `pyproject.toml` 声明构建后端/项目名/版本/依赖/可选依赖/入口。PEP 621 `[project]`;构建后端 `[build-system]`。`pip install -e .` 可编辑安装;`python -m build` 生成 wheel/sdist。</p>
+<pre><code>[build-system]
+requires = ["setuptools&gt;=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myapp"
+version = "0.1.0"
+requires-python = "&gt;=3.10"
+dependencies = ["requests&gt;=2.31"]
+
+[project.optional-dependencies]
+dev = ["pytest&gt;=8"]</code></pre>
+<h3>版本/可选依赖/入口点</h3>
+<p>版本遵循语义化(SemVer):主版本不兼容/次版本新增/补丁修复。可选依赖 `pip install myapp[dev]`;入口点 `[project.scripts] mycli = "myapp.cli:main"` 安装命令。依赖范围不要过宽/过窄。</p>
+<pre><code>[project.scripts]
+mycli = "myapp.cli:main"</code></pre>
+
+<h3>构建后端:setuptools/hatchling/flit/poetry</h3>
+<p>pyproject 的 `[build-system]` 指定后端;不同后端配置不同。setuptools 兼容广;hatchling 现代;flit 简单纯 Python;poetry 自带依赖/锁。选一个,别混用多套元数据。</p>
+<pre><code>[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"</code></pre>
+<h3>版本来源/动态版本</h3>
+<p>版本可静态写死,或从 `__version__`/git tag 动态;发布必须唯一/可追溯。`importlib.metadata.version("pkg")` 读安装版本。不要把版本散落多处。</p>
+<pre><code>from importlib.metadata import version
+print(version("requests"))</code></pre>
+<h3>可选依赖/ extras/环境标记</h3>
+<p>extras 分组(dev/test/docs);环境标记 `python_version &lt; "3.11"`;平台依赖。安装 `pkg[dev]`;CI 安装测试 extras。不要把开发依赖塞进运行时。</p>
+
+<h3>完整 pyproject 示例(setuptools)</h3>
+<p>项目元数据/依赖/可选依赖/脚本/包发现/数据。`requires-python` 限制版本;`dependencies` 运行时;`optional-dependencies` 分组;`project.scripts` 入口。版本与包名唯一。</p>
+<pre><code>[project]
+name = "myapp"
+version = "0.1.0"
+requires-python = "&gt;=3.10"
+dependencies = ["requests&gt;=2.31,&lt;3"]
+[project.optional-dependencies]
+dev = ["pytest&gt;=8", "ruff"]
+[project.scripts]
+mycli = "myapp.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]</code></pre>
+<h3>hatchling/poetry 差异</h3>
+<p>hatchling 用 `[tool.hatch.build.targets.wheel] packages`;poetry 用 `[tool.poetry]` 并生成 lock。不同后端不要混写元数据;团队统一。构建后端只负责打包,依赖管理可另选工具。</p>
+<h3>动态版本/元数据</h3>
+<p>版本从文件/SCM 读取;`importlib.metadata` 运行时读;发布 tag 与版本一致。不要把版本写死在多处;构建产物记录 commit。</p>
+</section>
+
+<section id="build">
+<h2>七、打包、构建、发布</h2>
+<p>构建:`python -m build` 生成 `dist/*.whl`/`*.tar.gz`;检查 `twine check`;发布到 PyPI/私有源。包内容只含必要文件(MANIFEST/package-data);不要打包 `.venv`/测试数据/密钥。版本号唯一,发布后不可覆盖。</p>
+<pre><code>python -m pip install build twine
+python -m build
+python -m twine check dist/*
+# python -m twine upload dist/*  # 需要令牌</code></pre>
+<h3>wheel/sdist/安装路径</h3>
+<p>wheel 是预构建二进制/纯 Python 包,安装快;sdist 源码包需要构建。纯 Python 包打 `py3-none-any.whl`;含 C 扩展需多平台 wheel。安装后入口脚本在 bin/Scripts。</p>
+<h3>私有源/离线</h3>
+<p>企业内网用私有 index/镜像;`pip install --index-url`;离线用 wheel 目录/`--find-links`。校验哈希/签名;供应链安全。</p>
+
+<h3>wheel 结构/纯 Python vs 平台 wheel</h3>
+<p>wheel 是 zip:`.dist-info`(METADATA/RECORD/WHEEL)+包文件。纯 Python `py3-none-any`;含 C 扩展按平台/ABI 打多 wheel。RECORD 记录哈希/大小;安装校验。不要手改 wheel。</p>
+<pre><code>unzip -l dist/myapp-0.1.0-py3-none-any.whl | head</code></pre>
+<h3>sdist/MANIFEST/package-data</h3>
+<p>sdist 含源码/构建文件;MANIFEST.in 控制额外文件;package-data 把数据打进 wheel。测试 sdist 安装(不是只测本地目录)。排除 .venv/缓存/密钥。</p>
+<pre><code>python -m build
+python -m pip install dist/*.whl
+</code></pre>
+<h3>构建隔离/可重复</h3>
+<p>`python -m build` 默认隔离构建环境,避免本机依赖污染;固定构建依赖版本;`SOURCE_DATE_EPOCH` 可重复时间戳。CI 从干净环境构建。</p>
+
+<h3>wheel 内部结构/RECORD/METADATA</h3>
+<p>wheel zip 含包文件、`.dist-info/METADATA`(名称/版本/依赖)、`WHEEL`(标签)、`RECORD`(哈希)。安装器校验 RECORD;纯 Python 标签 `py3-none-any`。不要手改 wheel;用构建工具。</p>
+<pre><code>python -m zipfile -l dist/myapp-0.1.0-py3-none-any.whl</code></pre>
+<h3>sdist 构建/测试安装</h3>
+<p>sdist 需要在目标环境构建;测试 `pip install dist/*.tar.gz`。MANIFEST.in/package-data 漏文件会导致安装后缺资源。CI 同时测 wheel/sdist。</p>
+<h3>构建隔离/可重复构建</h3>
+<p>build 默认隔离;固定 build requires;`SOURCE_DATE_EPOCH`;避免时间/路径进入产物。产物哈希记录;发布后不可覆盖同版本。</p>
+</section>
+
+<section id="cycle">
+<h2>八、循环导入、插件与 lazy import</h2>
+<p>循环导入:A import B,B import A;若在模块顶层互相取名字,可能 ImportError/半初始化。解决:把 import 放函数内(延迟)、抽公共模块、用依赖注入/注册表。不要用 `import *` 掩盖。</p>
+<pre><code># a.py
+def f():
+    from b import g   # 延迟导入
+    return g()
+# b.py
+def g(): return 1</code></pre>
+<h3>插件架构/入口点/注册表</h3>
+<p>插件:定义接口/注册表;通过 entry points/扫描目录加载;错误隔离/版本校验。不要 import 任意用户模块(安全);插件失败不影响主程序。简单项目用显式注册表即可。</p>
+<pre><code># 简单注册表
+PLUGINS = {}
+def register(name):
+    def deco(fn): PLUGINS[name]=fn; return fn
+    return deco
+@register("hello")
+def hello(): return "hi"
+</code></pre>
+
+<h3>循环导入的三种根因/修复</h3>
+<p>1) 顶层互相 from import 名字;2) 包 __init__ 导入子模块,子模块又导入包;3) 类型注解/常量依赖。修复:延迟导入、抽公共模块、只 import 模块不 import 名字、用字符串注解/TYPE_CHECKING。不要用 import * 掩盖。</p>
+<pre><code>from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .models import User  # 仅类型检查,不运行</code></pre>
+<h3>插件发现:entry points/扫描/注册表</h3>
+<p>entry points 由安装元数据声明,`importlib.metadata.entry_points` 读取;扫描目录/配置也可。加载插件要隔离异常/校验接口/版本;不要 import 不可信模块。插件失败降级,不影响主流程。</p>
+<pre><code>from importlib.metadata import entry_points
+eps = entry_points(group="myapp.plugins")
+for ep in eps: print(ep.name, ep.value)</code></pre>
+<h3>lazy import/性能</h3>
+<p>重依赖/可选依赖延迟到函数内;启动更快;但错误延迟暴露。模块顶层只 import 必要;用 `__getattr__` 做惰性导出(PEP 562)。测量启动/导入时间。</p>
+
+<h3>插件系统设计:接口/发现/隔离/版本</h3>
+<p>定义 Protocol/ABC 接口;entry points 或目录扫描发现;加载时捕获异常;校验接口/版本;插件失败降级。不要在主流程 import 不可信插件;沙箱/权限按需。插件配置/日志/禁用列表。</p>
+<pre><code>from typing import Protocol
+class Plugin(Protocol):
+    name: str
+    def run(self, x: int) -&gt; int: ...
+def load(ep):
+    obj = ep.load()
+    if not hasattr(obj, "run"): raise TypeError
+    return obj</code></pre>
+<h3>循环导入/延迟导入/类型检查</h3>
+<p>用 TYPE_CHECKING 避免运行时循环;函数内 import;抽公共依赖;只 import 模块不 import 名字。测试覆盖导入顺序/冷启动。</p>
+<h3>多版本共存/隔离</h3>
+<p>不同项目用不同 venv;同一进程多版本用重命名包/子进程;不要改 sys.path 硬塞。容器/虚拟环境隔离依赖;记录 Python/平台。</p>
+</section>
+
+<section id="security">
+<h2>九、依赖安全、许可与可维护性</h2>
+<p>依赖:固定版本/哈希、定期更新、审计漏洞(`pip-audit`);最小依赖;许可证兼容;不要安装来源不明包。`requirements.txt`/lock 文件提交;CI 复现。移除未用依赖。</p>
+<pre><code>python -m pip install pip-audit
+pip-audit</code></pre>
+<h3>项目结构/README/CI</h3>
+<p>结构:`src/myapp/`、`tests/`、`pyproject.toml`、`README.md`、`LICENSE`。README 写安装/运行/测试/配置。CI:lint/type/test/build;缓存依赖但可清理。版本/变更日志。</p>
+
+<h3>供应链:哈希/签名/私有源</h3>
+<p>requirements 加 `--hash=sha256:...`;pip 用 `--require-hashes`;私有源/镜像;审计 `pip-audit`;锁文件审查。不要 curl | bash 安装;不要用不可信 index。依赖越少越好。</p>
+<pre><code>python -m pip install --require-hashes -r requirements.txt</code></pre>
+<h3>许可证/合规</h3>
+<p>检查依赖许可证(GPL/AGPL 传染性);记录 NOTICE;企业政策。不要假设 PyPI 包都可商用。定期升级/漏洞响应。</p>
+<h3>项目结构/发布检查</h3>
+<p>src 布局避免意外导入;tests 独立;README/CHANGELOG/LICENSE;版本 tag;CI build/test/audit;发布前在干净环境安装 wheel 测试。不要提交 .venv/dist/密钥。</p>
+
+<h3>供应链攻击面/防护</h3>
+<p>风险:typosquatting/恶意包/被接管维护者/安装脚本。防护:固定版本+哈希、私有源、审计、最小依赖、审查安装脚本、CI 权限最小。不要盲目 `pip install` 未知包。</p>
+<pre><code>python -m pip install --require-hashes -r requirements.txt
+pip-audit</code></pre>
+<h3>许可证/合规/发布清单</h3>
+<p>检查许可证;保留 NOTICE;版本/CHANGELOG;README 安装/使用;CI 构建/测试/审计;发布前干净环境安装 wheel;tag/签名。不要打包密钥/测试数据。</p>
+</section>
+
+<section id="practice">
+<h2>十、练习与验收</h2>
+<p>1) 把单文件脚本拆成包;2) 写 `__main__.py` 支持 `python -m`;3) 建 venv/requirements;4) 写 pyproject + 入口点;5) 构建 wheel 并安装;6) 解决一个循环导入;7) 写简单插件注册表;8) 用 pip-audit 检查依赖。每题记录命令/输出。</p>
+<pre><code>python -m venv .venv &amp;&amp; source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python -m build
+</code></pre>
+<p>验收:能解释 import 查找/缓存/包/相对导入/`-m`;能建可安装项目;能锁定依赖/构建 wheel;能处理循环导入/插件。做到这些,模块节完成。</p>
+
+<h3>综合项目:可安装 CLI 包</h3>
+<p>目标:src 布局、pyproject、入口点、依赖、数据文件、测试、wheel。步骤:创建 venv→写代码→pyproject→`pip install -e .[dev]`→测试→build→在新 venv 安装 wheel→运行 CLI。记录命令/产物。</p>
+<pre><code>python -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m build
+pip install dist/*.whl
+mycli --help</code></pre>
+<h3>练习清单</h3>
+<p>1) 拆包;2) `python -m`;3) 相对导入;4) venv+lock;5) pyproject/入口;6) wheel 安装;7) 循环导入;8) 插件;9) pip-audit;10) 私有源/离线。完成即模块节。</p>
+</section>
+
+
+<h3>自定义 finder/loader 与 import hook</h3>
+<p>通过 `sys.meta_path` 插入 finder 可拦截 import(插件/虚拟模块/加密源码)。finder 返回 spec;loader 的 `exec_module` 执行。风险:影响全局、难调试;生产慎用。测试要隔离/恢复 hook。</p>
+<pre><code>import sys, types
+class Finder:
+    def find_spec(self, name, path=None, target=None):
+        if name == "virtual_mod":
+            import importlib.util
+            return importlib.util.spec_from_loader(name, Loader())
+        return None
+class Loader:
+    def create_module(self, spec): return None
+    def exec_module(self, module): module.value = 42
+sys.meta_path.insert(0, Finder())
+import virtual_mod
+print(virtual_mod.value)</code></pre>
+<h3>sys.modules 与模块状态</h3>
+<p>sys.modules 是已加载模块缓存;删除键后再次 import 会重新执行;模块级全局状态会保留/重置取决于缓存。测试隔离用 fixture 清理/子进程;不要在生产随意删 sys.modules。多版本共存用不同包名/隔离环境。</p>
+<h3>模块级可变状态的风险</h3>
+<p>模块全局在进程内共享;多线程/多实例会串。配置/连接/缓存放显式对象,不要藏模块全局。测试间清理;fork 后状态复制。import 时不要启动后台线程。</p>
+<h3>entry points 插件完整示例</h3>
+<p>pyproject 声明 entry point;安装后读取;加载对象;校验接口;异常隔离。插件名/版本/依赖写清;不要自动执行不可信代码。</p>
+<pre><code>from importlib.metadata import entry_points
+def load_plugins():
+    out=[]
+    for ep in entry_points(group="myapp.plugins"):
+        try: out.append(ep.load())
+        except Exception as e: print("plugin failed", ep.name, e)
+    return out</code></pre>
+<h3>锁文件/可复现环境</h3>
+<p>lock 固定所有传递依赖版本+哈希;CI 用 lock;升级单独 PR;审查 diff。pip-tools/uv/poetry 生成;不要手写。平台/ Python 版本差异要记录;wheel 缓存不替代 lock。</p>
+<h3>editable install/src 布局/构建隔离</h3>
+<p>`pip install -e .` 让源码修改立即生效(开发);src 布局避免误导入;构建隔离防止本机包污染。发布前用非 editable 安装 wheel 测试。editable 的路径/打包后端行为可能不同,要验证。</p>
+
+<h3>版本号/说明符/兼容性(packaging)</h3>
+<p>版本遵循 PEP 440(如 1.2.3/1.2.3rc1/1.2.3.post1);说明符 `&gt;=1.2,&lt;2`;`~=` 兼容发布(1.4.2 允许 &lt;1.5)。`packaging.version`/`specifiers` 可解析/比较;不要自己 split 字符串。预发布默认不匹配,需显式允许。</p>
+<pre><code>from packaging.version import Version
+from packaging.specifiers import SpecifierSet
+print(Version("1.2.3") &lt; Version("1.10.0"))  # True
+print(Version("1.5.0") in SpecifierSet("&gt;=1.2,&lt;2"))</code></pre>
+<h3>pip 解析器的回溯/冲突</h3>
+<p>pip 用回溯解析依赖;冲突时可能尝试多个版本后失败;错误信息列出冲突链。放宽/收紧约束、升级 pip、减少依赖可解决;不要盲目 --force。锁文件避免每次重解。</p>
+<pre><code>python -m pip install --dry-run "pkg==1.0"</code></pre>
+<h3>wheel 标签/ABI/平台</h3>
+<p>标签 `py3-none-any`(纯 Python);`cp312-cp312-manylinux_x86_64`(CPython/ABI/平台)。安装器按标签匹配;不匹配不会装。交叉/多平台构建用 cibuildwheel;不要伪造标签。</p>
+<h3>包数据/资源遍历</h3>
+<p>`importlib.resources.files` 返回 Traversable;`iterdir/read_text/joinpath`;只读资源不要修改。数据要打包(include/package-data)。运行时写数据放用户目录/临时目录,不要写 site-packages。</p>
+<pre><code>from importlib.resources import files
+root=files("myapp")
+for p in root.iterdir(): print(p.name)</code></pre>
+<h3>console scripts/入口点实现</h3>
+<p>`[project.scripts] mycli="myapp.cli:main"` 安装后生成可执行脚本,调用 main();main 返回 int 作为退出码。不要在 import 时运行;参数用 argparse。测试安装后的命令,不只测源码。</p>
+<pre><code>def main(argv=None) -&gt; int:
+    return 0</code></pre>
+<h3>monorepo/工作区/多包</h3>
+<p>多包用 src/pkgs 或独立目录;共享依赖用 workspace/工具(uv/poetry);版本独立/统一策略;路径依赖开发。不要把所有代码塞一个巨大包;边界清晰/可发布。</p>
+
+<h3>从零做一个可安装包(完整流程)</h3>
+<p>目标:一个 `greet` 命令,读取名字输出问候;可安装、可测试、可发布。目录:</p>
+<pre><code>myapp/
+  pyproject.toml
+  README.md
+  src/myapp/__init__.py
+  src/myapp/cli.py
+  src/myapp/core.py
+  tests/test_core.py</code></pre>
+<p>先写核心逻辑,不依赖 IO/参数,便于测试:</p>
+<pre><code># src/myapp/core.py
+def greet(name: str) -&gt; str:
+    if not name.strip():
+        raise ValueError("empty name")
+    return f"Hello, {name.strip()}!"</code></pre>
+<p>写 CLI,只做参数解析/输出/退出码:</p>
+<pre><code># src/myapp/cli.py
+import argparse, sys
+from .core import greet
+
+def main(argv=None) -&gt; int:
+    p = argparse.ArgumentParser(prog="greet")
+    p.add_argument("name")
+    args = p.parse_args(argv)
+    try:
+        print(greet(args.name))
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())</code></pre>
+<p>`__init__.py` 只导出公开 API/版本:</p>
+<pre><code>from .core import greet
+__all__ = ["greet"]
+__version__ = "0.1.0"</code></pre>
+<p>pyproject 声明构建/元数据/依赖/入口:</p>
+<pre><code>[build-system]
+requires = ["setuptools&gt;=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myapp-greet"
+version = "0.1.0"
+description = "A tiny greeting CLI"
+requires-python = "&gt;=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest&gt;=8"]
+
+[project.scripts]
+greet = "myapp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]</code></pre>
+<p>测试核心/CLI:</p>
+<pre><code># tests/test_core.py
+import pytest
+from myapp.core import greet
+
+def test_greet():
+    assert greet("Ada") == "Hello, Ada!"
+
+def test_empty():
+    with pytest.raises(ValueError):
+        greet("  ")</code></pre>
+<p>创建干净环境并 editable 安装:</p>
+<pre><code>python -m venv .venv
+. .venv/bin/activate
+python -m pip install -U pip
+python -m pip install -e ".[dev]"
+pytest -q
+greet Ada</code></pre>
+<p>常见错误:包名与 import 名不同(项目 myapp-greet,包 myapp);`src` 未配置导致找不到包;入口点路径写错;依赖未声明;README 没打包;测试在源码目录通过但安装后失败(漏 package-data)。</p>
+<p>构建并在新环境验证 wheel:</p>
+<pre><code>python -m build
+python -m venv /tmp/venv-test
+/tmp/venv-test/bin/pip install dist/myapp_greet-0.1.0-py3-none-any.whl
+/tmp/venv-test/bin/greet Ada</code></pre>
+<p>发布前:版本/CHANGELOG/README/许可证;`twine check`;私有源或 PyPI 令牌;tag;记录构建哈希。发布后不可覆盖同版本。</p>
+<h3>打包常见问题排查</h3>
+<p>1) `ModuleNotFoundError`:包未包含/路径不对/src 布局;2) 命令不存在:入口点未声明/未重装;3) 数据文件缺失:package-data;4) 依赖冲突:pip check/约束;5) 安装后版本旧:缓存/未升级;6) 权限:不要 sudo pip。逐个用干净 venv 验证。</p>
+<h3>模块/包设计原则</h3>
+<p>高内聚/低耦合;公共 API 少;内部 `_`;避免 import 副作用;循环依赖用分层/延迟;包按功能拆,不按文件类型堆。文档/类型/测试跟随 API。</p>
+
+<h3>实战:自定义 import hook(受控插件)</h3>
+<p>需求:从指定目录加载插件模块,不污染全局 sys.path,失败隔离。实现:用 `importlib.util.spec_from_file_location` 直接按路径加载;执行后取接口;异常记录。不要随意改 sys.meta_path;不要加载不可信代码。</p>
+<pre><code>import importlib.util, pathlib
+def load_plugin(path):
+    path=pathlib.Path(path)
+    spec=importlib.util.spec_from_file_location(f"plugin_{path.stem}", path)
+    if not spec or not spec.loader: raise ImportError(path)
+    mod=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+p=load_plugin("plugins/hello.py")
+print(p.run())</code></pre>
+<p>边界:模块名唯一避免 sys.modules 冲突;插件依赖/版本校验;异常隔离;超时/权限(高安全场景用子进程)。加载后不要把路径永久加入 sys.path。</p>
+<h3>实战:entry points 插件系统</h3>
+<p>定义接口 Protocol;pyproject 声明 entry point;宿主读取/加载/校验;插件失败不影响其他;配置禁用列表。测试安装后的 entry points,不只在源码目录。</p>
+<pre><code># pyproject
+[project.entry-points."myapp.plugins"]
+hello = "myapp_hello:Plugin"
+
+# host
+from importlib.metadata import entry_points
+def load_all():
+    out=[]
+    for ep in entry_points(group="myapp.plugins"):
+        try:
+            obj=ep.load()
+            if hasattr(obj,"run"): out.append((ep.name,obj))
+        except Exception as e:
+            print("skip",ep.name,e)
+    return out</code></pre>
+<p>插件接口/版本/依赖文档化;加载顺序/冲突策略;安全:只安装可信插件,生产环境限制目录。entry points 依赖安装元数据,editable 安装也要刷新。</p>
+<h3>实战:锁文件/CI 可复现构建</h3>
+<p>流程:pyproject 声明直接依赖→工具生成 lock(含传递依赖/哈希)→CI 用 lock 安装→测试→构建 wheel。升级依赖单独 PR,审查 diff。不要手改 lock;不要 CI 每次自由解析。</p>
+<pre><code># 示例工具命令(按选型)
+uv lock
+uv sync --frozen
+pytest -q
+python -m build</code></pre>
+<p>记录 Python/平台/构建后端版本;缓存 wheel 但不跳过 lock;离线用 wheel 目录。构建产物哈希/tag/CHANGELOG。</p>
+<h3>实战:私有源/离线安装</h3>
+<p>内网用私有 index/镜像;认证用环境变量/密钥文件(不入库);离线机器提前下载 wheel/依赖;`--no-index --find-links`。校验哈希;镜像同步延迟要验证版本。</p>
+<pre><code>pip download -r requirements.txt -d wheels/
+pip install --no-index --find-links wheels/ -r requirements.txt</code></pre>
+<h3>模块节验收</h3>
+<p>能解释 import 查找/缓存/包/相对导入/-m;能建 venv+lock;能写 pyproject/入口/构建 wheel;能处理循环导入/插件;能排查安装后缺文件/命令不存在。做到即完成。</p>
+
+<h3>导入性能/冷启动剖析</h3>
+<p>冷启动慢常见于重依赖/大模块/网络/读大文件。用 `-X importtime` 找耗时模块;把可选/重依赖延迟;减少顶层计算;用 `functools.lru_cache` 缓存昂贵初始化(注意进程)。打包工具可预编译/裁剪,但先测量。</p>
+<pre><code>python -X importtime -c "import myapp" 2&gt; t.log
+sort -k3 -n t.log | tail</code></pre>
+<h3>__pycache__/pyc/编译优化</h3>
+<p>import 会缓存 `.pyc`;源码变化重编译;`PYTHONDONTWRITEBYTECODE` 禁止写;`-O` 去 assert/docstring? `-OO` 去 docstring。不要提交 pyc;部署可预编译但非必需。</p>
+<h3>模块级状态与多进程</h3>
+<p>fork 后模块状态复制;多进程各自独立;共享缓存要显式 IPC/数据库。不要用模块全局做跨进程锁/计数。子进程重新 import,初始化副作用会再执行。</p>
+<h3>依赖版本策略</h3>
+<p>应用锁定精确版本;库声明兼容范围;安全更新及时;预发布谨慎。语义化版本不保证 Python 生态完全遵守;看 changelog/测试。不要盲目 `--upgrade` 全部。</p>
+<h3>构建后端选择</h3>
+<p>setuptools 兼容/生态广;hatchling 现代/配置清晰;flit 纯 Python 简洁;poetry 集成依赖/锁。选团队熟悉/CI 支持;不要混多套元数据。构建失败先看后端文档/隔离环境。</p>
+<h3>发布检查清单</h3>
+<p>版本/CHANGELOG/README/LICENSE;构建 wheel/sdist;twine check;干净 venv 安装测试;入口/数据文件;依赖/哈希;tag/签名;私有源权限。发布后不可覆盖。</p>
+
+<h3>依赖说明符/版本范围详解</h3>
+<p>`==1.2.3` 精确;`&gt;=1.2,&lt;2` 主版本兼容;`~=1.4.2` 等价 `&gt;=1.4.2,&lt;1.5.0`;`!=1.3` 排除;`===` 任意相等(少用)。预发布需 `--pre` 或显式;环境标记 `sys_platform=="win32"`。范围过宽导致不可复现,过窄导致冲突;应用锁精确,库给范围。</p>
+<pre><code>dependencies = [
+  "requests&gt;=2.31,&lt;3",
+  "tomli&gt;=2; python_version &lt; '3.11'",
+]</code></pre>
+<h3>依赖冲突排查流程</h3>
+<p>1) 读 pip 错误冲突链;2) `pip check`/`pipdeptree`;3) 在干净 venv 重装;4) 放宽/收紧约束;5) 升级/降级单个包;6) 隔离/替换依赖。不要 `--force-reinstall` 掩盖;不要混 conda/pip。记录解决版本。</p>
+<pre><code>pip install pipdeptree
+pipdeptree --warn silence
+python -m pip check</code></pre>
+<h3>安装路径/site-packages/用户安装</h3>
+<p>包安装到 venv/site-packages;`pip install --user` 到用户目录(不推荐与 venv 混);`sys.path` 决定导入;`python -m site` 看路径。不要手动复制包到 site-packages;卸载用 pip。</p>
+<pre><code>python -m site
+python -c "import myapp; print(myapp.__file__)"</code></pre>
+<h3>editable install 的原理/限制</h3>
+<p>editable 通过 .pth/链接让源码目录进入导入路径;修改立即生效,但打包元数据/数据文件/入口可能需重装;不同后端行为不同。发布前用普通 wheel 安装验证。</p>
+<h3>插件安全/沙箱</h3>
+<p>插件是代码执行,天然有权限;只加载可信来源;校验签名/哈希;限制目录/用户;高安全用子进程/容器/权限隔离。不要用 eval/exec 加载配置字符串。</p>
+<h3>打包常见错误对照表</h3>
+<p>包找不到:src/packages 配置;命令找不到:scripts 拼写/重装;数据缺失:package-data;循环导入:顶层互相 import;版本冲突:约束/lock;安装旧版:缓存/版本号未升;权限:不要 sudo;wheel 标签不匹配:平台/ABI。</p>
+<h3>模块化设计最后建议</h3>
+<p>先单文件,超过边界再拆包;公共 API 稳定;依赖方向单向;循环依赖用分层/事件/接口;配置从环境/文件注入;测试安装后的包。模块化是为了可维护,不是为了目录好看。</p>
+
+<h3>importlib.metadata:读取已安装元数据</h3>
+<p>`version/distribution/requires/metadata/files` 可读安装包的版本/依赖/文件;`packages_distributions` 反查;入口点读取。用于运行时版本展示/插件发现。不要依赖源码目录,读安装元数据。</p>
+<pre><code>from importlib.metadata import version, requires, files
+print(version("requests"))
+print(list(files("requests"))[:3])</code></pre>
+<h3>wheel 构建流程</h3>
+<p>构建后端读 pyproject→收集包/数据→生成 METADATA/WHEEL/RECORD→zip。构建隔离安装 build requirements;失败看隔离环境日志。产物放 dist/,不入库。测试安装 wheel 到干净 venv。</p>
+<pre><code>python -m build --wheel
+python -m pip install --force-reinstall dist/*.whl</code></pre>
+<h3>包数据/包含规则</h3>
+<p>setuptools:`package-data`/`include-package-data`/MANIFEST.in;hatch:`include`。数据放包目录;运行时用 importlib.resources。不要用绝对路径;测试 sdist/wheel 都含数据。</p>
+<pre><code>[tool.setuptools.package-data]
+myapp = ["data/*.json", "templates/*.txt"]</code></pre>
+<h3>入口点/console script 参数</h3>
+<p>入口函数无参或接受 argv;返回 int 退出码;argparse 解析;异常转 stderr/非零。安装后脚本在 bin;Windows 生成 .exe 包装。测试 `mycli --help`。</p>
+<h3>私有包/版本发布</h3>
+<p>私有 index 认证/权限;发布前测试安装;版本唯一;回滚用旧版本(不能覆盖);记录变更。包签名/哈希可选;供应链审计。</p>
+<h3>模块节检查表</h3>
+<p>import 路径/缓存;包/相对导入;`-m`;venv/lock;pyproject/入口;wheel/sdist;数据文件;循环导入/插件;依赖安全;安装后测试。逐项过。</p>
+</article>
+<aside class="kg-toc" aria-label="本页目录">
+<h2>本页目录</h2>
+<a href="#module">模块基础</a>
+<a href="#import">import 机制</a>
+<a href="#package">包/相对导入</a>
+<a href="#main">__main__/-m</a>
+<a href="#venv">venv/pip</a>
+<a href="#pyproject">pyproject</a>
+<a href="#build">构建/发布</a>
+<a href="#cycle">循环导入/插件</a>
+<a href="#security">依赖安全</a>
+<a href="#practice">练习/验收</a>
+</aside>
+</div>
+<link rel="stylesheet" href="/shared/course-article.css">
+<link rel="stylesheet" href="/shared/embedded-kg.css">
+<link rel="stylesheet" href="/shared/embedded-ui.css">
+</main>
+
 <script src="/shared/theme.js" data-platform-theme-js="1"></script>
 <footer class="site-footer" data-unified-footer="1">
 <div class="footer-inner">
