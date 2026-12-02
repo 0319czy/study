@@ -27,3 +27,22 @@ main.page .btn,main.page .go{color:#234f9c!important}
 /* 修复浅色代码块:pre 深色底,内部 code 不再用浅色 inline 背景 */
 main.page pre code, main.page pre code *{background:transparent!important;color:inherit!important;border:0!important;padding:0!important;font:inherit!important}
 main.page pre code{display:block;white-space:pre-wrap;word-break:break-word}
+
+/* inline code 长 token 在窄屏可换行,避免撑破正文 */
+main.page p code,
+main.page li code,
+main.page td code,
+main.page th code,
+main.page h2 code,
+main.page h3 code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 正文长 token/连续 ASCII 在窄屏允许断行 */
+main.page .kg-article p,
+main.page .kg-article li {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
